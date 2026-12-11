@@ -97,9 +97,9 @@ dependency, security, lint and bug-fix PRs. Everything else gets a
 `needs-human` label. The hard limits are in
 `scripts/src/pr-autopilot/config.mjs` and its tests are in
 `tests/scripts/pr-autopilot.test.ts`. CI doesn't run on PRs opened with
-`GITHUB_TOKEN`. A workflow that opens PRs must either use the Cerberus bot app
-token (`actions/create-github-app-token`) or start `checks.yml` and
-`linting.yml` with `gh workflow run` (see `release.yml`).
+`GITHUB_TOKEN`, so a workflow that opens PRs must use the Cerberus bot app
+token (`actions/create-github-app-token` with `CERBERUS_BOT_APP_ID`, see
+`release.yml`).
 
 ## Map
 

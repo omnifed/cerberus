@@ -208,6 +208,28 @@ describe('PR autopilot: evaluatePr', () => {
   })
 })
 
+describe('PR autopilot: protected paths', () => {
+  test('scripts/package.json is not protected, the rest of scripts/ is', () => {
+    const bump = makePr({
+      files: [
+        { path: 'scripts/package.json', additions: 1, deletions: 1 },
+        { path: 'pnpm-lock.yaml', additions: 40, deletions: 40 },
+      ],
+    })
+    expect(evaluatePr(bump).action).toBe('review')
+
+    for (const path of [
+      'scripts/src/publish-canary.mjs',
+      'scripts/index.mjs',
+    ]) {
+      const result = evaluatePr(
+        makePr({ files: [{ path, additions: 1, deletions: 1 }] }),
+      )
+      expect(result.reasons).toEqual([`touches protected paths: ${path}`])
+    }
+  })
+})
+
 describe('PR autopilot: enforceDecision', () => {
   const candidate = {
     headRefOid: 'abc123',
