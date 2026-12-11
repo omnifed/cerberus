@@ -25,7 +25,9 @@ long-form human version.
 - Style with Panda style props and semantic tokens (`page.text.initial`,
   `danger.border.initial`), never raw colors or pixel values.
 - Public API changes and bug fixes need a changeset (`pnpm changeset`). Ask the
-  user for the bump type if it isn't obvious.
+  user for the bump type if it isn't obvious. Dependency bumps don't: the
+  release pipeline writes a changeset for runtime dependency changes since the
+  last stable tag (`scripts/src/dependency-changeset/`).
 
 ## v2 conventions
 

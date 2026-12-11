@@ -15,7 +15,7 @@
     "lint:tests": "pnpm --filter tests run lint:ts",
     "lint": "pnpm lint:npmPackages && pnpm lint:jsrPackages && pnpm lint:tests",
     "test": "pnpm --filter tests run test",
-    "ci:version": "changeset version && bun ./scripts/src/bump-versions.mjs --stable && pnpm install --no-frozen-lockfile",
+    "ci:version": "bun ./scripts/src/dependency-changeset/index.mjs && changeset version && bun ./scripts/src/bump-versions.mjs --stable && pnpm install --no-frozen-lockfile",
     "gen:component": "pnpm --filter codegen run scaffold",
     "generate:api": "pnpm --filter codegen run generate:api",
     "generate:docs": "pnpm --filter codegen run generate:docs",

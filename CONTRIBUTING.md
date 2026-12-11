@@ -371,7 +371,7 @@ The CLI will prompt you to:
 
 Once finished, a small Markdown file will be generated in the `.changeset` folder. Commit this file along with your code changes.
 
-> **Note:** If you forget to add a changeset, our GitHub bot will leave a comment on your PR reminding you to do so. Minor internal chores or typo fixes in documentation do not require a changeset.
+> **Note:** If you forget to add a changeset, our GitHub bot will leave a comment on your PR reminding you to do so. Minor internal chores or typo fixes in documentation do not require a changeset. Neither do dependency updates: the release pipeline writes a changeset for runtime dependency changes since the last stable release.
 
 ### 2. Before you open a PR
 
