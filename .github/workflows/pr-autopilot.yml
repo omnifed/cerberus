@@ -72,7 +72,8 @@ jobs:
 
             Review these PRs: ${{ steps.candidates.outputs.review_numbers }}
             Their metadata and changed files are in `${{ runner.temp }}/candidates.json`
-            (entries whose evaluation.action is "review").
+            (entries whose evaluation.action is "review"). `failingOptionalChecks`
+            lists checks that failed but aren't required: see the policy.
 
             For each one, read the diff with `gh pr diff <number>` (and
             `gh pr view <number>` for the description) and look at surrounding

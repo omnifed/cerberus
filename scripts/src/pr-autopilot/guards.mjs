@@ -18,6 +18,8 @@ export function alreadyHandled(comments, sha, mode) {
 
 const matchesAny = (patterns, value) => patterns.some((p) => p.test(value))
 
+const checkName = (item) => item.name ?? item.context ?? 'unknown'
+
 /**
  * Collapse a GitHub statusCheckRollup (CheckRun and StatusContext entries)
  * into counts. SKIPPED and NEUTRAL count as passing.
@@ -26,7 +28,7 @@ export function summarizeChecks(rollup = []) {
   /** @type {{ total: number, passing: number, pending: number, failing: string[] }} */
   const summary = { total: 0, passing: 0, pending: 0, failing: [] }
   for (const item of rollup) {
-    const name = item.name ?? item.context ?? 'unknown'
+    const name = checkName(item)
     // CheckRun: status + conclusion. StatusContext: state.
     const result = (item.conclusion ?? item.state ?? '').toUpperCase()
     const status = (item.status ?? '').toUpperCase()
@@ -45,6 +47,22 @@ export function summarizeChecks(rollup = []) {
     }
   }
   return summary
+}
+
+/**
+ * Failing checks that aren't required on main (`pnpm audit`, previews...).
+ * They don't block a PR on their own; Claude weighs them. With
+ * `requiredChecks` unknown (null), every check is treated as required.
+ *
+ * @param {Array<Record<string, any>>} [rollup]
+ * @param {string[] | null} [requiredChecks]
+ */
+export function failingOptionalChecks(rollup = [], requiredChecks = null) {
+  if (!requiredChecks) return []
+  const required = new Set(requiredChecks)
+  return summarizeChecks(
+    rollup.filter((item) => !required.has(checkName(item))),
+  ).failing
 }
 
 /** Lines changed, ignoring lockfiles. */
@@ -76,8 +94,15 @@ export function isTrustedAuthor(pr, cfg = defaultConfig) {
  * - `skip`: leave it alone this run (draft, release PR, CI still running...).
  * - `escalate`: hand it to a human with `reasons`, no Claude review.
  * - `review`: passes every hard rule; Claude classifies and decides.
+ *
+ * `requiredChecks` is the list of check names main's rulesets require. Only
+ * those escalate a PR when they fail. Null means unknown: every check counts.
+ *
+ * @param {any} pr
+ * @param {typeof defaultConfig} [cfg]
+ * @param {string[] | null} [requiredChecks]
  */
-export function evaluatePr(pr, cfg = defaultConfig) {
+export function evaluatePr(pr, cfg = defaultConfig, requiredChecks = null) {
   const labels = pr.labels ?? []
   if (pr.isDraft) return { action: 'skip', reasons: ['draft'] }
   if (matchesAny(cfg.skipBranches, pr.headRefName)) {
@@ -89,6 +114,14 @@ export function evaluatePr(pr, cfg = defaultConfig) {
   const checks = summarizeChecks(pr.statusCheckRollup)
   if (checks.total === 0 || checks.pending > 0) {
     return { action: 'skip', reasons: ['checks have not finished'] }
+  }
+  const ran = new Set((pr.statusCheckRollup ?? []).map(checkName))
+  const missing = (requiredChecks ?? []).filter((name) => !ran.has(name))
+  if (missing.length) {
+    return {
+      action: 'skip',
+      reasons: [`required checks have not run: ${missing.join(', ')}`],
+    }
   }
   if (pr.mergeable === 'UNKNOWN') {
     return { action: 'skip', reasons: ['mergeability not computed yet'] }
@@ -117,8 +150,11 @@ export function evaluatePr(pr, cfg = defaultConfig) {
       `${pr.files.length} changed files (limit ${cfg.maxChangedFiles})`,
     )
   }
-  if (checks.failing.length) {
-    reasons.push(`failing checks: ${checks.failing.join(', ')}`)
+  const failing = requiredChecks
+    ? checks.failing.filter((name) => requiredChecks.includes(name))
+    : checks.failing
+  if (failing.length) {
+    reasons.push(`failing checks: ${failing.join(', ')}`)
   }
   if (pr.mergeable === 'CONFLICTING') reasons.push('has merge conflicts')
   if (isMajorBump(pr.title)) reasons.push('major version bump')

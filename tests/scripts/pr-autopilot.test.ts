@@ -5,6 +5,7 @@ import {
   changedLines,
   enforceDecision,
   evaluatePr,
+  failingOptionalChecks,
   isMajorBump,
   isTrustedAuthor,
   marker,
@@ -205,6 +206,55 @@ describe('PR autopilot: evaluatePr', () => {
       'has merge conflicts',
       'major version bump',
     ])
+  })
+})
+
+describe('PR autopilot: required checks', () => {
+  const audit = {
+    __typename: 'CheckRun',
+    name: 'Run pnpm audit',
+    status: 'COMPLETED',
+    conclusion: 'FAILURE',
+  }
+  const required = ['Unit tests pass', 'TS valid']
+
+  test('a failing optional check does not escalate, and is reported', () => {
+    const pr = makePr({ statusCheckRollup: [...green, audit] })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'review',
+      reasons: [],
+    })
+    expect(failingOptionalChecks(pr.statusCheckRollup, required)).toEqual([
+      'Run pnpm audit',
+    ])
+  })
+
+  test('a failing required check escalates', () => {
+    const pr = makePr({
+      statusCheckRollup: [
+        green[0],
+        { ...green[1], conclusion: 'FAILURE' },
+        audit,
+      ],
+    })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'escalate',
+      reasons: ['failing checks: TS valid'],
+    })
+  })
+
+  test('waits for required checks that have not run', () => {
+    const pr = makePr({ statusCheckRollup: [green[0], audit] })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'skip',
+      reasons: ['required checks have not run: TS valid'],
+    })
+  })
+
+  test('unknown required checks: every check counts', () => {
+    const pr = makePr({ statusCheckRollup: [...green, audit] })
+    expect(evaluatePr(pr).reasons).toEqual(['failing checks: Run pnpm audit'])
+    expect(failingOptionalChecks(pr.statusCheckRollup)).toEqual([])
   })
 })
 
