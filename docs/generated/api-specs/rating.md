@@ -53,6 +53,7 @@ Selector: `[data-scope="rating-group"][data-part="root"]`
 | `readOnly` | `boolean` | No | — | Whether the rating is readonly. |
 | `disabled` | `boolean` | No | — | Whether the rating is disabled. |
 | `required` | `boolean` | No | — | Whether the rating is required. |
+| `invalid` | `boolean` | No | — | Whether the rating is invalid. |
 | `allowHalf` | `boolean` | No | — | Whether to allow half stars. |
 | `autoFocus` | `boolean` | No | — | Whether to autofocus the rating. |
 | `onValueChange` | `((details: ValueChangeDetails) => void)` | No | — | Function to be called when the rating value changes. |
@@ -60,6 +61,10 @@ Selector: `[data-scope="rating-group"][data-part="root"]`
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
 | `unstyled` | `boolean` | No | `false` | Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes. |
 | `css` | `SystemStyleObject` | No | `undefined` | PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted. |
+
+| Data attribute | Value |
+| --- | --- |
+| `data-invalid` | Present when the state applies |
 
 ### Rating.Label (primitive)
 
@@ -76,6 +81,7 @@ Selector: `[data-scope="rating-group"][data-part="label"]`
 | Data attribute | Value |
 | --- | --- |
 | `data-disabled` | Present when disabled. |
+| `data-invalid` | Present when the state applies |
 | `data-required` | Present when required. |
 
 ### Rating.Item (primitive)
@@ -83,8 +89,6 @@ Selector: `[data-scope="rating-group"][data-part="label"]`
 The item primitive part of the Rating component.
 
 Selector: `[data-scope="rating-group"][data-part="item"]`
-
-Keyboard: `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Space`, `Home`, `End`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -97,6 +101,7 @@ Keyboard: `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Space`, `Home`, `E
 | --- | --- |
 | `data-disabled` | Present when disabled. |
 | `data-readonly` | Present when read-only. |
+| `data-invalid` | Present when the state applies |
 | `data-checked` | Present when checked. |
 | `data-highlighted` | Present when highlighted. |
 | `data-half` | Present when the state applies |
@@ -116,6 +121,7 @@ Selector: `[data-scope="rating-group"][data-part="control"]`
 | Data attribute | Value |
 | --- | --- |
 | `data-readonly` | Present when read-only. |
+| `data-invalid` | Present when the state applies |
 | `data-disabled` | Present when disabled. |
 
 ### Rating.RootProvider (primitive)
@@ -133,6 +139,10 @@ Selector: `[data-scope="rating-group"][data-part="root"]`
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
 | `unstyled` | `boolean` | No | `false` | Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes. |
 | `css` | `SystemStyleObject` | No | `undefined` | PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted. |
+
+| Data attribute | Value |
+| --- | --- |
+| `data-invalid` | Present when the state applies |
 
 ### Rating.Context (primitive)
 

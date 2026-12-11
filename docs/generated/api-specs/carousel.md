@@ -153,8 +153,6 @@ The indicator group primitive part of the Carousel component.
 
 Selector: `[data-scope="carousel"][data-part="indicator-group"]`
 
-Keyboard: `ArrowDown`, `ArrowUp`, `ArrowRight`, `ArrowLeft`, `Home`, `End`
-
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

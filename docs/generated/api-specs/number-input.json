@@ -351,7 +351,6 @@
           "presence": true
         }
       ],
-      "keyboard": ["ArrowUp", "ArrowDown", "Home", "End", "Enter"],
       "props": [
         {
           "name": "asChild",

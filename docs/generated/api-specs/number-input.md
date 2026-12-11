@@ -103,8 +103,6 @@ The input primitive part of the NumberInput component.
 
 Selector: `[data-scope="number-input"][data-part="input"]`
 
-Keyboard: `ArrowUp`, `ArrowDown`, `Home`, `End`, `Enter`
-
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

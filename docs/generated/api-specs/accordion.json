@@ -255,14 +255,6 @@
           "name": "data-ownedby"
         }
       ],
-      "keyboard": [
-        "ArrowDown",
-        "ArrowUp",
-        "ArrowRight",
-        "ArrowLeft",
-        "Home",
-        "End"
-      ],
       "props": [
         {
           "name": "asChild",

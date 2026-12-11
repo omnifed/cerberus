@@ -454,16 +454,6 @@
           "description": "Present when placeholder is shown."
         }
       ],
-      "keyboard": [
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-        "Home",
-        "End",
-        "Enter",
-        "Space"
-      ],
       "props": [
         {
           "name": "asChild",

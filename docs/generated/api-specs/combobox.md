@@ -202,7 +202,7 @@ Selector: `[data-scope="combobox"][data-part="content"]`
 | `data-placement` | The placement of the content. |
 | `data-side` | The side of the trigger that the content is positioned on. |
 | `data-empty` | Present when the content is empty. |
-| `data-loading` | Present when loading. |
+| `data-loading` | Present when the state applies |
 | `data-nested` | listbox. |
 | `data-has-nested` | listbox. |
 
@@ -366,7 +366,7 @@ Selector: `[data-scope="combobox"][data-part="list"]`
 | Data attribute | Value |
 | --- | --- |
 | `data-empty` | Present when the content is empty. |
-| `data-loading` | Present when loading. |
+| `data-loading` | Present when the state applies |
 
 ### Combobox.Positioner (primitive)
 
@@ -396,8 +396,6 @@ Selector: `[data-scope="combobox"][data-part="positioner"]`
 The trigger primitive part of the Combobox component.
 
 Selector: `[data-scope="combobox"][data-part="trigger"]`
-
-Keyboard: `ArrowDown`, `ArrowUp`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -489,7 +487,6 @@ Exposes the Combobox item state to a render function. Renders no element.
 | --- | --- | --- |
 | `focused` | `boolean` | Whether the combobox is focused. |
 | `open` | `boolean` | Whether the combobox is open. |
-| `loading` | `boolean` | Whether the results are being loaded. |
 | `inputValue` | `string` | The value of the combobox input. |
 | `highlightedValue` | `string \| null` | The value of the highlighted item. |
 | `highlightedItem` | `V \| null` | The highlighted item. |

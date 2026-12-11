@@ -140,8 +140,6 @@ The input primitive part of the DatePicker component.
 
 Selector: `[data-scope="date-picker"][data-part="input"]`
 
-Keyboard: `Enter`
-
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `index` | `number` | No | — | The index of the input to focus. |

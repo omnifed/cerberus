@@ -98,6 +98,18 @@
           "description": "Whether to loop the keyboard navigation."
         },
         {
+          "name": "initialFocusEl",
+          "type": "(() => MaybeElement | false)",
+          "required": false,
+          "description": "The element to focus when the menu opens. Return `false` to skip moving focus, or `null` to use the default."
+        },
+        {
+          "name": "finalFocusEl",
+          "type": "(() => MaybeElement)",
+          "required": false,
+          "description": "The element to focus when the menu closes. Return `null` to use the default (the trigger, or the element focused before a context menu opened)."
+        },
+        {
           "name": "positioning",
           "type": "PositioningOptions",
           "required": false,
@@ -405,6 +417,12 @@
         }
       ],
       "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The value that identifies this specific trigger"
+        },
         {
           "name": "asChild",
           "type": "boolean",
@@ -846,7 +864,6 @@
           "description": "Present when current."
         }
       ],
-      "keyboard": ["ArrowDown", "ArrowUp", "Enter", "Space"],
       "props": [
         {
           "name": "value",

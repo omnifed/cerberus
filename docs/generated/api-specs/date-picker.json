@@ -274,7 +274,6 @@
           "description": "Present when invalid."
         }
       ],
-      "keyboard": ["Enter"],
       "props": [
         {
           "name": "index",
