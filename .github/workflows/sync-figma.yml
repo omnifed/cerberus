@@ -23,7 +23,7 @@ jobs:
       # GitHub doesn't start pull_request workflows for PRs opened with
       # GITHUB_TOKEN, so the PR is opened with the Cerberus bot app's token and
       # CI runs on it normally.
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         id: bot
         with:
           app-id: ${{ vars.CERBERUS_BOT_APP_ID }}
