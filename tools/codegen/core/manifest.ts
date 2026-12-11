@@ -121,10 +121,12 @@ export function loadManifest(
     const arkEntry = resolveArkEntry(arkKey, modules)
     const detected = arkEntry ? 'ark' : 'cerberus'
     const source = config.source ?? detected
-    if (config.source && config.source !== detected) {
+    // `source` exists to override detection (ProgressBar is built from Cerberus divs
+    // although `@ark-ui/react/progress` exists), so only a no-op one is worth a word
+    if (config.source && config.source === detected) {
       diagnostics.warn(
         key,
-        `source is set to '${config.source}' but detection says '${detected}'`,
+        `source '${config.source}' is what detection finds; remove it`,
       )
     }
     if (source === 'ark' && !arkEntry) {

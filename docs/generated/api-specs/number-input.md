@@ -55,7 +55,7 @@ Selector: `[data-scope="number-input"][data-part="root"]`
 | `largeStep` | `number` | No | `10 * step` | The amount to increment or decrement the value by when the `Shift` key is held. |
 | `smallStep` | `number` | No | `step / 10` | The amount to increment or decrement the value by when the `Alt` key is held. |
 | `allowMouseWheel` | `boolean` | No | — | Whether to allow mouse wheel to change the value |
-| `allowOverflow` | `boolean` | No | `true` | Whether to allow the value overflow the min/max range |
+| `allowOverflow` | `boolean` | No | `false` | Whether to allow the value overflow the min/max range |
 | `clampValueOnBlur` | `boolean` | No | `true` | Whether to clamp the value when the input loses focus (blur) |
 | `focusInputOnChange` | `boolean` | No | `true` | Whether to focus input when the value changes |
 | `translations` | `IntlTranslations` | No | — | Specifies the localized strings that identifies the accessibility elements and their states |

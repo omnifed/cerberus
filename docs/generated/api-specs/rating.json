@@ -48,6 +48,12 @@
       "description": "The root container of the Rating component.",
       "dataScope": "rating-group",
       "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-invalid",
+          "presence": true
+        }
+      ],
       "props": [
         {
           "name": "palette",
@@ -140,6 +146,12 @@
           "description": "Whether the rating is required."
         },
         {
+          "name": "invalid",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the rating is invalid."
+        },
+        {
           "name": "allowHalf",
           "type": "boolean",
           "required": false,
@@ -200,6 +212,10 @@
           "description": "Present when disabled."
         },
         {
+          "name": "data-invalid",
+          "presence": true
+        },
+        {
           "name": "data-required",
           "presence": true,
           "description": "Present when required."
@@ -246,6 +262,10 @@
           "name": "data-readonly",
           "presence": true,
           "description": "Present when read-only."
+        },
+        {
+          "name": "data-invalid",
+          "presence": true
         },
         {
           "name": "data-checked",
@@ -315,6 +335,10 @@
           "description": "Present when read-only."
         },
         {
+          "name": "data-invalid",
+          "presence": true
+        },
+        {
           "name": "data-disabled",
           "presence": true,
           "description": "Present when disabled."
@@ -351,6 +375,12 @@
       "description": "The root container of the Rating component, driven by state created with `useRatingGroup()`.",
       "dataScope": "rating-group",
       "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-invalid",
+          "presence": true
+        }
+      ],
       "props": [
         {
           "name": "palette",

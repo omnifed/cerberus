@@ -35,6 +35,8 @@ Provides the Menu context and recipe variants to its parts. Renders no element.
 | `onSelect` | `((details: SelectionDetails) => void)` | No | — | Function called when a menu item is selected. |
 | `anchorPoint` | `Point \| null` | No | — | The positioning point for the menu. Can be set by the context menu trigger or the button trigger. |
 | `loopFocus` | `boolean` | No | `false` | Whether to loop the keyboard navigation. |
+| `initialFocusEl` | `(() => MaybeElement \| false)` | No | — | The element to focus when the menu opens. Return `false` to skip moving focus, or `null` to use the default. |
+| `finalFocusEl` | `(() => MaybeElement)` | No | — | The element to focus when the menu closes. Return `null` to use the default (the trigger, or the element focused before a context menu opened). |
 | `positioning` | `PositioningOptions` | No | — | The options used to dynamically position the menu |
 | `closeOnSelect` | `boolean` | No | `true` | Whether to close the menu when an option is selected |
 | `open` | `boolean` | No | — | The controlled open state of the menu |
@@ -122,6 +124,7 @@ Selector: `[data-scope="menu"][data-part="context-trigger"]`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
+| `value` | `string` | No | — | The value that identifies this specific trigger |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
 | `unstyled` | `boolean` | No | `false` | Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes. |
 | `css` | `SystemStyleObject` | No | `undefined` | PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted. |

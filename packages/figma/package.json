@@ -44,7 +44,7 @@
     "@figma/rest-api-spec": "^0.47.0",
     "@types/node": "catalog:types",
     "dotenv": "^18.0.10",
-    "ora": "^9.3.0",
+    "ora": "^10.0.0",
     "oxfmt": "catalog:oxc"
   }
 }

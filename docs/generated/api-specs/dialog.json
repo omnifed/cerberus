@@ -653,11 +653,6 @@
         "description": "Whether the dialog is open."
       },
       {
-        "name": "modal",
-        "type": "boolean",
-        "description": "Whether the dialog is modal."
-      },
-      {
         "name": "setOpen",
         "type": "(open: boolean) => void",
         "description": "Function to open or close the dialog."

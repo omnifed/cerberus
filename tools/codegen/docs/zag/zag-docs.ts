@@ -11,6 +11,9 @@ import {
   apiJson,
   cssVarsJson,
   getDataAttrDoc,
+  type AccessibilityDoc,
+  type ApiDoc,
+  type CssVarEntry,
 } from '@zag-js/docs'
 import docsPackage from '@zag-js/docs/package.json'
 import { capitalize, toKebabCase } from '../../core/naming'
@@ -24,9 +27,6 @@ import { normalizeKey } from './keyboard'
 
 export const ZAG_DOCS_VERSION: string = docsPackage.version
 
-type AccessibilityEntry = {
-  keyboard?: { keys: string[]; description: string }[]
-}
 type PartRecord = Record<string, Record<string, string>>
 
 export interface ZagDocs {
@@ -60,11 +60,14 @@ function dataAttrDoc(key: string): PartRecord | null {
 
 /** `@zag-js/<key>`'s docs, or null when the package doesn't cover that machine. */
 export function loadZagDocs(key: string): ZagDocs | null {
-  const a11y = (accessibilityJson as Record<string, AccessibilityEntry>)[key]
+  // The JSON maps are keyed by the machines the package covers; `key` may be another
+  const a11y = (
+    accessibilityJson as Record<string, AccessibilityDoc | undefined>
+  )[key]
   const dataAttrs = dataAttrDoc(key)
-  const cssVars = (cssVarsJson as Record<string, PartRecord>)[key]
+  const cssVars = (cssVarsJson as Record<string, CssVarEntry | undefined>)[key]
   const api = Object.entries(
-    (apiJson as Record<string, { api?: PartRecord }>)[key]?.api ?? {},
+    (apiJson as Record<string, ApiDoc | undefined>)[key]?.api ?? {},
   ).map(([name, entry]) => ({
     name,
     type: entry.type,

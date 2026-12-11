@@ -271,6 +271,7 @@ Selector: `[data-scope="slider"][data-part="marker"]`
 | `data-value` | Mirrors the `value` prop |
 | `data-disabled` | Present when disabled. |
 | `data-state` | Set by the component |
+| `data-in-range` | Present when the state applies |
 
 ### Slider.DraggingIndicator (primitive)
 

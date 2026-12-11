@@ -830,8 +830,7 @@
         },
         {
           "name": "data-loading",
-          "presence": true,
-          "description": "Present when loading."
+          "presence": true
         },
         {
           "name": "data-nested",
@@ -950,6 +949,7 @@
           "values": ["open", "closed"]
         }
       ],
+      "keyboard": ["ArrowDown", "ArrowUp", "Home", "End", "Enter", "Escape"],
       "props": [
         {
           "name": "asChild",
@@ -1263,8 +1263,7 @@
         },
         {
           "name": "data-loading",
-          "presence": true,
-          "description": "Present when loading."
+          "presence": true
         }
       ],
       "props": [
@@ -1664,11 +1663,6 @@
         "name": "open",
         "type": "boolean",
         "description": "Whether the combobox is open."
-      },
-      {
-        "name": "loading",
-        "type": "boolean",
-        "description": "Whether the results are being loaded."
       },
       {
         "name": "inputValue",

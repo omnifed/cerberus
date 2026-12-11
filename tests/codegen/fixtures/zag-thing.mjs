@@ -28,6 +28,27 @@ function connect(service, normalize) {
           keyMap[event.key]?.(event);
         }
       });
+    },
+    // Zag 1.49 builds inline the map: `{ … }[getEventKey(…)]` and `(0, { … }[key])?.()`
+    getItemProps(props) {
+      return normalize.element({
+        ...parts.item.attrs,
+        onPointerDown(event) {
+          const offset = { x: event.clientX, y: event.clientY };
+          send({ type: "POINTER", offset });
+        },
+        onKeyDown(event) {
+          if (props.index < 0 || props.count > 3) return;
+          const exec = {
+            ArrowLeft() { send({ type: "PREV", step: props.index < 1 ? 0 : 1 }) },
+            End() { send({ type: "LAST" }) }
+          }[getEventKey(event, { dir: prop("dir") })];
+          if (exec) exec(event);
+          (0, {
+            Enter() { send({ type: "SELECT" }) }
+          }[event.key])?.(event);
+        }
+      });
     }
   };
 }
