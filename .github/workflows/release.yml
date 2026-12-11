@@ -67,8 +67,9 @@ jobs:
           version-script: pnpm ci:version
           commit-message: 'chore(release): version packages'
           pr-title: 'chore(release): version packages'
-        env:
-          GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
+          # Must be the input: the action fails when a GITHUB_TOKEN env var
+          # differs from it.
+          github-token: ${{ steps.bot.outputs.token }}
 
       - name: Generate Canary Versions
         run: |
