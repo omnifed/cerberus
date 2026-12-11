@@ -60,6 +60,12 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --no-frozen-lockfile && pnpm --filter styled-system run prepare && deno install
 
+      # Dependency bumps (Dependabot, catalog edits) land without changesets.
+      # This writes one for runtime dependency changes since the last stable
+      # tag; `pnpm ci:version` runs it again before versioning.
+      - name: Changeset for dependency updates
+        run: bun ./scripts/src/dependency-changeset/index.mjs
+
       - name: Create Version PR
         id: changesets
         uses: changesets/action@v2

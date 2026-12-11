@@ -48,6 +48,11 @@ adds a prop is a feature.
 | `feature`    | Anything that adds or changes capability, API, tokens, recipes, visual design, or docs content. **Always escalate.**                                                                                                                                            |
 | `other`      | Refactors, docs-only edits, tooling, anything you're unsure of. **Always escalate.**                                                                                                                                                                            |
 
+Dependency PRs don't need a changeset. The release pipeline writes one for
+runtime dependency changes (`scripts/src/dependency-changeset/`), so a
+missing changeset is never a reason to escalate a `dependency` or `security`
+PR.
+
 ## Escalate when in doubt
 
 Escalate any PR, whatever its category, when:
