@@ -30,13 +30,13 @@
     "typescript": "catalog:ts"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.1.0",
     "@types/bun": "catalog:types",
     "@types/mdx": "^2.0.14",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.7.0",
     "oxfmt": "catalog:oxc",
-    "oxlint": "^1.95.0"
+    "oxlint": "^1.97.0"
   },
   "lint-staged": {
     "**/*": "oxfmt --write --no-error-on-unmatched-pattern",
