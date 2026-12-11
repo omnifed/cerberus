@@ -435,6 +435,14 @@
           "description": "The orientation of the indicator group."
         }
       ],
+      "keyboard": [
+        "ArrowDown",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowLeft",
+        "Home",
+        "End"
+      ],
       "props": [
         {
           "name": "asChild",

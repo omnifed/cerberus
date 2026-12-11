@@ -181,7 +181,7 @@
           "name": "allowOverflow",
           "type": "boolean",
           "required": false,
-          "defaultValue": "true",
+          "defaultValue": "false",
           "description": "Whether to allow the value overflow the min/max range"
         },
         {
@@ -351,6 +351,7 @@
           "presence": true
         }
       ],
+      "keyboard": ["ArrowUp", "ArrowDown", "Home", "End", "Enter"],
       "props": [
         {
           "name": "asChild",

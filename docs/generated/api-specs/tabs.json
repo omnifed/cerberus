@@ -203,6 +203,14 @@
           "description": "The orientation of the list."
         }
       ],
+      "keyboard": [
+        "ArrowDown",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End"
+      ],
       "props": [
         {
           "name": "asChild",

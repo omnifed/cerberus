@@ -86,6 +86,8 @@ The item trigger primitive part of the Accordion component.
 
 Selector: `[data-scope="accordion"][data-part="item-trigger"]`
 
+Keyboard: `ArrowDown`, `ArrowUp`, `ArrowRight`, `ArrowLeft`, `Home`, `End`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

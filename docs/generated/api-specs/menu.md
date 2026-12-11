@@ -280,6 +280,8 @@ The trigger primitive part of the Menu component.
 
 Selector: `[data-scope="menu"][data-part="trigger"]`
 
+Keyboard: `ArrowDown`, `ArrowUp`, `Enter`, `Space`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `value` | `string` | No | — | The value that identifies this specific trigger |

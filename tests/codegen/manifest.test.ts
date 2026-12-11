@@ -73,6 +73,36 @@ describe('loadManifest', () => {
     expect(diagnostics.items).toEqual([])
   })
 
+  test('source only overrides detection; a no-op one is flagged', () => {
+    const diagnostics = new Diagnostics()
+    const [progress] = loadManifest(
+      [
+        // `@ark-ui/react/progress` exists, but this one is built from divs
+        defineComponent({
+          key: 'progress',
+          source: 'cerberus',
+          anatomy: anatomy(['root']),
+          description: 'x',
+        }),
+        defineComponent({
+          key: 'admonition',
+          source: 'cerberus',
+          anatomy: anatomy(['root']),
+          description: 'x',
+        }),
+      ],
+      diagnostics,
+    )
+    expect(progress).toMatchObject({ source: 'cerberus' })
+    expect(diagnostics.items).toEqual([
+      {
+        severity: 'warning',
+        scope: 'admonition',
+        message: "source 'cerberus' is what detection finds; remove it",
+      },
+    ])
+  })
+
   test('Ark anatomies without a root part get a root provider', () => {
     const [entry] = loadManifest(
       [

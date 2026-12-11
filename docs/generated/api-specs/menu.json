@@ -864,6 +864,7 @@
           "description": "Present when current."
         }
       ],
+      "keyboard": ["ArrowDown", "ArrowUp", "Enter", "Space"],
       "props": [
         {
           "name": "value",

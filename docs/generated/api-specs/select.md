@@ -132,6 +132,8 @@ The trigger primitive part of the Select component.
 
 Selector: `[data-scope="select"][data-part="trigger"]`
 
+Keyboard: `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Home`, `End`, `Enter`, `Space`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

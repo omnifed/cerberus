@@ -66,6 +66,8 @@ The list primitive part of the Tabs component.
 
 Selector: `[data-scope="tabs"][data-part="list"]`
 
+Keyboard: `ArrowDown`, `ArrowUp`, `ArrowLeft`, `ArrowRight`, `Home`, `End`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

@@ -236,6 +236,8 @@ The input primitive part of the Combobox component.
 
 Selector: `[data-scope="combobox"][data-part="input"]`
 
+Keyboard: `ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, `Escape`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
@@ -396,6 +398,8 @@ Selector: `[data-scope="combobox"][data-part="positioner"]`
 The trigger primitive part of the Combobox component.
 
 Selector: `[data-scope="combobox"][data-part="trigger"]`
+
+Keyboard: `ArrowDown`, `ArrowUp`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |

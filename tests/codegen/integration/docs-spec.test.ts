@@ -141,6 +141,24 @@ describe.skipIf(!HAS_SPEC)('baseline prop counts never regress', () => {
     expect(defaultValue?.defaultValue).toBe('[]')
   })
 
+  it('a full run is warning-free', () => {
+    // A Zag or Ark bump that changes what the generator can read shows up here first
+    expect(diagnostics.items).toEqual([])
+  })
+
+  it('Ark-only components (no Zag machine) are not flagged', () => {
+    expect(specs.get('field')?.parts.length).toBeGreaterThan(0)
+    expect(diagnostics.items.filter((d) => d.scope === 'field')).toEqual([])
+  })
+
+  it('machine defaults win over a JSDoc @default that drifted', () => {
+    // Zag's JSDoc says `true`; its machine sets `allowOverflow: false`
+    const allowOverflow = part('number-input', 'NumberInput.Root').props.find(
+      (p) => p.name === 'allowOverflow',
+    )
+    expect(allowOverflow?.defaultValue).toBe('false')
+  })
+
   test('@zag-js/docs adds keyboard rows, attribute prose and CSS variables', () => {
     expect(ZAG_DOCS_VERSION).toBe(zagVersion('accordion'))
     expect(specs.get('accordion')?.a11y?.keyboard.map((k) => k.key)).toEqual([

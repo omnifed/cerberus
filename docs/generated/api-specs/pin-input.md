@@ -95,6 +95,8 @@ The input primitive part of the PinInput component.
 
 Selector: `[data-scope="pin-input"][data-part="input"]`
 
+Keyboard: `Backspace`, `Delete`, `ArrowLeft`, `ArrowRight`, `Enter`, `Home`, `End`, `ArrowUp`, `ArrowDown`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `index` | `number` | Yes | — | Optional in a patch child of a PinInput abstraction, which supplies it. |

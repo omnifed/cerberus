@@ -324,6 +324,17 @@
           "description": "Present when invalid."
         }
       ],
+      "keyboard": [
+        "Backspace",
+        "Delete",
+        "ArrowLeft",
+        "ArrowRight",
+        "Enter",
+        "Home",
+        "End",
+        "ArrowUp",
+        "ArrowDown"
+      ],
       "props": [
         {
           "name": "index",

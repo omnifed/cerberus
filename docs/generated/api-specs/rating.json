@@ -282,6 +282,15 @@
           "presence": true
         }
       ],
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Space",
+        "Home",
+        "End"
+      ],
       "props": [
         {
           "name": "index",

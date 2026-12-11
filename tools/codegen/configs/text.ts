@@ -3,7 +3,6 @@ import { defineComponent } from '../manifest'
 export const textConfig = defineComponent({
   key: 'text',
   name: 'Text',
-  source: 'cerberus',
   // Text has no Panda recipe, and renders no data attributes (it is plain
   // typography), so its part documents no selector
   recipe: false,

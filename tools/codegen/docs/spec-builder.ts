@@ -30,7 +30,7 @@ import {
   ZAG_DOCS_VERSION,
   type ZagDocs,
 } from './zag/zag-docs'
-import { loadZagSource } from './zag/zag-source'
+import { arkUsesZagMachine, loadZagSource } from './zag/zag-source'
 
 /** Props every Cerberus primitive accepts on top of its Ark/Zag props. */
 const PRIMITIVE_PROPS: PropSpec[] = [
@@ -326,6 +326,8 @@ function loadZagFacts(
 ): ZagFacts | null {
   if (!entry.arkEntry) return null
   const source = loadZagSource(entry.arkKey, entry.arkEntry)
+  // Ark-only components (Field, Fieldset) have no machine, so there is nothing to read
+  if (!source && !arkUsesZagMachine(entry.arkKey, entry.arkEntry)) return null
   if (!source?.connect) {
     diagnostics.warn(
       entry.key,
@@ -373,8 +375,8 @@ const sameDefault = (a: string, b: string) => {
 }
 
 /**
- * Fills Root props that lack a JSDoc `@default`: from the config's `defaultProps` (what
- * the generated part passes to Ark), else from the machine's defaults.
+ * Sets Root prop defaults to what actually runs: the config's `defaultProps` (what the
+ * generated part passes to Ark), else the machine's literal defaults.
  */
 function applyMachineDefaults(
   props: PropSpec[],
@@ -400,14 +402,14 @@ function applyMachineDefaults(
     }
     const machine = defaults.get(prop.name)
     if (machine === undefined) return prop
-    if (prop.defaultValue === undefined)
+    // The machine's literal is what runs; a JSDoc `@default` that disagrees has drifted
+    // upstream (Zag documents NumberInput's `allowOverflow` as `true`, its machine
+    // sets `false`), so the docs follow the machine
+    if (
+      prop.defaultValue === undefined ||
+      !sameDefault(prop.defaultValue, machine)
+    )
       return { ...prop, defaultValue: machine }
-    if (!sameDefault(prop.defaultValue, machine)) {
-      diagnostics.warn(
-        key,
-        `${subject}.${prop.name}: JSDoc says @default ${prop.defaultValue} but the Zag machine defaults to ${machine}`,
-      )
-    }
     return prop
   })
 }

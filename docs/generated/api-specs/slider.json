@@ -447,6 +447,16 @@
           "description": "Present when in the dragging state."
         }
       ],
+      "keyboard": [
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
       "props": [
         {
           "name": "index",

@@ -138,6 +138,8 @@ The thumb primitive part of the Slider component.
 
 Selector: `[data-scope="slider"][data-part="thumb"]`
 
+Keyboard: `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `PageUp`, `PageDown`, `Home`, `End`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `index` | `number` | Yes | — |  |

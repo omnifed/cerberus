@@ -90,6 +90,8 @@ The item primitive part of the Rating component.
 
 Selector: `[data-scope="rating-group"][data-part="item"]`
 
+Keyboard: `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Space`, `Home`, `End`
+
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `index` | `number` | Yes | — | Optional in a patch child of a Rating abstraction, which supplies it. |
