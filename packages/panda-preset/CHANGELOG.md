@@ -1,5 +1,23 @@
 # @cerberus/panda-preset
 
+## 2.0.1
+
+### Patch Changes
+
+- b07c10c: Only position the DatePicker `input` slot absolutely when it sits
+  inside `DatePicker.Control`. A bare `DatePicker.Input` (for example, a v1
+  `DatePickerInput` renamed to `DatePicker.Input` instead of
+  `DatePicker.InputGroup`) used to stretch over its nearest positioned ancestor
+  and blank the page. It now stays in the normal flow.
+- Dependency updates since v2.0.0:
+
+  - Update `@ark-ui/react` from `^5.40.0` to `^5.40.3`.
+  - Update `@carbon/icons-react` from `^11.91.0` to `^11.93.0`.
+- 2fd8463: Fix the `display` and `sans` font tokens so they fall back to the v2
+  `--font-body` variable before the v1 `--font-poppins` name. Apps that followed
+  the v2 migration and set `--font-body` now get their font instead of the
+  system `sans-serif`.
+
 ## 2.0.0
 
 ### Major Changes
