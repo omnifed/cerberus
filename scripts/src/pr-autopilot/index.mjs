@@ -20,6 +20,7 @@ import {
   alreadyHandled,
   enforceDecision,
   evaluatePr,
+  failingOptionalChecks,
   marker,
 } from './guards.mjs'
 
@@ -55,7 +56,31 @@ function output(name, value) {
 
 // ---------------------------------------------------------------- candidates
 
+/**
+ * Check names main's rulesets require. Null when they can't be read, which
+ * makes every check count as required (the stricter behavior).
+ */
+function requiredChecks() {
+  try {
+    const names = ghJson([
+      'api',
+      `repos/${repo}/rules/branches/main`,
+      '--jq',
+      '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | unique',
+    ])
+    if (names.length) return names
+    console.log('::warning::main has no required checks; every check counts.')
+  } catch {
+    console.log(
+      '::warning::Could not read required checks; every check counts.',
+    )
+  }
+  return null
+}
+
 function candidates(outFile) {
+  const required = requiredChecks()
+
   // author_association is only on the REST API.
   const associations = new Map(
     ghJson([
@@ -127,7 +152,7 @@ function candidates(outFile) {
     }
     const evaluation = alreadyHandled(raw.comments, raw.headRefOid, mode)
       ? { action: 'skip', reasons: ['already handled at this commit'] }
-      : evaluatePr(pr, config)
+      : evaluatePr(pr, config, required)
     return {
       number: pr.number,
       title: pr.title,
@@ -140,6 +165,10 @@ function candidates(outFile) {
         additions,
         deletions,
       })),
+      failingOptionalChecks: failingOptionalChecks(
+        raw.statusCheckRollup,
+        required,
+      ),
       evaluation,
     }
   })

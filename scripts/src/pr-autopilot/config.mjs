@@ -18,7 +18,9 @@ export const config = {
   protectedPaths: [
     /^\.github\//,
     /^\.changeset\/config\.json$/,
-    /^scripts\//,
+    // scripts/package.json is only dependency versions, so Dependabot groups
+    // that bump it aren't escalated for that alone.
+    /^scripts\/(?!package\.json$)/,
     /^\.husky\//,
     /^\.npmrc$/,
     /^\.mcp\.json$/,

@@ -5,6 +5,7 @@ import {
   changedLines,
   enforceDecision,
   evaluatePr,
+  failingOptionalChecks,
   isMajorBump,
   isTrustedAuthor,
   marker,
@@ -205,6 +206,77 @@ describe('PR autopilot: evaluatePr', () => {
       'has merge conflicts',
       'major version bump',
     ])
+  })
+})
+
+describe('PR autopilot: required checks', () => {
+  const audit = {
+    __typename: 'CheckRun',
+    name: 'Run pnpm audit',
+    status: 'COMPLETED',
+    conclusion: 'FAILURE',
+  }
+  const required = ['Unit tests pass', 'TS valid']
+
+  test('a failing optional check does not escalate, and is reported', () => {
+    const pr = makePr({ statusCheckRollup: [...green, audit] })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'review',
+      reasons: [],
+    })
+    expect(failingOptionalChecks(pr.statusCheckRollup, required)).toEqual([
+      'Run pnpm audit',
+    ])
+  })
+
+  test('a failing required check escalates', () => {
+    const pr = makePr({
+      statusCheckRollup: [
+        green[0],
+        { ...green[1], conclusion: 'FAILURE' },
+        audit,
+      ],
+    })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'escalate',
+      reasons: ['failing checks: TS valid'],
+    })
+  })
+
+  test('waits for required checks that have not run', () => {
+    const pr = makePr({ statusCheckRollup: [green[0], audit] })
+    expect(evaluatePr(pr, config, required)).toEqual({
+      action: 'skip',
+      reasons: ['required checks have not run: TS valid'],
+    })
+  })
+
+  test('unknown required checks: every check counts', () => {
+    const pr = makePr({ statusCheckRollup: [...green, audit] })
+    expect(evaluatePr(pr).reasons).toEqual(['failing checks: Run pnpm audit'])
+    expect(failingOptionalChecks(pr.statusCheckRollup)).toEqual([])
+  })
+})
+
+describe('PR autopilot: protected paths', () => {
+  test('scripts/package.json is not protected, the rest of scripts/ is', () => {
+    const bump = makePr({
+      files: [
+        { path: 'scripts/package.json', additions: 1, deletions: 1 },
+        { path: 'pnpm-lock.yaml', additions: 40, deletions: 40 },
+      ],
+    })
+    expect(evaluatePr(bump).action).toBe('review')
+
+    for (const path of [
+      'scripts/src/publish-canary.mjs',
+      'scripts/index.mjs',
+    ]) {
+      const result = evaluatePr(
+        makePr({ files: [{ path, additions: 1, deletions: 1 }] }),
+      )
+      expect(result.reasons).toEqual([`touches protected paths: ${path}`])
+    }
   })
 })
 

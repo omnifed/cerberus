@@ -19,7 +19,6 @@ env:
 permissions:
   contents: write # Required to push tags and commits
   pull-requests: write # Required for Changesets to open the PR
-  actions: write # Start CI on the Version PR when it's opened with GITHUB_TOKEN
   id-token: write # STRICTLY REQUIRED for NPM OIDC & JSR
 
 jobs:
@@ -33,12 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # GitHub doesn't start pull_request workflows for PRs or pushes made with
-      # GITHUB_TOKEN. With the bot app set up (CERBERUS_BOT_APP_ID), the Version
-      # PR is opened with its token and CI runs normally. Without it, the
-      # "Run required checks" step below starts CI by dispatch instead.
+      # GITHUB_TOKEN, so the Version PR is opened with the Cerberus bot app's
+      # token and CI runs on it normally.
       - uses: actions/create-github-app-token@v2
         id: bot
-        if: vars.CERBERUS_BOT_APP_ID != ''
         with:
           app-id: ${{ vars.CERBERUS_BOT_APP_ID }}
           private-key: ${{ secrets.CERBERUS_BOT_PRIVATE_KEY }}
@@ -46,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          token: ${{ steps.bot.outputs.token || github.token }}
+          token: ${{ steps.bot.outputs.token }}
 
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -71,16 +68,7 @@ jobs:
           commit-message: 'chore(release): version packages'
           pr-title: 'chore(release): version packages'
         env:
-          GITHUB_TOKEN: ${{ steps.bot.outputs.token || github.token }}
-
-      - name: Run required checks on the Version PR
-        if: steps.bot.outputs.token == '' && steps.changesets.outputs.pullRequestNumber != ''
-        run: |
-          for workflow in checks.yml linting.yml; do
-            gh workflow run "$workflow" --ref changeset-release/main
-          done
-        env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
 
       - name: Generate Canary Versions
         run: |
