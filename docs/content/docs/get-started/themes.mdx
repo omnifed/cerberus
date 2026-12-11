@@ -23,7 +23,7 @@ You can either use the official theme presets or create your own theme and submi
 A theme preset should contains the following configuration updates and helpers:
 
 - [Semantic Tokens](/docs/theming/colors#semantic-tokens)
-- Theme-specific condition using the naming convention `[themeName]Theme`
+- A Panda `themes` entry named after the theme, which gives you the `_theme[Name]` condition (for example `_themeAcheron`)
 - A `getThemeName` helper function
 
 ### Package Naming
@@ -35,20 +35,18 @@ Theme packages should be named `@cerberus/preset-[themeName]-theme`.
 To use any of the official theme presets, install the package and update your `panda.config.ts` file accordingly.
 
 ```ts title="panda.config.ts"
-import { defineConfig } from '@pandacss/dev'
-import { cerberusPreset, cerberusConfig } from '@cerberus/panda-preset'
-import { acheronTheme, getAcheronThemeName } from '@cerberus/preset-acheron-theme'
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetAcheronTheme } from '@cerberus/preset-acheron-theme'
 
-export default defineConfig({
-  ...cerberusConfig,
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  presets: [presetAcheronTheme],
 
   include: ['./src/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
-
-  presets: [cerberusPreset(), acheronTheme],
-
-  staticCss: {
-    themes: ['cerberus', getAcheronThemeName()],
-  },
 })
 ```
+
+Each preset registers its own theme in `staticCss.themes`, so you don't need
+to list it. Switch to the theme with `data-panda-theme="acheron"` on any
+element.

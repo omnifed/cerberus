@@ -6,33 +6,48 @@ title: Cerberus v2 Release
 description: A new engine, a simpler setup, and more ways to customize
 category: release
 version: '2.0'
-timeToRead: 6
+timeToRead: 8
 tag: Release
 ---
 
-Cerberus v2 is here! This release includes breaking changes, so this post doubles
-as the migration guide for anyone coming from v1.
+Cerberus v2 is here! This release includes breaking changes. This post
+summarizes them. For every step, including the full list of renamed component
+APIs, follow the [migration guide](/docs/get-started/migrating-to-v2).
 
 ## Overview
 
 Here is what we'll cover:
 
 - [PandaCSS v2](#pandacss-v2) - the engine underneath Cerberus has been rewritten
-- [Migration Guide](#migration-guide) - everything you need to change to move from v1 to v2
+- [Migration Guide](#migration-guide) - the main changes to move from v1 to v2
+- [Known issues](#known-issues) - what to watch for in `2.0.0`
 - [New Features](#new-features) - new conditions, global CSS vars, and React APIs
 - [Fixes](#fixes) - bugs squashed along the way
 - [Contributing](#contributing) - updates for anyone working on Cerberus itself
 
 ## PandaCSS v2
 
-PandaCSS will be upgraded to v2 in Cerberus v2. The Panda engine is rewritten in
-Rust, along with other changes.
+Cerberus v2 requires PandaCSS v2. The Panda engine is rewritten in Rust, along
+with other changes. What it means for your app:
 
-This may or may not affect how you need to configure Panda with Cerberus.
+- Install `@pandacss/dev@^2`. Panda v2 is ESM only and needs Node 22 or newer.
+- Panda now writes `.js` files where v1 wrote `.mjs`. Run
+  `panda codegen --clean` so no v1 `.mjs` files are left in `styled-system/`,
+  and update any alias that points at a `.mjs` file.
+- Cerberus React is a Panda design system. Set `designSystem` in your config
+  (step 4 below) and remove the `panda.buildinfo.json` entry from `include`.
+- Cerberus React imports `styled-system/*` from its own files. Map it to your
+  generated folder with `tsconfig.json` `paths`, and with a bundler alias if
+  your bundler doesn't apply `paths` inside `node_modules`.
+
+See [Panda config](/docs/get-started/migrating-to-v2#2-update-your-panda-config)
+and [path aliases](/docs/get-started/migrating-to-v2#3-update-path-aliases) in
+the migration guide.
 
 ## Migration Guide
 
-Work through each step below to move your app from v1 to v2.
+These are the main changes. The
+[migration guide](/docs/get-started/migrating-to-v2) has the complete list.
 
 ### 1. Color modes use class names
 
@@ -101,19 +116,25 @@ export default createCerberusConfig({
 <br />
 > **NOTE**: If you use the DataGrid in your app, you only need to use the `data-grid` design system which internally inherits from the `react` system.
 
+`designSystem` must be the name the package is installed under. If you
+installed Cerberus React under an npm alias, such as
+`@cerberus/react@npm:@cerberus-design/react`, use `'@cerberus/react'`.
+
 ### 5. The style factory is now `styled`
 
-The style factory is now called `styled`, to tell it apart from the Cerberus
-factory: `cerberus` (same as v1).
+In v1, your generated `styled-system/jsx` exported the Panda factory as
+`cerberus`. In v2 it exports `styled`. `cerberus` is now a separate factory
+exported by `@cerberus-design/react`, with a new signature:
+`cerberus(component, recipe?, options?)`.
 
 ```tsx
 // v1
 import { cerberus } from '@/styled-system/jsx'
 
-// v2
+// v2: the Panda factory
 import { styled } from '@/styled-system/jsx'
 
-// The Cerberus factory is unchanged
+// v2: the Cerberus factory
 import { cerberus } from '@cerberus-design/react'
 ```
 
@@ -146,6 +167,33 @@ semantics.
 // v2
 <cerberus.h1>Hello</cerberus.h1>
 ```
+
+### 9. Component APIs are namespaces
+
+v1 exported each part as a flat name (`DialogTrigger`) and as a `*Parts`
+object (`DialogParts.Trigger`). v2 exports one object per component, with its
+parts attached (`Dialog.Trigger`). Every flat name and `*Parts` object is
+removed, so `tsc` reports each one.
+
+Some names exist in both versions but mean something different, so they
+compile and then break at runtime:
+
+| v1                                | v2                                               | If you don't migrate                                                         |
+| --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `<DialogProvider>` … `<Dialog>`   | `<Dialog.Root>` … `<Dialog>`                     | `<Dialog>` as the outer wrapper throws a "missing its Provider" error.       |
+| `<DatePickerInput />`             | `<DatePicker.InputGroup />`                      | `DatePicker.Input` is the raw input. On `2.0.0` it can cover the whole page. |
+| `<Table.Root caption="…">`        | `<Table caption="…">`                            | `Table.Root` is only the wrapping `div`, so you get hydration errors.        |
+| `Tabs.Tab` / `Tabs.Panel`         | `Tabs.Trigger` / `Tabs.Content`                  | `Element type is invalid`.                                                   |
+| `<MenuTrigger>` / `<MenuContent>` | `<Menu.Trigger asChild>` / `<Menu.ContentGroup>` | Nested buttons, and a menu that isn't positioned.                            |
+| `<DialogContent size="sm">`       | `<Dialog.Root size="sm">`                        | Variants only work on the root. On a part, `size` sets width and height.     |
+
+See [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior)
+for the full list.
+
+### 10. Color mode conditions use Panda's names
+
+`_lightMode`, `_darkMode` and `_systemMode` are now `_light`, `_dark` and
+`_system`.
 
 ## New Features
 
@@ -242,8 +290,30 @@ See the [contributing guide](/docs/get-started/contributing) for more details.
 
 A special thanks to everyone who helped shape and test this release.
 
+## Known issues
+
+These affect `2.0.0`:
+
+- Importing Cerberus from a Server Component throws
+  ([#2835](https://github.com/omnifed/cerberus/issues/2835)). Import Cerberus
+  only from `'use client'` modules for now.
+- `dist` is built with the development JSX runtime
+  ([#2835](https://github.com/omnifed/cerberus/issues/2835)).
+- `createCerberusConfig` drops `staticCss` from presets passed as Promises
+  ([#2836](https://github.com/omnifed/cerberus/issues/2836)).
+- `useTheme().updateMode` doesn't add the mode class to `<html>`.
+
+See [known issues](/docs/get-started/migrating-to-v2#known-issues) for
+workarounds.
+
 ## Upgrading
 
-To upgrade to this release, install the latest version of Cerberus React:
+Upgrade Panda CSS and the Cerberus packages you use together:
 
-<BashTabs code="npm run up:cerberus" />
+<BashTabs code="npm install -D @pandacss/dev@^2" />
+
+<BashTabs code="npm install @cerberus-design/react@^2 @cerberus-design/data-grid@^2 @cerberus-design/signals@^2" />
+
+<BashTabs code="npx jsr add @cerberus/panda-preset" />
+
+Then follow the [migration guide](/docs/get-started/migrating-to-v2).

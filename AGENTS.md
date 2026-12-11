@@ -43,6 +43,15 @@ v1 patterns are still in old code and training data. Use the v2 form:
 | `data-color-mode="dark"`                       | `className="dark"` (`dark`, `light`, `system`)             |
 | `--font-poppins`, `--font-recursive`           | `--font-body`, `--font-mono`                               |
 | Button `shape="default"`                       | Button `shape="squared"`                                   |
+| `_lightMode`, `_darkMode`                      | `_light`, `_dark`                                          |
+| `<DialogProvider>` around `<Dialog>`           | `<Dialog.Root>` around `<Dialog>`                          |
+| `DatePickerInput`                              | `DatePicker.InputGroup` (`DatePicker.Input` is raw)        |
+| `<Table.Root caption>`                         | `<Table caption>` (`Table.Root` is only the `div`)         |
+| `createCerberusPrimitive`                      | `cerberus(component, recipe)`                              |
+
+The full v1 → v2 map is the migration guide:
+[`docs/content/docs/get-started/migrating-to-v2.mdx`](./docs/content/docs/get-started/migrating-to-v2.mdx).
+Keep it current when you rename or remove a public API.
 
 ## Commands
 

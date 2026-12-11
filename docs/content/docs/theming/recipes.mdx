@@ -47,10 +47,10 @@ export const buttonRecipe = defineRecipe({
 Then add it to your theme:
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
@@ -75,28 +75,18 @@ theme typings for your recipe.
 There are two ways to use the recipe in a component:
 
 - Directly in the component
-- Creating a component (recommended) with the `Cerberus` factory
+- Creating a component (recommended) with the `cerberus` factory
 
 ### With the Cerberus Factory
 
-Import the `button` recipe from your local `styled-system/recipes` folder and use it within your component.
+Import the recipe from your local `styled-system/recipes` folder and pass it to
+`cerberus` as the second argument.
 
 ```tsx
-import { createCerberusPrimitive } from '@cerberus/react'
-import { buttonRecipe, type ButtonVariantProps } from './button.recipe'
+import { cerberus } from '@cerberus-design/react'
+import { myButton } from 'styled-system/recipes'
 
-const { withRecipe } = createCerberusPrimitive<ButtonVariantProps>(buttonRecipe)
-
-function MyCustomButton(props: ButtonVariantProps) {
-  const dynamicValue = props.something ? 'yes' : 'no'
-  return (
-    <button data-dynamic-thing={dynamicValue} {...props}>
-      Click Me
-    </button>
-  )
-}
-
-export const Button = withRecipe(MyCustomButton)
+export const Button = cerberus('button', myButton)
 ```
 
 ### Directly in the Component
@@ -109,18 +99,26 @@ props from the component props. This is useful if you are not using the factory 
 ```tsx
 'use client'
 
-import { cerberus, type CerberusPrimitiveProps } from '@cerberus/react'
+import { cerberus } from '@cerberus-design/react'
+import type { ComponentProps } from 'react'
 import { buttonRecipe, type ButtonVariantProps } from './button.recipe'
 
-interface CustomButtonProps extends ButtonVariantProps {
+interface CustomButtonProps
+  extends
+    ButtonVariantProps,
+    Omit<ComponentProps<'button'>, keyof ButtonVariantProps> {
   doSomething: () => void
 }
 
-export function MyCustomButton(props: CerberusPrimitiveProps<CustomButtonProps>) {
+export function MyCustomButton(props: CustomButtonProps) {
   const [recipeProps, restProps] = buttonRecipe.splitVariantProps(props)
   const styles = buttonRecipe(recipeProps)
   return (
-    <cerberus.button {...restProps} className={styles} onClick={restProps.doSomething}>
+    <cerberus.button
+      {...restProps}
+      className={styles}
+      onClick={restProps.doSomething}
+    >
       Click Me
     </cerberus.button>
   )

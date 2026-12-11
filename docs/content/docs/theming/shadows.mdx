@@ -38,10 +38,10 @@ import { Box } from "styled-system/jsx"
 You can also define custom shadow tokens in your theme configuration:
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],

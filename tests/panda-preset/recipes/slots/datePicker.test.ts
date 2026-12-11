@@ -41,17 +41,32 @@ describe('datePicker recipe', () => {
   test('should have an input style', () => {
     expect(datePicker.base?.input).toMatchObject({
       bgColor: 'page.surface.initial',
-      bottom: 0,
-      left: 0,
       paddingInlineStart: 'xl',
-      position: 'absolute',
-      right: 0,
       rounded: 'inherit',
       textStyle: 'body-sm',
       textTransform: 'uppercase',
-      top: 0,
       w: 'full',
       zIndex: 'base',
+    })
+  })
+
+  // A bare `DatePicker.Input` (no `DatePicker.Control`) must stay in the
+  // flow: an absolute input would cover its nearest positioned ancestor.
+  test('should only position the input inside a control', () => {
+    const input = datePicker.base?.input as Record<string, unknown>
+    expect(input.position).toBeUndefined()
+    expect(input.inset).toBeUndefined()
+    expect(input.top).toBeUndefined()
+    expect(
+      input['[data-scope=date-picker][data-part=control] > &'],
+    ).toMatchObject({
+      bottom: 0,
+      left: 0,
+      position: 'absolute',
+      right: 0,
+      top: 0,
+      '&:is([data-range-input])': { right: 'initial', w: '1/2' },
+      '&:is([data-range-end-input])': { left: 'initial', right: 0 },
     })
   })
 

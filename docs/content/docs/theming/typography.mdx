@@ -26,10 +26,10 @@ Font tokens can be customized in two ways: at the Panda config level or through 
 Override font tokens directly in your `panda.config.ts` file:
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],

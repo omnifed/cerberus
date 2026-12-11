@@ -24,10 +24,10 @@ A design token consists of the following properties:
 Tokens are defined in the under the `theme` key in your system config.
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
@@ -97,7 +97,7 @@ want to group related tokens together.
 
 ```ts
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
@@ -380,7 +380,10 @@ export const tokens = defineTokens({
     },
     // multiple string values
     realistic: {
-      value: ['0 1px 2px 0 rgba(0, 0, 0, 0.05)', '0 1px 4px 0 rgba(0, 0, 0, 0.1)'],
+      value: [
+        '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        '0 1px 4px 0 rgba(0, 0, 0, 0.1)',
+      ],
     },
   },
 })

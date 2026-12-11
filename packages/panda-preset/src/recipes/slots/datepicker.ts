@@ -62,31 +62,36 @@ export const datePicker: Partial<SlotRecipeConfig> = defineSlotRecipe({
       bgColor: 'page.surface.initial',
       border: 'none',
       borderColor: 'initial',
-      bottom: 0,
-      left: 0,
       paddingInlineStart: 'xl',
-      position: 'absolute',
-      right: 0,
       rounded: 'inherit',
       textStyle: 'body-sm',
       textTransform: 'uppercase',
-      top: 0,
       w: 'full',
       zIndex: 'base',
       ...focusStates,
-      '&:is([data-range-input])': {
-        borderTopRightRadius: 0,
-        borderBottomRightRadius: 0,
-        right: 'initial',
-        w: '1/2',
-      },
-      '&:is([data-range-end-input])': {
-        borderTopLeftRadius: 0,
-        borderBottomLeftRadius: 0,
-        borderTopRightRadius: 'inherit',
-        borderBottomRightRadius: 'inherit',
-        left: 'initial',
+      // The input fills its control, which is `position: relative`. Only
+      // position it inside one: a bare `DatePicker.Input` would otherwise
+      // stretch over the nearest positioned ancestor (often the whole page).
+      '[data-scope=date-picker][data-part=control] > &': {
+        bottom: 0,
+        left: 0,
+        position: 'absolute',
         right: 0,
+        top: 0,
+        '&:is([data-range-input])': {
+          borderTopRightRadius: 0,
+          borderBottomRightRadius: 0,
+          right: 'initial',
+          w: '1/2',
+        },
+        '&:is([data-range-end-input])': {
+          borderTopLeftRadius: 0,
+          borderBottomLeftRadius: 0,
+          borderTopRightRadius: 'inherit',
+          borderBottomRightRadius: 'inherit',
+          left: 'initial',
+          right: 0,
+        },
       },
     },
     trigger: {

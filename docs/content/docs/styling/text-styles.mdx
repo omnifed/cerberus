@@ -52,11 +52,11 @@ To use the text styles, update the `theme` object with the `textStyles`
 property.
 
 ```ts title="panda.config.ts"
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 import { textStyles } from './text-styles'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
