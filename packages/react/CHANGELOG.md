@@ -1,5 +1,19 @@
 # @cerberus-design/react
 
+## 2.0.1
+
+### Patch Changes
+
+- Dependency updates since v2.0.0:
+
+  - Update `@ark-ui/react` from `^5.40.0` to `^5.40.3`.
+  - Update `@carbon/icons-react` from `^11.91.0` to `^11.93.0`.
+- 9702038: fix: update ProgressBar and Spinner to use `extractParts` helper
+- b07c10c: `useTheme` (and `ThemeProvider`) now applies the color mode to the
+  page. `updateMode('dark')` replaces the `light`, `dark` or `system` class on
+  `<html>`, which is how v2 color modes are set. In 2.0.0 it only stored the
+  mode, so the page didn't change.
+
 ## 2.0.0
 
 ### Major Changes

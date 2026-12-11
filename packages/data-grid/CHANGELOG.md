@@ -1,5 +1,15 @@
 # @cerberus-design/data-grid
 
+## 2.0.1
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies [9702038]
+- Updated dependencies [b07c10c]
+  - @cerberus-design/react@2.0.1
+  - @cerberus-design/signals@2.0.1
+
 ## 2.0.0
 
 ### Major Changes
