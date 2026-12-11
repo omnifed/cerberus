@@ -16,6 +16,8 @@ import {
 export const THEME_KEY = 'cerberus-theme'
 export const MODE_KEY = 'cerberus-mode'
 
+const COLOR_MODES: ColorModes[] = ['light', 'dark', 'system']
+
 export interface UseThemeOptions<T extends string = DefaultThemes> {
   /**
    * Whether to cache the theme in local storage.
@@ -81,6 +83,10 @@ export function useTheme<C extends string = DefaultThemes>(
   }, [theme, cache])
 
   useEffect(() => {
+    // v2 color modes are class names on the root element
+    const root = document.documentElement
+    root.classList.remove(...COLOR_MODES)
+    root.classList.add(colorMode)
     if (cache) localStorage.setItem(MODE_KEY, colorMode)
   }, [colorMode, cache])
 

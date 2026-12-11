@@ -1,0 +1,568 @@
+---
+title: Migrating to v2
+description: Move a Cerberus v1 app to v2, step by step, including every renamed component API.
+group: Overview
+order: 3
+---
+
+This guide moves an app from Cerberus v1 (`1.9.x`) to v2. It covers the
+package and Panda CSS setup, the config and theme changes, and every component
+API that was renamed or now behaves differently.
+
+<WarningAdmonition description="Some v1 code still compiles in v2 but renders the wrong thing, or nothing. TypeScript can't catch these. Read Changed behavior below before you ship." />
+
+## Checklist
+
+Work through these in order. Each step depends on the one before it.
+
+1. [Upgrade the packages](#1-upgrade-the-packages), including Panda CSS v2.
+2. [Update your Panda config](#2-update-your-panda-config) and regenerate
+   `styled-system` with `panda codegen --clean`.
+3. [Update path aliases](#3-update-path-aliases) so `styled-system/*`
+   resolves, including from inside `node_modules`.
+4. [Apply the theme and styling changes](#4-theme-and-styling-changes): color
+   modes, fonts, theme conditions and the `styled` factory.
+5. [Move to component namespaces](#5-component-namespaces) and run `tsc`.
+   Every missing export is a compile error.
+6. Check the [changed behavior](#6-changed-behavior) list. `tsc` can't find
+   these, so search your code for each one.
+7. Fix the [prop and variant changes](#7-prop-and-variant-changes).
+8. Check the [known issues](#known-issues) for workarounds.
+
+## 1. Upgrade the packages
+
+Panda CSS v2 is required. It's ESM only and needs Node 22 or newer. Upgrade
+every `@pandacss/*` package together: never mix v1 and v2 Panda packages.
+
+<BashTabs code="npm install -D @pandacss/dev@^2" />
+
+Then upgrade the Cerberus packages you use. React, Data Grid and Signals are
+on npm. The Panda preset and the theme presets are on JSR.
+
+<BashTabs code="npm install @cerberus-design/react@^2 @cerberus-design/data-grid@^2 @cerberus-design/signals@^2" />
+
+<BashTabs code="npx jsr add @cerberus/panda-preset @cerberus/preset-acheron-theme" />
+
+<NoteAdmonition description="Only install the packages you use. The theme presets are acheron, elysium and oceanus." />
+
+## 2. Update your Panda config
+
+### Use `designSystem` instead of `createCerberusPreset`
+
+The React and Data Grid packages are now Panda design systems. Point Panda at
+one with `designSystem` and drop the Cerberus preset.
+
+```ts title="panda.config.ts"
+// v1
+import {
+  createCerberusConfig,
+  createCerberusPreset,
+} from '@cerberus/panda-preset'
+
+export default createCerberusConfig({
+  presets: [createCerberusPreset()],
+  include: [
+    './node_modules/@cerberus/react/dist/panda.buildinfo.json',
+    './app/**/*.{ts,tsx}',
+  ],
+})
+
+// v2
+import { createCerberusConfig } from '@cerberus/panda-preset'
+
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react', // or '@cerberus-design/data-grid'
+  include: ['./app/**/*.{ts,tsx}'],
+})
+```
+
+- If you use the Data Grid, use only `@cerberus-design/data-grid`. It
+  includes the React design system.
+- Remove the `panda.buildinfo.json` entry from `include`. The design system
+  brings its own build info, and Panda v2 doesn't read build info from
+  `include`.
+- `designSystem` is resolved like an import from your project, so it must be
+  the name the package is installed under. If you kept the v1 npm alias
+  (`@cerberus/react@npm:@cerberus-design/react`), use
+  `designSystem: '@cerberus/react'`.
+- Remove `jsxFactory: 'cerberus'` if you set it. `createCerberusConfig` sets
+  `jsxFactory: 'styled'`.
+- Theme presets still go in `presets`, for example
+  `presets: [presetAcheronTheme]`.
+
+### Regenerate with `--clean`
+
+Panda v2 writes `.js` files where v1 wrote `.mjs`. Running codegen over a v1
+`styled-system/` leaves the old `.mjs` files in place, and bundlers that
+prefer `.mjs` keep loading the v1 runtime. You'll see errors like
+`Export styled doesn't exist in target module` or
+`Export createSlotRecipeContext doesn't exist`.
+
+<BashTabs code="npx panda codegen --clean" />
+
+Also update any alias or path that points at a `*.mjs` file inside
+`styled-system`.
+
+### PostCSS
+
+The PostCSS setup is unchanged:
+
+```js title="postcss.config.cjs"
+module.exports = {
+  plugins: ['@pandacss/dev/postcss'],
+}
+```
+
+## 3. Update path aliases
+
+Cerberus React imports `styled-system/*` (bare, with no `@/`) from inside its
+`dist` files. Your app has to resolve that to your generated `styled-system`
+folder.
+
+Use `paths` in `tsconfig.json`. `baseUrl` is deprecated in TypeScript 6, so
+don't rely on it.
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "styled-system/*": ["./styled-system/*"]
+    }
+  }
+}
+```
+
+Some bundlers don't apply `tsconfig` paths to code inside `node_modules`. If
+you get `Module not found: Can't resolve 'styled-system/jsx'` from a Cerberus
+file, add a bundler alias too. With Next.js and Turbopack:
+
+```ts title="next.config.ts"
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      // Point at the folder, not at a v1 '*.mjs' file
+      'styled-system': './styled-system',
+    },
+  },
+}
+
+export default nextConfig
+```
+
+## 4. Theme and styling changes
+
+### Color modes use class names
+
+```tsx
+// v1
+<html data-panda-theme="cerberus" data-color-mode="light">
+
+// v2
+<html data-panda-theme="cerberus" className="light">
+```
+
+The modes are `light`, `dark` and `system`. Move any CSS that targets
+`[data-color-mode=…]` to the classes. `<Theme mode="dark">` now adds the
+`dark` class instead of a `data-color-mode` attribute.
+
+### Theme conditions use the standard syntax
+
+```ts
+// v1
+css({ _cerberusTheme: { bgColor: 'page.surface.initial' } })
+
+// v2
+css({ _themeCerberus: { bgColor: 'page.surface.initial' } })
+```
+
+The color mode conditions use Panda's names. They match the mode class on an
+ancestor:
+
+| v1            | v2        |
+| ------------- | --------- |
+| `_lightMode`  | `_light`  |
+| `_darkMode`   | `_dark`   |
+| `_systemMode` | `_system` |
+
+Panda also adds `_osDark` and `_osLight`, which follow the operating system,
+and `_highContrast`, `_lessContrast` and `_moreContrast`.
+
+### Fonts
+
+The font variables are `--font-body` and `--font-mono`.
+
+```ts
+// v1
+const poppins = Poppins({ /* ... */ variable: '--font-poppins' })
+const recursive = Recursive({ /* ... */ variable: '--font-recursive' })
+
+// v2
+const poppins = Poppins({ /* ... */ variable: '--font-body' })
+const recursive = Recursive({ /* ... */ variable: '--font-mono' })
+```
+
+### The Panda factory is `styled`; `cerberus` comes from React
+
+In v1, your generated `styled-system/jsx` exported the Panda factory as
+`cerberus`. In v2 it exports `styled`, and `cerberus` is a separate factory
+exported by `@cerberus-design/react`.
+
+```tsx
+// v1
+import { cerberus } from 'styled-system/jsx'
+
+// v2: the Panda factory
+import { styled } from 'styled-system/jsx'
+
+// v2: the Cerberus factory
+import { cerberus } from '@cerberus-design/react'
+```
+
+The `cerberus` factory's signature changed too. The second argument is now a
+recipe, and the options come third:
+
+```ts
+cerberus(component, recipe?, { defaultProps, forwardProps }?)
+```
+
+`createCerberusPrimitive` and its `withNoRecipe`, `withRecipe` and
+`withSlotRecipe` helpers are deprecated. Use `cerberus(component, recipe)` for
+config recipes and Panda's `createSlotRecipeContext` for slot recipes. See the
+[Cerberus factory](/docs/styling/cerberus-factory#creating-components-with-a-recipe).
+
+### `Text` is deprecated
+
+Use the `cerberus` element factory instead.
+
+```tsx
+// v1
+<Text as="h1">Hello</Text>
+
+// v2
+<cerberus.h1>Hello</cerberus.h1>
+```
+
+### Button `default` shape is now `squared`
+
+```tsx
+// v1
+<Button shape="default">Save</Button>
+
+// v2
+<Button shape="squared">Save</Button>
+```
+
+This applies to `SplitButton` too. `Button.Group` was not renamed: its shapes
+are still `default`, `sharp` and `rounded`.
+
+## 5. Component namespaces
+
+v1 exported every part as a flat name (`DialogTrigger`, `Thead`) and as a
+`*Parts` object (`DialogParts.Trigger`). v2 removes both. Each component is
+one export, with its parts attached:
+
+```tsx
+// v1
+import {
+  Dialog,
+  DialogHeading,
+  DialogProvider,
+  DialogTrigger,
+} from '@cerberus-design/react'
+
+// v2
+import { Dialog } from '@cerberus-design/react'
+// Dialog.Root, Dialog.Trigger, Dialog.Title, ...
+```
+
+Most renames are mechanical:
+
+- `<Component><Part>` becomes `<Component>.<Part>`: `AccordionItem` →
+  `Accordion.Item`, `SelectTrigger` → `Select.Trigger`.
+- `<Component>Parts.<Part>` becomes `<Component>.<Part>`: `FieldParts.Input`
+  → `Field.Input`.
+- Radio parts live on `RadioGroup`: `RadioGroupItem` and `RadioParts.Item` →
+  `RadioGroup.Item`.
+
+Deep imports such as `@cerberus-design/react/dialog` still work, but they also
+export only the namespace. The button folders were merged:
+`@cerberus-design/react/button`, `/icon-button` and `/split-button` are now
+`@cerberus-design/react/buttons`. `FileStatus` is also available from
+`@cerberus-design/react/file-status`.
+
+These names don't follow the pattern:
+
+| v1                                                   | v2                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `DialogProvider`                                     | `Dialog.Root`                                                       |
+| `DialogHeading`                                      | `Dialog.Title`                                                      |
+| `DatePickerInput`                                    | `DatePicker.InputGroup` (not `DatePicker.Input`)                    |
+| `DatePickerInputEl`                                  | `DatePicker.Input`                                                  |
+| `RangePickerInput`                                   | `DatePicker.RangeInputGroup`                                        |
+| `FieldStatusIndicator`                               | `Field.StatusIndicatorWithIcon` (not `Field.StatusIndicator`)       |
+| `ComboItemText`                                      | `Combobox.ItemText`                                                 |
+| `ComboItemWithIndicator`                             | `Combobox.ItemWithIndicator`                                        |
+| `ComboItemGroup`                                     | `Combobox.ItemGroupWithLabel`                                       |
+| `MenuTrigger`                                        | `Menu.Trigger` with `asChild`                                       |
+| `MenuTriggerEl`                                      | `Menu.Trigger`                                                      |
+| `MenuContent`                                        | `Menu.ContentGroup` (not `Menu.Content`)                            |
+| `MenuContentEl`                                      | `Menu.Content`                                                      |
+| `MenuItemEl` / `MenuItemGroupEl` / `MenuSeparatorEl` | `Menu.Item` / `Menu.ItemGroup` / `Menu.Separator`                   |
+| `MenuGroupLabel` / `MenuItemGroupLabelEl`            | `Menu.ItemGroupLabel`                                               |
+| `PrevTrigger` / `NextTrigger`                        | `Pagination.PrevTriggerWithIcon` / `Pagination.NextTriggerWithIcon` |
+| `ItemList` / `CompactText`                           | `Pagination.ItemList` / `Pagination.CompactList`                    |
+| `SliderProvider`, `Slider.Provider`                  | `Slider.RootProvider`                                               |
+| `TableRoot`                                          | `Table.Root` (the wrapping `div`)                                   |
+| `TableEl`                                            | `Table.Table` (the `<table>` element)                               |
+| `Caption` / `Thead` / `Tbody` / `Tfoot`              | `Table.Caption` / `Table.Header` / `Table.Body` / `Table.Footer`    |
+| `Tr` / `Th` / `Td`                                   | `Table.Row` / `Table.HeaderCol` / `Table.Cell`                      |
+| `TableTrigger`                                       | `Table.Trigger`                                                     |
+| `Tabs.Tab` / `Tabs.Panel`                            | `Tabs.Trigger` / `Tabs.Content`                                     |
+| `ButtonParts.Root`                                   | `Button` (not `Button.Root`)                                        |
+| `ButtonIcon` / `ButtonGroup`                         | `Button.Icon` / `Button.Group`                                      |
+| `RatingGroupRootProvider`                            | `Rating.RootProvider`                                               |
+| `useAvatarContext`                                   | Removed. Use `useAvatar()` with `Avatar.RootProvider`.              |
+| `FileUploadContent`, `FileUploadParts.Content`       | Removed. Use a `div` with `className={fileUploader().label}`.       |
+
+### Ark root providers
+
+v1 re-exported Ark's unstyled `<Name>RootProvider` components
+(`DialogRootProvider`, `SelectRootProvider`, …). They're gone. Use the styled
+`<Name>.RootProvider` (`Dialog.RootProvider`), which also gives the parts the
+Cerberus recipe. The `use<Name>()` hooks are still exported.
+
+### Types
+
+Prop types follow the new names, for example `DialogHeadingProps` →
+`DialogTitleProps`, `TheadProps` → `TableHeaderProps` and
+`SliderProviderProps` → `SliderRootProviderProps`.
+
+The factory types (`CerberusProps`, `CerberusPrimitiveProps`,
+`CerberusFactory`, `CerberusRecipe`, `CerberusSlotRecipe` and the rest of
+`system/types`) are no longer exported.
+
+## 6. Changed behavior
+
+These names exist in both versions, so the code compiles. Search your app for
+each one.
+
+### Dialog
+
+`<Dialog>` is only the content: Portal, Backdrop, Positioner and Content. The
+root is `Dialog.Root`, which replaces `DialogProvider`.
+
+```tsx
+// v1
+<DialogProvider>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <Dialog size="sm">
+    <DialogHeading>Title</DialogHeading>
+  </Dialog>
+</DialogProvider>
+
+// v2
+<Dialog.Root size="sm">
+  <Dialog.Trigger asChild>
+    <Button>Open</Button>
+  </Dialog.Trigger>
+  <Dialog>
+    <Dialog.Title>Title</Dialog.Title>
+  </Dialog>
+</Dialog.Root>
+```
+
+If `<Dialog>` is the outer wrapper, it throws:
+`Component "DialogBackdrop" (slot: "backdrop") cannot access createSlotRecipeContext("dialog") because it's missing its Provider.`
+`size` moves from `<Dialog>` to `<Dialog.Root>`.
+
+### DatePicker input
+
+v1 `DatePickerInput` rendered the control, the calendar trigger and the input.
+In v2 that's `DatePicker.InputGroup`. `DatePicker.Input` is only the raw
+input.
+
+```tsx
+// v1
+<DatePicker>
+  <DatePickerLabel>Start date</DatePickerLabel>
+  <DatePickerInput />
+  <DatePickerCalendar />
+</DatePicker>
+
+// v2
+<DatePicker>
+  <DatePicker.Label>Start date</DatePicker.Label>
+  <DatePicker.InputGroup />
+  <DatePicker.Calendar />
+</DatePicker>
+```
+
+In `2.0.0`, a `DatePicker.Input` outside `DatePicker.Control` is absolutely
+positioned over its nearest positioned ancestor, often the whole page. The
+page goes blank, with no error. Later releases only position the input inside
+a control.
+
+### Table
+
+In v1, `Table` wasn't a component and `Table.Root` rendered the whole table.
+In v2, `<Table>` renders the whole table and `Table.Root` is only the wrapping
+`div`.
+
+```tsx
+// v1
+<Table.Root caption="Users" sticky>
+  <Thead>…</Thead>
+  <Tbody>…</Tbody>
+</Table.Root>
+
+// v2
+<Table caption="Users" sticky>
+  <Table.Header>…</Table.Header>
+  <Table.Body>…</Table.Body>
+</Table>
+```
+
+Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
+`div`, which causes hydration errors. `caption` is now optional.
+
+### Tabs
+
+- `Tabs.Tab` and `Tabs.Panel` are gone. They're `undefined` at runtime, so
+  rendering them throws `Element type is invalid`. Use `Tabs.Trigger` and
+  `Tabs.Content`.
+- `Tabs.List` no longer adds the active indicator. Use `Tabs.ListGroup`, or
+  add `<Tabs.Indicator />` yourself.
+
+### Menu
+
+- `Menu.Trigger` doesn't set `asChild`. v1 `MenuTrigger` did, so
+  `<MenuTrigger><Button /></MenuTrigger>` now nests a button inside a button.
+  Write `<Menu.Trigger asChild>`.
+- `Menu.Content` has no positioner, so the menu isn't placed next to its
+  trigger. Use `Menu.ContentGroup`, which renders the positioner and the
+  content like v1 `MenuContent`.
+
+### Clipboard
+
+- `Clipboard.Trigger` was the trigger with a "Copy" tooltip. It's now the raw
+  trigger. Use `Clipboard.TriggerWithTooltip`.
+- `Clipboard.Indicator` showed the copy and check icons. It now renders
+  nothing by default. Use `Clipboard.CopyIndicator`.
+
+### Field
+
+- `Field.StatusIndicator` is now a plain `span` with no icon. Use
+  `Field.StatusIndicatorWithIcon` for v1's invalid icon and `fallback`.
+- `Field.Label` no longer appends "(required)" and no longer accepts
+  `hideLabel`. Use the `srOnly` style prop to hide it. The `<Field label>`
+  abstraction still adds "(required)".
+- `Field.RequiredIndicator` renders Ark's default `*` instead of
+  "(required)". Pass children to change it.
+- `Field.StartIndicator` always renders a `span`. v1 rendered nothing without
+  children.
+
+### Pagination
+
+- `Pagination.PrevTrigger` and `Pagination.NextTrigger` are the unstyled Ark
+  triggers. v1's top-level `PrevTrigger` and `NextTrigger` are now
+  `Pagination.PrevTriggerWithIcon` and `Pagination.NextTriggerWithIcon`.
+- `Pagination.ItemList` and `Pagination.CompactList` read the pagination state
+  from context. Remove the spread state props, and render them inside
+  `Pagination.Root` or `Pagination.RootProvider`.
+
+### Carousel
+
+v1 `Carousel.Root` was the abstraction that accepted `showIndicators`. v2
+`Carousel.Root` is the bare root and ignores it. Use
+`<Carousel.El showIndicators>`.
+
+### Button
+
+v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
+`<button>`, so `pending` no longer disables it or shows the spinner. Use
+`<Button>`.
+
+### Slider
+
+- `Slider.Thumbs` reads the thumbs from context and ignores `value`.
+- `Slider.Marks` no longer takes `direction`. Set variants on the root.
+
+### Variant props on parts
+
+In v1, each part read its own variant props, so `<DialogContent size="sm">`
+or `<CheckboxControl size="sm">` worked. In v2, only the root reads variants
+(`size`, `palette`, `usage`) and shares them with its parts by context.
+
+On a part, `size` is now Panda's `size` style prop, which sets **width and
+height**. `<Dialog.Content size="sm">` compiles and gives the dialog a tiny
+box. Move variants to the root:
+
+```tsx
+// v1
+<DialogContent size="sm" />
+<CheckboxControl size="sm" />
+<FieldsetLegend usage="fieldGroup" />
+
+// v2
+<Dialog.Root size="sm">…</Dialog.Root>
+<Checkbox.Root size="sm">…</Checkbox.Root>
+<Fieldset.Root usage="fieldGroup">…</Fieldset.Root>
+```
+
+The same applies to Collapsible `effect`, which moves from
+`Collapsible.Content` to `Collapsible.Root`.
+
+### Parts need their root
+
+v1 parts styled themselves and could render alone. v2 parts read their styles
+from the root, so a part outside its root throws a "missing its Provider"
+error.
+
+### Children are part overrides
+
+Abstractions now read their direct children. A direct part child (for example
+`<Accordion.ItemIndicator>` inside `Accordion.ItemGroup`) patches that part
+instead of rendering as content. `NumberInput`, `PinInput` and `FileUploader`
+also render other children that v1 dropped. See
+[part overrides](/docs/components/composition#part-overrides).
+
+## 7. Prop and variant changes
+
+| Component                | Change                                                                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `SplitButton`  | `shape="default"` → `shape="squared"`. `shape="hard"` is new.                                                                                                                                |
+| `Tag`                    | `palette="secondaryAction"` is gone for filled tags. Closable tags (`onClick`) take `action`, `secondaryAction` or `danger` and have no `shape`. Gradient tags take only `usage="outlined"`. |
+| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`. `heading` is optional and takes a `ReactNode`.                                                                                           |
+| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`.                                                                                                                               |
+| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                                |
+| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                        |
+| `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                                    |
+| `Rating`                 | `children` is optional. The default renders star icons.                                                                                                                                      |
+| `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                        |
+| `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                            |
+
+## Known issues
+
+These affect `2.0.0`:
+
+- **Importing Cerberus from a Server Component throws**
+  ([#2835](https://github.com/omnifed/cerberus/issues/2835)):
+  `Attempted to call CerberusPrimitive() from the server…`. Import Cerberus
+  only from `'use client'` modules for now.
+- **`dist` uses the development JSX runtime**
+  ([#2835](https://github.com/omnifed/cerberus/issues/2835)). It imports
+  `react/jsx-dev-runtime`, which can break production builds.
+- **`createCerberusConfig` drops `staticCss` from Promise presets**
+  ([#2836](https://github.com/omnifed/cerberus/issues/2836)). Await a preset
+  before you pass it to `presets`. Synchronous presets work, because Panda
+  merges their themes itself.
+- **`useTheme().updateMode` doesn't update the page.** In `2.0.0` it stores the
+  mode but doesn't add the `light`, `dark` or `system` class to `<html>`. Later
+  releases do. On `2.0.0`, set the class on `document.documentElement`
+  yourself.
+- **A bare `DatePicker.Input` covers the page.** See
+  [DatePicker input](#datepicker-input).

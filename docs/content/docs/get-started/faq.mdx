@@ -2,17 +2,24 @@
 title: FAQ
 description: Frequently Asked Questions about Cerberus Design System
 group: Overview
-order: 3
+order: 4
 ---
 
-### Why does the package path for react look weird?
+### Why are some packages `@cerberus-design` and others `@cerberus`?
 
-The Cerberus packages are published under the `@cerberus-design` organization in NPM (due to the name `cerberus` being taken). However, in JSR, we use the `@cerberus` organization. We eventually plan on fully migrating to JSR when there is better support for the features we need.
+The Cerberus packages are published under the `@cerberus-design` organization on
+npm, because the name `cerberus` is taken there. On JSR, we use the `@cerberus`
+organization. We plan to move fully to JSR when it supports everything we need.
 
-The version paths are simply creating an alias to the `@cerberus-design` organization so that you can have consistent package naming across your project.
+Install the npm packages under their published names
+(`@cerberus-design/react`). If you install one under an alias instead, such as
+`@cerberus/react@npm:@cerberus-design/react`, use the alias everywhere,
+including the `designSystem` option in your Panda config.
 
-Everything should use the `@cerberus` organization in your code.
+### Why do I need a `styled-system` path alias?
 
-### Why do I need to have a specific `baseUrl` in our tsconfig.json?
-
-In order for our React components to know where to find the styled-system APIs, it needs to know where to look. By setting the `baseUrl` to the root of your project, we can use the `styled-system` import path without needing to know the exact location of the file.
+Cerberus React imports `styled-system/*` from inside its own files, so it uses
+the `styled-system` folder that Panda generates in your project. Map
+`styled-system/*` to that folder with `paths` in your `tsconfig.json`, and with
+a bundler alias if your bundler doesn't apply `tsconfig` paths inside
+`node_modules`. See [path aliases](/docs/get-started/installation#step-4---set-up-path-aliases).

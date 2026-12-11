@@ -9,6 +9,8 @@ export const mdxCode = {
       className={css({
         border: '1px solid',
         borderColor: 'page.border.initial/30',
+        // Match the paragraph spacing so text after a code block isn't cramped
+        mb: 'lg',
         pos: 'relative',
         overflow: 'hidden',
         rounded: 'lg',

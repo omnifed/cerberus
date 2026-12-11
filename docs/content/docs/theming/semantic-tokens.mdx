@@ -20,10 +20,10 @@ In most cases, the value of a semantic token should reference to an existing (pr
 > To reference a value in a semantic token, use the token reference `{}` syntax.
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
@@ -65,10 +65,10 @@ For example, if you want a color to change automatically based on light or dark
 mode.
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
@@ -106,10 +106,10 @@ when you want to group tokens together.
 > Use the `DEFAULT` key to define the default value of a nested token.
 
 ```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],

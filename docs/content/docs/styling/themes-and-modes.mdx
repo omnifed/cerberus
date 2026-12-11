@@ -22,8 +22,9 @@ To use a theme, just add the `data-panda-theme` attribute to your root `html` ta
 
 <br />
 Cerberus comes with one built-in theme: `cerberus` and offers [multiple official
-themes](/docs/get-started/themes) you can install and use on your own. You can switch
-between these themes by changing the value of the `data-panda-theme` attribute.
+themes](/docs/get-started/themes) you can install and use on your own. You can
+switch between these themes by changing the value of the `data-panda-theme`
+attribute.
 
 ## Color Modes
 
@@ -57,4 +58,4 @@ You can also nest themes and color modes within your application using the [`The
 
 You can create your own themes and modes by extending your `panda.config.ts` file. For more information, check out the [Multi-Theme Support](https://panda-css.com/docs/guides/multiple-themes) sections in the PandaCSS documentation.
 
-<NoteAdmonition description="Cerberus will provide a way to streamline this via the `createCerberusPreset` in a future release." />
+To ship a theme as a package, follow the structure of the [official theme presets](/docs/get-started/themes) and add it to `presets` in your config.

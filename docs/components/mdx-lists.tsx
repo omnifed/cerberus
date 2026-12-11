@@ -1,5 +1,6 @@
 import { css } from '@/styled-system/css'
 import { PropsWithChildren } from 'react'
+import { inlineCode } from './mdx-inline-code'
 
 export const mdxLists = {
   ol: (props: PropsWithChildren<object>) => (
@@ -12,6 +13,7 @@ export const mdxLists = {
         '& li': {
           paddingBlockEnd: 'sm',
         },
+        '& li :not(pre) > code:not(.code)': inlineCode,
       })}
       {...props}
     />
@@ -32,6 +34,7 @@ export const mdxLists = {
             pb: 'initial',
           },
         },
+        '& li :not(pre) > code:not(.code)': inlineCode,
       })}
       {...props}
     />

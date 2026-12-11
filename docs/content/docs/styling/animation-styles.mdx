@@ -55,11 +55,11 @@ To use the animation styles, update the `theme` object with the
 `animationStyles` property.
 
 ```ts title="panda.config.ts"
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 import { animationStyles } from './animation-styles'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],

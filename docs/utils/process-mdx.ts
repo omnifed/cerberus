@@ -69,13 +69,7 @@ export async function processMdx(rawMdx: string): Promise<string> {
         process.cwd(),
         `examples/${path}/${demo}.demo.tsx`,
       )
-      let fileContent = await readFile(filePath, 'utf-8')
-
-      // Clean up internal monorepo imports for the LLM
-      fileContent = fileContent.replaceAll(
-        '@cerberus-design',
-        '@cerberus/react',
-      )
+      const fileContent = await readFile(filePath, 'utf-8')
 
       // Format as a standard TypeScript React code block
       const replacement = `\n\`\`\`tsx\n// ${path}/${demo}.demo.tsx\n${fileContent}\n\`\`\`\n`

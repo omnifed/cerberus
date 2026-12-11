@@ -35,6 +35,7 @@ describe('useTheme', () => {
 
   beforeEach(() => {
     localStorage.clear()
+    document.documentElement.className = ''
   })
 
   test('should export a theme', () => {
@@ -53,6 +54,16 @@ describe('useTheme', () => {
     await user.click(screen.getByText(/toggle mode/i))
     expect(screen.getByText('dark')).toBeInTheDocument()
     expect(localStorage.getItem('cerberus-mode')).toBe('dark')
+  })
+
+  test('should apply the mode as a class on the root element', async () => {
+    const root = document.documentElement
+    root.classList.add('my-font')
+    render(<ThemeTest />)
+    expect(root).toHaveClass('light', 'my-font')
+    await user.click(screen.getByText(/toggle mode/i))
+    expect(root).toHaveClass('dark', 'my-font')
+    expect(root).not.toHaveClass('light')
   })
 
   test('should update the theme', async () => {

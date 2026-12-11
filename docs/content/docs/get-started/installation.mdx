@@ -5,67 +5,117 @@ group: Overview
 order: 2
 ---
 
+<NoteAdmonition
+  description={
+    <>
+      Coming from v1? Follow the{' '}
+      <a href="/docs/get-started/migrating-to-v2">migration guide</a> instead.
+    </>
+  }
+/>
+
 ## Setup Guide
 
-For a better developer experience, we recommend using either [Deno](https://deno.com/)
-or [pnPm](https://pnpm.io/) as your package manager which has first class support for [JSR](https://jsr.io/) packages.
+Cerberus is styled with [Panda CSS](https://panda-css.com/) v2. We recommend
+[pnpm](https://pnpm.io/) or [Deno](https://deno.com/), which have first-class
+support for [JSR](https://jsr.io/) packages. npm works too.
 
-You can still use NPM, it will just require a bit more configuration.
+Panda CSS v2 is ESM only and needs Node 22 or newer.
 
-### Step 1 - Setup Panda CSS
+### Step 1 - Set up Panda CSS
 
-Before you can use the Cerberus, you need to have Panda CSS installed and setup in
-your project. **This is the preferred style engine for Cerberus**.
+Install Panda CSS v2 and set it up for your framework. Follow the
+[Panda CSS installation guide](https://panda-css.com/docs/installation/nextjs).
 
-Head over to the [Panda CSS installation guide](https://panda-css.com/docs/installation/nextjs) to get started.
+<BashTabs code="npm install -D @pandacss/dev@^2" />
 
-<NoteAdmonition description="We recommend using the App Router for your Next.js project. The Pages Router (deprecated) has some known issues regarding atomic css generation." />
+<NoteAdmonition description="We recommend the App Router for Next.js projects. The Pages Router has known issues with atomic CSS generation." />
 
-### Step 2 - Setup the Cerberus Preset
+### Step 2 - Install Cerberus
 
-Now that Panda is installed, you need to install the Cerberus preset package.
-We publish as many packages to [JSR](https://jsr.io/docs/using-packages) as possible
-to ensure a better experience for developers.
+The Panda preset is published to JSR. The React library is published to npm.
 
 <BashTabs code="npx jsr add @cerberus/panda-preset" />
 
-Next, update your PandaCSS config to utilize the Cerberus helpers:
+<BashTabs code="npm install @cerberus-design/react" />
 
-```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+### Step 3 - Configure Panda
+
+Use `createCerberusConfig` and point `designSystem` at Cerberus React:
+
+```ts title="panda.config.ts"
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
-  include: ['./app/**/*.{ts,tsx}'],
+  include: ['./app/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
 })
 ```
 
-<br />
+`createCerberusConfig` adds the settings Cerberus needs: the `cerberus` prefix,
+the `styled` JSX factory and the `styled-system` output folder. The design
+system brings the Cerberus theme, recipes, conditions and utilities.
 
-The `createCerberusConfig` function adds the required Cerberus config settings
-to PandaCSS along with any additional settings you pass into it.
+- If you use the [Data Grid](/docs/data-grid/overview), set
+  `designSystem: '@cerberus-design/data-grid'` instead. It includes the React
+  design system.
+- `designSystem` must be the name the package is installed under.
 
-The `createCerberusPreset` function does the same except on the preset level.
+Then generate the `styled-system` folder:
 
-The core preset comes with the base "cerberus" theme and PandaCSS presets built in:
+<BashTabs code="npx panda codegen --clean" />
 
-- **Core Preset**: Non-semantic tokens theme contents (recipes, utilities, conditions, etc.)
-- **PandaCSS Preset**: The required PandaCSS preset needed when customizing presets
-- **Cerberus Theme Preset**: The Cerberus theme
+### Step 4 - Set up path aliases
 
-<NoteAdmonition description="If you are using the panda-preset there is no need to install the additional PanaCSS base presets. The core preset will set everything up on your behalf." />
-### Step 3 - Setup Fonts
+Cerberus React imports `styled-system/*` from inside its own files. Map it to
+your generated folder with `paths` in `tsconfig.json`:
 
-The Cerberus core preset includes a set of font helpers. In order to utilize them,
-your project needs to have your preferred fonts assigned to the following CSS variables:
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "styled-system/*": ["./styled-system/*"]
+    }
+  }
+}
+```
 
-- `--font-display`: Any display heading text-style
-- `--font-sans`: Any other text style
-- `--font-mono`: Any monospace text style
+If your bundler doesn't apply `tsconfig` paths inside `node_modules`, add an
+alias as well. For Next.js with Turbopack:
 
-If using NextJS fonts, you can simply import and assign these with the fonts package:
+```ts title="next.config.ts"
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      'styled-system': './styled-system',
+    },
+  },
+}
+
+export default nextConfig
+```
+
+<NoteAdmonition
+  description={
+    <>
+      If using Deno, add the <code>styled-system/*</code> alias to your import
+      map.
+    </>
+  }
+/>
+
+### Step 5 - Set up fonts
+
+Cerberus reads your fonts from two CSS variables:
+
+- `--font-body`: all text styles except monospace
+- `--font-mono`: monospace text styles
+
+With Next.js fonts:
 
 ```ts
 import { Poppins, Recursive } from 'next/font/google'
@@ -74,152 +124,107 @@ const poppins = Poppins({
   display: 'swap',
   subsets: ['latin'],
   weight: ['400', '600', '700'],
-  variable: '--font-sans',
+  variable: '--font-body',
 })
 const recursive = Recursive({
   display: 'swap',
   subsets: ['latin'],
-  weight: ['400'],
   variable: '--font-mono',
 })
 ```
 
-### Step 4 - Update your root layout to initiate Cerberus
+### Step 6 - Set the theme and color mode
 
-Because Cerberus provides multiple themes and modes out of the box, you need to initialize your root layout to trigger the default options you want to use.
+Set the theme with `data-panda-theme` and the color mode with a class on the
+root `html` tag. The color modes are `light`, `dark` and `system`.
 
-To connect the Cerberus theme, add the required `data` attributes to your root `html` tag.
+```tsx title="app/layout.tsx"
+import { cx } from 'styled-system/css'
 
-```tsx
-function RootLayout({ children }) {
+export default function RootLayout({ children }) {
   return (
-      <html lang="en" data-panda-theme="cerberus" data-color-mode="light">
-        <body>{children}</body>
-      </html>
-    )
+    <html
+      lang="en"
+      className={cx(poppins.variable, recursive.variable, 'light')}
+      data-panda-theme="cerberus"
+    >
+      <body>{children}</body>
+    </html>
   )
 }
 ```
 
-<br />
+Your global CSS needs the Panda layers:
 
-**Important:** This is a good point to run the `panda codegen` command to
-generate the Cerberus related additions.
+```css title="app/globals.css"
+@layer reset, base, tokens, recipes, utilities;
+```
 
-Once this has been run, you can start using Cerberus styles and themes in your project.
-If you are interested in using the React library, continue
+### Step 7 - Add the Cerberus provider
 
-## Using React
+Components read their icons from `CerberusProvider`. Wrap your app in it from
+a client component:
 
-To add the React library to your project, continue in the guide.
+```tsx
+'use client'
 
-<NoteAdmonition description="The React library requires the Panda-Preset to be setup in order to use." />
+import { CerberusProvider } from '@cerberus-design/react'
+import type { PropsWithChildren } from 'react'
 
-### Step 1 - Update Path Aliases
+export function CerberusConfig(props: PropsWithChildren) {
+  return <CerberusProvider>{props.children}</CerberusProvider>
+}
+```
 
-Cerberus React assumes the `baseUrl` is setup to the root location in your `tsconfig.json` file.
+You're ready to use Cerberus React:
 
-If you do not, or use a different location, you should include a path alias for
-the `styled-system/*` location. Not doing so will result in build errors.
+```tsx
+'use client'
 
-```json title="tsconfig.json"
-{
-  "compilerOptions": {
-    "baseUrl": "."
-    // ...your config options
-  }
+import { Button } from '@cerberus-design/react'
+
+export function Save() {
+  return <Button shape="squared">Save</Button>
 }
 ```
 
 <NoteAdmonition
   description={
     <>
-      If using Deno, simply setup your import map to include the{' '}
-      <code>styled-system/\*</code> alias.
+      Import Cerberus React from client components for now. See the{' '}
+      <a href="/docs/get-started/migrating-to-v2#known-issues">known issues</a>.
     </>
   }
 />
 
-### Step 2 - Install Cerberus React
+### Optional - Register custom icons
 
-Now that your base path is setup, you can install Cerberus React.
+Cerberus React uses the [Carbon icons](https://carbondesignsystem.com/elements/icons/library/)
+by default. To use a different icon library, pass a config to
+`CerberusProvider`.
 
-<BashTabs code="npm install @cerberus/react@npm:@cerberus-design/react" />
+[Learn how to register custom icons](/docs/components/cerberus-context)
 
-<NoteAdmonition description="In the snippet above, we are simply creating an alias path for NPM to use of the name we prefer. For Deno users, we recommend adding an alias to your import map for consistency." />
+### Optional - Add more themes
 
-#### Update your `panda.config.ts`
+Install a theme preset and add it to `presets`. The preset registers its theme
+for CSS generation.
 
-Add the build config to the `include` array so Panda can generate the styles.
+<BashTabs code="npx jsr add @cerberus/preset-acheron-theme" />
 
-```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+```ts title="panda.config.ts"
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetAcheronTheme } from '@cerberus/preset-acheron-theme'
 
 export default createCerberusConfig({
-  // ...your previous settings
+  designSystem: '@cerberus-design/react',
+  presets: [presetAcheronTheme],
 
-  include: [
-    './node_modules/@cerberus/react/dist/panda.buildinfo.json',
-    './app/**/*.{ts,tsx,js,jsx}',
-  ],
+  include: ['./app/**/*.{ts,tsx,js,jsx}'],
 })
 ```
 
-### Step 3 - Use the Cerberus Context Provider
+Then switch themes with `data-panda-theme="acheron"`, or with the
+[Theme](/docs/components/theme) component.
 
-In order for components to have access to icons, you must wrap your application with the `CerberusProvider` context.
-
-```tsx
-'use client'
-
-import { CerberusProvider, makeSystemConfig } from '@cerberus-design/react'
-import { PropsWithChildren } from 'react'
-
-const config = makeSystemConfig()
-
-export function ConfigDemo(props: PropsWithChildren) {
-  return <CerberusProvider config={config}>{props.children}</CerberusProvider>
-}
-```
-
-At this point, you are ready to start using Cerberus React.
-
-### Optional - Registering Custom Icons
-
-React comes built in with the [Carbon Icons](https://carbondesignsystem.com/elements/icons/library/) set.
-However, if you prefer a different icon library, you can register it with **Cerberus Context Provider**.
-
-[Learn how to register custom icons with the Cerberus Context Provider](/docs/components/cerberus-context)
-
-### Optional - Multi-theme support
-
-If you want to support multiple themes, you can use the `presetAcheronTheme` and `getThemeName` helpers to configure your theme.
-
-```ts
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
-import { presetAcheronTheme, getThemeName } from '@cerberus/preset-acheron-theme'
-
-export default createCerberusConfig({
-  clean: true,
-  preflight: true,
-
-  presets: [createCerberusPreset(), presetAcheronTheme],
-
-  include: [
-    './node_modules/@cerberus/react/dist/panda.buildinfo.json',
-    './app/**/*.{ts,tsx,js,jsx}',
-  ],
-
-  staticCss: {
-    themes: ['cerberus', getThemeName()],
-  },
-})
-```
-
-### Tip: Add a Cerberus script
-
-<NoteAdmonition description="If using pnPm, you can utilize the catalogs feature instead which provides a better experience for managing dependencies." />
-
-Add a custom script utilizing catalogs to manage Cerberus and PandaCSS dependencies to ensure everything updates together.
-
-<BashTabs code="npm run up:cerberus" />
+<NoteAdmonition description="With pnpm, use catalogs to keep the Cerberus and Panda CSS versions in step." />

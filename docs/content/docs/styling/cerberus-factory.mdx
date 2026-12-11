@@ -12,7 +12,7 @@ Cerberus factory serves as a way to create supercharged JSX component from any
 HTML element to enable them receive `asChild`, `css`, and style props.
 
 ```js
-import { cerberus } from '@cerberus/react'
+import { cerberus } from '@cerberus-design/react'
 ```
 
 ## JSX Element
@@ -20,7 +20,7 @@ import { cerberus } from '@cerberus/react'
 With the JSX factory, you can use `cerberus.<element>` syntax to create JSX elements that support `css`, `asChild`, and style props.
 
 ```tsx
-import { cerberus } from '@cerberus/react'
+import { cerberus } from '@cerberus-design/react'
 
 function Example() {
   return (
@@ -96,65 +96,48 @@ function Usage() {
 }
 ```
 
-## Creating Primitives
+## Creating components with a recipe
 
-You can create a Cerberus primitive with the `createCerberusPrimitive` function. This is useful for creating components that have a specific recipe or style.
-
-All primitives created with any of the higher order functions it returns will also have the factory props available.
-
-Additionally, you may pass in any reference to an Element or a string name of a HTML element for your component.
-
-### withNoRecipe
-
-Creates a Cerberus component with bare features and no recipe. This is identical to using the `cerberus` function directly.
+Pass a recipe as the second argument to give a component its styles. The
+component accepts the recipe's variant props as well as the factory props.
 
 ```tsx
-import { cerberus, createCerberusPrimitive } from '@cerberus/react'
-
-const { withNoRecipe } = createCerberusPrimitive()
-
-const Button = withNoRecipe(cerberus.button)
-
-function Example() {
-  return <Button color="blue">Click me</Button>
-}
-```
-
-### withRecipe
-
-Creates a Cerberus component with a specific recipe applied. This allows you to use the styles defined in the recipe.
-
-```tsx
-import { cerberus, createCerberusPrimitive } from '@cerberus/react'
+import { cerberus } from '@cerberus-design/react'
 import { button } from 'styled-system/recipes'
 
-const { withRecipe } = createCerberusPrimitive(button)
-const Button = withRecipe('button')
-
-function Example() {
-  return <Button css={{ color: 'blue' }}>Click me</Button>
-}
-```
-
-This example creates a Cerberus button component that has the `button` recipe styles applied to it (along with Cerberus component features).
-
-### withSlotRecipe
-
-Creates a Cerberus component with a specific recipe applied at the slot level. This is useful for creating components that have multiple slots with different styles.
-
-```tsx
-import { cerberus, createCerberusPrimitive } from '@cerberus/react'
-import { field } from 'styled-system/recipes/slots'
-
-const { withSlotRecipe } = createCerberusPrimitive(field)
-
-const Field = withSlotRecipe('div', 'root')
-const FieldLabel = withSlotRecipe('label', 'label')
-const FieldInput = withSlotRecipe('input', 'input')
+const Button = cerberus('button', button)
 
 function Example() {
   return (
-    <Field css={{ color: 'blue' }}>
+    <Button palette="danger" css={{ color: 'blue' }}>
+      Click me
+    </Button>
+  )
+}
+```
+
+Call `cerberus()` at module scope. Calling it during render creates a new
+component every time.
+
+### Slot recipes
+
+`cerberus()` takes config recipes only. For a component with several slots,
+use Panda's `createSlotRecipeContext`. The root provides the variants and each
+part reads its slot styles from it.
+
+```tsx
+import { createSlotRecipeContext } from 'styled-system/jsx'
+import { field } from 'styled-system/recipes'
+
+const { withProvider, withContext } = createSlotRecipeContext(field)
+
+const Field = withProvider('div', 'root')
+const FieldLabel = withContext('label', 'label')
+const FieldInput = withContext('input', 'input')
+
+function Example() {
+  return (
+    <Field size="sm">
       <FieldLabel>Label</FieldLabel>
       <FieldInput type="text" />
     </Field>
@@ -162,7 +145,7 @@ function Example() {
 }
 ```
 
-In this example, we create a Cerberus field component with a root slot, label slot, and input slot. Each slot can have its own styles defined in the recipe, and utilize the Cerberus factory features when needed.
+<NoteAdmonition description="createCerberusPrimitive and its withNoRecipe, withRecipe and withSlotRecipe helpers are deprecated in v2. Use cerberus() and createSlotRecipeContext instead." />
 
 ## Polymorphism
 

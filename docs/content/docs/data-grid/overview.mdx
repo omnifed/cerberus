@@ -22,7 +22,7 @@ data-heavy application.
 
 ## Installation
 
-<BashTabs code="npm install @cerberus/data-grid@npm:@cerberus-design/data-grid" />
+<BashTabs code="npm install @cerberus-design/data-grid" />
 
 ### Dependency Requirements
 
@@ -38,14 +38,12 @@ your local project:
 
 ## PandaCSS Setup
 
-Once you have installed the Data Grid, update the `include` array in your `panda.config.ts` file:
+Once you have installed the Data Grid, set it as the `designSystem` in your `panda.config.ts` file. It includes the Cerberus React design system, so you don't need both:
 
 <CodeSnippet
   snippet={`export default createCerberusConfig({
-    include: [
-      "./node_modules/@cerberus/data-grid/dist/panda.buildinfo.json",
-      // ...your other stuff,
-    ],
+  designSystem: '@cerberus-design/data-grid',
+  include: ['./app/**/*.{ts,tsx}'],
 })`}
 />
 
@@ -55,7 +53,9 @@ The Data Grid uses the Cerberus React library internally to ensure consistency.
 However, if your project **does not use the Cerberus React library**, you will need
 to export the Data Grid differently:
 
-<CodeSnippet snippet={`import { CerberusDataGrid } from '@cerberus/data-grid'`} />
+<CodeSnippet
+  snippet={`import { CerberusDataGrid } from '@cerberus-design/data-grid'`}
+/>
 <br />
 
 This will provide a Data Grid wrapped in the [Cerberus Context Provider](/docs/components/cerberus-context)

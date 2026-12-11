@@ -27,8 +27,8 @@ Let's say you want to change the font weight of a text on large screens, you can
 <NoteAdmonition
   description={
     <>
-      Cerberus uses a mobile-first breakpoint system and leverages min-width media
-      queries `@media(min-width)` when you write responsive styles.
+      Cerberus uses a mobile-first breakpoint system and leverages min-width
+      media queries `@media(min-width)` when you write responsive styles.
     </>
   }
 />
@@ -98,10 +98,10 @@ In order to define custom breakpoints, you can easily accomplish this by passing
 > Note: Make sure that the CSS units of your breakpoints are consistent. Use either all pixels (`px`) or all `em`, but do not mix them.
 
 ```js filename="panda.config.ts"
-import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
 export default createCerberusConfig({
-  presets: [createCerberusPreset()],
+  designSystem: '@cerberus-design/react',
 
   include: ['./app/**/*.{ts,tsx}'],
   exclude: [],
