@@ -215,7 +215,6 @@ Exposes the Dialog state to a render function. Renders no element.
 | Property | Type | Description |
 | --- | --- | --- |
 | `open` | `boolean` | Whether the dialog is open. |
-| `modal` | `boolean` | Whether the dialog is modal. |
 | `setOpen` | `(open: boolean) => void` | Function to open or close the dialog. |
 | `triggerValue` | `string \| null` | The active trigger value. |
 | `setTriggerValue` | `(value: string \| null) => void` | Function to set the active trigger value. |

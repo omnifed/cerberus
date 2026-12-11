@@ -1,18 +1,18 @@
 /**
  * Static extraction from a Zag.js `connect` function. Each part's `get<Part>Props()`
  * returns one `normalize.<element>({ … })` object literal: its `"data-*"` keys are the
- * part's data attributes, and a `keyMap` object inside it lists the keys it handles.
+ * part's data attributes, and the key → handler maps inside it list the keys it handles.
  * Only literal patterns are read; anything else is left undescribed, never guessed.
  */
 import { capitalize } from '../../core/naming'
-import { findMatchingClose, splitTopLevel } from '../parser/scan'
+import { findMatchingClose, scan } from '../parser/scan'
 import type { DataAttributeSpec } from '../types'
 
 export interface ConnectPart {
   /** `normalize.button(…)` → `button`: what the part renders */
   element: string
   dataAttributes: DataAttributeSpec[]
-  /** Keys in the part's `keyMap`, in source order */
+  /** Keys the part's key → handler maps dispatch on, in source order */
   keyboard: string[]
 }
 
@@ -52,12 +52,65 @@ function describeValue(name: string, expr: string): DataAttributeSpec {
   return { name }
 }
 
+/**
+ * Splits an object literal body on its top-level commas. Unlike `splitTopLevel` it
+ * ignores `<`/`>`: handler bodies are plain JS, where `index < 0` is a comparison.
+ */
+function splitMembers(body: string): string[] {
+  const members: string[] = []
+  let start = 0
+  scan(body, 0, (i, d) => {
+    if (body[i] === ',' && d.brace === 0 && d.paren === 0 && d.bracket === 0) {
+      members.push(body.slice(start, i).trim())
+      start = i + 1
+    }
+  })
+  const tail = body.slice(start).trim()
+  if (tail) members.push(tail)
+  return members
+}
+
 /** Member names of an object literal body: `ArrowDown() {…}` or `Home: fn` */
 function memberNames(body: string): string[] {
-  return splitTopLevel(body, ',')
+  return splitMembers(body)
     .map((member) => /^(?:"([^"]+)"|([A-Za-z0-9_$]+))\s*[(:]/.exec(member))
     .filter((m): m is RegExpExecArray => m !== null)
     .map((m) => m[1] ?? m[2])
+}
+
+/** A subscript that looks the pressed key up: `[getEventKey(event)]`, `[event.key]`, `[key]` */
+const KEY_LOOKUP = String.raw`\s*\[\s*(?:getEventKey\(|[^\]]*\bkey\b)`
+const KEY_SUBSCRIPT = new RegExp(`^${KEY_LOOKUP}`)
+const BINDING = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*$/
+
+/**
+ * The keys a part's handlers dispatch on. Zag writes a key → handler object literal and
+ * looks the pressed key up in it; its builds have used each of these shapes:
+ *
+ *   const keyMap = { ArrowDown() {…} }; keyMap[getEventKey(event)]
+ *   const exec = { ArrowDown() {…} }[getEventKey(event, { dir })]
+ *   (0, { ArrowDown() {…} }[event.key])?.(event)
+ *
+ * So a map is any object literal subscripted by a key right after its `}`, or bound to
+ * a name that is later subscripted by one. Other objects (`send({ … })`, a pointer
+ * `offset`) are never looked up by key and so never read as keys.
+ */
+export function handledKeys(body: string): string[] {
+  const keys = new Set<string>()
+  scan(body, 0, (i) => {
+    if (body[i] !== '{') return
+    const close = findMatchingClose(body, i)
+    if (close === -1) return
+    const binding = BINDING.exec(body.slice(Math.max(0, i - 80), i))
+    const isMap =
+      KEY_SUBSCRIPT.test(body.slice(close + 1, close + 80)) ||
+      (binding !== null &&
+        new RegExp(`\\b${binding[1].replace(/\$/g, '\\$')}${KEY_LOOKUP}`).test(
+          body.slice(close + 1),
+        ))
+    if (isMap) memberNames(body.slice(i + 1, close)).forEach((k) => keys.add(k))
+  })
+  return [...keys]
 }
 
 /**
@@ -76,19 +129,14 @@ export function extractConnectPart(
   const props = objectBody(body, normalize.index + normalize[0].length - 1)
   if (props === null) return null
 
-  const dataAttributes = splitTopLevel(props, ',')
+  const dataAttributes = splitMembers(props)
     .map((member) => DATA_MEMBER.exec(member))
     .filter((m): m is RegExpExecArray => m !== null)
     .map(([, name, expr]) => describeValue(name, expr))
 
-  const keyMap = /\bkeyMap\s*=\s*\{/.exec(body)
-  const keyMapBody = keyMap
-    ? objectBody(body, keyMap.index + keyMap[0].length - 1)
-    : null
-
   return {
     element: normalize[1],
     dataAttributes,
-    keyboard: keyMapBody ? memberNames(keyMapBody) : [],
+    keyboard: handledKeys(body),
   }
 }

@@ -19,6 +19,19 @@ function readDistFile(distDir: string, suffix: string): string | null {
 }
 
 /**
+ * Whether Ark's component imports `@zag-js/<key>`. Some Ark components (Field,
+ * Fieldset) are built in Ark alone, with no Zag machine to read.
+ */
+export function arkUsesZagMachine(key: string, arkEntry: string): boolean {
+  const dir = dirname(arkEntry)
+  if (!existsSync(dir)) return false
+  const specifier = new RegExp(`["']@zag-js/${key}["'/]`)
+  return readdirSync(dir)
+    .filter((f) => /\.(?:m?js|d\.ts)$/.test(f))
+    .some((f) => specifier.test(readFileSync(join(dir, f), 'utf-8')))
+}
+
+/**
  * Locates the Zag.js machine behind an Ark component. Zag is a dependency of Ark, not
  * of this package, so it is resolved from Ark's declaration file.
  */

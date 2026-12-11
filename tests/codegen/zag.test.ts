@@ -39,6 +39,16 @@ describe('connect extraction', () => {
     ])
   })
 
+  test('reads key maps Zag inlines and indexes, and only those', () => {
+    // `offset` and `send({ … })` are objects too, but nothing looks a key up in them;
+    // the `<` comparisons must not hide members after them
+    expect(extractConnectPart(SOURCE, 'item')?.keyboard).toEqual([
+      'ArrowLeft',
+      'End',
+      'Enter',
+    ])
+  })
+
   test('parts without a props getter yield nothing', () => {
     expect(extractConnectPart(SOURCE, 'indicator')).toBeNull()
   })

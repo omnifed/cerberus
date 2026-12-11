@@ -783,6 +783,10 @@
         },
         {
           "name": "data-state"
+        },
+        {
+          "name": "data-in-range",
+          "presence": true
         }
       ],
       "props": [
