@@ -7,11 +7,8 @@
 
 import { FileUpload as ArkFileUpload } from '@ark-ui/react/file-upload'
 import { ark } from '@ark-ui/react/factory'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { fileUploader } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(fileUploader)

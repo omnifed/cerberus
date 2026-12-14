@@ -6,7 +6,8 @@
 'use client'
 
 import { Collapsible as ArkCollapsible } from '@ark-ui/react/collapsible'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { collapsible } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(collapsible)

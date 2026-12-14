@@ -6,7 +6,8 @@
 'use client'
 
 import { Menu as ArkMenu } from '@ark-ui/react/menu'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { menu } from 'styled-system/recipes'
 
 const { withRootProvider, withContext } = createSlotRecipeContext(menu)

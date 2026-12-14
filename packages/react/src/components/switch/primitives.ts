@@ -6,11 +6,8 @@
 'use client'
 
 import { Switch as ArkSwitch } from '@ark-ui/react/switch'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { switchRecipe } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(switchRecipe)

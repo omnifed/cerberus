@@ -6,7 +6,8 @@
 'use client'
 
 import { Dialog as ArkDialog } from '@ark-ui/react/dialog'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { dialog } from 'styled-system/recipes'
 
 const { withRootProvider, withContext } = createSlotRecipeContext(dialog)

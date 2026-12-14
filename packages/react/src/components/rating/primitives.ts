@@ -7,11 +7,8 @@
 
 import { RatingGroup as ArkRatingGroup } from '@ark-ui/react/rating-group'
 import type { Patchable } from '../../internal/extract-parts'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { ratingGroup } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(ratingGroup)

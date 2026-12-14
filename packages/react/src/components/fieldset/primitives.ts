@@ -6,7 +6,8 @@
 'use client'
 
 import { Fieldset as ArkFieldset } from '@ark-ui/react/fieldset'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { fieldset } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(fieldset)

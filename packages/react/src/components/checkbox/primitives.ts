@@ -6,11 +6,8 @@
 'use client'
 
 import { Checkbox as ArkCheckbox } from '@ark-ui/react/checkbox'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { checkbox } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(checkbox)

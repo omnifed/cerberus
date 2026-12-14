@@ -13,7 +13,8 @@ import {
 import type { CollectionItem } from '@ark-ui/react/collection'
 import type { ReactElement } from 'react'
 import { ark } from '@ark-ui/react/factory'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { combobox } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(combobox)

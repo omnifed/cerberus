@@ -6,7 +6,8 @@
 'use client'
 
 import { NumberInput as ArkNumberInput } from '@ark-ui/react/number-input'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { numberInput } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(numberInput)

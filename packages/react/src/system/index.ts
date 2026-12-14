@@ -14,7 +14,9 @@ import type {
 /**
  * @deprecated - use {@link cerberus} instead
  */
-export function createCerberusPrimitive<T extends CerberusPrimitiveRecipe>(recipe?: T) {
+export function createCerberusPrimitive<T extends CerberusPrimitiveRecipe>(
+  recipe?: T,
+) {
   return new CerberusPrimitive(recipe)
 }
 /**
@@ -22,7 +24,8 @@ export function createCerberusPrimitive<T extends CerberusPrimitiveRecipe>(recip
  * `css`, an optional recipe, and Ark's `asChild`.
  *
  * Compound components (Accordion, Dialog, ...) do **not** use this module.
- * They use Panda's `createSlotRecipeContext` directly.
+ * They use `createSlotRecipeContext` from `internal/slot-recipe-context`, a
+ * wrapper around Panda's whose `unstyled` cascades to every part.
  *
  * @module @cerberus/react/system
  * @since 2.0.0
@@ -33,7 +36,9 @@ function build(
   recipe?: CerberusRecipe,
   options?: CerberusOptions,
 ): ElementType {
-  const withAsChild = (ark as unknown as (c: ElementType) => ElementType)(component)
+  const withAsChild = (ark as unknown as (c: ElementType) => ElementType)(
+    component,
+  )
   return (styled as unknown as AnyFactory)(withAsChild, recipe, options)
 }
 
@@ -131,7 +136,11 @@ export const cerberus = new Proxy(call as unknown as CerberusFactory, {
     // Real function members (`name`, `call`, `bind`, ...) resolve normally.
     if (Reflect.has(target, prop)) return Reflect.get(target, prop, receiver)
 
-    if (typeof prop !== 'string' || RESERVED.has(prop) || !ELEMENT_NAME.test(prop)) {
+    if (
+      typeof prop !== 'string' ||
+      RESERVED.has(prop) ||
+      !ELEMENT_NAME.test(prop)
+    ) {
       return undefined
     }
 

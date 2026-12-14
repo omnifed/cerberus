@@ -6,7 +6,8 @@
 'use client'
 
 import { Carousel as ArkCarousel } from '@ark-ui/react/carousel'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { carousel } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(carousel)

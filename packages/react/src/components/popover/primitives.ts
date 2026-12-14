@@ -7,7 +7,8 @@
 
 import { Popover as ArkPopover } from '@ark-ui/react/popover'
 import { ark } from '@ark-ui/react/factory'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { popover } from 'styled-system/recipes'
 
 const { withRootProvider, withContext } = createSlotRecipeContext(popover)

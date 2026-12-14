@@ -6,7 +6,8 @@
 'use client'
 
 import { Tooltip as ArkTooltip } from '@ark-ui/react/tooltip'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { tooltip } from 'styled-system/recipes'
 
 const { withRootProvider, withContext } = createSlotRecipeContext(tooltip)

@@ -114,6 +114,12 @@ export function describeDXContract(manifest: DXManifest) {
             const root = screen.getByTestId('test-root')
             const expectedClassName = `cerberus-${manifest.name.toLowerCase()}`
             expect(root.className).not.toInclude(expectedClassName)
+            // The parts inside Root are unstyled too
+            const styled = Array.from(root.querySelectorAll('[class]')).filter(
+              (el) =>
+                el.getAttribute('class')?.includes(`${expectedClassName}__`),
+            )
+            expect(styled).toHaveLength(0)
           })
         })
       })

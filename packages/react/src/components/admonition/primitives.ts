@@ -1,7 +1,8 @@
 'use client'
 
 import { ark } from '@ark-ui/react/factory'
-import { createSlotRecipeContext, type ComponentProps } from 'styled-system/jsx'
+import { type ComponentProps } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
 import { admonition } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(admonition)
