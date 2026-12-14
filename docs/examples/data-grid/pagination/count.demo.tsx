@@ -30,18 +30,26 @@ export function CountDemo() {
   const { current, setCurrent, pending, startTransition } = useDeferredValue()
   const data = useQuery(queryPaginatedEmployees(current))
 
+  // Handlers always see the latest `current` state, so there's no need for
+  // functional updates.
   function handlePageChange(details: PageDetails) {
-    console.log(details)
     startTransition(() => {
-      setCurrent((prev) => ({ ...prev, ...details }))
+      setCurrent({ ...current, ...details })
     })
   }
 
   function handlePageSizeChange(details: PageSizeChangeDetails) {
-    console.log(details)
+    // The grid returns to the first page when the page size changes
+    startTransition(() => {
+      setCurrent({ ...current, page: 1, pageSize: details.pageSize })
+    })
   }
 
-  function handleSortChange(colId: string, direction: SortDirection, multi?: boolean) {
+  function handleSortChange(
+    colId: string,
+    direction: SortDirection,
+    multi?: boolean,
+  ) {
     console.log({ colId, direction, multi })
   }
 

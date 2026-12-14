@@ -48,9 +48,8 @@ To set the default page, you can provide a `defaultPage` value to the `paginatio
 For **server-side pagination** where the total `count` is known beforehand, you can
 provide a `count` value to the `pagination` options.
 
-This also means that the Data Grid will no longer automatically calculate the
-total number of pages based on the `count` and `pageSize` values
-(as per usual for server-side pagination).
+The Data Grid works out the number of pages from `count` and the current page
+size, and renders `data` as the current page without slicing it.
 
 <WarningAdmonition description="Opting into server-side pagination bypasses the DataGrid's internal client-side data mutations. You must leverage the event delegates within the pagination options (such as onSortChange and onFilterChange) to orchestrate these state updates via your backend." />
 
@@ -65,6 +64,20 @@ To enable server-side pagination, provide a `count` value to the `pagination` pr
 To use sorting with server-side pagination, provide a `onSortChange` function to the `pagination` prop of the `DataGrid`.
 
 <Example path="data-grid/pagination" demo="ssrSort" />
+
+### Updating Options
+
+The Data Grid reads the `pagination` prop on every render for:
+
+- `count`: pass the latest total from your server, such as after a filter
+  changes the number of matches. A `count` of `0` keeps the grid in
+  server-side mode.
+- `onPageChange`, `onPageSizeChange`, `onSortChange` and `onFilterChange`:
+  each call uses the handler from the latest render, so handlers can read your
+  current component state directly.
+
+`defaultPage`, `pageSize` and `customRange` are read once, when the grid
+mounts. To reset them, remount the grid with a new `key`.
 
 ## Options
 

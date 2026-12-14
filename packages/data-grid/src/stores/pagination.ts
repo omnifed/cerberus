@@ -43,8 +43,10 @@ export function createPaginationStore<TData>(
   )
   const [pageRange] = createSignal<number[]>(determinePageRange(initOptions))
 
-  const isServerPaginated = createComputed<boolean>(() =>
-    Boolean(determineInitialCount(initOptions)),
+  // A count of 0 is still server-paginated (e.g. a server filter with no
+  // matches), so the filter and sort delegates keep reaching the server.
+  const isServerPaginated = createComputed<boolean>(
+    () => determineInitialCount(options.pagination) !== undefined,
   )
 
   const currentPageRange = createComputed<{ start: number; end: number }>(

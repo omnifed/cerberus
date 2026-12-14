@@ -17,8 +17,6 @@ export function createSSRStore<TData>(
   options: GridOptions<TData>,
   paginationStore: PaginationStore,
 ): SSRStore {
-  const initOptions = options.pagination
-
   return {
     isServerPaginated: paginationStore.isServerPaginated,
 
@@ -32,8 +30,9 @@ export function createSSRStore<TData>(
 
     handleFilterDelegate: (filters) => {
       if (!paginationStore.isServerPaginated()) return
-      if (typeof initOptions === 'object' && initOptions.onFilterChange) {
-        initOptions.onFilterChange(filters)
+      const pagination = options.pagination
+      if (typeof pagination === 'object') {
+        pagination.onFilterChange?.(filters)
       }
     },
 
