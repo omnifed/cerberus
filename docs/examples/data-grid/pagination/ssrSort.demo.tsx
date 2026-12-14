@@ -14,7 +14,7 @@ const serverColumns = withoutFeatures(columns, ['filter'])
 // Use native React state and transitions for server requests. The transition
 // keeps the current page on screen, with the `pending` overlay, while the next
 // request loads, instead of suspending the whole grid.
-function useDeferredValue() {
+function useServerRequest() {
   const [current, setCurrent] = useState<PaginatedRequest>({
     page: 1,
     pageSize: 25,
@@ -31,7 +31,7 @@ function useDeferredValue() {
 }
 
 export function SSRSortDemo() {
-  const { current, setCurrent, pending, startTransition } = useDeferredValue()
+  const { current, setCurrent, pending, startTransition } = useServerRequest()
   const data = useQuery(queryPaginatedEmployees(current))
 
   function handlePageChange(details: PageDetails) {

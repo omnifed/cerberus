@@ -57,10 +57,10 @@ size, and renders `data` as the current page without slicing it.
 
 Every server-side demo on this page keeps the whole request (page, page size,
 sort and filters) in one piece of state, created by a small
-`useDeferredValue` hook:
+`useServerRequest` hook:
 
 ```tsx
-function useDeferredValue() {
+function useServerRequest() {
   const [current, setCurrent] = useState<PaginatedRequest>({
     page: 1,
     pageSize: 25,
