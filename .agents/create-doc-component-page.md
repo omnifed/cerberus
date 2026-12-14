@@ -75,6 +75,12 @@ Add `unstyled` to `Accordion` to strip Cerberus recipe classes across the entire
 
 <Example path="components/accordion" demo="unstyled" />
 
+### Unstyled Slots <FeatureBadge since="2.0.0" />
+
+Pass `unstyled` to one part, such as `Accordion.ItemContent`, to strip only that part's recipe classes.
+
+<Example path="components/accordion" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="accordion" />

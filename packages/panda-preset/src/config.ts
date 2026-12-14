@@ -1,5 +1,9 @@
 import { defineConfig, type Config } from '@pandacss/dev'
 import type { CssRule } from '@pandacss/types'
+import {
+  cerberusFactoryPlugin,
+  resolveJsxModule,
+} from './cerberus-factory-plugin'
 
 /**
  * This module contains the Cerberus configuration options.
@@ -94,6 +98,10 @@ export function createCerberusConfig(options?: Config): Config {
           },
         },
       },
+      // Extract style props passed to `cerberus.<el>` from @cerberus-design/react
+      cerberusFactoryPlugin({
+        jsxModule: resolveJsxModule({ ...baseConfig, ...options }),
+      }),
       // Let the user override omiting panda colors if they want to keep them
       ...userPlugins,
     ],

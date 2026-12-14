@@ -55,8 +55,10 @@ export default createCerberusConfig({
 ```
 
 `createCerberusConfig` adds the settings Cerberus needs: the `cerberus` prefix,
-the `styled` JSX factory and the `styled-system` output folder. The design
-system brings the Cerberus theme, recipes, conditions and utilities.
+the `styled` JSX factory, the `styled-system` output folder, and a plugin that
+lets Panda find the style props you pass to the
+[`cerberus` factory](/docs/styling/cerberus-factory). The design system brings
+the Cerberus theme, recipes, conditions and utilities.
 
 - If you use the [Data Grid](/docs/data-grid/overview), set
   `designSystem: '@cerberus-design/data-grid'` instead. It includes the React

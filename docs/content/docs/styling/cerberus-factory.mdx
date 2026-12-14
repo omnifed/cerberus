@@ -15,6 +15,24 @@ HTML element to enable them receive `asChild`, `css`, and style props.
 import { cerberus } from '@cerberus-design/react'
 ```
 
+### Panda config
+
+Panda generates CSS only for the style props it finds in your code. It reads
+`cerberus` as an alias of your `styled` factory through a plugin that
+`createCerberusConfig` adds for you. If you build your config with Panda's
+`defineConfig`, add the plugin yourself, or `cerberus.<element>` renders its
+class names with no CSS behind them:
+
+```ts title="panda.config.ts"
+import { defineConfig } from '@pandacss/dev'
+import { cerberusFactoryPlugin } from '@cerberus/panda-preset'
+
+export default defineConfig({
+  designSystem: '@cerberus-design/react',
+  plugins: [cerberusFactoryPlugin()],
+})
+```
+
 ## JSX Element
 
 With the JSX factory, you can use `cerberus.<element>` syntax to create JSX elements that support `css`, `asChild`, and style props.

@@ -2,69 +2,58 @@
 title: [ComponentName]
 description: [A short description of the component]
 npm: '@cerberus-design/react'
-source: 'components/[component-file-name]'
-recipe: '/slots/[recipe-name].ts'
-ark: [ark-ui-component-slug]
+source: 'components/[component-folder]'
+recipe: 'slots/[recipe-name].ts'
+ark: '[ark-ui-component-slug]'
+group: Components
 ---
 
-import { NoteAdmonition } from '@/app/components/Admonition'
-import CodePreview from '@/app/components/CodePreview'
-import { CodeSnippet } from '@/app/components/code-snippet'
-import { DEMOS } from '../components/<componentName>/static'
+{/* Page flow and demo rules: .agents/create-doc-component-page.md */}
 
-<CodeSnippet snippet={DEMOS.meta} />
+## Import
+
+```tsx
+import { [ComponentName] } from '@cerberus/react'
+```
 
 ## Usage
 
-[A detailed intro description of the component and basic usage]
+[What the component is for and how to use it.]
 
-<CodePreview {...DEMOS.basic} />
+<Example path="components/[component-name]" demo="basic" />
 
-## Variant Name
+## [Variant or Feature Name]
 
-[A short description of the variant and how to use it]
+[A short description of the variant and how to use it.]
 
-<CodePreview {...DEMOS.[variant-name]} />
+<Example path="components/[component-name]" demo="[variant-name]" />
 
-## Customization
+## Customizing
 
-You can customize the [componentName] any way you like with style props and data-selectors.
+You can customize the [ComponentName] any way you like with style props and data-selectors.
 
-<CodePreview {...DEMOS.custom} />
+<Example path="components/[component-name]" demo="custom" />
 
-## Primitives
+### Unstyled
 
-The layers of the [componentName] which can be used to create a fully custom solution.
+To remove all base styles from the [ComponentName], use the `unstyled` prop on the `[ComponentName]` component.
 
-| Component           | Description                                        |
-| ------------------- | -------------------------------------------------- |
-| [ComponentName]Root | The context provider for the [componentName] parts |
+<Example path="components/[component-name]" demo="unstyled" />
 
-### Data Attributes
+### Unstyled Slots
 
-The primitives additionally use the following data attributes for custom styling:
+To remove the default styles from one part of the [ComponentName], use the `unstyled` prop on that part.
 
-| Name         | Value            | Description                         |
-| ------------ | ---------------- | ----------------------------------- |
-| `data-scope` | `component-name` | The scope of the components.        |
-| `data-part`  | `slot-name`      | The [slot-name] layer of the scope. |
+<Example path="components/[component-name]" demo="unstyledSlot" />
+
+{/\*
+
+- Drop "Unstyled Slots" for a single-part recipe, and both Unstyled sections
+  for a component with no recipe.
+- If `[ComponentName].Root` renders no element (Tooltip, Popover, Dialog,
+  Menu), say that style props go on the parts, such as `[ComponentName].Content`.
+  \*/}
 
 ## API
 
-### Props
-
-The `[componentName]` component is an abstraction of the primitives and accepts the following props:
-
-| Name     | Default | Description                                     |
-| -------- | ------- | ----------------------------------------------- |
-| fallback |         | The fallback content to display for the avatar. |
-
-### Parts
-
-The `[ComponentName]Parts` API is an Object containing the full family of components.
-
-<NoteAdmonition description="It is best to only use the [ComponentName]Parts if you are building a custom solution. Importing Object based components will ship every property it includes into your bundle, regardless if you use it or not." />
-
-| Name | Description                                                               |
-| ---- | ------------------------------------------------------------------------- |
-| Root | The `[ComponentName]Root` component which is the Provider for the family. |
+<ComponentApi spec="[component-name]" />
