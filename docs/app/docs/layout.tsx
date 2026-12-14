@@ -46,7 +46,7 @@ export default async function DocsLayout(props: PropsWithChildren<object>) {
         </HStack>
       </Box>
 
-      <Box flex="2" h="full">
+      <Box flex="2" h="full" minW="0">
         <DocsPageLayout>{props.children}</DocsPageLayout>
       </Box>
 
