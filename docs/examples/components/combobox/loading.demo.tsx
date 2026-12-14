@@ -13,8 +13,9 @@ import {
 import { createQuery, useQuery } from '@cerberus-design/signals'
 import { Suspense, useState, useTransition } from 'react'
 
-function useDeferredValue() {
-  // Use native React state and transitions for loading state to override Suspsense
+// Named so it isn't confused with React's built-in useDeferredValue
+function useSearchInput() {
+  // Use native React state and transitions for loading state to override Suspense
   const [inputValue, setInputValue] = useState<string>('')
   const [pending, startTransition] = useTransition()
   return {
@@ -27,7 +28,7 @@ function useDeferredValue() {
 
 function AsyncCombobox() {
   const { inputValue, setInputValue, pending, startTransition } =
-    useDeferredValue()
+    useSearchInput()
   const data = useQuery(queryList(inputValue))
 
   const collection = createListCollection<Character>({
