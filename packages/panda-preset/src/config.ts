@@ -1,5 +1,5 @@
 import { defineConfig, type Config } from '@pandacss/dev'
-import type { CssRule, Preset } from '@pandacss/types'
+import type { CssRule } from '@pandacss/types'
 
 /**
  * This module contains the Cerberus configuration options.
@@ -49,28 +49,23 @@ export function createCerberusConfig(options?: Config): Config {
   const mergedStaticCssThemes: string[] = []
   const mergedStaticCssCss: CssRule[] = []
 
-  // Automatically collect all `themes` objects across synchronous presets
-  const mergedThemes = userPresets.reduce<Record<string, any>>(
-    async (acc, preset: string | Preset | Promise<Preset>) => {
-      if (!preset) return acc
-      if (typeof preset === 'string') return acc
+  // Automatically collect all `themes` objects across synchronous presets.
+  // String and Promise presets are skipped here; Panda resolves those itself.
+  const mergedThemes: Record<string, any> = {}
+  for (const preset of userPresets) {
+    if (!preset || typeof preset === 'string' || preset instanceof Promise)
+      continue
 
-      const isPromise = preset instanceof Promise
-      const usablePreset = isPromise ? await preset : preset
-
-      if (usablePreset.staticCss?.themes) {
-        mergedStaticCssThemes.push(...usablePreset.staticCss.themes)
-      }
-      if (usablePreset.staticCss?.css?.length) {
-        mergedStaticCssCss.push(...usablePreset.staticCss.css)
-      }
-      if (usablePreset.themes) {
-        return { ...acc, ...usablePreset.themes }
-      }
-      return acc
-    },
-    {},
-  )
+    if (preset.staticCss?.themes) {
+      mergedStaticCssThemes.push(...preset.staticCss.themes)
+    }
+    if (preset.staticCss?.css?.length) {
+      mergedStaticCssCss.push(...preset.staticCss.css)
+    }
+    if (preset.themes) {
+      Object.assign(mergedThemes, preset.themes)
+    }
+  }
 
   // Automatically register all detected theme names
   const existingStaticThemes = options?.staticCss?.themes ?? []
@@ -79,7 +74,9 @@ export function createCerberusConfig(options?: Config): Config {
   )
 
   const exsitingStaticCss = options?.staticCss?.css ?? []
-  const staticCss = Array.from(new Set([...mergedStaticCssCss, ...exsitingStaticCss]))
+  const staticCss = Array.from(
+    new Set([...mergedStaticCssCss, ...exsitingStaticCss]),
+  )
 
   return defineConfig({
     ...baseConfig,
