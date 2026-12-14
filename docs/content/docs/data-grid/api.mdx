@@ -14,7 +14,7 @@ The Data Grid API provides the following props:
 | ------------ | -------- | -------------------------------------------------------------- |
 | `data`       | `true`   | The full set of data to display in the grid.                   |
 | `columns`    | `true`   | The list of defined columns using the column helper.           |
-| `pagination` | `false`  | The initial state of the grid for pagination settings.         |
+| `pagination` | `false`  | The pagination settings. See the options below.                |
 | `rowSize`    | `false`  | The size of each row in pixels or one of the predefined sizes. |
 | `toolbar`    | `false`  | The component to render in the grid toolbar slot.              |
 | `overlays`   | `false`  | Optional overlays to render within the viewport.               |
@@ -53,13 +53,13 @@ specific slot layers.
 
 The `pagination` prop allows you to configure the pagination options for the grid.
 
-| Name               | Type                                      | SSR | Description                                                                                                            |
-| ------------------ | ----------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------- |
-| `defaultPage`      | `number`                                  | No  | The page cound to start on.                                                                                            |
-| `pageSize`         | `number`                                  | No  | The number of rows to display per page.                                                                                |
-| `customRange`      | `number[]`                                | No  | The custom range of pages to display.                                                                                  |
-| `count`            | `number`                                  | Yes | The total number of pages. This will eject from client-side pagination handing off all pagination logic to the server. |
-| `onPageChange`     | `PaginationRootProps['onPageChange']`     | Yes | A callback that is invoked when the page index changes.                                                                |
-| `onPageSizeChange` | `PaginationRootProps['onPageSizeChange']` | Yes | A callback that is invoked when the page size changes.                                                                 |
-| `onSortChange`     | `GridStore<unknown>['setSort']`           | Yes | A callback that is invoked when the sort changes.                                                                      |
-| `onFilterChange`   | `(filters: ColumnFilterState) => void`    | Yes | A callback that is invoked when the filter changes.                                                                    |
+| Name               | Type                                      | SSR | Description                                                                                                   |
+| ------------------ | ----------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------- |
+| `defaultPage`      | `number`                                  | No  | The page to start on. Read once, when the grid mounts.                                                        |
+| `pageSize`         | `number`                                  | No  | The number of rows to display per page. Read once, when the grid mounts.                                      |
+| `customRange`      | `number[]`                                | No  | The page sizes to offer in the page size menu. Read once, when the grid mounts.                               |
+| `count`            | `number`                                  | Yes | The total number of rows across every page. Setting it hands pagination, sorting and filtering to the server. |
+| `onPageChange`     | `PaginationRootProps['onPageChange']`     | Yes | A callback that is invoked when the page index changes.                                                       |
+| `onPageSizeChange` | `PaginationRootProps['onPageSizeChange']` | Yes | A callback that is invoked when the page size changes.                                                        |
+| `onSortChange`     | `GridStore<unknown>['setSort']`           | Yes | A callback that is invoked when the sort changes.                                                             |
+| `onFilterChange`   | `(filters: ColumnFilterState) => void`    | Yes | A callback that is invoked when the filter changes.                                                           |

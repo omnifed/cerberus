@@ -43,12 +43,14 @@ export function createPaginationOptions(
     get customRange() {
       return typeof initial === 'object' ? initial.customRange : undefined
     },
-    // Keep signal-backed getters in the store's computed scope.
+    // Read through the current props so a plain-number count stays current,
+    // and signal-backed getters stay in the store's computed scope.
     get count() {
-      return determineInitialCount(initial)
+      return determineInitialCount(getCurrent())
     },
     get onFilterChange() {
-      return typeof initial === 'object' ? initial.onFilterChange : undefined
+      const current = getCurrent()
+      return typeof current === 'object' ? current.onFilterChange : undefined
     },
     get onPageChange() {
       const current = getCurrent()

@@ -17,17 +17,18 @@ const columns = [
 ]
 const data = [{ id: 2 }, { id: 1 }]
 
+// Mirrors DataGrid, which keeps the latest pagination prop in a signal.
 function setup(initial: GridOptions<Row>['pagination']) {
-  let current = initial
+  const [current, setCurrent] = createSignal(initial)
   const store = createGridStore({
     data,
     columns,
-    pagination: createPaginationOptions(initial, () => current),
+    pagination: createPaginationOptions(initial, current),
   })
   return {
     store,
     update(next: GridOptions<Row>['pagination']) {
-      current = next
+      setCurrent(() => next)
     },
   }
 }
@@ -47,7 +48,7 @@ function fire(store: ReturnType<typeof setup>['store']) {
 }
 
 describe('DataGrid pagination options adapter', () => {
-  test('refreshes only callbacks while retaining initialized settings and state', () => {
+  test('refreshes callbacks and count while retaining initialized settings and state', () => {
     const initial = callbacks('first')
     const { store, update } = setup({
       count: 100,
@@ -67,7 +68,7 @@ describe('DataGrid pagination options adapter', () => {
         ...next,
       })
       expect(store.pageSize()).toBe(query === 'second' ? 25 : 50)
-      expect(store.rowCount()).toBe(100)
+      expect(store.rowCount()).toBe(200)
       expect(store.pageRange()).toEqual([25, 50, 100])
       expect(store.defaultPage).toBe(3)
       expect(store.columns()).toBe(storedColumns)
@@ -97,12 +98,12 @@ describe('DataGrid pagination options adapter', () => {
       fire(store)
       for (const callback of Object.values(next))
         expect(callback).toHaveBeenCalledTimes(1)
-      expect(store.rowCount()).toBe(100)
-      expect(store.isServerPaginated()).toBe(true)
+      expect(store.rowCount()).toBe(data.length)
+      expect(store.isServerPaginated()).toBe(false)
     },
   )
 
-  test('forwards the original count getter after callback props are replaced', () => {
+  test('follows the current count, whether signal-backed or a plain number', () => {
     const [count, setCount] = createSignal(100)
     const { store, update } = setup({
       pageSize: 25,
@@ -111,20 +112,24 @@ describe('DataGrid pagination options adapter', () => {
       },
     })
     expect([store.rowCount(), store.pageCount()]).toEqual([100, 4])
-    update({ count: 200, ...callbacks('current') })
     setCount(50)
+    expect([store.rowCount(), store.pageCount()]).toEqual([50, 2])
+
+    update({ pageSize: 25, count: 200, ...callbacks('current') })
     expect([
       store.rowCount(),
       store.pageCount(),
       store.isServerPaginated(),
-    ]).toEqual([50, 2, true])
-    setCount(0)
+    ]).toEqual([200, 8, true])
+
+    // A server query with no matches stays server-paginated
+    update({ pageSize: 25, count: 0 })
     store.updateData([])
     expect([
       store.rowCount(),
       store.pageCount(),
       store.isServerPaginated(),
-    ]).toEqual([0, 0, false])
+    ]).toEqual([0, 0, true])
     expect(store.visibleRows()).toEqual([])
   })
 
@@ -154,7 +159,7 @@ describe('DataGrid pagination options adapter', () => {
       plain.visibleRows(),
     ])
     const next = callbacks('added')
-    update({ count: 100, ...next })
+    update(typeof initial === 'object' ? { ...initial, ...next } : next)
     fire(store)
     expect(store.isServerPaginated()).toBe(false)
     expect(store.pageIndex()).toBe(3)
@@ -163,11 +168,11 @@ describe('DataGrid pagination options adapter', () => {
     expect(next.onPageSizeChange).toHaveBeenCalledTimes(1)
   })
 
-  test('keeps the original filter delegate and reset behavior', () => {
+  test('uses the current filter delegate, even when the count drops to 0', () => {
     const initial = mock()
     const next = mock()
     const { store, update } = setup({ count: 100, onFilterChange: initial })
-    update({ count: 200, onFilterChange: next })
+    update({ count: 0, onFilterChange: next })
     store.setPageIndex(3)
     const filter = {
       active: ['id'],
@@ -175,9 +180,9 @@ describe('DataGrid pagination options adapter', () => {
       editing: null,
     }
     store.setColFilter(filter)
-    expect(initial).toHaveBeenCalledWith(filter)
-    expect(initial).toHaveBeenCalledTimes(1)
-    expect(next).not.toHaveBeenCalled()
+    expect(next).toHaveBeenCalledWith(filter)
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(initial).not.toHaveBeenCalled()
     expect(store.pageIndex()).toBe(1)
   })
 })

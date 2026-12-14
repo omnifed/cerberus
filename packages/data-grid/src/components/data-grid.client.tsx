@@ -1,8 +1,13 @@
 'use client'
 
 import { Show } from '@cerberus-design/react'
-import { createEffect, useSignal, useStore } from '@cerberus-design/signals'
-import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  createEffect,
+  createSignal,
+  useSignal,
+  useStore,
+} from '@cerberus-design/signals'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HStack, Stack } from 'styled-system/jsx'
 import { PARTS, SCOPE } from '../const'
 import { DataGridProvider } from '../context.client'
@@ -18,11 +23,15 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
 
   const [ready, setReady] = useSignal<boolean>(false)
   const rootRef = useRef<HTMLDivElement>(null)
-  const paginationRef = useRef(props.pagination)
+  // A signal (not a ref) so store computeds like rowCount re-run when the
+  // pagination prop changes, while callbacks always read the latest props.
+  const [[currentPagination, setCurrentPagination]] = useState(() =>
+    createSignal(props.pagination),
+  )
 
   useLayoutEffect(() => {
-    paginationRef.current = props.pagination
-  }, [props.pagination])
+    setCurrentPagination(() => props.pagination)
+  }, [props.pagination, setCurrentPagination])
 
   const store = useStore<GridStore<TData>>(() =>
     createGridStore({
@@ -30,10 +39,7 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
       columns: props.columns,
       rowSize: props.rowSize,
       overlays: props.overlays,
-      pagination: createPaginationOptions(
-        props.pagination,
-        () => paginationRef.current,
-      ),
+      pagination: createPaginationOptions(props.pagination, currentPagination),
       pending: props.pending,
       theme: props.theme,
     }),

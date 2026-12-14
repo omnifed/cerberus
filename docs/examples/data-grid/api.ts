@@ -2,7 +2,12 @@
 
 import { type PageDetails } from '@cerberus-design/react'
 import { createQuery } from '@cerberus-design/signals'
-import { SortDirection } from '@cerberus-design/data-grid'
+import {
+  OPERATORS,
+  type ColumnFilter,
+  type ColumnFilterState,
+  type SortDirection,
+} from '@cerberus-design/data-grid'
 
 export type Employee = {
   id: number
@@ -21,11 +26,13 @@ export type Employee = {
 export type PaginatedRequest = PageDetails & {
   sortBy?: string | null
   sortDirection?: SortDirection
+  filters?: ColumnFilterState['filters']
 }
 
 // Utils
 
-export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+export const delay = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms))
 
 const generateEmployeeData = (count: number): Employee[] => {
   return Array.from({ length: count }).map((_, i) => ({
@@ -68,9 +75,13 @@ const api = {
   ): Promise<ApiResponse<Employee[]>> => {
     await delay(100)
 
-    let processedData = [...employees]
+    // 1. Apply Server-Side Filtering
+    const filters = Object.values(details.filters ?? {})
+    let processedData = employees.filter((employee) =>
+      filters.every((filter) => matchesFilter(employee, filter)),
+    )
 
-    // 1. Apply Server-Side Sorting
+    // 2. Apply Server-Side Sorting
     if (details.sortBy && details.sortDirection) {
       processedData.sort((a, b) => {
         let valA: string | number = ''
@@ -97,7 +108,7 @@ const api = {
       })
     }
 
-    // 2. Apply Server-Side Pagination
+    // 3. Apply Server-Side Pagination
     const offset = (details.page - 1) * details.pageSize
     const limit = details.pageSize
     const data = processedData.slice(offset, offset + limit)
@@ -105,7 +116,7 @@ const api = {
     return {
       data,
       pagination: {
-        count: employees.length,
+        count: processedData.length,
         limit,
         offset,
       },
@@ -123,6 +134,52 @@ export const queryPaginatedEmployees = createQuery(
 )
 
 // Helpers
+
+// Maps a column id to the value the "database" filters on
+function getFilterValue(employee: Employee, columnId: string): unknown {
+  if (columnId === 'fullName') {
+    return `${employee.firstName} ${employee.lastName}`
+  }
+  if (columnId === 'department') return employee.department.name
+  return employee[columnId as keyof Employee]
+}
+
+function matchesFilter(employee: Employee, filter: ColumnFilter): boolean {
+  const { operator, value } = filter
+  // Ignore empty filters, like the grid does on the client
+  if (value === undefined || value === null || value === '') return true
+
+  const cellValue = getFilterValue(employee, filter.id)
+  if (cellValue === undefined || cellValue === null) return false
+
+  const cell = String(cellValue).toLowerCase()
+  const search = String(value).toLowerCase()
+
+  switch (operator) {
+    case OPERATORS.contains:
+      return cell.includes(search)
+    case OPERATORS.equals:
+      return cell === search
+    case OPERATORS.starts_with:
+      return cell.startsWith(search)
+    case OPERATORS.ends_with:
+      return cell.endsWith(search)
+    case OPERATORS.greater_than:
+      return Number(cellValue) > Number(value)
+    case OPERATORS.less_than:
+      return Number(cellValue) < Number(value)
+    case OPERATORS.between:
+      if (!Array.isArray(value)) return false
+      return (
+        Number(cellValue) >= Number(value[0]) &&
+        Number(cellValue) <= Number(value[1])
+      )
+    case OPERATORS.includes_some:
+      return Array.isArray(value) && value.includes(cellValue)
+    default:
+      return true
+  }
+}
 
 function secureMathRandom() {
   const array = new Uint32Array(1)
