@@ -20,9 +20,7 @@ import { determineInitialCount } from './utils'
  * for a hand-rolled DataGrid component. **This will not sync to the DataGrid
  * component provided by this library.**
  */
-export function createGridStore<TData>(
-  options: GridOptions<TData>,
-): GridStore<TData> {
+export function createGridStore<TData>(options: GridOptions<TData>): GridStore<TData> {
   // 1. Core Data
   const dataStore = createDataStore(options)
 
@@ -46,11 +44,9 @@ export function createGridStore<TData>(
   })
 
   // Derived pagination for SSR - Cerby handles client-side pagination
-  const initialPagination = options.pagination
   const rowCount = createComputed(() => {
     return (
-      determineInitialCount(initialPagination) ??
-      filterStore.filteredRows().length
+      determineInitialCount(options.pagination) ?? filterStore.filteredRows().length
     )
   })
   const pageCount = createComputed(() =>

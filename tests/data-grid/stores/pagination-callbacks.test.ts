@@ -125,7 +125,7 @@ describe('pagination callbacks', () => {
 
     expect(store.pageIndex()).toBe(3)
     expect(store.pageSize()).toBe(25)
-    expect(store.rowCount()).toBe(100)
+    expect(store.rowCount()).toBe(200)
     expect(store.columns()).toBe(storedColumns)
     expect(store.columns()[0].pinned()).toBe('left')
 
@@ -142,9 +142,9 @@ describe('pagination callbacks', () => {
     expect(next.onPageChange).not.toHaveBeenCalled()
   })
 
-  test('keeps the initial count getter reactive after handlers change', () => {
+  test('keeps the nested count getter reactive', () => {
     const [count, setCount] = createSignal(100)
-    const { store, update } = setup({
+    const { store } = setup({
       pageSize: 25,
       get count() {
         return count()
@@ -158,17 +158,48 @@ describe('pagination callbacks', () => {
     expect(store.rowCount()).toBe(50)
     expect(store.pageCount()).toBe(2)
 
-    update({ count: 200, ...callbacks(2) })
-    setCount(75)
-    expect(store.rowCount()).toBe(75)
-    expect(store.pageCount()).toBe(3)
-    expect(store.isServerPaginated()).toBe(true)
-
     setCount(0)
     store.updateData([])
     expect(store.rowCount()).toBe(0)
     expect(store.pageCount()).toBe(0)
     expect(store.visibleRows()).toEqual([])
+  })
+
+  test('tracks replacement pagination objects through a public accessor', () => {
+    const [pagination, setPagination] = createSignal<
+      GridOptions<Row>['pagination']
+    >({ count: 100, pageSize: 25 })
+    const store = createGridStore({
+      data,
+      columns,
+      get pagination() {
+        return pagination()
+      },
+    })
+    expect([store.rowCount(), store.pageCount()]).toEqual([100, 4])
+    setPagination({ count: 50, pageSize: 25 })
+    expect([
+      store.rowCount(),
+      store.pageCount(),
+      store.isServerPaginated(),
+    ]).toEqual([50, 2, true])
+  })
+
+  test('tracks the outer pagination getter before the first derived read', () => {
+    const [count, setCount] = createSignal(100)
+    const store = createGridStore({
+      data,
+      columns,
+      get pagination() {
+        return { count: count(), pageSize: 25 }
+      },
+    })
+    setCount(50)
+    expect([
+      store.rowCount(),
+      store.pageCount(),
+      store.isServerPaginated(),
+    ]).toEqual([50, 2, true])
   })
 
   test('client-side sorting stays local after handlers change', () => {

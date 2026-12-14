@@ -9,6 +9,7 @@ import { DataGridProvider } from '../context.client'
 import { createGridStore } from '../store'
 import type { GridOptions, GridStore } from '../types'
 import { Popover, PopoverAnchor } from '../ui/popover.client'
+import { createPaginationOptions } from '../utils'
 import { GridPagination } from './pagination.client'
 import { GridViewport } from './viewport.client'
 
@@ -29,9 +30,10 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
       columns: props.columns,
       rowSize: props.rowSize,
       overlays: props.overlays,
-      get pagination() {
-        return paginationRef.current
-      },
+      pagination: createPaginationOptions(
+        props.pagination,
+        () => paginationRef.current,
+      ),
       pending: props.pending,
       theme: props.theme,
     }),
