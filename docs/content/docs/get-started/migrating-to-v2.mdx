@@ -565,5 +565,10 @@ These affect `2.0.0`:
   mode but doesn't add the `light`, `dark` or `system` class to `<html>`. Later
   releases do. On `2.0.0`, set the class on `document.documentElement`
   yourself.
+- **Style props on `cerberus.<element>` generate no CSS.** Panda only read
+  style props from its own `styled` factory, so `<cerberus.h2 textStyle="…">`
+  rendered a class with no CSS behind it. Later releases fix it: `createCerberusConfig`
+  adds a plugin that reads `cerberus` as `styled`. On `2.0.0`, use `styled`
+  from `styled-system/jsx` for elements that need style props.
 - **A bare `DatePicker.Input` covers the page.** See
   [DatePicker input](#datepicker-input).

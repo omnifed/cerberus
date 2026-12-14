@@ -4,6 +4,7 @@
  **/
 
 export * from './config'
+export * from './cerberus-factory-plugin'
 export * from './preset'
 
 export * from './conditions'
