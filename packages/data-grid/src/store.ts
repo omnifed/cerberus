@@ -46,9 +46,12 @@ export function createGridStore<TData>(
   })
 
   // Derived pagination for SSR - Cerby handles client-side pagination
-  const initialCount = determineInitialCount(options.pagination)
+  const initialPagination = options.pagination
   const rowCount = createComputed(() => {
-    return initialCount ?? filterStore.filteredRows().length
+    return (
+      determineInitialCount(initialPagination) ??
+      filterStore.filteredRows().length
+    )
   })
   const pageCount = createComputed(() =>
     Math.ceil(rowCount() / paginationStore.pageSize()),

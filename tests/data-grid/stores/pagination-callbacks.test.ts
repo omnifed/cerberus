@@ -3,6 +3,7 @@ import {
   createGridStore,
   type GridOptions,
 } from '@cerberus-design/data-grid'
+import { createSignal } from '@cerberus-design/signals'
 import { describe, expect, mock, test } from 'bun:test'
 
 type Row = { id: number }
@@ -139,6 +140,35 @@ describe('pagination callbacks', () => {
     expect(store.pageIndex()).toBe(1)
     expect(next.onPageSizeChange).toHaveBeenCalledTimes(1)
     expect(next.onPageChange).not.toHaveBeenCalled()
+  })
+
+  test('keeps the initial count getter reactive after handlers change', () => {
+    const [count, setCount] = createSignal(100)
+    const { store, update } = setup({
+      pageSize: 25,
+      get count() {
+        return count()
+      },
+    })
+    expect(store.rowCount()).toBe(100)
+    expect(store.pageCount()).toBe(4)
+    expect(store.isServerPaginated()).toBe(true)
+
+    setCount(50)
+    expect(store.rowCount()).toBe(50)
+    expect(store.pageCount()).toBe(2)
+
+    update({ count: 200, ...callbacks(2) })
+    setCount(75)
+    expect(store.rowCount()).toBe(75)
+    expect(store.pageCount()).toBe(3)
+    expect(store.isServerPaginated()).toBe(true)
+
+    setCount(0)
+    store.updateData([])
+    expect(store.rowCount()).toBe(0)
+    expect(store.pageCount()).toBe(0)
+    expect(store.visibleRows()).toEqual([])
   })
 
   test('client-side sorting stays local after handlers change', () => {
