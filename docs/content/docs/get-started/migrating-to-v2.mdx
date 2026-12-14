@@ -551,11 +551,12 @@ These affect `2.0.0`:
 
 - **Importing Cerberus from a Server Component throws**
   ([#2835](https://github.com/omnifed/cerberus/issues/2835)):
-  `Attempted to call CerberusPrimitive() from the server…`. Import Cerberus
-  only from `'use client'` modules for now.
+  `Attempted to call CerberusPrimitive() from the server…`. Later releases
+  fix it. On `2.0.0`, import Cerberus only from `'use client'` modules.
 - **`dist` uses the development JSX runtime**
   ([#2835](https://github.com/omnifed/cerberus/issues/2835)). It imports
-  `react/jsx-dev-runtime`, which can break production builds.
+  `react/jsx-dev-runtime`, which can break production builds. Later releases
+  use `react/jsx-runtime`.
 - **`createCerberusConfig` drops `staticCss` from Promise presets**
   ([#2836](https://github.com/omnifed/cerberus/issues/2836)). Await a preset
   before you pass it to `presets`. Synchronous presets work, because Panda

@@ -17,8 +17,6 @@ export interface BuildLibraryOptions {
   root: string
   /** Bare package names that stay external, along with their subpaths. */
   externalPackages: string[]
-  /** Whether an output file (path relative to `dist`) gets `'use client'`. */
-  useClient: (relFile: string) => boolean
   /**
    * Add explicit extensions to relative specifiers in declaration files
    * (`.js` in `.d.ts`, `.cjs` in `.d.cts`) for `node16`/`nodenext` consumers.
@@ -29,7 +27,69 @@ export interface BuildLibraryOptions {
 }
 
 const SOURCE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js']
-const DIRECTIVE_RE = /^\s*(['"])use client\1;?\s*/
+/** A `'use client'` statement on its own line, wherever Bun put it. */
+const DIRECTIVE_LINE_RE = /^[ \t]*(['"])use client\1;?[ \t]*(?:\r?\n|$)/gm
+
+/**
+ * Whether a module starts with the `'use client'` directive, after any
+ * whitespace and comments. A linear scan rather than one regex: a regex that
+ * skips repeated comments backtracks exponentially on input like `/*\*//*…`.
+ */
+export function hasUseClientDirective(source: string): boolean {
+  let i = 0
+  while (i < source.length) {
+    if (/\s/.test(source[i])) {
+      i++
+    } else if (source.startsWith('//', i)) {
+      const end = source.indexOf('\n', i)
+      if (end === -1) return false
+      i = end + 1
+    } else if (source.startsWith('/*', i)) {
+      const end = source.indexOf('*/', i + 2)
+      if (end === -1) return false
+      i = end + 2
+    } else {
+      break
+    }
+  }
+  return /^(['"])use client\1/.test(source.slice(i, i + 12))
+}
+
+/**
+ * Bun keeps a source `'use client'` but can emit it after the hoisted imports,
+ * where it is a no-op string. Remove every copy, then put it back as the first
+ * line when the source module is a client module.
+ */
+export function placeUseClientDirective(
+  output: string,
+  isClient: boolean,
+): string {
+  const stripped = output.replace(DIRECTIVE_LINE_RE, '')
+  return isClient ? `'use client';\n${stripped}` : stripped
+}
+
+/** Problems in a built file that would break consumers. Empty when it's fine. */
+export function findOutputProblems(
+  output: string,
+  isClient: boolean,
+): string[] {
+  const problems: string[] = []
+  if (/jsx-dev-runtime|\bjsxDEV\b/.test(output)) {
+    problems.push('uses the development JSX runtime (react/jsx-dev-runtime)')
+  }
+  const directives = output.match(DIRECTIVE_LINE_RE)?.length ?? 0
+  if (isClient && !hasUseClientDirective(output)) {
+    problems.push(`'use client' is not the first statement`)
+  }
+  if (isClient ? directives > 1 : directives > 0) {
+    problems.push(
+      isClient
+        ? `has more than one 'use client'`
+        : `has 'use client' but its source does not`,
+    )
+  }
+  return problems
+}
 
 /** Resolve a relative specifier to the source file it points at. */
 function resolveSource(fromDir: string, specifier: string): string | null {
@@ -110,7 +170,7 @@ function withExplicitExtensions(
 }
 
 export async function buildLibrary(options: BuildLibraryOptions) {
-  const { root, externalPackages, useClient, preserve = [] } = options
+  const { root, externalPackages, preserve = [] } = options
   const SRC = path.join(root, 'src')
   const OUT = path.join(root, 'dist')
 
@@ -119,23 +179,50 @@ export async function buildLibrary(options: BuildLibraryOptions) {
     id.startsWith('styled-system') ||
     externalPackages.some((dep) => id === dep || id.startsWith(`${dep}/`))
 
-  async function applyBanners(files: string[]) {
+  // Output path without its extension, relative to dist (`components/x/y`),
+  // to whether its source module starts with 'use client'.
+  const clientModules = new Map<string, boolean>()
+  const moduleKey = (file: string, dir: string) =>
+    path
+      .relative(dir, file)
+      .replace(/\.(tsx?|jsx?|cjs)$/, '')
+      .split(path.sep)
+      .join('/')
+
+  // The source decides: a module is a client module when its source starts
+  // with 'use client', so server-safe factories, types and stores stay
+  // importable from Server Components.
+  async function applyDirectives(files: string[]) {
+    const problems: string[] = []
     await Promise.all(
       files.map(async (file) => {
+        const isClient = clientModules.get(moduleKey(file, OUT)) ?? false
         const content = await readFile(file, 'utf8')
-        const stripped = content.replace(DIRECTIVE_RE, '')
-        const next = useClient(path.relative(OUT, file))
-          ? `'use client';\n${stripped}`
-          : stripped
+        const next = placeUseClientDirective(content, isClient)
         if (next !== content) await writeFile(file, next)
+        for (const problem of findOutputProblems(next, isClient)) {
+          problems.push(`${path.relative(root, file)}: ${problem}`)
+        }
       }),
     )
+    if (problems.length) {
+      throw new Error(
+        `Library build output is invalid:\n${problems.join('\n')}`,
+      )
+    }
   }
 
   async function buildJs() {
     const entrypoints = Array.from(
       new Glob('**/*.{ts,tsx}').scanSync({ cwd: SRC, absolute: true }),
     ).filter((f) => !/\.(d|test|spec|stories)\.tsx?$/.test(f))
+
+    await Promise.all(
+      entrypoints.map(async (file) => {
+        const source = await readFile(file, 'utf8')
+        clientModules.set(moduleKey(file, SRC), hasUseClientDirective(source))
+      }),
+    )
 
     const formats = [
       { format: 'esm', ext: '.js' },
@@ -153,6 +240,9 @@ export async function buildLibrary(options: BuildLibraryOptions) {
         minify: false,
         splitting: false,
         sourcemap: 'none',
+        // Published code must use react/jsx-runtime: in production builds
+        // react/jsx-dev-runtime exports jsxDEV as undefined.
+        jsx: { runtime: 'automatic', development: false },
         naming: `[dir]/[name]${ext}`,
         plugins: [preserveModules(ext, isExternalPackage)],
       })
@@ -162,7 +252,7 @@ export async function buildLibrary(options: BuildLibraryOptions) {
       }
       outputs.push(...result.outputs.map((o) => o.path))
     }
-    await applyBanners(outputs)
+    await applyDirectives(outputs)
     return { modules: entrypoints.length, files: outputs.length }
   }
 
