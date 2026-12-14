@@ -1,5 +1,6 @@
-# Daily PR triage. Claude reviews open PRs and decides; a script enforces the
-# hard rules and does the approving and merging. Policy: .github/pr-autopilot.md
+# PR triage every 3 hours on weekdays. Claude reviews open PRs and decides; a
+# script enforces the hard rules and does the approving and merging.
+# Policy: .github/pr-autopilot.md
 # Rules: scripts/src/pr-autopilot/config.mjs
 #
 # Dry run by default (comments only). To go live, set the repository variable
@@ -9,7 +10,9 @@ name: 🤖 PR Autopilot
 
 on:
   schedule:
-    - cron: '0 14 * * 1-5' # 14:00 UTC on weekdays
+    # Off the hour: GitHub delays on-the-hour schedules the most. Comments are
+    # stamped with the head SHA, so a PR is only handled once per commit.
+    - cron: '17 */3 * * 1-5' # every 3 hours at :17 UTC on weekdays
   workflow_dispatch:
     inputs:
       mode:
