@@ -5,15 +5,13 @@ export function CustomDemo() {
   return (
     <IconButton
       ariaLabel="custom button"
-      css={{
-        bgColor: 'danger.bg.initial',
-        color: 'danger.text.initial',
-        rounded: 'md',
-        transform: 'skew(-10deg)',
-        _hover: {
-          bgColor: 'black',
-          color: 'yellow',
-        },
+      bgColor="danger.bg.initial"
+      color="danger.text.inverse"
+      rounded="md"
+      transform="skew(-10deg)"
+      _hover={{
+        bgColor: 'page.surface.inverse',
+        color: 'page.text.inverse',
       }}
     >
       <Tuning />

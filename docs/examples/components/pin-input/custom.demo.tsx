@@ -6,33 +6,22 @@ import { PinInput } from '@cerberus-design/react'
 export function CustomDemo() {
   return (
     <HStack>
-      <PinInput.Root
-        css={{
-          w: 'full',
-        }}
-      >
-        <PinInput.Control
-          css={{
-            transform: 'translateX(-4px)',
-          }}
-        >
+      <PinInput.Root count={4} w="full">
+        <PinInput.Control gap="md">
           {Array.from({ length: 4 }, (_, index) => (
             <PinInput.Input
               key={index}
               index={index}
-              css={{
-                border: '2px solid',
-                borderColor: 'black',
-                borderRadius: 'md',
-                h: '24',
-                w: '24',
-                textAlign: 'center',
-                fontSize: 'lg',
-                lineHeight: '12',
-                '&:focus': {
-                  borderColor: 'danger.bg.initial',
-                  boxShadow: '0 0 0 3px rgba(255, 69, 58, 0.6)',
-                },
+              border="2px solid"
+              borderColor="page.border.200"
+              fontSize="lg"
+              h="24"
+              rounded="md"
+              textAlign="center"
+              w="24"
+              _focus={{
+                borderColor: 'danger.border.initial',
+                outline: 'none',
               }}
             />
           ))}

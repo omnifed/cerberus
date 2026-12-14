@@ -39,11 +39,23 @@ The PinInput component supports different sizes to accommodate various design re
 
 <Example path="components/pin-input" demo="size" />
 
-## Customization
+## Customizing
 
-You can customize the PinInput component using style props or the [primitive components](#api).
+You can customize `PinInput` with style props and data selectors on any part, or compose it from the [primitive components](#api).
 
 <Example path="components/pin-input" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `PinInput` to remove the `pinInput` recipe styles from every part.
+
+<Example path="components/pin-input" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part to remove only that part's recipe styles. A `PinInput.Input` child applies its props to every input.
+
+<Example path="components/pin-input" demo="unstyledSlot" />
 
 ## API
 
