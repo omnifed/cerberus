@@ -102,9 +102,9 @@ that folder's `index.tsx`. Full playbook:
 
 ### PR autopilot
 
-`.github/workflows/pr-autopilot.yml` runs on weekdays. Claude reviews open PRs
-against [`.github/pr-autopilot.md`](./.github/pr-autopilot.md) and merges
-dependency, security, lint and bug-fix PRs. Everything else gets a
+`.github/workflows/pr-autopilot.yml` runs every 3 hours on weekdays. Claude
+reviews open PRs against [`.github/pr-autopilot.md`](./.github/pr-autopilot.md)
+and merges dependency, security, lint and bug-fix PRs. Everything else gets a
 `needs-human` label. The hard limits are in
 `scripts/src/pr-autopilot/config.mjs` and its tests are in
 `tests/scripts/pr-autopilot.test.ts`. CI doesn't run on PRs opened with
