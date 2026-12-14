@@ -52,6 +52,10 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
   }, [data, store])
 
   useEffect(() => {
+    store.updateColumns(props.columns)
+  }, [props.columns, store])
+
+  useEffect(() => {
     store.updatePending(Boolean(props.pending))
   }, [props.pending, store])
 
