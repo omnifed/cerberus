@@ -37,6 +37,17 @@ describe('hasUseClientDirective', () => {
   })
 })
 
+describe('hasUseClientDirective performance', () => {
+  test('runs in linear time on repeated comment delimiters', () => {
+    const start = performance.now()
+    expect(hasUseClientDirective(`/*${'*//*'.repeat(50_000)}x`)).toBe(false)
+    expect(
+      hasUseClientDirective(`${'/* c */'.repeat(50_000)}'use client'`),
+    ).toBe(true)
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
+})
+
 describe('placeUseClientDirective', () => {
   // What Bun emits for a source that starts with 'use client'
   const bunOutput = [

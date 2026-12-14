@@ -27,15 +27,32 @@ export interface BuildLibraryOptions {
 }
 
 const SOURCE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js']
-/** `'use client'` as the first statement, after any comments. */
-const LEADING_DIRECTIVE_RE =
-  /^(?:\s|\/\/[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*(['"])use client\1/
 /** A `'use client'` statement on its own line, wherever Bun put it. */
 const DIRECTIVE_LINE_RE = /^[ \t]*(['"])use client\1;?[ \t]*(?:\r?\n|$)/gm
 
-/** Whether a module starts with the `'use client'` directive. */
+/**
+ * Whether a module starts with the `'use client'` directive, after any
+ * whitespace and comments. A linear scan rather than one regex: a regex that
+ * skips repeated comments backtracks exponentially on input like `/*\*//*…`.
+ */
 export function hasUseClientDirective(source: string): boolean {
-  return LEADING_DIRECTIVE_RE.test(source)
+  let i = 0
+  while (i < source.length) {
+    if (/\s/.test(source[i])) {
+      i++
+    } else if (source.startsWith('//', i)) {
+      const end = source.indexOf('\n', i)
+      if (end === -1) return false
+      i = end + 1
+    } else if (source.startsWith('/*', i)) {
+      const end = source.indexOf('*/', i + 2)
+      if (end === -1) return false
+      i = end + 2
+    } else {
+      break
+    }
+  }
+  return /^(['"])use client\1/.test(source.slice(i, i + 12))
 }
 
 /**
