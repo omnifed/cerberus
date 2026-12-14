@@ -6,7 +6,8 @@
 'use client'
 
 import { Avatar as ArkAvatar } from '@ark-ui/react/avatar'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { avatar } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(avatar)

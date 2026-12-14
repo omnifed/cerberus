@@ -6,11 +6,8 @@
 'use client'
 
 import { RadioGroup as ArkRadioGroup } from '@ark-ui/react/radio-group'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { radioGroup } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(radioGroup)

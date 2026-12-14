@@ -84,9 +84,12 @@ export function generateComponentAPI(entry: ComponentEntry): GeneratedFile[] {
           !isProvider(m) &&
           !memberSlots[m],
       )
+    // Slot recipes use the Cerberus wrapper, whose `unstyled` cascades to every part
+    if (recipe) {
+      primitivesCode += `import { createSlotRecipeContext } from '../../internal/slot-recipe-context'\n`
+    }
     const jsxImports = [
       'type ComponentProps',
-      ...(recipe ? ['createSlotRecipeContext'] : []),
       ...(needsStyled ? ['styled'] : []),
     ]
     primitivesCode += `import { ${jsxImports.join(', ')} } from 'styled-system/jsx'\n`

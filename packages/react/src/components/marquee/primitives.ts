@@ -7,7 +7,8 @@
 
 import { Marquee as ArkMarquee } from '@ark-ui/react/marquee'
 import type { Patchable } from '../../internal/extract-parts'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { marquee } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(marquee)

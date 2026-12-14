@@ -12,11 +12,8 @@ import {
 } from '@ark-ui/react/select'
 import type { CollectionItem } from '@ark-ui/react/collection'
 import type { ReactElement } from 'react'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { select } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(select)

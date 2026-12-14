@@ -7,7 +7,8 @@
 
 import { Accordion as ArkAccordion } from '@ark-ui/react/accordion'
 import type { Patchable } from '../../internal/extract-parts'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { accordion } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(accordion)

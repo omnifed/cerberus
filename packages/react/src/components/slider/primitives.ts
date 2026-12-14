@@ -6,11 +6,8 @@
 'use client'
 
 import { Slider as ArkSlider } from '@ark-ui/react/slider'
-import {
-  type ComponentProps,
-  createSlotRecipeContext,
-  styled,
-} from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps, styled } from 'styled-system/jsx'
 import { slider } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(slider)

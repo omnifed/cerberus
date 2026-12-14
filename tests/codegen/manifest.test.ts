@@ -617,7 +617,8 @@ describe('generated API', () => {
     const imports = primitives.split('\n').filter((l) => l.startsWith('import'))
     expect(imports).toEqual([
       "import { Switch as ArkSwitch } from '@ark-ui/react/switch'",
-      "import { type ComponentProps, createSlotRecipeContext, styled } from 'styled-system/jsx'",
+      "import { createSlotRecipeContext } from '../../internal/slot-recipe-context'",
+      "import { type ComponentProps, styled } from 'styled-system/jsx'",
       "import { switchRecipe } from 'styled-system/recipes'",
     ])
     expect(primitives).toContain(

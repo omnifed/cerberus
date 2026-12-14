@@ -7,7 +7,8 @@
 
 import { Progress as ArkProgress } from '@ark-ui/react/progress'
 import { ark } from '@ark-ui/react/factory'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { circularProgress } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(circularProgress)

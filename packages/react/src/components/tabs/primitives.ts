@@ -6,7 +6,8 @@
 'use client'
 
 import { Tabs as ArkTabs } from '@ark-ui/react/tabs'
-import { type ComponentProps, createSlotRecipeContext } from 'styled-system/jsx'
+import { createSlotRecipeContext } from '../../internal/slot-recipe-context'
+import { type ComponentProps } from 'styled-system/jsx'
 import { tabs } from 'styled-system/recipes'
 
 const { withProvider, withContext } = createSlotRecipeContext(tabs)
