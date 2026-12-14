@@ -33,6 +33,7 @@ export function DocsPageLayout(props: PropsWithChildren<object>) {
       }}
     >
       <Container
+        minW="0"
         px="2xl"
         py={{
           base: '8rem',
@@ -47,6 +48,7 @@ export function DocsPageLayout(props: PropsWithChildren<object>) {
       <Box
         data-pagefind-ignore
         display={{ base: 'none', md: 'block' }}
+        flexShrink="0"
         h="full"
         pos="sticky"
         pr="md"
