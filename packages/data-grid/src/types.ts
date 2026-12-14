@@ -5,7 +5,12 @@ import {
 import { Setter, type Accessor } from '@cerberus-design/signals'
 import { type ReactNode } from 'react'
 import { type RowSize } from './const'
-import { DataStore, LayoutStore, PaginationStore, VisibilityStore } from './stores'
+import {
+  DataStore,
+  LayoutStore,
+  PaginationStore,
+  VisibilityStore,
+} from './stores'
 
 export interface GridOptions<TData> {
   /**
@@ -64,7 +69,10 @@ export type ColumnDef<TData, TKey extends keyof TData = keyof TData> = {
   /**
    * A helper to access and manage the preferred value of the cell.
    */
-  accessor: DisplayColAccessor | AccessorAccessor<TData, TKey> | AccessorFn<TData>
+  accessor:
+    | DisplayColAccessor
+    | AccessorAccessor<TData, TKey>
+    | AccessorFn<TData>
   /**
    * Strictly define the cell width. Expects a pixel-based number.
    * @default 150px
@@ -219,6 +227,7 @@ export interface GridStore<TData>
   togglePinned: (colId: string, state: PinnedState) => void
   toggleSort: (colId: string, multi?: boolean) => void
   updateData: (newData: TData[]) => void
+  updateColumns: (newColumns: ColumnDef<TData>[]) => void
   updatePending: (newState: boolean) => void
 }
 
@@ -244,7 +253,9 @@ export type ColumnFeatures<TData, TKey extends keyof TData> = {
   /**
    * Show visibility options in the column menu (e.g., hide/manage column).
    */
-  visibility?: (boolean & EnforceNoProperties<VisibilityOptions>) | VisibilityOptions
+  visibility?:
+    | (boolean & EnforceNoProperties<VisibilityOptions>)
+    | VisibilityOptions
 }
 
 export type PinnedOptions = {
