@@ -12,7 +12,10 @@ import { Stack } from 'styled-system/jsx'
 import { queryPaginatedEmployees, type PaginatedRequest } from '../api'
 import { columns } from '../col-defs/employees'
 
-export function SSRFilterDemo() {
+// Use native React state and transitions for server requests. The transition
+// keeps the current page on screen, with the `pending` overlay, while the next
+// request loads, instead of suspending the whole grid.
+function useDeferredValue() {
   const [current, setCurrent] = useState<PaginatedRequest>({
     page: 1,
     pageSize: 25,
@@ -21,6 +24,16 @@ export function SSRFilterDemo() {
     filters: {},
   })
   const [pending, startTransition] = useTransition()
+  return {
+    current,
+    setCurrent,
+    pending,
+    startTransition,
+  }
+}
+
+export function SSRFilterDemo() {
+  const { current, setCurrent, pending, startTransition } = useDeferredValue()
   const data = useQuery(queryPaginatedEmployees(current))
 
   function handlePageChange(details: PageDetails) {
@@ -30,12 +43,14 @@ export function SSRFilterDemo() {
   }
 
   function handlePageSizeChange(details: PageSizeChangeDetails) {
+    // The grid returns to the first page when the page size changes
     startTransition(() => {
       setCurrent({ ...current, page: 1, pageSize: details.pageSize })
     })
   }
 
   function handleSortChange(colId: string, direction: SortDirection) {
+    // Apply the sort and start over from the first page
     startTransition(() => {
       setCurrent({
         ...current,

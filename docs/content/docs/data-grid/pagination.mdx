@@ -53,6 +53,38 @@ size, and renders `data` as the current page without slicing it.
 
 <WarningAdmonition description="Opting into server-side pagination bypasses the DataGrid's internal client-side data mutations. You must leverage the event delegates within the pagination options (such as onSortChange and onFilterChange) to orchestrate these state updates via your backend." />
 
+### Managing Server State
+
+Every server-side demo on this page keeps the whole request (page, page size,
+sort and filters) in one piece of state, created by a small
+`useDeferredValue` hook:
+
+```tsx
+function useDeferredValue() {
+  const [current, setCurrent] = useState<PaginatedRequest>({
+    page: 1,
+    pageSize: 25,
+  })
+  const [pending, startTransition] = useTransition()
+  return { current, setCurrent, pending, startTransition }
+}
+```
+
+- **React state, not Signals.** React transitions only work with React state,
+  so this is the one place to use `useState` over Cerberus Signals.
+- **Updates go through `startTransition`.** `useQuery` suspends while a new
+  request loads. The transition keeps the current page on screen while the next
+  one loads, instead of falling back to Suspense and remounting the grid.
+- **Pass `pending` to the `DataGrid`.** It shows the `pending` overlay, such
+  as a linear progress bar, while the next page loads.
+- **Handlers build the next request from `current`.** Each handler spreads
+  `current` and changes what the event changed. Sorting, filtering and page
+  size changes also go back to page `1`, as the grid does.
+
+Turn off sorting and filtering on columns your server doesn't handle. In
+server-side mode, the grid doesn't sort or filter rows itself, so those menus
+would do nothing.
+
 ### Basic
 
 To enable server-side pagination, provide a `count` value to the `pagination` prop of the `DataGrid`.

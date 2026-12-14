@@ -1,19 +1,21 @@
 'use client'
 
-import { DataGrid, SortDirection } from '@cerberus-design/data-grid'
+import { DataGrid } from '@cerberus-design/data-grid'
 import { PageSizeChangeDetails, type PageDetails } from '@cerberus-design/react'
 import { useQuery } from '@cerberus-design/signals'
 import { useState, useTransition } from 'react'
 import { Stack } from 'styled-system/jsx'
-import { queryPaginatedEmployees } from '../api'
-import { columns } from '../col-defs/employees'
+import { queryPaginatedEmployees, type PaginatedRequest } from '../api'
+import { columns, withoutFeatures } from '../col-defs/employees'
 
-// Use native React state and transitions for updates to override Suspense.
-// Transitions prevent harsh reloads of the Data Grid post-initial rendering.
-// This is the only time you are required to use React state over Cerberus Signals.
-// React transitions require React state to work.
+// This demo only sends paging to the server, so sorting and filtering are off
+const serverColumns = withoutFeatures(columns, ['sort', 'filter'])
+
+// Use native React state and transitions for server requests. The transition
+// keeps the current page on screen, with the `pending` overlay, while the next
+// request loads, instead of suspending the whole grid.
 function useDeferredValue() {
-  const [current, setCurrent] = useState<PageDetails>({
+  const [current, setCurrent] = useState<PaginatedRequest>({
     page: 1,
     pageSize: 25,
   })
@@ -30,8 +32,6 @@ export function CountDemo() {
   const { current, setCurrent, pending, startTransition } = useDeferredValue()
   const data = useQuery(queryPaginatedEmployees(current))
 
-  // Handlers always see the latest `current` state, so there's no need for
-  // functional updates.
   function handlePageChange(details: PageDetails) {
     startTransition(() => {
       setCurrent({ ...current, ...details })
@@ -45,18 +45,10 @@ export function CountDemo() {
     })
   }
 
-  function handleSortChange(
-    colId: string,
-    direction: SortDirection,
-    multi?: boolean,
-  ) {
-    console.log({ colId, direction, multi })
-  }
-
   return (
     <Stack direction="column" h="20rem" w="3/4">
       <DataGrid
-        columns={columns}
+        columns={serverColumns}
         data={data.data}
         overlays={{
           initial: 'skeleton',
@@ -66,7 +58,6 @@ export function CountDemo() {
           count: data.pagination.count,
           onPageChange: handlePageChange,
           onPageSizeChange: handlePageSizeChange,
-          onSortChange: handleSortChange,
         }}
         pending={pending}
       />

@@ -1,7 +1,7 @@
 'use client'
 
 import { Edit } from '@carbon/icons-react'
-import { createColumnHelper } from '@cerberus-design/data-grid'
+import { createColumnHelper, type ColumnDef } from '@cerberus-design/data-grid'
 import { Format, IconButton, Tag, TagProps, Text } from '@cerberus-design/react'
 import { HStack, VStack } from 'styled-system/jsx'
 import { type Employee } from '../api'
@@ -73,7 +73,11 @@ export const columns = [
         inactive: 'page',
         on_leave: 'info',
       }
-      return <Tag palette={palette[value]}>{value.replace('_', ' ').toUpperCase()}</Tag>
+      return (
+        <Tag palette={palette[value]}>
+          {value.replace('_', ' ').toUpperCase()}
+        </Tag>
+      )
     },
   }),
 
@@ -94,3 +98,19 @@ export const columns = [
     ),
   }),
 ]
+
+/**
+ * Server-side grids hand sorting and filtering to the pagination callbacks.
+ * Turn off the features a demo doesn't send to its server, so the grid
+ * doesn't show menus that do nothing.
+ */
+export function withoutFeatures(
+  cols: ColumnDef<Employee>[],
+  disabled: Array<'sort' | 'filter'>,
+): ColumnDef<Employee>[] {
+  const off = Object.fromEntries(disabled.map((feature) => [feature, false]))
+  return cols.map((col) => ({
+    ...col,
+    features: { ...col.features, ...off },
+  }))
+}
