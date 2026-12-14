@@ -4,7 +4,11 @@ import { PaginationStore } from './pagination'
 
 export type SSRStore = {
   isServerPaginated: PaginationStore['isServerPaginated']
-  handleSortDelegate: (colId: string, direction: SortDirection, multi?: boolean) => void
+  handleSortDelegate: (
+    colId: string,
+    direction: SortDirection,
+    multi?: boolean,
+  ) => void
   handleFilterDelegate: (filters: ColumnFilterState) => void
   resetPage: () => void
 }
@@ -20,8 +24,9 @@ export function createSSRStore<TData>(
 
     handleSortDelegate: (colId, direction, multi) => {
       if (!paginationStore.isServerPaginated()) return
-      if (typeof initOptions === 'object' && initOptions.onSortChange) {
-        initOptions.onSortChange(colId, direction, multi)
+      const pagination = options.pagination
+      if (typeof pagination === 'object') {
+        pagination.onSortChange?.(colId, direction, multi)
       }
     },
 

@@ -2,13 +2,14 @@
 
 import { Show } from '@cerberus-design/react'
 import { createEffect, useSignal, useStore } from '@cerberus-design/signals'
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { HStack, Stack } from 'styled-system/jsx'
 import { PARTS, SCOPE } from '../const'
 import { DataGridProvider } from '../context.client'
 import { createGridStore } from '../store'
 import type { GridOptions, GridStore } from '../types'
 import { Popover, PopoverAnchor } from '../ui/popover.client'
+import { createPaginationOptions } from '../utils'
 import { GridPagination } from './pagination.client'
 import { GridViewport } from './viewport.client'
 
@@ -17,6 +18,11 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
 
   const [ready, setReady] = useSignal<boolean>(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const paginationRef = useRef(props.pagination)
+
+  useLayoutEffect(() => {
+    paginationRef.current = props.pagination
+  }, [props.pagination])
 
   const store = useStore<GridStore<TData>>(() =>
     createGridStore({
@@ -24,7 +30,10 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
       columns: props.columns,
       rowSize: props.rowSize,
       overlays: props.overlays,
-      pagination: props.pagination,
+      pagination: createPaginationOptions(
+        props.pagination,
+        () => paginationRef.current,
+      ),
       pending: props.pending,
       theme: props.theme,
     }),
@@ -99,7 +108,9 @@ function DataGridEl<TData>(props: GridOptions<TData>) {
             ref={rootRef}
           >
             <Show when={ready}>
-              {() => <GridViewport overlays={props.overlays} rootRef={rootRef} />}
+              {() => (
+                <GridViewport overlays={props.overlays} rootRef={rootRef} />
+              )}
             </Show>
             <GridPagination />
           </Stack>

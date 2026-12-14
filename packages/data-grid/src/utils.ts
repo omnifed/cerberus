@@ -29,6 +29,42 @@ export function determineRowHeight(rowSize: RowSizeOptions = SM): number {
 
 // Pagination
 
+export function createPaginationOptions(
+  initial: boolean | PaginationOptions | undefined,
+  getCurrent: () => boolean | PaginationOptions | undefined,
+): PaginationOptions {
+  return {
+    get defaultPage() {
+      return determineDefaultPage(initial)
+    },
+    get pageSize() {
+      return determinePageSize(initial)
+    },
+    get customRange() {
+      return typeof initial === 'object' ? initial.customRange : undefined
+    },
+    // Keep signal-backed getters in the store's computed scope.
+    get count() {
+      return determineInitialCount(initial)
+    },
+    get onFilterChange() {
+      return typeof initial === 'object' ? initial.onFilterChange : undefined
+    },
+    get onPageChange() {
+      const current = getCurrent()
+      return typeof current === 'object' ? current.onPageChange : undefined
+    },
+    get onPageSizeChange() {
+      const current = getCurrent()
+      return typeof current === 'object' ? current.onPageSizeChange : undefined
+    },
+    get onSortChange() {
+      const current = getCurrent()
+      return typeof current === 'object' ? current.onSortChange : undefined
+    },
+  }
+}
+
 export function determineDefaultPage(
   options?: boolean | PaginationOptions,
 ): number | undefined {
