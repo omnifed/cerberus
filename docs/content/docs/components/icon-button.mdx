@@ -42,12 +42,6 @@ You can change the shape of the `IconButton` by using the `shape` prop.
 
 <Example path="components/icon-button" demo="shape" />
 
-## Customization
-
-You can customize the `IconButton` with style props or the [Primitive](#primitives) components.
-
-<Example path="components/icon-button" demo="custom" />
-
 ## Button as Links
 
 You can create IconButton styled links by using the `asChild` prop.
@@ -57,6 +51,18 @@ You can create IconButton styled links by using the `asChild` prop.
 ## Primitives
 
 `IconButton` (also available as `Button.IconButton`) labels `IconButtonRoot`, the icon-only `<button>` styled by the `iconButton` recipe, with its `ariaLabel`. Compose `IconButtonRoot` directly when you label it yourself (e.g. inside a trigger with `asChild`).
+
+## Customizing
+
+You can customize the `IconButton` with style props and data selectors, or compose `IconButtonRoot` from the [primitives](#primitives).
+
+<Example path="components/icon-button" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `IconButton` to remove the `iconButton` recipe styles.
+
+<Example path="components/icon-button" demo="unstyled" />
 
 ## API
 

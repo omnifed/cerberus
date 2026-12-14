@@ -1,8 +1,8 @@
 'use client'
 
 import {
+  cerberus,
   Pagination,
-  Text,
   type PaginationContextDetails,
 } from '@cerberus-design/react'
 import { HStack } from 'styled-system/jsx'
@@ -14,9 +14,9 @@ export function CustomDemo() {
         <Pagination.Context>
           {(pagination: PaginationContextDetails) => (
             <>
-              <Text as="small" textStyle="label-sm">
+              <cerberus.small textStyle="label-sm">
                 {pagination.page} of {pagination.totalPages}
-              </Text>
+              </cerberus.small>
 
               <Pagination.ItemList />
             </>

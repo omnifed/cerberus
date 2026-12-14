@@ -33,6 +33,24 @@ Use the `orientation` prop to render tabs vertically. The `indicatorPlacement` p
 
 <Example path="components/tabs" demo="vertical" />
 
+## Customizing
+
+You can customize `Tabs` with style props and data selectors on any part.
+
+<Example path="components/tabs" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Tabs.Root` to remove the `tabs` recipe styles from every part.
+
+<Example path="components/tabs" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Tabs.Trigger` or `Tabs.Content`, to remove only that part's recipe styles.
+
+<Example path="components/tabs" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="tabs" />

@@ -4,6 +4,7 @@ import { CustomDemo } from './custom.demo'
 import { PaletteDemo } from './palette.demo'
 import { ShapeDemo } from './shape.demo'
 import { SizeDemo } from './size.demo'
+import { UnstyledDemo } from './unstyled.demo'
 import { UsageDemo } from './usage.demo'
 
 export const DEMOS = {
@@ -13,5 +14,6 @@ export const DEMOS = {
   palette: { preview: <PaletteDemo /> },
   shape: { preview: <ShapeDemo /> },
   size: { preview: <SizeDemo /> },
+  unstyled: { preview: <UnstyledDemo /> },
   usage: { preview: <UsageDemo /> },
 }

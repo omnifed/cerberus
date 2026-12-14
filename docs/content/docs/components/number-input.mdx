@@ -33,11 +33,23 @@ The `NumberInput` component supports different sizes to accommodate various desi
 
 <Example path="components/number-input" demo="sizes" />
 
-## Custom
+## Customizing
 
-You can customize the `NumberInput` component using the [primitive components](#api) or style props.
+You can customize `NumberInput` with style props and data selectors on any part, or compose it from the [primitive components](#api).
 
 <Example path="components/number-input" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `NumberInput` to remove the `numberInput` recipe styles from every part.
+
+<Example path="components/number-input" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `NumberInput.IncrementTrigger`, to remove only that part's recipe styles.
+
+<Example path="components/number-input" demo="unstyledSlot" />
 
 ## API
 
