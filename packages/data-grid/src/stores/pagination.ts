@@ -32,12 +32,6 @@ export function createPaginationStore<TData>(
 ): PaginationStore {
   const initOptions = options.pagination
 
-  const hasOptions = typeof initOptions === 'object'
-  const optionActions = {
-    onPageChange: hasOptions && initOptions.onPageChange,
-    onPageSizeChange: hasOptions && initOptions.onPageSizeChange,
-  }
-  const onPageChange = optionActions.onPageChange
   const defaultPage = determineDefaultPage(initOptions)
 
   // Seed from defaultPage so the store matches what Ark renders on first paint
@@ -74,7 +68,8 @@ export function createPaginationStore<TData>(
 
     setPage: (details) => {
       setPageIndex(details.page)
-      if (onPageChange) onPageChange(details)
+      const pagination = options.pagination
+      if (typeof pagination === 'object') pagination.onPageChange?.(details)
     },
 
     setPageIndex,
@@ -85,8 +80,8 @@ export function createPaginationStore<TData>(
         setPageIndex(DEFAULT_PAGE_IDX)
       }
       setPageSize(details.pageSize)
-      if (optionActions.onPageSizeChange)
-        optionActions.onPageSizeChange(details)
+      const pagination = options.pagination
+      if (typeof pagination === 'object') pagination.onPageSizeChange?.(details)
     },
   }
 }
