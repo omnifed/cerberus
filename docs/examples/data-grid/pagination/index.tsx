@@ -3,6 +3,7 @@ import { ChangeDemo } from './change.demo'
 import { CountDemo } from './count.demo'
 import { PageDemo } from './page.demo'
 import { SizesDemo } from './sizes.demo'
+import { SSRFilterDemo } from './ssrFilter.demo'
 import { SSRSortDemo } from './ssrSort.demo'
 
 export const DEMOS = {
@@ -24,5 +25,8 @@ export const DEMOS = {
   data: { preview: null },
   ssrSort: {
     preview: <SSRSortDemo />,
+  },
+  ssrFilter: {
+    preview: <SSRFilterDemo />,
   },
 }
