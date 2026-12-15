@@ -106,3 +106,8 @@ export const CarouselRootProvider = withProvider(
   ArkCarousel.RootProvider,
   'root',
 )
+
+// CarouselContext -----------------------------------------------------
+
+export type CarouselContextProps = ComponentProps<typeof CarouselContext>
+export const CarouselContext = ArkCarousel.Context

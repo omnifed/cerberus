@@ -251,9 +251,17 @@ Selector: `[data-scope="carousel"][data-part="root"]`
 | `--slide-spacing` | The spacing between slides. |
 | `--slide-item-size` | The calculated size of each slide item. |
 
+### Carousel.Context (primitive)
+
+Exposes the Carousel state to a render function. Renders no element.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `(context: UseCarouselContext) => ReactNode` | Yes | — |  |
+
 ## Context API
 
-`useCarousel()` exposes the component's state and methods:
+`Carousel.Context` and `useCarousel()` expose the component's state and methods:
 
 | Property | Type | Description |
 | --- | --- | --- |

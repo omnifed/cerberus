@@ -215,6 +215,9 @@ exports[`every part resolves to the same prop names as last time 1`] = `
         "unstyled",
         "css",
       ],
+      "Carousel.Context": [
+        "children",
+      ],
       "Carousel.Control": [
         "asChild",
         "unstyled",
@@ -3119,6 +3122,7 @@ exports[`no props lose their description compared with last time 1`] = `
     "unstyled",
     "css",
   ],
+  "Carousel.Context": [],
   "Carousel.Control": [
     "asChild",
     "unstyled",

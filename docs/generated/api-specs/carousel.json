@@ -701,6 +701,20 @@
           "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
         }
       ]
+    },
+    {
+      "name": "Context",
+      "exportName": "Carousel.Context",
+      "kind": "primitive",
+      "description": "Exposes the Carousel state to a render function. Renders no element.",
+      "props": [
+        {
+          "name": "children",
+          "type": "(context: UseCarouselContext) => ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
     }
   ],
   "a11y": {
@@ -734,7 +748,7 @@
     ]
   },
   "contextApi": {
-    "exposedBy": ["useCarousel()"],
+    "exposedBy": ["Carousel.Context", "useCarousel()"],
     "members": [
       {
         "name": "page",

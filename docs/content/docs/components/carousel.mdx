@@ -25,6 +25,72 @@ Use the `showIndicators` prop to display indicators for each slide.
 
 <Example path="components/carousel" demo="indicator" />
 
+## Controlled
+
+Pass `page` and `onPageChange` to control the current page from your own state. `Carousel.ProgressText` shows the current page and the page count.
+
+<Example path="components/carousel" demo="controlled" />
+
+## Root Provider
+
+Use the `useCarousel` hook to create the carousel state outside the component, then pass it to `Carousel.RootProvider`. Code outside the carousel can then read the state, such as `carousel.page`, and call its API, such as `carousel.scrollToIndex()`.
+
+<Example path="components/carousel" demo="rootProvider" />
+
+## Autoplay
+
+Pass `autoplay` to move to the next page on a timer. It takes `true` (every 4 seconds) or `{ delay }` in milliseconds. Add `loop` so it starts over after the last page. `Carousel.AutoplayTrigger` plays and pauses, and `Carousel.AutoplayIndicator` renders its children while playing and its `fallback` while paused.
+
+<Example path="components/carousel" demo="autoplay" />
+
+## Pause on Hover
+
+`Carousel.Context` passes the carousel state and API to a render function. This example calls `pause()` and `play()` when the pointer enters and leaves the slides, and reads `isPlaying` to show the status.
+
+<Example path="components/carousel" demo="pauseOnHover" />
+
+## Thumbnail Indicators
+
+`Carousel.Indicator` takes children, so you can replace the bars with thumbnails. Style the current one with `_current`.
+
+<Example path="components/carousel" demo="thumbnail" />
+
+## Vertical
+
+Set `orientation="vertical"` to scroll the slides vertically. Give the root a height so the slides have room to scroll.
+
+<Example path="components/carousel" demo="vertical" />
+
+## Dynamic Slides
+
+Keep `slideCount` in sync with your slides when you add or remove them. Control `page` as well so the carousel stays on the right page.
+
+<Example path="components/carousel" demo="dynamic" />
+
+## Scroll to a Slide
+
+Call `scrollToIndex()` from `Carousel.Context` (or from `useCarousel`) to jump to a slide by its index.
+
+<Example path="components/carousel" demo="scrollTo" />
+
+## Slides per Page
+
+Use `slidesPerPage` to show more than one slide at once. The page count is then lower than the slide count, so render one indicator for each item in `pageSnapPoints`.
+
+<Example path="components/carousel" demo="slidesPerPage" />
+
+## Spacing
+
+Use `spacing` to set the gap between slides. A fractional `slidesPerPage` shows part of the next slide.
+
+<Example path="components/carousel" demo="spacing" />
+
+## Variable Sizes
+
+Set `autoSize` to let each slide keep its own width, and `snapAlign` on `Carousel.Item` to choose where it snaps.
+
+<Example path="components/carousel" demo="variableSize" />
+
 ## Customizing
 
 You can customize the Carousel with style props and data selectors, such as `_current` on `Carousel.Indicator` for the current page.
