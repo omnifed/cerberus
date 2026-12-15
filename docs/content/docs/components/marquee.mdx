@@ -85,6 +85,24 @@ The marquee component exposes CSS variables that can be used to customize its be
 | `--marquee-edge-color` | Color for the edge gradient overlay | `page.surface.initial` |
 | `--marquee-edge-size`  | Size of the edge gradient           | `20%`                  |
 
+## Customizing
+
+You can customize the `Marquee` with style props and data selectors. This example styles the root and each `Marquee.Item`, and uses the `_paused` condition with `pauseOnInteraction` to change the background, and the `--marquee-edge-color` variable with it, while the marquee is paused.
+
+<Example path="components/marquee" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Marquee` (or `Marquee.Root`) to remove the `marquee` recipe styles from every part. Ark UI still clips the root, but the scroll animation comes from the recipe, so the content stays still.
+
+<Example path="components/marquee" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Marquee.Viewport`, to remove only that part's recipe styles. This example passes an unstyled `Marquee.Viewport` to `Marquee` as a child and styles it with style props, while the content keeps its animation.
+
+<Example path="components/marquee" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="marquee" />
