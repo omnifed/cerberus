@@ -30,7 +30,8 @@ export interface SplitButtonProps extends Omit<ButtonProps, 'size'> {
  * dropdown menu for additional actions.
  * The action button is a `<Button>`, so `pending` disables it and swaps its
  * `Button.Icon` for a Spinner. `unstyled` removes the recipe styles from the
- * group, the action button and the menu trigger.
+ * group, the action button and the menu trigger. The menu renders after
+ * the group, not in a portal, so it stays inside a Dialog's content.
  * @definition [Cerberus docs](https://cerberus.digitalu.design/docs/components/split-button)
  */
 export function ButtonSplitButton(props: SplitButtonProps) {
@@ -55,17 +56,17 @@ export function ButtonSplitButton(props: SplitButtonProps) {
       : 'default'
 
   return (
-    <ButtonGroup
-      layout="attached"
-      shape={groupShape}
-      unstyled={actionProps.unstyled}
-    >
-      <ButtonEl {...actionProps} size={props.size} usage={usage}>
-        <ButtonIcon />
-        {actionText}
-      </ButtonEl>
+    <Menu>
+      <ButtonGroup
+        layout="attached"
+        shape={groupShape}
+        unstyled={actionProps.unstyled}
+      >
+        <ButtonEl {...actionProps} size={props.size} usage={usage}>
+          <ButtonIcon />
+          {actionText}
+        </ButtonEl>
 
-      <Menu>
         <Menu.Trigger asChild>
           <IconButton
             ariaLabel="More options"
@@ -79,10 +80,13 @@ export function ButtonSplitButton(props: SplitButtonProps) {
             <SelectArrow />
           </IconButton>
         </Menu.Trigger>
+      </ButtonGroup>
 
-        <Menu.ContentGroup>{elProps.children}</Menu.ContentGroup>
-      </Menu>
-    </ButtonGroup>
+      {/* The group is a stacking context (`isolation: isolate`), so the menu
+          renders after it to layer above positioned siblings. It is not
+          portalled, so inside a Dialog it stays in the dialog's content. */}
+      <Menu.ContentGroup>{elProps.children}</Menu.ContentGroup>
+    </Menu>
   )
 }
 
