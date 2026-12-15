@@ -4,6 +4,7 @@ import { CustomDemo } from './custom.demo'
 import { GradientDemo } from './gradient.demo'
 import { PaletteDemo } from './palette.demo'
 import { ShapeDemo } from './shape.demo'
+import { UnstyledDemo } from './unstyled.demo'
 import { UsageDemo } from './usage.demo'
 
 export const DEMOS = {
@@ -18,6 +19,9 @@ export const DEMOS = {
   },
   custom: {
     preview: <CustomDemo />,
+  },
+  unstyled: {
+    preview: <UnstyledDemo />,
   },
   closable: {
     preview: <ClosableDemo />,

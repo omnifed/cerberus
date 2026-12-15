@@ -1,7 +1,7 @@
 'use client'
 
 import { HStack } from '@/styled-system/jsx'
-import { Clipboard, IconButton, Text } from '@cerberus-design/react'
+import { Clipboard, IconButton, cerberus } from '@cerberus-design/react'
 
 export function BasicDemo() {
   return (
@@ -9,9 +9,7 @@ export function BasicDemo() {
       <Clipboard.Control asChild>
         <HStack gap="md" w="full">
           <Clipboard.Label asChild>
-            <Text as="small" textStyle="label-sm">
-              Hello, World!
-            </Text>
+            <cerberus.small textStyle="label-sm">Hello, World!</cerberus.small>
           </Clipboard.Label>
 
           <Clipboard.TriggerWithTooltip asChild>

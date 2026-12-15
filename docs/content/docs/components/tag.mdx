@@ -56,12 +56,6 @@ Use the `pending` prop to show a Skeleton loading state.
 
 <Example path="components/tag" demo="closable" />
 
-## Customizing
-
-You can customize the `Tag` using style props and data selectors on any part.
-
-<Example path="components/tag" demo="custom" />
-
 ## Composition
 
 `<Tag>` picks one of three parts from its props: `Tag.Root` (the filled tag, `tag` recipe), `Tag.Gradient` (with `gradient`, `gradientTag` recipe) or, with `onClick`, `Tag.Closable`: `Tag.ClosableRoot` (`closableTag` recipe) with a close `IconButton` labelled "Close tag" that calls `onClick` and is disabled while `pending`. The v1 names `FilledTag`, `GradientTag`, `ClosableTagRoot` and `ClosableTag` are still exported.
@@ -75,6 +69,18 @@ Every part uses the following data attributes for custom styling:
 | `data-scope`   | `tag`          | The scope of the components.  |
 | `data-part`    | `root`         | The root wrapper of the tag.  |
 | `data-palette` | _palette name_ | The color palette of the tag. |
+
+## Customizing
+
+You can customize the `Tag` with style props and data selectors, such as `data-palette`.
+
+<Example path="components/tag" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Tag` to remove its recipe styles.
+
+<Example path="components/tag" demo="unstyled" />
 
 ## API
 
