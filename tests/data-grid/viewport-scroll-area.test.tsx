@@ -85,6 +85,18 @@ describe('DataGrid viewport on ScrollArea', () => {
     expect(screen.getByText('row-600')).toBeInTheDocument()
   })
 
+  test('with rows, the content grows to the column width', () => {
+    const { container } = render(
+      <CerberusProvider>
+        <DataGrid data={rows} columns={columns} />
+      </CerberusProvider>,
+    )
+    const content = getViewport(container).querySelector<HTMLElement>(
+      '[data-part=content]',
+    )
+    expect(content?.style.minWidth).toBe('fit-content')
+  })
+
   test('with no rows the viewport and its scroll area are locked', () => {
     const { container } = render(
       <CerberusProvider>
@@ -95,5 +107,8 @@ describe('DataGrid viewport on ScrollArea', () => {
     expect(viewport).toHaveAttribute('data-lock', 'true')
     expect(viewport.parentElement).toHaveAttribute('data-lock', 'true')
     expect(viewport).toHaveAttribute('tabindex', '-1')
+    // The overlay centers on the visible area, not the full column width
+    const content = viewport.querySelector<HTMLElement>('[data-part=content]')
+    expect(content?.style.minWidth).toBe('100%')
   })
 })

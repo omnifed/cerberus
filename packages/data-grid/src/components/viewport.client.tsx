@@ -86,8 +86,12 @@ export const GridViewport = memo(function GridViewport(
         }}
         ref={viewportRef}
       />
-      {/* Locked: fill the viewport so the overlays can size against it */}
-      <ScrollArea.Content h={locked ? 'full' : undefined} />
+      {/* Locked: match the viewport, not the column width, so the overlays
+          fill and center on the visible area. Ark sets minWidth: fit-content */}
+      <ScrollArea.Content
+        h={locked ? 'full' : undefined}
+        style={locked ? { minWidth: '100%' } : undefined}
+      />
 
       <Box
         role="grid"
