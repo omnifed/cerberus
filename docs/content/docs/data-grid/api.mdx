@@ -49,6 +49,18 @@ specific slot layers.
 
 <NoteAdmonition description="Any other slot part displayed in the Grid is inherited from the Cerberus React component API for that item." />
 
+## Scrollbars
+
+The viewport is a [`ScrollArea`](/docs/components/scroll-area). When the columns
+are wider than the grid, or the rows taller, an overlay scrollbar fades in at the
+bottom or right edge while the pointer is over the grid or while it scrolls. The
+bars take no layout space, so columns, the header and the footer never move when
+they appear. They stay hidden while the grid is locked by a pending or empty
+overlay.
+
+To style the bars, target the ScrollArea parts inside the grid, for example
+`[data-scope=scroll-area][data-part=thumb]`.
+
 ## Pagination Options
 
 The `pagination` prop allows you to configure the pagination options for the grid.

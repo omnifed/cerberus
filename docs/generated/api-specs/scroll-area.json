@@ -1,0 +1,537 @@
+{
+  "name": "ScrollArea",
+  "key": "scroll-area",
+  "description": "The ScrollArea component is a scrollable container with overlay scrollbars. The bars take no layout space, so showing or hiding them never shifts the content. They show only on the axis that overflows, fade in while the pointer is over the area or while it scrolls, and look the same in every browser and OS.\n\nUse it when the native scrollbar would take space you need or when there would be no visible scrollbar at all, like a wide table or grid. For a plain CSS container that keeps the browser's own scrollbar, use the `scrollable` pattern instead.",
+  "variants": [],
+  "parts": [
+    {
+      "name": "El",
+      "exportName": "ScrollArea.El",
+      "kind": "abstraction",
+      "description": "An abstraction that renders the viewport, the content, a scrollbar with a thumb on each axis, and the corner",
+      "inherits": ["ScrollArea.Root"],
+      "props": []
+    },
+    {
+      "name": "Root",
+      "exportName": "ScrollArea.Root",
+      "kind": "primitive",
+      "description": "The root container of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "cssVars": [
+        {
+          "name": "--corner-width",
+          "description": "The width of the Root."
+        },
+        {
+          "name": "--corner-height",
+          "description": "The height of the Root."
+        },
+        {
+          "name": "--thumb-width",
+          "description": "The width of the slider thumb."
+        },
+        {
+          "name": "--thumb-height",
+          "description": "The height of the slider thumb."
+        }
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "required": false,
+          "description": "The ids of the scroll area elements"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Viewport",
+      "exportName": "ScrollArea.Viewport",
+      "kind": "primitive",
+      "description": "The viewport primitive part of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "viewport",
+      "dataAttributes": [
+        {
+          "name": "data-ownedby"
+        },
+        {
+          "name": "data-at-top",
+          "presence": true,
+          "description": "Present when scrolled to the top edge."
+        },
+        {
+          "name": "data-at-bottom",
+          "presence": true,
+          "description": "Present when scrolled to the bottom edge."
+        },
+        {
+          "name": "data-at-left",
+          "presence": true,
+          "description": "Present when scrolled to the left edge."
+        },
+        {
+          "name": "data-at-right",
+          "presence": true,
+          "description": "Present when scrolled to the right edge."
+        },
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "cssVars": [
+        {
+          "name": "--scroll-area-overflow-x-start",
+          "description": "The distance from the horizontal start edge in pixels."
+        },
+        {
+          "name": "--scroll-area-overflow-x-end",
+          "description": "The distance from the horizontal end edge in pixels."
+        },
+        {
+          "name": "--scroll-area-overflow-y-start",
+          "description": "The distance from the vertical start edge in pixels."
+        },
+        {
+          "name": "--scroll-area-overflow-y-end",
+          "description": "The distance from the vertical end edge in pixels."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "exportName": "ScrollArea.Content",
+      "kind": "primitive",
+      "description": "The content primitive part of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "content",
+      "dataAttributes": [
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Scrollbar",
+      "exportName": "ScrollArea.Scrollbar",
+      "kind": "primitive",
+      "description": "The scrollbar primitive part of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "scrollbar",
+      "dataAttributes": [
+        {
+          "name": "data-ownedby"
+        },
+        {
+          "name": "data-orientation",
+          "description": "The orientation of the scrollbar."
+        },
+        {
+          "name": "data-scrolling",
+          "presence": true,
+          "description": "Present when scrolling."
+        },
+        {
+          "name": "data-hover",
+          "presence": true,
+          "description": "Present when hovered."
+        },
+        {
+          "name": "data-dragging",
+          "presence": true,
+          "description": "Present when in the dragging state."
+        },
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "props": [
+        {
+          "name": "orientation",
+          "type": "Orientation",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Thumb",
+      "exportName": "ScrollArea.Thumb",
+      "kind": "primitive",
+      "description": "The thumb primitive part of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "thumb",
+      "dataAttributes": [
+        {
+          "name": "data-ownedby"
+        },
+        {
+          "name": "data-orientation",
+          "description": "The orientation of the thumb."
+        },
+        {
+          "name": "data-hover",
+          "presence": true,
+          "description": "Present when hovered."
+        },
+        {
+          "name": "data-dragging",
+          "presence": true,
+          "description": "Present when in the dragging state."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Corner",
+      "exportName": "ScrollArea.Corner",
+      "kind": "primitive",
+      "description": "The corner primitive part of the ScrollArea component.",
+      "dataScope": "scroll-area",
+      "dataPart": "corner",
+      "dataAttributes": [
+        {
+          "name": "data-ownedby"
+        },
+        {
+          "name": "data-hover",
+          "presence": true,
+          "description": "Present when hovered."
+        },
+        {
+          "name": "data-state",
+          "values": ["hidden", "visible"]
+        },
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "exportName": "ScrollArea.RootProvider",
+      "kind": "primitive",
+      "description": "The root container of the ScrollArea component, driven by state created with `useScrollArea()`.",
+      "dataScope": "scroll-area",
+      "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-overflow-x",
+          "presence": true,
+          "description": "Present when the content overflows the x-axis."
+        },
+        {
+          "name": "data-overflow-y",
+          "presence": true,
+          "description": "Present when the content overflows the y-axis."
+        }
+      ],
+      "cssVars": [
+        {
+          "name": "--corner-width",
+          "description": "The width of the Root."
+        },
+        {
+          "name": "--corner-height",
+          "description": "The height of the Root."
+        },
+        {
+          "name": "--thumb-width",
+          "description": "The width of the slider thumb."
+        },
+        {
+          "name": "--thumb-height",
+          "description": "The height of the slider thumb."
+        }
+      ],
+      "props": [
+        {
+          "name": "value",
+          "type": "UseScrollAreaReturn",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Context",
+      "exportName": "ScrollArea.Context",
+      "kind": "primitive",
+      "description": "Exposes the ScrollArea state to a render function. Renders no element.",
+      "props": [
+        {
+          "name": "children",
+          "type": "(context: UseScrollAreaContext) => ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "The viewport is focusable when it overflows, so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End.",
+      "Moving focus with Tab into an element outside the visible area scrolls it into view.",
+      "The scrollbars have no ARIA role. Screen readers and keyboards use the native scroll position of the viewport.",
+      "With `prefers-reduced-motion` the bars show and hide without a fade. With `forced-colors` the thumb uses the system text color."
+    ]
+  },
+  "contextApi": {
+    "exposedBy": ["ScrollArea.Context", "useScrollArea()"],
+    "members": [
+      {
+        "name": "isAtTop",
+        "type": "boolean",
+        "description": "Whether the scroll area is at the top."
+      },
+      {
+        "name": "isAtBottom",
+        "type": "boolean",
+        "description": "Whether the scroll area is at the bottom."
+      },
+      {
+        "name": "isAtLeft",
+        "type": "boolean",
+        "description": "Whether the scroll area is at the left."
+      },
+      {
+        "name": "isAtRight",
+        "type": "boolean",
+        "description": "Whether the scroll area is at the right."
+      },
+      {
+        "name": "hasOverflowX",
+        "type": "boolean",
+        "description": "Whether the scroll area has horizontal overflow."
+      },
+      {
+        "name": "hasOverflowY",
+        "type": "boolean",
+        "description": "Whether the scroll area has vertical overflow."
+      },
+      {
+        "name": "getScrollProgress",
+        "type": "() => Point",
+        "description": "Get the scroll progress as values between 0 and 1."
+      },
+      {
+        "name": "scrollToEdge",
+        "type": "(details: ScrollToEdgeDetails) => void",
+        "description": "Scroll to the edge of the scroll area."
+      },
+      {
+        "name": "scrollTo",
+        "type": "(details: ScrollToDetails) => void",
+        "description": "Scroll to specific coordinates."
+      },
+      {
+        "name": "getScrollbarState",
+        "type": "(props: ScrollbarProps) => ScrollbarState",
+        "description": "Returns the state of the scrollbar."
+      }
+    ]
+  }
+}

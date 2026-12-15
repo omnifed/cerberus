@@ -43,6 +43,7 @@ import { input } from './slots/input'
 import { modal } from './slots/modal'
 import { notification } from './slots/notification'
 import { toggle } from './slots/toggle'
+import { scrollArea } from './slots/scrollArea'
 import { thead } from './thead'
 import { th } from './th'
 import { tbody } from './tbody'
@@ -125,4 +126,5 @@ export const slotRecipes = {
   toast,
   toggle,
   tooltip,
+  scrollArea,
 }

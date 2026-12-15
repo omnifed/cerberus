@@ -31,7 +31,10 @@ const scrollable: PatternConfig = definePattern({
       height: direction === 'horizontal' ? '100%' : 'auto',
       width: direction === 'vertical' ? '100%' : 'auto',
       scrollBehavior: 'smooth',
-      scrollbarGutter: 'stable',
+      // A hidden scrollbar reserves no gutter. `scrollbarWidth` hides it in
+      // Firefox, which ignores `::-webkit-scrollbar`
+      scrollbarGutter: hideScrollbar ? 'auto' : 'stable',
+      ...(hideScrollbar && { scrollbarWidth: 'none' }),
       '&::-webkit-scrollbar': {
         display: hideScrollbar ? 'none' : 'auto',
         w: '0.5em',
