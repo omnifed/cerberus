@@ -181,8 +181,8 @@ catalogs:
       specifier: ^11.93.0
       version: 11.93.0
     '@types/react':
-      specifier: ^19.3.3
-      version: 19.3.3
+      specifier: ^19.3.4
+      version: 19.3.4
     '@types/react-dom':
       specifier: ^19.3.0
       version: 19.3.0
@@ -198,20 +198,20 @@ catalogs:
       version: 0.82.0
   pandacss:
     '@pandacss/dev':
-      specifier: ^2.6.0
-      version: 2.6.0
+      specifier: ^2.7.0
+      version: 2.7.0
     '@pandacss/eslint-plugin':
-      specifier: ^2.6.0
-      version: 2.6.0
+      specifier: ^2.7.0
+      version: 2.7.0
     '@pandacss/preset-base':
-      specifier: ^2.6.0
-      version: 2.6.0
+      specifier: ^2.7.0
+      version: 2.7.0
     '@pandacss/preset-panda':
-      specifier: ^2.6.0
-      version: 2.6.0
+      specifier: ^2.7.0
+      version: 2.7.0
     '@pandacss/types':
-      specifier: ^2.6.0
-      version: 2.6.0
+      specifier: ^2.7.0
+      version: 2.7.0
   ts:
     typescript:
       specifier: ^7.0.2
@@ -298,7 +298,7 @@ importers:
         version: 1.4.5
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       mitata:
         specifier: ^1.0.34
         version: 1.0.34
@@ -377,16 +377,16 @@ importers:
         version: 3.1.1(supports-color@7.2.0)
       '@mdx-js/react':
         specifier: ^3.1.1
-        version: 3.1.1(@types/react@19.3.3)(react@19.3.1)
+        version: 3.1.1(@types/react@19.3.4)(react@19.3.1)
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/eslint-plugin':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(eslint@10.15.0(supports-color@7.2.0))
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(eslint@10.15.0(supports-color@7.2.0))
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       '@shikijs/rehype':
         specifier: ^4.6.1
         version: 4.6.1
@@ -401,10 +401,10 @@ importers:
         version: 26.6.12
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       '@types/react-dom':
         specifier: catalog:jsx
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0
@@ -504,16 +504,16 @@ importers:
         version: link:../panda-preset
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       '@types/react-dom':
         specifier: catalog:jsx
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       react:
         specifier: catalog:jsx
         version: 19.3.1
@@ -546,10 +546,10 @@ importers:
         version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@pandacss/preset-base':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       '@pandacss/preset-panda':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       autoprefixer:
         specifier: '*'
         version: 10.7.1(postcss@8.5.30)
@@ -565,10 +565,10 @@ importers:
         version: link:../tokens
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   packages/preset-acheron-theme:
     dependencies:
@@ -584,10 +584,10 @@ importers:
         version: link:../tokens
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   packages/preset-cerberus-theme:
     dependencies:
@@ -603,10 +603,10 @@ importers:
         version: link:../tokens
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   packages/preset-elysium-theme:
     dependencies:
@@ -622,10 +622,10 @@ importers:
         version: link:../tokens
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   packages/preset-oceanus-theme:
     dependencies:
@@ -641,10 +641,10 @@ importers:
         version: link:../tokens
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   packages/react:
     dependencies:
@@ -663,16 +663,16 @@ importers:
         version: 3.12.4
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       '@types/react-dom':
         specifier: catalog:jsx
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       react:
         specifier: catalog:jsx
         version: 19.3.1
@@ -684,7 +684,7 @@ importers:
     devDependencies:
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       react:
         specifier: catalog:jsx
         version: 19.3.1
@@ -696,10 +696,10 @@ importers:
         version: link:../figma
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
 
   scripts:
     dependencies:
@@ -763,16 +763,16 @@ importers:
         version: 21.0.4
       '@pandacss/dev':
         specifier: catalog:pandacss
-        version: 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+        version: 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
       '@pandacss/types':
         specifier: catalog:pandacss
-        version: 2.6.0
+        version: 2.7.0
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)
       '@testing-library/react':
         specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@testing-library/user-event':
         specifier: ^14.6.14
         version: 14.6.15(@testing-library/dom@10.4.2)
@@ -781,7 +781,7 @@ importers:
         version: 1.4.5
       '@types/react':
         specifier: catalog:jsx
-        version: 19.3.3
+        version: 19.3.4
       codegen:
         specifier: workspace:*
         version: link:../tools/codegen
@@ -1994,77 +1994,77 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pandacss/cli@2.6.0':
-    resolution: {integrity: sha512-Bjc8RBLxlZHMlncdKWy58jbL6uz2nvM/mF2a//jP9qnK67t73ilR+qKAtf/wcq1M3wyTPMAkh914KxJ4tKiXDw==}
+  '@pandacss/cli@2.7.0':
+    resolution: {integrity: sha512-Du0UjCXyd9kGkiVT3uCka2o38oO+qvycB7bpM1nW5CO+Bey9n2a0RipslshYdecMO7bnrWwltu1oBmIB29neHw==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@pandacss/compiler-darwin-arm64@2.6.0':
-    resolution: {integrity: sha512-L341IRp/4SJE7KFsySpnExWAgCFT+6YZ7lCax4EZPhWe8Uj5lPKQixhBxC5gjbwlro9JK6nE3/XxYdAcytIN2g==}
+  '@pandacss/compiler-darwin-arm64@2.7.0':
+    resolution: {integrity: sha512-U/5IdDeXYVRj92PIabNjf4AawY1yloJsNII7YSLkLOMwIukOaR+FEAvsexRE948DcdKgjVuBkRuMEuihEHAwSg==}
     engines: {node: '>=22'}
     cpu: [arm64]
     os: [darwin]
 
-  '@pandacss/compiler-darwin-x64@2.6.0':
-    resolution: {integrity: sha512-1sKrkBTu31x0WzB2xwSlwyaXhb6xVA1SF+nF79ttMohPCtYiBj5/AEByEf5jFiJcZuHsNiRhWa2r9jDVcSCx4A==}
+  '@pandacss/compiler-darwin-x64@2.7.0':
+    resolution: {integrity: sha512-CkXNFty1L+zSiGLSD8Mv+R8n7ENg6RpmRPEPCgDW1NNxvCMoHUcKoTH466fr+UIXAdIUAD55WxQ6ULHbkhkg8w==}
     engines: {node: '>=22'}
     cpu: [x64]
     os: [darwin]
 
-  '@pandacss/compiler-linux-arm64-gnu@2.6.0':
-    resolution: {integrity: sha512-3k5Ohwwr8l94SLyLCg7VYiLzO/bFj1Sc5Bs5PPR8bxq/Jkr+YyAISt8oxNIwx2FDzylZOhxKpguKTCQrdtu4oQ==}
+  '@pandacss/compiler-linux-arm64-gnu@2.7.0':
+    resolution: {integrity: sha512-Q0kOGjlvZwHKvPcXaqBiNYl4TQGS2b+Wz6/N/pqfVpNtv3kOrTXBTfgo5pVjcrqMtlngNaJbwAouVsxTkTIk1g==}
     engines: {node: '>=22'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@pandacss/compiler-linux-arm64-musl@2.6.0':
-    resolution: {integrity: sha512-55/wMpPYR57a7l9F4QVz45MKNx8soAsTz7KByXnmPfVfjyTvnM3AylCRRtWgQJ7HipOv4OCcL0nixhzbG1qTFQ==}
+  '@pandacss/compiler-linux-arm64-musl@2.7.0':
+    resolution: {integrity: sha512-pmLRMByXOiX2wsKQwvMzv36Yo3MsgRK3n2W67R1+lyHuacv7H1EtU67dC6gIEjdLHF09WGNkBGlzfW2UkKvkFQ==}
     engines: {node: '>=22'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@pandacss/compiler-linux-x64-gnu@2.6.0':
-    resolution: {integrity: sha512-OrJoJ8xad84REa7XPOQKUUftXotnhCaCcOnfoV4L+uAK4DZDgzafFIVo9uGdxgRAzfOOxymKgiaNsUX3T5tkTw==}
+  '@pandacss/compiler-linux-x64-gnu@2.7.0':
+    resolution: {integrity: sha512-C2rXkKGv6RsUgfKiSWRMkoeQ4iwl9c0R9pQb6dwsO6Frm66LTOoeM44r8jvlpItnXHbFUM69NG0X8DkeDsInjg==}
     engines: {node: '>=22'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@pandacss/compiler-linux-x64-musl@2.6.0':
-    resolution: {integrity: sha512-ueO4c47ytMy5JDsXvsbRCq0ytiPKE1RkeEnrmClNd/xsmE4v3GUD68WmR+4lxa0LiL4Svk6hjhZWWR8u0xl9PA==}
+  '@pandacss/compiler-linux-x64-musl@2.7.0':
+    resolution: {integrity: sha512-PJn80Jm+Ehvff49aGE/poST7rahn77whRW9Tt/ddB0CPHRzd98uW2N8a09l2AO9CvLG4nXpl/uefVFB0CnWGoA==}
     engines: {node: '>=22'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@pandacss/compiler-shared@2.6.0':
-    resolution: {integrity: sha512-lYYK0hqDj58/4VmiFpJkAD/PaIPPOH4mRBtBSBDM4zqV7y0H3UnyKriEROfqDF4Ayr3u3LPaGALtUYO2NN0q3A==}
+  '@pandacss/compiler-shared@2.7.0':
+    resolution: {integrity: sha512-xVuf9buPrE7UDcUrsqJCVUn3xZ5SNoyM7LqCdVue3UzRGt/+yhLJak+je7jLcSVgF0x40MMSVg2mElfkxFIqjw==}
     engines: {node: '>=22'}
 
-  '@pandacss/compiler-win32-arm64-msvc@2.6.0':
-    resolution: {integrity: sha512-8QPnR7cCBaTljhjw8C19XJIAc5rmr2oftyDfvfF24ya+jSmsvEVI1OSicQFPlYEKebhl5iQLvxEcFMUWzEquXw==}
+  '@pandacss/compiler-win32-arm64-msvc@2.7.0':
+    resolution: {integrity: sha512-cmvxuQgYOrtqnr7+cxIXH6EZya480vgUewDVvDyAJpIws5zsZ0KVOla9kF6zdO8uAWhmF9aZT+JPqh2NbyLk6g==}
     engines: {node: '>=22'}
     cpu: [arm64]
     os: [win32]
 
-  '@pandacss/compiler-win32-x64-msvc@2.6.0':
-    resolution: {integrity: sha512-fNrqNaEhtYSglRsgQsc+vps8Sjxv5uBQX4JFQTe1PHFSgAaxxNOHs45ZGWHVx/SaEUax0y6f1CcdM9x2Z7kA5g==}
+  '@pandacss/compiler-win32-x64-msvc@2.7.0':
+    resolution: {integrity: sha512-7/WiE5yOZHvCvpF1YAbeoOZLF4fBTGQWDm4kSyHAK8/mDrZybes/saSul2LYPZQNeF1/0bjiTkjcaGvs5ky0mA==}
     engines: {node: '>=22'}
     cpu: [x64]
     os: [win32]
 
-  '@pandacss/compiler@2.6.0':
-    resolution: {integrity: sha512-GqWTvwXuMVDOT7QyXeliczRkRxSWzvlf5bVg21ojxsB3Isz8Ewbz0M36Kpg2r/7epys24zalRac5Hz4gG0jn/w==}
+  '@pandacss/compiler@2.7.0':
+    resolution: {integrity: sha512-bB++IS9rL8ixR4qIFKXmvqRndVGvqabIpKuNSaMIUOUItvOX02n6UcXAqYNpy5j/x8dTbZ4FWbz5zh6QfDFyNw==}
     engines: {node: '>=22'}
 
-  '@pandacss/config@2.6.0':
-    resolution: {integrity: sha512-hikLmafAV5Je7Zc8Pmh2w/r/YUiMfqyKITWUjUlcFzW+6h63QnIoJL1YOnbS9quCJybbc4M/2dIpXi1a0N4Y2Q==}
+  '@pandacss/config@2.7.0':
+    resolution: {integrity: sha512-Jc23vMdFlSHCSA3Vz95XnuHm1HPLHg1njfPQJ/akQeBog2XZJoeMStrY6XJpXJgoXFmv9u10gJi0tvsvK32cnw==}
     engines: {node: '>=22'}
 
-  '@pandacss/dev@2.6.0':
-    resolution: {integrity: sha512-YPOMT+et3I1L4QwTq1D82PGjUFFn5fkZdr17hf1fYEGxlZ6xkadSpGMb4XGhrhwWS3v4R+cpnmWNgE4degKrLQ==}
+  '@pandacss/dev@2.7.0':
+    resolution: {integrity: sha512-ACzT8Qf1gAitW/NPxx1m9TqDFtNbd1Lsx6uHnubE91ERvagK9nPUZc9+MYQITdW8n0WHAKf4YDwuOmJpe8z46A==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -2073,28 +2073,28 @@ packages:
       postcss:
         optional: true
 
-  '@pandacss/eslint-plugin@2.6.0':
-    resolution: {integrity: sha512-y8i9nqOygjNIKsul90ZvssqqSpjCDcc7tO92X9eBdp75gx2JlmbSuPcivKxyPd6aAk6TvkY+Dr0BCBj43ouI+Q==}
+  '@pandacss/eslint-plugin@2.7.0':
+    resolution: {integrity: sha512-b1FurpAjU3MBafQM1JPZpq8XxqDSuvWKfgP0XlDOYE/Nbirn9wo29J5rFJVo4WzzZyXJT5FsGmi5K5h2F5cO0w==}
     engines: {node: '>=22'}
     peerDependencies:
       eslint: '>=9'
 
-  '@pandacss/postcss@2.6.0':
-    resolution: {integrity: sha512-CeD7wvBRijCI11iaUbq3G/HQzvUKBQ/GJn77y2ewsfLYMY2DA7IisqgcEfwAZkb6Sg0G0zgJz2arCUtt4hsFWQ==}
+  '@pandacss/postcss@2.7.0':
+    resolution: {integrity: sha512-6/jnJRdJ6dkh/Y3JOQ2Yll44K/kCFNulaR8RqWLgwKXJ9LDDRh9KA3maYnCazTxZ71tAzIwyvUSPQFvlq818Fg==}
     engines: {node: '>=22'}
     peerDependencies:
       postcss: '>=8.5.18'
 
-  '@pandacss/preset-base@2.6.0':
-    resolution: {integrity: sha512-42CRHHe/PPhjqTSsnQuGNjuLhRPjJk4NTTlqN7lQAtpvGzzAqB9EnYFEkb3faVZozSZKwfbo8Rqv1Kquv/1Muw==}
+  '@pandacss/preset-base@2.7.0':
+    resolution: {integrity: sha512-Zg3X3hWLCMQu7npxTh/6VKkdZNxotfUxkV7kDEjr/3b5q6fMHNS5u/OT2cPPg4WX5d47b/n/EE/i8hujI+G/6A==}
     engines: {node: '>=22'}
 
-  '@pandacss/preset-panda@2.6.0':
-    resolution: {integrity: sha512-4c886GuibLkSqSlISkwvxiHLld7M7tYbHBQKT9s0BsZNRZ8phFrYBJJE0NcCgUi94udDMbYk+fQwUxrRN2b+eg==}
+  '@pandacss/preset-panda@2.7.0':
+    resolution: {integrity: sha512-X4N1TweubGOf5l7+2F28kcmZafocJ+3NmWRcXZnpg7m9MLaXxhwxNpzd7tINaAuS2zgEYhKWBBZe+4FV8WNfzw==}
     engines: {node: '>=22'}
 
-  '@pandacss/types@2.6.0':
-    resolution: {integrity: sha512-8Z0/n/5GNPt7lQcpC/qJHkcEtMKf7GvxYlJGY5kgOuOxLEhTAEhazfp69rnx1iD2uqnKHSWKMaiOXpMwE0V2LQ==}
+  '@pandacss/types@2.7.0':
+    resolution: {integrity: sha512-Rgzkfel+4+FXL5YBAf/ko380Hd+Nf51ViJgpRELgn5ahpaI/XZWsVZ8jbwhGhGe4ZMAE4YpLvHYXU962YQ5F8g==}
     engines: {node: '>=22'}
 
   '@parcel/watcher-android-arm64@2.5.6':
@@ -2434,8 +2434,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
@@ -3155,10 +3155,6 @@ packages:
     peerDependencies:
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  acorn-walk@8.3.5:
-    resolution: {integrity: sha512-HEHNfbars9v4pgpW6SO1KSPkfoS0xVOM/9UzkJltjlsHZmJasxg8aXkuZa7SMf8vKGIBhpUsPluQSqhJFCqebw==}
-    engines: {node: '>=0.4.0'}
-
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
     engines: {node: '>=0.4.0'}
@@ -3392,9 +3388,6 @@ packages:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
     engines: {node: '>=4'}
     hasBin: true
-
-  csstype@3.2.3:
-    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -4237,9 +4230,6 @@ packages:
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
-
-  magic-string@0.30.21:
-    resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
   markdown-extensions@2.0.0:
     resolution: {integrity: sha512-o5vL7aDWatOTX8LzaS1WMoaoxIiLRQJuIKKe2wAw6IeULDHaqbiqiggmx+pKvZDb1Sj+pE46Sn1T7lCqfFtg1Q==}
@@ -6036,10 +6026,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1)':
+  '@mdx-js/react@3.1.1(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
       '@types/mdx': 2.0.14
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       react: 19.3.1
 
   '@napi-rs/wasm-runtime@1.2.5(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
@@ -6322,13 +6312,13 @@ snapshots:
   '@pagefind/windows-x64@1.6.0':
     optional: true
 
-  '@pandacss/cli@2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)':
+  '@pandacss/cli@2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)':
     dependencies:
       '@clack/prompts': 1.7.0
-      '@pandacss/compiler': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/compiler-shared': 2.6.0
-      '@pandacss/config': 2.6.0
-      '@pandacss/types': 2.6.0
+      '@pandacss/compiler': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
+      '@pandacss/compiler-shared': 2.7.0
+      '@pandacss/config': 2.7.0
+      '@pandacss/types': 2.7.0
       '@parcel/watcher': 2.5.6
       citty: 0.2.2
       fflate: 0.8.3
@@ -6338,106 +6328,103 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@pandacss/compiler-darwin-arm64@2.6.0':
+  '@pandacss/compiler-darwin-arm64@2.7.0':
     optional: true
 
-  '@pandacss/compiler-darwin-x64@2.6.0':
+  '@pandacss/compiler-darwin-x64@2.7.0':
     optional: true
 
-  '@pandacss/compiler-linux-arm64-gnu@2.6.0':
+  '@pandacss/compiler-linux-arm64-gnu@2.7.0':
     optional: true
 
-  '@pandacss/compiler-linux-arm64-musl@2.6.0':
+  '@pandacss/compiler-linux-arm64-musl@2.7.0':
     optional: true
 
-  '@pandacss/compiler-linux-x64-gnu@2.6.0':
+  '@pandacss/compiler-linux-x64-gnu@2.7.0':
     optional: true
 
-  '@pandacss/compiler-linux-x64-musl@2.6.0':
+  '@pandacss/compiler-linux-x64-musl@2.7.0':
     optional: true
 
-  '@pandacss/compiler-shared@2.6.0':
+  '@pandacss/compiler-shared@2.7.0':
     dependencies:
-      '@pandacss/types': 2.6.0
+      '@pandacss/types': 2.7.0
 
-  '@pandacss/compiler-win32-arm64-msvc@2.6.0':
+  '@pandacss/compiler-win32-arm64-msvc@2.7.0':
     optional: true
 
-  '@pandacss/compiler-win32-x64-msvc@2.6.0':
+  '@pandacss/compiler-win32-x64-msvc@2.7.0':
     optional: true
 
-  '@pandacss/compiler@2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)':
+  '@pandacss/compiler@2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)':
     dependencies:
       '@napi-rs/wasm-runtime': 1.2.5(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/compiler-shared': 2.6.0
-      '@pandacss/config': 2.6.0
-      '@pandacss/types': 2.6.0
+      '@pandacss/compiler-shared': 2.7.0
+      '@pandacss/config': 2.7.0
+      '@pandacss/types': 2.7.0
     optionalDependencies:
-      '@pandacss/compiler-darwin-arm64': 2.6.0
-      '@pandacss/compiler-darwin-x64': 2.6.0
-      '@pandacss/compiler-linux-arm64-gnu': 2.6.0
-      '@pandacss/compiler-linux-arm64-musl': 2.6.0
-      '@pandacss/compiler-linux-x64-gnu': 2.6.0
-      '@pandacss/compiler-linux-x64-musl': 2.6.0
-      '@pandacss/compiler-win32-arm64-msvc': 2.6.0
-      '@pandacss/compiler-win32-x64-msvc': 2.6.0
+      '@pandacss/compiler-darwin-arm64': 2.7.0
+      '@pandacss/compiler-darwin-x64': 2.7.0
+      '@pandacss/compiler-linux-arm64-gnu': 2.7.0
+      '@pandacss/compiler-linux-arm64-musl': 2.7.0
+      '@pandacss/compiler-linux-x64-gnu': 2.7.0
+      '@pandacss/compiler-linux-x64-musl': 2.7.0
+      '@pandacss/compiler-win32-arm64-msvc': 2.7.0
+      '@pandacss/compiler-win32-x64-msvc': 2.7.0
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@pandacss/config@2.6.0':
+  '@pandacss/config@2.7.0':
     dependencies:
-      '@pandacss/compiler-shared': 2.6.0
-      '@pandacss/types': 2.6.0
-      acorn: 8.19.0
-      acorn-walk: 8.3.5
+      '@pandacss/compiler-shared': 2.7.0
+      '@pandacss/types': 2.7.0
       get-tsconfig: 4.14.3
       javascript-stringify: 2.1.0
-      magic-string: 0.30.21
       microdiff: 1.5.0
       rolldown: 1.2.7
 
-  '@pandacss/dev@2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)':
+  '@pandacss/dev@2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)':
     dependencies:
-      '@pandacss/cli': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/compiler': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/config': 2.6.0
-      '@pandacss/postcss': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
-      '@pandacss/types': 2.6.0
+      '@pandacss/cli': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
+      '@pandacss/compiler': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
+      '@pandacss/config': 2.7.0
+      '@pandacss/postcss': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)
+      '@pandacss/types': 2.7.0
     optionalDependencies:
       postcss: 8.5.30
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@pandacss/eslint-plugin@2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(eslint@10.15.0(supports-color@7.2.0))':
+  '@pandacss/eslint-plugin@2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(eslint@10.15.0(supports-color@7.2.0))':
     dependencies:
-      '@pandacss/compiler': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/compiler-shared': 2.6.0
-      '@pandacss/config': 2.6.0
+      '@pandacss/compiler': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
+      '@pandacss/compiler-shared': 2.7.0
+      '@pandacss/config': 2.7.0
       eslint: 10.15.0(supports-color@7.2.0)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@pandacss/postcss@2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)':
+  '@pandacss/postcss@2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)(postcss@8.5.30)':
     dependencies:
-      '@pandacss/compiler': 2.6.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
-      '@pandacss/compiler-shared': 2.6.0
+      '@pandacss/compiler': 2.7.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.11.3)
+      '@pandacss/compiler-shared': 2.7.0
       postcss: 8.5.30
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@pandacss/preset-base@2.6.0':
+  '@pandacss/preset-base@2.7.0':
     dependencies:
-      '@pandacss/types': 2.6.0
+      '@pandacss/types': 2.7.0
 
-  '@pandacss/preset-panda@2.6.0':
+  '@pandacss/preset-panda@2.7.0':
     dependencies:
-      '@pandacss/types': 2.6.0
+      '@pandacss/types': 2.7.0
 
-  '@pandacss/types@2.6.0': {}
+  '@pandacss/types@2.7.0': {}
 
   '@parcel/watcher-android-arm64@2.5.6':
     optional: true
@@ -6639,15 +6626,15 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
 
-  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.10
       '@testing-library/dom': 10.4.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.3
-      '@types/react-dom': 19.3.0(@types/react@19.3.3)
+      '@types/react': 19.3.4
+      '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
   '@testing-library/user-event@14.6.15(@testing-library/dom@10.4.2)':
     dependencies:
@@ -6697,13 +6684,13 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@types/semver@7.8.0': {}
 
@@ -7604,10 +7591,6 @@ snapshots:
     dependencies:
       acorn: 8.19.0
 
-  acorn-walk@8.3.5:
-    dependencies:
-      acorn: 8.19.0
-
   acorn@8.19.0: {}
 
   ajv@6.15.0:
@@ -7855,8 +7838,6 @@ snapshots:
   css.escape@1.5.1: {}
 
   cssesc@3.0.0: {}
-
-  csstype@3.2.3: {}
 
   csstype@3.2.4: {}
 
@@ -8973,10 +8954,6 @@ snapshots:
       yallist: 3.1.1
 
   lz-string@1.5.0: {}
-
-  magic-string@0.30.21:
-    dependencies:
-      '@jridgewell/sourcemap-codec': 1.6.0
 
   markdown-extensions@2.0.0: {}
 

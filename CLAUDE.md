@@ -12,4 +12,6 @@
 
 - In docs, promote Cerberus APIs (Table API, cerberus factory) over raw Panda APIs wherever possible, including in demos.
 
+- Keep PandaCSS, Ark UI, and React on their latest versions in the workspace to ensure compatibility.
+
 <!-- end claude-reflect -->
