@@ -69,17 +69,17 @@ function RecipeVariants({ variants, specKey, name }: RecipeVarProps) {
             <For each={variants}>
               {(variant) => (
                 <Table.Row key={`var:${variant.name}`}>
-                  <Table.Cell>
+                  <Cell>
                     <Code>{variant.name}</Code>
-                  </Table.Cell>
-                  <Table.Cell>
+                  </Cell>
+                  <Cell>
                     <Code>
                       {variant.values.map((v) => `'${v}'`).join(' | ')}
                     </Code>
-                  </Table.Cell>
-                  <Table.Cell>
+                  </Cell>
+                  <Cell>
                     <Code>{variant.defaultValue ?? 'undefined'}</Code>
-                  </Table.Cell>
+                  </Cell>
                 </Table.Row>
               )}
             </For>
@@ -203,21 +203,21 @@ function PartsDocs({ parts, specKey }: PartsProps) {
                         <For each={part.props}>
                           {(prop) => (
                             <Table.Row key={`parts:prop:${prop.name}`}>
-                              <Table.Cell>
+                              <Cell>
                                 <Code>{prop.name}</Code>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <Code>{prop.type}</Code>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <CellText>
                                   {prop.required ? 'Yes' : 'No'}
                                 </CellText>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <Code>{prop.defaultValue ?? 'undefined'}</Code>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <Show when={prop.deprecated !== undefined}>
                                   {() => (
                                     <CellText>
@@ -229,7 +229,7 @@ function PartsDocs({ parts, specKey }: PartsProps) {
                                   )}
                                 </Show>
                                 <CellText>{prop.description}</CellText>
-                              </Table.Cell>
+                              </Cell>
                             </Table.Row>
                           )}
                         </For>
@@ -258,12 +258,12 @@ function PartsDocs({ parts, specKey }: PartsProps) {
                         <For each={part.dataAttributes ?? []}>
                           {(attr) => (
                             <Table.Row key={`parts:attr:${attr.name}`}>
-                              <Table.Cell>
+                              <Cell>
                                 <Code>{attr.name}</Code>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <DataAttributeValue attr={attr} />
-                              </Table.Cell>
+                              </Cell>
                             </Table.Row>
                           )}
                         </For>
@@ -294,12 +294,12 @@ function PartsDocs({ parts, specKey }: PartsProps) {
                         <For each={part.cssVars ?? []}>
                           {(cssVar) => (
                             <Table.Row key={`parts:var:${cssVar.name}`}>
-                              <Table.Cell>
+                              <Cell>
                                 <Code>{cssVar.name}</Code>
-                              </Table.Cell>
-                              <Table.Cell>
+                              </Cell>
+                              <Cell>
                                 <CellText>{cssVar.description}</CellText>
-                              </Table.Cell>
+                              </Cell>
                             </Table.Row>
                           )}
                         </For>
@@ -395,15 +395,15 @@ function ContextApiDocs({ contextApi, specKey }: ContextApiProps) {
             <For each={contextApi.members}>
               {(member) => (
                 <Table.Row key={`context:${member.name}`}>
-                  <Table.Cell>
+                  <Cell>
                     <Code>{member.name}</Code>
-                  </Table.Cell>
-                  <Table.Cell>
+                  </Cell>
+                  <Cell>
                     <Code>{member.type}</Code>
-                  </Table.Cell>
-                  <Table.Cell>
+                  </Cell>
+                  <Cell>
                     <CellText>{member.description}</CellText>
-                  </Table.Cell>
+                  </Cell>
                 </Table.Row>
               )}
             </For>
@@ -457,12 +457,12 @@ function A11yDocs({ a11y, specKey, ...rest }: A11yProps) {
                 <For each={a11y.keyboard}>
                   {(row) => (
                     <Table.Row key={`a11y:${row.key}`}>
-                      <Table.Cell>
+                      <Cell>
                         <KBD>{row.key}</KBD>
-                      </Table.Cell>
-                      <Table.Cell>
+                      </Cell>
+                      <Cell>
                         <CellText>{row.description}</CellText>
-                      </Table.Cell>
+                      </Cell>
                     </Table.Row>
                   )}
                 </For>
@@ -483,6 +483,21 @@ function Heading(props: PropsWithChildren<{ id?: string }>) {
 
 function Body(props: PropsWithChildren<{ id?: string }>) {
   return <cerberus.p pb="lg" textStyle="body-md" {...props} />
+}
+
+/**
+ * A table cell that grows with its content: block padding keeps multi-line
+ * text off the borders, and inline-block code wraps inside its own box
+ * instead of spilling over the row.
+ */
+function Cell(props: PropsWithChildren<object>) {
+  return (
+    <Table.Cell
+      paddingBlock="sm"
+      css={{ '& code': { display: 'inline-block' } }}
+      {...props}
+    />
+  )
 }
 
 function CellText(props: PropsWithChildren<object>) {
