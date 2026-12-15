@@ -33,6 +33,18 @@ You can customize the textarea by passing styles directly into the component. In
 
 <Example path="components/textarea" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Textarea` to remove the `field` recipe styles from the textarea. The label and helper text keep theirs; to remove the styles from every part, pass `unstyled` to `Field` (or `Field.Root`).
+
+<Example path="components/textarea" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Field.Label` or `Field.Textarea`, to remove only that part's recipe styles. This example composes `Field.Root` with its parts and styles the unstyled label and textarea with style props, while the helper text keeps its recipe styles.
+
+<Example path="components/textarea" demo="unstyledSlot" />
+
 ## API
 
 `Textarea` accepts the props of `Field.Textarea`; set the `size` on the `Field`. See the [Field API](/docs/components/field#api) for every part.

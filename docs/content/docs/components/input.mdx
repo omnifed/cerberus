@@ -45,6 +45,18 @@ You can customize the input by passing styles directly into the component. `Inpu
 
 <Example path="components/field" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Input` to remove the `field` recipe styles from the input. The label, helper text and icons keep theirs; to remove the styles from every part, pass `unstyled` to `Field` (or `Field.Root`).
+
+<Example path="components/input" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Field.Label` or the `Input` itself, to remove only that part's recipe styles. This example styles the unstyled label and input with style props, while the start icon keeps its recipe styles. The input sets its own start padding, since the recipe's padding for the icon is gone.
+
+<Example path="components/input" demo="unstyledSlot" />
+
 ## API
 
 `Input` (`Field.InputGroup`) accepts `startIcon`, `endIcon` and `size` in addition to the props of `Field.Input`. See the [Field API](/docs/components/field#api) for every part.

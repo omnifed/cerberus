@@ -39,11 +39,23 @@ The `Menu` component accepts a `positioning` prop to determine where the menu wi
 
 <Example path="components/menu" demo="positioning" />
 
-## Customization
+## Customizing
 
-You can use style props or the [Primitives](#api) to customize a Menu.
+You can use style props or the [Primitives](#api) to customize a Menu. `Menu` (`Menu.Root`) renders no element, so it doesn't take style props: put `css` and style props on the parts that render elements, such as `Menu.ContentGroup` or `Menu.Item`.
 
 <Example path="components/menu" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Menu` to remove the `menu` recipe styles from every part. The content has no background, border, shadow or animation, so the items show as plain text. The `Button` trigger keeps its own styles.
+
+<Example path="components/menu" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Menu.ContentGroup` or `Menu.ItemGroupLabel`, to remove only that part's recipe styles. This example styles the unstyled content and group label with style props, while the items keep their recipe styles.
+
+<Example path="components/menu" demo="unstyledSlot" />
 
 ## API
 

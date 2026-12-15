@@ -77,12 +77,6 @@ Use `Popover.Anchor` to position the popover relative to a different element tha
 
 <Example path="components/popover" demo="anchor" />
 
-## Customizing
-
-You can customize the `Popover` using style props and data selectors on any slot primitve.
-
-<Example path="components/popover" demo="custom" />
-
 ## Guides
 
 ### Available Size
@@ -105,6 +99,24 @@ For example, if you want to make sure the maximum height doesn't exceed the avai
   max-height: calc(var(--available-height) - 100px);
 }
 ```
+
+## Customizing
+
+You can customize the `Popover` using style props and data selectors on any slot primitive. `Popover.Root` (and `Popover`) renders no element, so it doesn't take style props: put `css` and style props on the parts that render elements, such as `Popover.Content`.
+
+<Example path="components/popover" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Popover` (or `Popover.Root`) to remove the `popover` recipe styles from every part. The content has no background, border, shadow or animation, so only its children are visible.
+
+<Example path="components/popover" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Popover.Content`, to remove only that part's recipe styles. This example passes an unstyled `Popover.Content` to `Popover` as a child and styles it with style props. The header and body keep their recipe styles, but their padding comes from the `--popover-padding` variable that the content's `size` sets, so the unstyled content sets it itself.
+
+<Example path="components/popover" demo="unstyledSlot" />
 
 ## API
 
