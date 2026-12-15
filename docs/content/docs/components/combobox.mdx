@@ -73,7 +73,21 @@ Allow users to create new options when their search doesn't match any existing i
 
 ## Customizing
 
+You can customize the Combobox with style props and data selectors, or compose the primitives for full control over its structure.
+
 <Example path="components/combobox" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Combobox` (or `Combobox.Root`) to remove the `combobox` recipe styles from every part, including items rendered with `Combobox.ItemWithIndicator`. The input loses its border and background, the triggers sit inline after the input, and the dropdown content has no background, border, shadow or z-index, so its items show as plain text over the page.
+
+<Example path="components/combobox" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Combobox.Label` or `Combobox.Content`, to remove only that part's recipe styles. This example passes both parts as children of `Combobox` and styles them with style props, while the input and items keep their recipe styles. The content's size variant also sets `--combobox-item-height`, which the items use for their height, so an unstyled `Combobox.Content` sets that variable itself.
+
+<Example path="components/combobox" demo="unstyledSlot" />
 
 ## Guides
 

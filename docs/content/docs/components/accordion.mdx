@@ -41,9 +41,15 @@ Customize `Accordion` using style props, direct JSX child part overrides inside 
 
 ### Unstyled <FeatureBadge since="2.0.0" />
 
-Add `unstyled` to `Accordion` to strip Cerberus recipe classes across the entire tree, or pass `unstyled` to a single primitive part.
+Add `unstyled` to `Accordion` to strip the `accordion` recipe styles from every part inside it, including each `Accordion.ItemGroup`.
 
 <Example path="components/accordion" demo="unstyled" />
+
+### Unstyled Slots <FeatureBadge since="2.0.0" />
+
+Pass `unstyled` to one part, such as `Accordion.ItemTrigger` or `Accordion.ItemContent`, to remove only that part's recipe styles. This example composes the parts and styles the unstyled trigger and content with style props, while the item keeps its recipe styles.
+
+<Example path="components/accordion" demo="unstyledSlot" />
 
 ## API
 

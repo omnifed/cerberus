@@ -25,6 +25,24 @@ You can position the tooltip relative to the target element using the `positioni
 
 <Example path="components/tooltip" demo="position" />
 
+## Customizing
+
+You can customize the Tooltip with style props and data selectors. `Tooltip.Root` renders no element, so it doesn't take style props or `css`: put them on the parts that render elements, such as `Tooltip.Trigger`, `Tooltip.Content` and `Tooltip.Arrow`. With the `Tooltip` abstraction, pass those parts as children to restyle them.
+
+<Example path="components/tooltip" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Tooltip` (or `Tooltip.Root`) to remove the `tooltip` recipe styles from every part. The content loses its background, padding, size limits, z-index and open animation, so it shows as plain text, and the arrow is no longer drawn. The trigger loses its color and focus ring.
+
+<Example path="components/tooltip" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Tooltip.Content` or `Tooltip.Arrow`, to remove only that part's recipe styles. This example composes the parts and styles the unstyled content with style props, while the trigger keeps its recipe styles.
+
+<Example path="components/tooltip" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="tooltip" />

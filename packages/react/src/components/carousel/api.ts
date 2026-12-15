@@ -18,6 +18,7 @@ import {
   CarouselProgressText,
   CarouselAutoplayIndicator,
   CarouselRootProvider,
+  CarouselContext,
 } from './primitives'
 
 export type {
@@ -33,6 +34,7 @@ export type {
   CarouselProgressTextProps,
   CarouselAutoplayIndicatorProps,
   CarouselRootProviderProps,
+  CarouselContextProps,
 } from './primitives'
 
 /**
@@ -60,6 +62,7 @@ export type {
  * | `ProgressText` | Primitive | The progress text element of the Carousel component. |
  * | `AutoplayIndicator` | Primitive | The autoplay indicator element of the Carousel component. |
  * | `RootProvider` | Primitive | A `Root` driven by state from Ark's `useCarousel()`. |
+ * | `Context` | Primitive | Exposes the Carousel state to a render function. |
  * | `El` | Abstraction | An abstraction for rendering all the content-related primitives |
  *
  * @example
@@ -94,5 +97,6 @@ export const Carousel = Object.assign(CarouselRoot, {
   ProgressText: CarouselProgressText,
   AutoplayIndicator: CarouselAutoplayIndicator,
   RootProvider: CarouselRootProvider,
+  Context: CarouselContext,
   El: CarouselEl,
 })
