@@ -49,6 +49,16 @@ describe('patterns', () => {
     })
   })
 
+  test('scrollable hideScrollbar hides the bar in every engine without a gutter', () => {
+    // @ts-expect-error bug in the Panda-CSS types
+    const styles = patterns.extend.scrollable.transform({ hideScrollbar: true })
+    expect(styles).toMatchObject({
+      scrollbarGutter: 'auto',
+      scrollbarWidth: 'none',
+      '&::-webkit-scrollbar': { display: 'none' },
+    })
+  })
+
   test('should have a emphasizedFadeIn motion style', () => {
     expect(patterns?.extend?.emphasizedFadeIn).toBeDefined()
     expect(

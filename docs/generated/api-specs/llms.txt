@@ -31,6 +31,7 @@
 - [ProgressBar](progress.md): The ProgressBar component displays a linear progress indicator for a task.
 - [RadioGroup](radio.md): The Radio component allows users to select one option from a set of choices.
 - [Rating](rating.md): The Rating component provides a way to select a value from a range of values, typically used for feedback on a scale.
+- [ScrollArea](scroll-area.md): The ScrollArea component is a scrollable container with overlay scrollbars.
 - [Select](select.md): The Select component is a dropdown list that lets users pick one or more options from a collection.
 - [Slider](slider.md): The Slider component allows users to make selections from a range of values by dragging one or more thumbs along a track.
 - [Spinner](spinner.md): The Spinner component displays an indeterminate loading indicator: an animated `<svg>` that inherits the current text color.

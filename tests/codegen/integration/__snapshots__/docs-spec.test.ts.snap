@@ -2267,6 +2267,54 @@ exports[`every part resolves to the same prop names as last time 1`] = `
       "size",
     ],
   },
+  "scroll-area": {
+    "parts": {
+      "ScrollArea.Content": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.Context": [
+        "children",
+      ],
+      "ScrollArea.Corner": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.El": [],
+      "ScrollArea.Root": [
+        "id",
+        "ids",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.RootProvider": [
+        "value",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.Scrollbar": [
+        "orientation",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.Thumb": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "ScrollArea.Viewport": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+    },
+    "variants": [],
+  },
   "select": {
     "parts": {
       "Select.ClearTrigger": [
@@ -4912,6 +4960,45 @@ exports[`no props lose their description compared with last time 1`] = `
     "palette",
     "orientation",
     "size",
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.Content": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.Context": [],
+  "ScrollArea.Corner": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.El": [],
+  "ScrollArea.Root": [
+    "id",
+    "ids",
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.RootProvider": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.Scrollbar": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.Thumb": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "ScrollArea.Viewport": [
     "asChild",
     "unstyled",
     "css",

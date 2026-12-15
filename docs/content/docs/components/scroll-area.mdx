@@ -1,0 +1,85 @@
+---
+title: Scroll Area
+description: A scroll container with overlay scrollbars that take no layout space.
+npm: '@cerberus-design/react'
+source: 'components/scroll-area'
+recipe: 'slots/scrollArea.ts'
+ark: 'scroll-area'
+group: Components
+order: 31
+since: '2.1.0'
+---
+
+## Import
+
+```tsx
+import { ScrollArea } from '@cerberus-design/react'
+```
+
+## Usage
+
+Give `ScrollArea` a size and put your content inside. The scrollbars overlay
+the content, so showing or hiding them never moves anything. They appear only
+on the axis that overflows, fade in while the pointer is over the area or while
+it scrolls, and fade out shortly after.
+
+<Example path="components/scroll-area" demo="basic" />
+
+## Horizontal
+
+Content that is wider than the area gets a horizontal bar along the bottom
+edge. Nothing is reserved for it.
+
+<Example path="components/scroll-area" demo="horizontal" />
+
+## Both axes
+
+When the content overflows both ways, each axis gets its own bar. Sticky
+content stays in place: here a `Table` with a `sticky` header and a pinned
+first column.
+
+<Example path="components/scroll-area" demo="both" />
+
+## Customizing
+
+Customize `ScrollArea` with style props, direct child part overrides, or the
+primitives. Pass a part as a direct child to patch it. `ScrollArea.Scrollbar` and
+`ScrollArea.Thumb` patch both axes. A `ScrollArea.Viewport` patch is also how
+you get a `ref` to the element that scrolls.
+
+<Example path="components/scroll-area" demo="custom" />
+
+### Unstyled <FeatureBadge since="2.1.0" />
+
+Add `unstyled` to `ScrollArea` to strip the Cerberus recipe classes across the
+whole tree. The native scrollbars come back, and the overlay bars have no look
+until you style them.
+
+<Example path="components/scroll-area" demo="unstyled" />
+
+### Unstyled Slots <FeatureBadge since="2.1.0" />
+
+Pass `unstyled` to one part, such as `ScrollArea.Thumb`, to strip only that
+part's recipe classes. Here the thumbs are thin and brand-colored, while the
+bars keep their overlay, fade and overflow behavior.
+
+<Example path="components/scroll-area" demo="unstyledSlot" />
+
+## Accessibility
+
+- The viewport is the element that scrolls, so wheel, trackpad, touch and
+  keyboard scrolling work as they do natively. Moving focus into content
+  outside the visible area scrolls it into view.
+- With `prefers-reduced-motion` the bars show and hide without a fade.
+- With `forced-colors` (Windows High Contrast) the thumb uses the system text
+  color.
+
+## Scrollable or ScrollArea
+
+The [`Scrollable`](/docs/components/scrollable) pattern is CSS only and keeps
+the browser's own scrollbar. Use `ScrollArea` when you need overlay bars that
+never shift the layout and look the same in every browser.
+
+## API
+
+<ComponentApi spec="scroll-area" />

@@ -1,9 +1,9 @@
 'use client'
 
-import { For, Show } from '@cerberus-design/react'
+import { For, ScrollArea, Show } from '@cerberus-design/react'
 import { createComputed, useRead } from '@cerberus-design/signals'
 import { memo, useMemo, useRef, type RefObject } from 'react'
-import { Box, HStack, Scrollable, Stack } from 'styled-system/jsx'
+import { Box, HStack, Stack } from 'styled-system/jsx'
 import { PARTS, SCOPE } from '../const'
 import { useDataGridContext } from '../context.client'
 import { NoColumnsLayout } from '../layouts/no-columns.client'
@@ -18,7 +18,9 @@ interface GridViewportProps {
   overlays?: OverlaySlots
 }
 
-export const GridViewport = memo(function GridViewport(props: GridViewportProps) {
+export const GridViewport = memo(function GridViewport(
+  props: GridViewportProps,
+) {
   const { rootRef, overlays } = props
 
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -44,24 +46,53 @@ export const GridViewport = memo(function GridViewport(props: GridViewportProps)
     return <NoColumnsLayout />
   }
 
+  const locked = (pending && hasNonSkeleton) || shouldLock()
+
+  // The overlay scrollbars take no layout space and only show on the axis
+  // that overflows. The ScrollArea viewport is the element that scrolls, so
+  // the virtualizer reads it through `viewportRef`.
   return (
-    <Scrollable
-      data-scope={SCOPE}
-      data-part={PARTS.VIEWPORT}
-      data-lock={(pending && hasNonSkeleton) || shouldLock()}
-      hideScrollbar
+    <ScrollArea
+      data-lock={locked}
       h="full"
       minH="0"
       minW="full"
-      pos="relative"
       w="full"
       css={{
-        '&:is([data-lock=true])': {
-          overflow: 'hidden!',
-        },
+        // Locked: no scrolling, so the bars stay hidden and inert
+        '&:is([data-lock=true]) > [data-scope=scroll-area][data-part=scrollbar]':
+          {
+            display: 'none!',
+          },
+        // Start the vertical bar below the sticky header so it never covers
+        // the header cells' menu triggers
+        '& > [data-scope=scroll-area][data-part=scrollbar][data-orientation=vertical]':
+          {
+            top: 'var(--row-height)!',
+          },
       }}
-      ref={viewportRef}
     >
+      <ScrollArea.Viewport
+        data-scope={SCOPE}
+        data-part={PARTS.VIEWPORT}
+        data-lock={locked}
+        // Locked: not a tab stop, since it can't scroll
+        {...(locked && { tabIndex: -1 })}
+        pos="relative"
+        css={{
+          '&:is([data-lock=true])': {
+            overflow: 'hidden!',
+          },
+        }}
+        ref={viewportRef}
+      />
+      {/* Locked: match the viewport, not the column width, so the overlays
+          fill and center on the visible area. Ark sets minWidth: fit-content */}
+      <ScrollArea.Content
+        h={locked ? 'full' : undefined}
+        style={locked ? { minWidth: '100%' } : undefined}
+      />
+
       <Box
         role="grid"
         aria-rowcount={staticRows.length + 1}
@@ -93,16 +124,22 @@ export const GridViewport = memo(function GridViewport(props: GridViewportProps)
         {() => <TableRows viewportRef={viewportRef} />}
       </Show>
 
-      <Show when={pending}>{() => <PendingOverlay variant={pendingVariant} />}</Show>
+      <Show when={pending}>
+        {() => <PendingOverlay variant={pendingVariant} />}
+      </Show>
 
       <PopoverContent ref={rootRef} />
-    </Scrollable>
+    </ScrollArea>
   )
 })
 
 function VisibleHeaderCell(props: { column: InternalColumn<unknown> }) {
   const isVisible = useRead(props.column.isVisible)
-  return <Show when={isVisible}>{() => <GridHeaderCell column={props.column} />}</Show>
+  return (
+    <Show when={isVisible}>
+      {() => <GridHeaderCell column={props.column} />}
+    </Show>
+  )
 }
 
 // Rows to display

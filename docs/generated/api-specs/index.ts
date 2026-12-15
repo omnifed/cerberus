@@ -27,6 +27,7 @@ import popoverSpec from './popover.json'
 import progressSpec from './progress.json'
 import radioSpec from './radio.json'
 import ratingSpec from './rating.json'
+import scroll_areaSpec from './scroll-area.json'
 import selectSpec from './select.json'
 import sliderSpec from './slider.json'
 import spinnerSpec from './spinner.json'
@@ -66,6 +67,7 @@ export const API_SPECS: Record<string, ComponentDocSpec> = {
   progress: progressSpec as ComponentDocSpec,
   radio: radioSpec as ComponentDocSpec,
   rating: ratingSpec as ComponentDocSpec,
+  'scroll-area': scroll_areaSpec as ComponentDocSpec,
   select: selectSpec as ComponentDocSpec,
   slider: sliderSpec as ComponentDocSpec,
   spinner: spinnerSpec as ComponentDocSpec,

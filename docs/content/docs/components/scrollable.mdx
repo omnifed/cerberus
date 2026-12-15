@@ -27,8 +27,26 @@ Use `vertical` or `horizontal` to control the overflow scrolling direction.
 ## Scrollbar visibility
 
 You can control the visibility of the scrollbar using the `hideScrollbar` prop.
+It hides the native scrollbar in every browser and reserves no gutter for it.
 
 <Example path="components/scrollable" demo="visibility" />
+
+## Scrollable or ScrollArea
+
+`Scrollable` is CSS only: it keeps the browser's own scrollbar, or hides it
+completely with `hideScrollbar`. A hidden scrollbar leaves people with no
+visible sign that the content scrolls, and a visible one follows the OS
+settings and takes layout space in some browsers.
+
+Use [ScrollArea](/docs/components/scroll-area) when you need overlay scrollbars
+that take no space, show only on the axis that overflows, fade in on hover or
+scroll, and look the same everywhere. Wide tables and grids are the usual case.
+
+| Need                                           | Use                        |
+| ---------------------------------------------- | -------------------------- |
+| A plain overflow container, no JavaScript      | `Scrollable`               |
+| A scroll container with no scrollbar at all    | `Scrollable hideScrollbar` |
+| Overlay scrollbars that never shift the layout | `ScrollArea`               |
 
 ## Props
 
