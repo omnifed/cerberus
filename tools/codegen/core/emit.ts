@@ -24,6 +24,36 @@ export interface EmitResult {
   stale: string[]
 }
 
+/**
+ * The first lines where `expected` (what the generator produces) and `actual` (what
+ * is on disk) differ, so a `--check` failure in CI says what changed, not only where.
+ */
+export function firstDifference(
+  expected: string,
+  actual: string | null,
+  context = 2,
+): string {
+  if (actual === null) return '      (missing on disk)'
+  const want = expected.split('\n')
+  const have = actual.split('\n')
+  let i = 0
+  while (i < want.length && i < have.length && want[i] === have[i]) i++
+  const from = Math.max(0, i - context)
+  const show = (lines: string[], mark: string) =>
+    lines
+      .slice(from, i + context + 1)
+      .map(
+        (line, n) =>
+          `      ${from + n === i ? mark : ' '} ${from + n + 1}: ${line.slice(0, 200)}`,
+      )
+  return [
+    '      generated:',
+    ...show(want, '+'),
+    '      on disk:',
+    ...show(have, '-'),
+  ].join('\n')
+}
+
 const UNFORMATTED = /\.(?:md|txt)$/
 
 /**
@@ -67,6 +97,9 @@ export async function emitFiles(
 
     if (check) {
       stale.push(file.path)
+      console.error(
+        `\n${relative(REPO_ROOT, file.path)} differs:\n${firstDifference(file.content, current)}`,
+      )
     } else {
       await mkdir(dirname(file.path), { recursive: true })
       await writeFile(file.path, file.content)
