@@ -10,4 +10,6 @@
 
 - Use @cerberus-design/react as the npm package name in docs and code; the @cerberus npm scope is taken, while the JSR scope is cerberus.
 
+- In docs, promote Cerberus APIs (Table API, cerberus factory) over raw Panda APIs wherever possible, including in demos.
+
 <!-- end claude-reflect -->
