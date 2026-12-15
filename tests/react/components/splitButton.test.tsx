@@ -105,4 +105,36 @@ describe('SplitButton', () => {
       color: 'red',
     })
   })
+
+  test('should pass unstyled to every part', () => {
+    const { container } = render(
+      <CerberusProvider config={config}>
+        <SplitButton actionText="action" unstyled>
+          <Menu.Item value="item_1">Item 1</Menu.Item>
+        </SplitButton>
+      </CerberusProvider>,
+    )
+    const group = container.querySelector('[data-scope="button-group"]')
+    const action = screen.getByRole('button', { name: /action/i })
+    const trigger = screen.getByRole('button', { name: /more options/i })
+
+    expect(group?.getAttribute('class') ?? '').not.toContain('buttonGroup')
+    expect(action.getAttribute('class') ?? '').not.toContain('button--')
+    expect(trigger.getAttribute('class') ?? '').not.toContain('icon-btn')
+  })
+
+  test('should keep recipe styles without unstyled', () => {
+    const { container } = render(
+      <CerberusProvider config={config}>
+        <SplitButton actionText="action">
+          <Menu.Item value="item_1">Item 1</Menu.Item>
+        </SplitButton>
+      </CerberusProvider>,
+    )
+    const group = container.querySelector('[data-scope="button-group"]')
+    const trigger = screen.getByRole('button', { name: /more options/i })
+
+    expect(group?.getAttribute('class')).toContain('buttonGroup')
+    expect(trigger.getAttribute('class')).toContain('icon-btn')
+  })
 })

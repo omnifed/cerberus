@@ -29,7 +29,8 @@ export interface SplitButtonProps extends Omit<ButtonProps, 'size'> {
  * A SplitButton component that combines a primary action button with a
  * dropdown menu for additional actions.
  * The action button is a `<Button>`, so `pending` disables it and swaps its
- * `Button.Icon` for a Spinner.
+ * `Button.Icon` for a Spinner. `unstyled` removes the recipe styles from the
+ * group, the action button and the menu trigger.
  * @definition [Cerberus docs](https://cerberus.digitalu.design/docs/components/split-button)
  */
 export function ButtonSplitButton(props: SplitButtonProps) {
@@ -54,7 +55,11 @@ export function ButtonSplitButton(props: SplitButtonProps) {
       : 'default'
 
   return (
-    <ButtonGroup layout="attached" shape={groupShape}>
+    <ButtonGroup
+      layout="attached"
+      shape={groupShape}
+      unstyled={actionProps.unstyled}
+    >
       <ButtonEl {...actionProps} size={props.size} usage={usage}>
         <ButtonIcon />
         {actionText}
@@ -68,6 +73,7 @@ export function ButtonSplitButton(props: SplitButtonProps) {
             disabled={actionProps.pending}
             shape={iconShape}
             size={props.size}
+            unstyled={actionProps.unstyled}
             usage={usage}
           >
             <SelectArrow />
