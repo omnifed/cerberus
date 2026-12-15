@@ -43,6 +43,18 @@ You can customize the `Select` with style props, direct part children (`Select.T
 
 <Example path="components/select" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Select` (or `Select.Root`) to remove the `select` recipe styles from every part, the dropdown content and options included.
+
+<Example path="components/select" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Select.Trigger` or `Select.Content`, to remove only that part's recipe styles. This example passes the unstyled trigger and content to `Select` as children and styles them with style props, while the options keep their recipe styles.
+
+<Example path="components/select" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="select" />

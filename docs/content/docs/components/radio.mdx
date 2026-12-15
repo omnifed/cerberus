@@ -39,6 +39,18 @@ To customize the Radio, use style props or the [Primitives](#api).
 
 <Example path="components/radio" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `RadioGroup` (or `RadioGroup.Root`) to remove the `radioGroup` recipe styles from the group and every `Radio` inside it. The control has no size or border, so only the text is visible.
+
+<Example path="components/radio" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `RadioGroup.ItemControl`, to remove only that part's recipe styles. This example composes `RadioGroup.Item` with its parts and styles the unstyled control with style props and the `_checked` condition.
+
+<Example path="components/radio" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="radio" />
