@@ -10,6 +10,15 @@ describe('toast recipe', () => {
 
   test('should have a jsx slot for each anatomy', () => {
     expect(toast.jsx).toEqual([
+      'Notification',
+      'Notification.Root',
+      'Notification.Icon',
+      'Notification.Title',
+      'Notification.Description',
+      'Notification.CloseTrigger',
+      'Notification.ActionTrigger',
+      'Notification.Center',
+      'NotificationCenter',
       'NotificationRoot',
       'NotificationHeading',
       'NotificationDescription',

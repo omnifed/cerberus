@@ -30,12 +30,6 @@ If you choose to process the file, you can use the `FileStatus` component to dis
 
 <Example path="components/file-uploader" demo="status" />
 
-### Customizing the status card
-
-`FileStatus` is a compound: pass `FileStatus.Icon`, `.Info`, `.Name`, `.Progress`, `.StatusText` or `.Action` as direct children to override that part. A self-closing part patches its props (the card still supplies the progress value and the action's status); a part with children replaces its default content. Other children render at the end of the info column.
-
-<Example path="components/file-uploader" demo="statusCustom" />
-
 ## Accepted File Types
 
 Use the `accept` prop to restrict the file types that can be uploaded. This prop accepts MIME types (e.g., `image/png`,
@@ -230,6 +224,30 @@ When you want to delegate clicking to the trigger and remove the dropzone from t
 ## Accessibility
 
 `<FileUpload>` names its dropzone with the text it shows: the heading, the "Import … files" text and the description (or the text of a `FileUpload.Dropzone` child's children), so screen readers announce what sighted users read. To name it differently, pass `translations={{ dropzone: '…' }}`; any other `translations` keys you pass are kept. When you compose `FileUpload.Root` yourself, set `translations.dropzone` to match your dropzone's visible text, as it otherwise defaults to "dropzone".
+
+## Customizing
+
+You can customize the `FileUpload` using style props and data selectors on any slot primitive. Pass a part, such as `FileUpload.Dropzone`, to `FileUpload` as a direct child to style it, and use conditions like `_hover` or `_isOver` (the dropzone's `data-dragging` state) for its states.
+
+<Example path="components/file-uploader" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `FileUpload` (or `FileUpload.Root`) to remove the `fileUploader` recipe styles from every part: the dropzone loses its dashed border, background, padding and hover states, and the heading and description lose their text styles. The icon is a Cerberus `Avatar` and the delete button of each file is an `IconButton`, so they keep their own styles, and the text group around the heading keeps its centered label style.
+
+<Example path="components/file-uploader" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `FileUpload.Dropzone`, to remove only that part's recipe styles. This example passes an unstyled `FileUpload.Dropzone` and `FileUpload.Heading` to `FileUpload` as children and styles them with style props. The other parts keep their recipe styles.
+
+<Example path="components/file-uploader" demo="unstyledSlot" />
+
+### Customizing the status card
+
+`FileStatus` is a compound: pass `FileStatus.Icon`, `.Info`, `.Name`, `.Progress`, `.StatusText` or `.Action` as direct children to override that part. A self-closing part patches its props (the card still supplies the progress value and the action's status); a part with children replaces its default content. Other children render at the end of the info column.
+
+<Example path="components/file-uploader" demo="statusCustom" />
 
 ## API
 

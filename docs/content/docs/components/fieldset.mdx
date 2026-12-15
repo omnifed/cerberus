@@ -35,6 +35,18 @@ You can use style props or the [Primitives](#api) to customize the Fieldset.
 
 <Example path="components/fieldset" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Fieldset` (or `Fieldset.Root`) to remove the `fieldset` recipe styles from the root, legend, helper text and error text. The parts stack with no gap and use the page's body text, so the legend no longer looks like a label or heading and the error text is no longer red. The fields inside keep their styles: `unstyled` only reaches parts of the same recipe, so pass it to each `Field` too if you want those unstyled.
+
+<Example path="components/fieldset" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Fieldset.Legend` or `Fieldset.ErrorText`, to remove only that part's recipe styles. This example composes `Fieldset.Root` with its parts and styles the unstyled legend and error text with style props, while the helper text keeps its recipe styles.
+
+<Example path="components/fieldset" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="fieldset" />

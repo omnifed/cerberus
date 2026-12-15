@@ -1,9 +1,8 @@
 'use client'
 
-import { ark } from '@ark-ui/react/factory'
-import { toast } from 'styled-system/recipes'
 import { useCerberusContext } from '../../context/cerberus'
 import { Spinner } from '../spinner/index'
+import { NotificationIcon, type NotificationIconProps } from './primitives'
 import type { NotifyOptions } from './types'
 
 /**
@@ -13,17 +12,21 @@ import type { NotifyOptions } from './types'
  * @module 'notification/match-icon'
  */
 
-export function MatchNotificationIcon(props: NotifyOptions) {
+export type MatchNotificationIconProps = NotifyOptions & {
+  /** Props for the `Notification.Icon` part, e.g. from a patch child */
+  iconProps?: NotificationIconProps
+}
+
+export function MatchNotificationIcon(props: MatchNotificationIconProps) {
   const { icons } = useCerberusContext()
   const type = (props.type || 'info') as keyof typeof icons
-  const styles = toast()
 
   const Icon = icons[type] || ToastLoadingIcon
 
   return (
-    <ark.div data-emphasis={props.usage} className={styles.icon}>
+    <NotificationIcon data-emphasis={props.usage} {...props.iconProps}>
       <Icon />
-    </ark.div>
+    </NotificationIcon>
   )
 }
 

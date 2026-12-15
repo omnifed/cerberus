@@ -27,13 +27,27 @@ For accessibility compliance, use the `hideLabel` prop to visually hide labels w
 
 <Example path="components/field" demo="hiddenLabel" />
 
-## Custom
-
-<Example path="components/field" demo="custom" />
-
 ## Composition
 
 `<Field>` renders the label (with a required indicator), your control, and the helper and error text. Pass `Field.Label`, `Field.RequiredIndicator`, `Field.HelperText` or `Field.ErrorText` as direct children to override those parts, or compose `Field.Root` with the parts yourself. `Field.InputGroup` (also exported as `Input`) adds start and end icons and the Cerberus invalid icon around `Field.Input`; `Textarea` is `Field.Textarea`. On their own, outside a `Field`, `Input` and `Textarea` wrap themselves in a `Field.Root`.
+
+## Customizing
+
+You can customize the Field with style props and data selectors on any part, such as `Field.Label`, `Field.Input` and `Field.HelperText`.
+
+<Example path="components/field" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Field` (or `Field.Root`) to remove the `field` recipe styles from every part inside it, including an `Input` or `Textarea` it contains. The parts no longer stack with a gap, the input falls back to the browser's default look, and the label, required indicator and helper text use the page's body text. A `Field` with `unstyled` doesn't unstyle other components inside it, such as a `Select`, because each recipe has its own context.
+
+<Example path="components/field" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Field.Label` or `Field.HelperText`, to remove only that part's recipe styles. This example passes an unstyled `Field.Label` and `Field.HelperText` to `Field` as children and styles them with style props. The parts take their text from the `label` and `helperText` props, and the input keeps its recipe styles.
+
+<Example path="components/field" demo="unstyledSlot" />
 
 ## API
 

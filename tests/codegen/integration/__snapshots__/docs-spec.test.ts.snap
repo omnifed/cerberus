@@ -1672,6 +1672,49 @@ exports[`every part resolves to the same prop names as last time 1`] = `
     },
     "variants": [],
   },
+  "notifications": {
+    "parts": {
+      "Notification.ActionTrigger": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Notification.Center": [
+        "toaster",
+        "unstyled",
+        "children",
+      ],
+      "Notification.CloseTrigger": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Notification.Context": [
+        "children",
+      ],
+      "Notification.Description": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Notification.Icon": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Notification.Root": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Notification.Title": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+    },
+    "variants": [],
+  },
   "number-input": {
     "parts": {
       "NumberInput.Context": [
@@ -4374,6 +4417,42 @@ exports[`no props lose their description compared with last time 1`] = `
     "css",
   ],
   "Menu.TriggerItem": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.ActionTrigger": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.Center": [
+    "toaster",
+    "unstyled",
+    "children",
+  ],
+  "Notification.CloseTrigger": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.Context": [],
+  "Notification.Description": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.Icon": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.Root": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Notification.Title": [
     "asChild",
     "unstyled",
     "css",

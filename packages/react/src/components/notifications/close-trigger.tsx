@@ -1,8 +1,10 @@
 'use client'
 
 import { useCerberusContext } from '../../context/cerberus'
-import { NotificationParts } from './parts'
-import type { NotificationCloseTriggerProps } from './primitives'
+import {
+  NotificationCloseTrigger,
+  type NotificationCloseTriggerProps,
+} from './primitives'
 
 /**
  * This private module contains a abstraction of the close trigger primitive.
@@ -14,8 +16,8 @@ export function ToastCloseTrigger(props: NotificationCloseTriggerProps) {
   const { close: CloseIcon } = icons
 
   return (
-    <NotificationParts.CloseTrigger {...props}>
+    <NotificationCloseTrigger {...props}>
       <CloseIcon />
-    </NotificationParts.CloseTrigger>
+    </NotificationCloseTrigger>
   )
 }

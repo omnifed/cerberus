@@ -12,6 +12,9 @@ import { MenuDemo } from './menu.demo'
 import { NestedDialog } from './nested.demo'
 import { ConfirmationDialog } from './confirmation.demo'
 import { NonModalDemo } from './non.demo'
+import { CustomDemo } from './custom.demo'
+import { UnstyledDemo } from './unstyled.demo'
+import { UnstyledSlotDemo } from './unstyledSlot.demo'
 
 export const DEMOS = {
   basic: {
@@ -55,6 +58,15 @@ export const DEMOS = {
   },
   non: {
     preview: <NonModalDemo />,
+  },
+  custom: {
+    preview: <CustomDemo />,
+  },
+  unstyled: {
+    preview: <UnstyledDemo />,
+  },
+  unstyledSlot: {
+    preview: <UnstyledSlotDemo />,
   },
   behavior: {
     preview: null,

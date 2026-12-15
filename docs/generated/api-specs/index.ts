@@ -19,6 +19,7 @@ import file_uploadSpec from './file-upload.json'
 import groupSpec from './group.json'
 import marqueeSpec from './marquee.json'
 import menuSpec from './menu.json'
+import notificationsSpec from './notifications.json'
 import number_inputSpec from './number-input.json'
 import paginationSpec from './pagination.json'
 import pin_inputSpec from './pin-input.json'
@@ -57,6 +58,7 @@ export const API_SPECS: Record<string, ComponentDocSpec> = {
   group: groupSpec as ComponentDocSpec,
   marquee: marqueeSpec as ComponentDocSpec,
   menu: menuSpec as ComponentDocSpec,
+  notifications: notificationsSpec as ComponentDocSpec,
   'number-input': number_inputSpec as ComponentDocSpec,
   pagination: paginationSpec as ComponentDocSpec,
   'pin-input': pin_inputSpec as ComponentDocSpec,

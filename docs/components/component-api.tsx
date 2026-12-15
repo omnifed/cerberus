@@ -159,7 +159,7 @@ function PartsDocs({ parts, specKey }: PartsProps) {
 
               {part.dataScope && part.dataPart && (
                 <Body>
-                  <Heading>Data attributes:</Heading>{' '}
+                  <cerberus.strong>Data attributes:</cerberus.strong>{' '}
                   <Code>data-scope="{part.dataScope}"</Code>,{' '}
                   <Code>data-part="{part.dataPart}"</Code>
                 </Body>

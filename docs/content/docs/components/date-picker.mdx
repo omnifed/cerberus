@@ -37,12 +37,6 @@ You can set the default values for the range date picker by passing the `default
 
 <Example path="components/date-picker" demo="rangeDefault" />
 
-### Custom Styles
-
-You can customize the DatePicker width and other styles using the `css` prop along with the `data-part` selector to target specific parts. For full control, build a custom calendar from `DatePicker.ContentGroup`, `DatePicker.DayView`, `DatePicker.MonthView`, `DatePicker.YearView` and `DatePicker.ViewControlGroup`, or compose the primitives (`DatePicker.Root`, `DatePicker.Control`, `DatePicker.Table`, …) yourself.
-
-<Example path="components/date-picker" demo="custom" />
-
 ## Date Helpers
 
 The `DatePicker` component relies on different date utilities to handle date parsing and formatting. Here are the options available:
@@ -153,6 +147,28 @@ const date = formatter.format(new Date()) // "January 1, 2025"
     </>
   }
 />
+
+## Customizing
+
+You can customize the `DatePicker` using style props and data selectors on any slot primitive.
+
+### Custom Styles
+
+You can customize the DatePicker width and other styles using the `css` prop along with the `data-part` selector to target specific parts. For full control, build a custom calendar from `DatePicker.ContentGroup`, `DatePicker.DayView`, `DatePicker.MonthView`, `DatePicker.YearView` and `DatePicker.ViewControlGroup`, or compose the primitives (`DatePicker.Root`, `DatePicker.Control`, `DatePicker.Table`, …) yourself.
+
+<Example path="components/date-picker" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `DatePicker` (or `DatePicker.Root`) to remove the `datePicker` recipe styles from every part. The control loses its border and width, the input loses its field styles, and the calendar content has no background, shadow or z-index, so it renders transparent over the page, and the days lose their selected and today highlights. The calendar, previous, next and view triggers keep their styles because they are `IconButton` and `Button` components with their own recipes.
+
+<Example path="components/date-picker" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part to remove only that part's recipe styles. This example unstyles `DatePicker.Label` and the calendar content (`DatePicker.Calendar` passes its props to `DatePicker.Content`) and styles them with style props. The unstyled content sets its own `zIndex`, which the recipe would otherwise set.
+
+<Example path="components/date-picker" demo="unstyledSlot" />
 
 ## API
 

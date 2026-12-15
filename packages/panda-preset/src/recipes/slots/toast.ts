@@ -14,6 +14,16 @@ export const toast: Partial<SlotRecipeConfig> = defineSlotRecipe({
   description: 'The styles for Notification components',
   slots: [...toastAnatomy.keys(), 'icon'],
   jsx: [
+    'Notification',
+    'Notification.Root',
+    'Notification.Icon',
+    'Notification.Title',
+    'Notification.Description',
+    'Notification.CloseTrigger',
+    'Notification.ActionTrigger',
+    'Notification.Center',
+    'NotificationCenter',
+    // v1 names, kept as deprecated aliases
     'NotificationRoot',
     'NotificationHeading',
     'NotificationDescription',

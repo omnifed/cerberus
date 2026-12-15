@@ -1,0 +1,304 @@
+{
+  "name": "Notification",
+  "key": "notifications",
+  "description": "The Notification component shows toast notifications created with the `toaster`.\n\nRender one `<NotificationCenter>` (also available as `Notification.Center`) near the root of your app and call `toaster.create()` to show a notification, or render your own toasts inside Ark's `Toaster` with the primitives for full structural control. Create a toaster with other placement, gap or overlap options with `createToaster` and pass it to the center.",
+  "variants": [],
+  "parts": [
+    {
+      "name": "Center",
+      "exportName": "Notification.Center",
+      "kind": "abstraction",
+      "description": "An abstraction that renders every toast of the `toaster` with its icon, title, description, optional action and close trigger; direct part children override that part in every toast",
+      "props": [
+        {
+          "name": "toaster",
+          "type": "CreateToasterReturn",
+          "required": false,
+          "defaultValue": "toaster",
+          "description": "The toaster whose toasts the center renders."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether to remove the `toast` recipe styles from every part of every toast. The action button keeps its Button styles."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Direct `Notification.Root`, `Notification.Icon`, `Notification.Title`, `Notification.Description`, `Notification.ActionTrigger` or `Notification.CloseTrigger` children whose props are applied to that part in every toast. Other children are ignored."
+        }
+      ]
+    },
+    {
+      "name": "Root",
+      "exportName": "Notification.Root",
+      "kind": "primitive",
+      "description": "The root container of the Notification component.",
+      "dataScope": "toast",
+      "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-state",
+          "values": ["open", "closed"]
+        },
+        {
+          "name": "data-type",
+          "description": "The type of the item."
+        },
+        {
+          "name": "data-placement",
+          "description": "The placement of the toast."
+        },
+        {
+          "name": "data-align"
+        },
+        {
+          "name": "data-side",
+          "description": "The side of the trigger that the toast is positioned on."
+        },
+        {
+          "name": "data-mounted",
+          "presence": true,
+          "description": "Present when mounted."
+        },
+        {
+          "name": "data-paused",
+          "presence": true,
+          "description": "Present when paused."
+        },
+        {
+          "name": "data-first",
+          "presence": true
+        },
+        {
+          "name": "data-sibling",
+          "presence": true
+        },
+        {
+          "name": "data-stack",
+          "presence": true
+        },
+        {
+          "name": "data-overlap",
+          "presence": true,
+          "description": "Present when overlapping."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "exportName": "Notification.Title",
+      "kind": "primitive",
+      "description": "The title primitive part of the Notification component.",
+      "dataScope": "toast",
+      "dataPart": "title",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Description",
+      "exportName": "Notification.Description",
+      "kind": "primitive",
+      "description": "The description primitive part of the Notification component.",
+      "dataScope": "toast",
+      "dataPart": "description",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "ActionTrigger",
+      "exportName": "Notification.ActionTrigger",
+      "kind": "primitive",
+      "description": "The action trigger primitive part of the Notification component.",
+      "dataScope": "toast",
+      "dataPart": "action-trigger",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "CloseTrigger",
+      "exportName": "Notification.CloseTrigger",
+      "kind": "primitive",
+      "description": "The close trigger primitive part of the Notification component.",
+      "dataScope": "toast",
+      "dataPart": "close-trigger",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Icon",
+      "exportName": "Notification.Icon",
+      "kind": "primitive",
+      "description": "The icon part of the Notification component: a Cerberus recipe slot outside the Ark anatomy, rendered as a `<div>`.",
+      "dataScope": "toast",
+      "dataPart": "icon",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Context",
+      "exportName": "Notification.Context",
+      "kind": "primitive",
+      "description": "Exposes the Notification state to a render function. Renders no element.",
+      "props": [
+        {
+          "name": "children",
+          "type": "(context: UseToastContext) => ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "contextApi": {
+    "exposedBy": ["Notification.Context"],
+    "members": [
+      {
+        "name": "getCount",
+        "type": "() => number",
+        "description": "The total number of toasts."
+      },
+      {
+        "name": "getToasts",
+        "type": "() => ToastProps[]",
+        "description": "The toasts."
+      },
+      {
+        "name": "subscribe",
+        "type": "(callback: (toasts: Options<O>[]) => void) => VoidFunction",
+        "description": "Subscribe to the toast group."
+      }
+    ]
+  }
+}

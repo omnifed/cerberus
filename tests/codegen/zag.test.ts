@@ -2,10 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Diagnostics } from 'codegen/core/diagnostics'
+import { resolveArkEntry } from 'codegen/core/manifest'
 import { parseJsDocBlock } from 'codegen/docs/parser/jsdoc'
 import { extractConnectPart } from 'codegen/docs/zag/connect'
 import { checkKeyboardCoverage, mergeKeyboard } from 'codegen/docs/zag/keyboard'
 import { extractMachineDefaults } from 'codegen/docs/zag/machine'
+import { loadZagSource } from 'codegen/docs/zag/zag-source'
 import {
   asSentence,
   describeDataAttributes,
@@ -224,5 +226,19 @@ describe('@zag-js/docs', () => {
     expect(spellPart('The orientation of the item', 'item')).toBe(
       'The orientation of the item',
     )
+  })
+})
+
+describe('Zag source', () => {
+  // @zag-js/toast ships `toast` and `toast-group` machines. readdirSync order
+  // differs between filesystems (sorted on macOS, not on Linux CI), so the
+  // module named after the key must win, or Toast.Root loses its data attributes
+  test('reads the connect and machine named after the key', () => {
+    const arkEntry = resolveArkEntry('toast')
+    expect(arkEntry).not.toBeNull()
+    const source = loadZagSource('toast', arkEntry as string)
+    expect(source?.connect).toContain('getRootProps')
+    expect(source?.connect).not.toContain('getGroupProps')
+    expect(source?.machine).not.toBeNull()
   })
 })

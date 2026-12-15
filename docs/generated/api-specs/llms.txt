@@ -23,6 +23,7 @@
 - [Group](group.md): The Group component lays out its children in a normal, attached, grown or stacked group, horizontally or vertically.
 - [Marquee](marquee.md): The Marquee component displays continuously scrolling content, horizontally or vertically, with optional stylized edges.
 - [Menu](menu.md): The Menu component displays a list of actions or options that the user can choose from, opened from a trigger such as a button.
+- [Notification](notifications.md): The Notification component shows toast notifications created with the `toaster`.
 - [NumberInput](number-input.md): The NumberInput component is used to manage numeric input fields.
 - [Pagination](pagination.md): The Pagination component lets users navigate between the pages of a data set.
 - [PinInput](pin-input.md): The PinInput component lets users enter and manage fixed-length codes, such as verification codes or PINs, one character at a time.
