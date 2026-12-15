@@ -116,7 +116,6 @@ export const slider: Partial<SlotRecipeConfig> = defineSlotRecipe({
           '--slider-track-size': '0.5rem',
           '--slider-marker-center': '9px',
           '--slider-marker-size': '0.06rem',
-          '--slider-marker-inset': '3px',
           '--slider-dragging-indicator-offset': '-2rem',
           _label: {
             textStyle: 'label-sm',
@@ -129,7 +128,6 @@ export const slider: Partial<SlotRecipeConfig> = defineSlotRecipe({
           '--slider-track-size': '0.75rem',
           '--slider-marker-center': '10px',
           '--slider-marker-size': '0.12rem',
-          '--slider-marker-inset': '4px',
           '--slider-dragging-indicator-offset': '-2.25rem',
           _label: {
             textStyle: 'label-sm',
@@ -142,7 +140,6 @@ export const slider: Partial<SlotRecipeConfig> = defineSlotRecipe({
           '--slider-track-size': '1rem',
           '--slider-marker-center': '11px',
           '--slider-marker-size': '0.19rem',
-          '--slider-marker-inset': '5px',
           '--slider-dragging-indicator-offset': '-2.5rem',
           _label: {
             textStyle: 'label-md',
@@ -265,7 +262,9 @@ export const slider: Partial<SlotRecipeConfig> = defineSlotRecipe({
         },
         markerGroup: {
           insetStart: 'var(--slider-marker-center)',
-          insetBlock: 'var(--slider-marker-inset)',
+          // Zag places each marker with the same thumb-size correction as
+          // the thumb, so the group must span the whole control
+          insetBlock: '0',
         },
         marker: {
           flexDirection: 'row',
@@ -302,7 +301,9 @@ export const slider: Partial<SlotRecipeConfig> = defineSlotRecipe({
           },
         },
         markerGroup: {
-          insetInline: 'var(--slider-marker-inset)',
+          // Zag places each marker with the same thumb-size correction as
+          // the thumb, so the group must span the whole control
+          insetInline: '0',
           top: 'var(--slider-marker-center)',
         },
         marker: {
