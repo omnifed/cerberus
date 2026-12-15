@@ -148,9 +148,23 @@ When using `lazyMount` with `lazy` or Next.js `dynamic`, wrap the imported compo
 
 <Example path="components/dialog" demo="dynamic" />
 
-### Customizing
+## Customizing
 
-You can customize the `Dialog` using style props and data selectors on any slot primitve.
+You can customize the `Dialog` using style props and data selectors on any slot primitive. `Dialog.Root` renders no element, so it doesn't take style props: put `css` and style props on the parts that render elements. The props of `Dialog` go to `Dialog.Content`, and a self-closing `Dialog.Backdrop` or `Dialog.Positioner` child patches that part.
+
+<Example path="components/dialog" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Dialog.Root` to remove the `dialog` recipe styles from every part. There is no backdrop, and the content has no background, padding, shadow or animation. The positioner loses its fixed, centered layout too, so the content would render at the end of the page: this example passes `unstyled={false}` to `Dialog.Positioner` to keep it centered.
+
+<Example path="components/dialog" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Dialog.Content` (or `Dialog`), to remove only that part's recipe styles. This example unstyles the content and the title and styles them with style props. The backdrop, positioner and description keep their recipe styles.
+
+<Example path="components/dialog" demo="unstyledSlot" />
 
 ## API
 

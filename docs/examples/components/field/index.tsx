@@ -4,6 +4,8 @@ import { CustomDemo } from './custom.demo'
 import { HiddenLabelDemo } from './hiddenLabel.demo'
 import { SearchDemo } from './search.demo'
 import { SizeDemo } from './size.demo'
+import { UnstyledDemo } from './unstyled.demo'
+import { UnstyledSlotDemo } from './unstyledSlot.demo'
 
 export const DEMOS = {
   basic: { preview: <BasicDemo /> },
@@ -12,4 +14,6 @@ export const DEMOS = {
   search: { preview: <SearchDemo /> },
   autocomplete: { preview: <AutocompleteDemo /> },
   size: { preview: <SizeDemo /> },
+  unstyled: { preview: <UnstyledDemo /> },
+  unstyledSlot: { preview: <UnstyledSlotDemo /> },
 }

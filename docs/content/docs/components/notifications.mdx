@@ -12,7 +12,7 @@ order: 22
 ## Import
 
 ```ts
-import { NotificationCenter, toaster } from '@cerberus/react'
+import { Notification, NotificationCenter, toaster } from '@cerberus/react'
 ```
 
 ## Usage
@@ -35,14 +35,6 @@ Use the `usage: 'subtle'` option to create a subtle notification.
 
 <Example path="components/notifications" demo="subtle" />
 
-## Custom Configuration
-
-You can customize the notification behavior by calling the `createToaster` function. This allows you to create a new toaster instance with your desired configuration.
-
-You can either use it as a local one-off or pass it into the `NotificationCenter` component for a global change.
-
-<Example path="components/notifications" demo="custom" />
-
 ## Badges
 
 Badges can be used to show the number of notifications on any trigger by using the `data-notify` and `data-notify-count` attributes.
@@ -53,22 +45,44 @@ Badges can be used to show the number of notifications on any trigger by using t
 
 ## Primitives
 
-You can utilize the primitive components to customize the toast notification.
+You can use the primitive parts to build your own toasts inside Ark's `Toaster`.
 
-| Component                   | Description                                       |
-| --------------------------- | ------------------------------------------------- |
-| `NotificationProvider`      | The context provider for the toast notifications. |
-| `NotificationRoot`          | The context provider for the toast parts.         |
-| `NotificationHeading`       | The title heading of the toast.                   |
-| `NotificationDescription`   | The description of the toast.                     |
-| `NotificationCloseTrigger`  | The close button of the toast.                    |
-| `NotificationActionTrigger` | The action button of the toast.                   |
+| Component                    | Description                                          |
+| ---------------------------- | ---------------------------------------------------- |
+| `Notification.Root`          | The toast element. Provides the recipe to its parts. |
+| `Notification.Icon`          | The type icon of the toast.                          |
+| `Notification.Title`         | The title of the toast.                              |
+| `Notification.Description`   | The description of the toast.                        |
+| `Notification.CloseTrigger`  | The close button of the toast.                       |
+| `Notification.ActionTrigger` | The action button of the toast.                      |
+
+<NoteAdmonition description="The v1 names (`NotificationParts`, `NotificationRoot`, `NotificationHeading`, ...) still work, but are deprecated. `NotificationHeading` is now `Notification.Title`." />
+
+## Customizing
+
+You can customize the notification behavior by calling the `createToaster` function. This allows you to create a new toaster instance with your desired configuration.
+
+You can either use it as a local one-off or pass it into the `NotificationCenter` component for a global change.
+
+<Example path="components/notifications" demo="custom" />
+
+To style the toasts, pass `Notification` parts to `NotificationCenter` as children. Each part child is a patch: its props, such as style props, are applied to that part in every toast.
+
+### Unstyled
+
+Pass `unstyled` to `NotificationCenter` to remove the `toast` recipe styles from every part of every toast. The toasts lose their background, shadow, palette colors and their stacking animation, so they show as plain text in the toaster. The action button keeps its `Button` styles.
+
+<Example path="components/notifications" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part child, such as `Notification.Title`, to remove only that part's recipe styles in every toast. This example unstyles the title and the description and styles them with style props. The rest of the toast keeps its recipe styles.
+
+<Example path="components/notifications" demo="unstyledSlot" />
 
 ## API
 
-### Props
-
-The `NotificationCenter` component is an abstraction of the primitives and doesn't accept any props.
+<ComponentApi spec="notifications" />
 
 ### `toaster`
 
@@ -92,17 +106,3 @@ The `ToasterAction` object is used to create an action button for the notificati
 | --------- | -------- | -------------------------------------------------------- |
 | `label`   | string   | The label of the action button.                          |
 | `onClick` | function | The callback function when the action button is clicked. |
-
-### Parts
-
-The `NotificationParts` API is an Object containing the full family of components.
-
-<NoteAdmonition description="It is best to only use the NotificationParts if you are building a custom solution. Importing Object based components will ship every property it includes into your bundle, regardless if you use it or not." />
-
-| Name            | Description                                                                               |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `Root`          | The `NotificationRoot` component which is the Provider for the toast.                     |
-| `Heading`       | The `NotificationHeading` component which displays the heading title for the toast.       |
-| `Description`   | The `NotificationDescription` component which displays the description for the toast.     |
-| `CloseTrigger`  | The `NotificationCloseTrigger` component which displays the close button for the toast.   |
-| `ActionTrigger` | The `NotificationActionTrigger` component which displays the action button for the toast. |
