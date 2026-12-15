@@ -142,7 +142,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { DatePicker } from '@cerberus/react'
+ * import { DatePicker } from '@cerberus-design/react'
  *
  * <Field label="Start date">
  *   <DatePicker name="start_date">

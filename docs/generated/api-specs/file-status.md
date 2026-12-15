@@ -4,7 +4,7 @@ The FileStatus component shows the status of a file during processing: the statu
 
 `<FileStatus>` renders the whole card from `file`, `now` and `status` (`processStatus.TODO`, `PROCESSING`, `DONE` or `ERROR`) and calls `onClick` with the action for the status. Direct part children override that part, e.g. `<FileStatus.Action aria-describedby="…" />` or `<FileStatus.StatusText>Envoyé</FileStatus.StatusText>`, or compose the primitives for full structural control.
 
-Import: `import { FileStatus } from '@cerberus/react'`
+Import: `import { FileStatus } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

@@ -46,7 +46,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Fieldset } from '@cerberus/react'
+ * import { Fieldset } from '@cerberus-design/react'
  *
  * <Fieldset legend="Profile" helperText="Shown on your public page.">
  *   <Field label="Display name">

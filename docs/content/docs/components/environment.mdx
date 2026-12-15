@@ -22,7 +22,7 @@ To support custom environments like an iframe, Shadow DOM or Electron, render th
 provide the environment context to all Ark UI components.
 
 ```tsx
-import { EnvironmentProvider } from '@cerberus/react'
+import { EnvironmentProvider } from '@cerberus-design/react'
 import Frame from 'react-frame-component'
 
 export const App = () => {
@@ -41,13 +41,15 @@ context. However, you can also manually set the `Document` like shown in this ex
 
 ```jsx
 import Frame, { FrameContextConsumer } from 'react-frame-component'
-import { EnvironmentProvider } from '@cerberus/react'
+import { EnvironmentProvider } from '@cerberus-design/react'
 
 export const App = () => (
   <Frame title="IFrame Context">
     <FrameContextConsumer>
       {({ document }) => (
-        <EnvironmentProvider value={document}>{/* Your App */}</EnvironmentProvider>
+        <EnvironmentProvider value={document}>
+          {/* Your App */}
+        </EnvironmentProvider>
       )}
     </FrameContextConsumer>
   </Frame>
@@ -59,7 +61,7 @@ export const App = () => (
 Use the `useEnvironmentContext` hook to access the `RootNode`, `Document`, and `Window`.
 
 ```tsx
-import { useEnvironmentContext } from '@cerberus/react'
+import { useEnvironmentContext } from '@cerberus-design/react'
 
 export const Usage = () => {
   const { getRootNode } = useEnvironmentContext()

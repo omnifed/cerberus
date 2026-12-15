@@ -58,7 +58,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { RadioGroup } from '@cerberus/react'
+ * import { RadioGroup } from '@cerberus-design/react'
  *
  * <RadioGroup defaultValue="cerberus">
  *   <Radio value="cerberus">Cerberus</Radio>

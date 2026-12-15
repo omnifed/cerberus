@@ -131,7 +131,7 @@ export function renderDigest(spec: ComponentDocSpec): string {
     '',
     spec.description.trim(),
     '',
-    `Import: ${code(`import { ${spec.name} } from '@cerberus/react'`)}`,
+    `Import: ${code(`import { ${spec.name} } from '@cerberus-design/react'`)}`,
     '',
     DIGEST_API_MARKER,
   ]
@@ -209,7 +209,7 @@ export function renderLlmsIndex(specs: ComponentDocSpec[]): string {
   return [
     '# Cerberus React component API',
     '',
-    '> Generated API references for @cerberus/react components: parts, props, recipe variants, data attributes and keyboard support. Each component also has a JSON spec (`<key>.json`) matching `component-doc-spec.schema.json`.',
+    '> Generated API references for @cerberus-design/react components: parts, props, recipe variants, data attributes and keyboard support. Each component also has a JSON spec (`<key>.json`) matching `component-doc-spec.schema.json`.',
     '',
     '## Components',
     '',

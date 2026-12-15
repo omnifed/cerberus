@@ -76,7 +76,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Field } from '@cerberus/react'
+ * import { Field } from '@cerberus-design/react'
  *
  * <Field
  *   label="First name"

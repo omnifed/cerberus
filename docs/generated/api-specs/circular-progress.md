@@ -4,7 +4,7 @@ The CircularProgress component displays a circular progress indicator for a task
 
 Use the default `<CircularProgress>` with a `value` (or `defaultValue`) and a `label` to render the circle, its track and range, and the info group for you, or compose the primitives for full structural control. Set `hideValueText` to only show the label, and `usage="transparent"` to remove the fill of the center circle.
 
-Import: `import { CircularProgress } from '@cerberus/react'`
+Import: `import { CircularProgress } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

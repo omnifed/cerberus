@@ -49,7 +49,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { FileStatus } from '@cerberus/react'
+ * import { FileStatus } from '@cerberus-design/react'
  *
  * <FileStatus
  *   id="report"

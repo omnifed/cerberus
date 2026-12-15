@@ -191,7 +191,7 @@ ${source === 'ark' ? `ark: '${key}'\n` : ''}group: Components
 ## Import
 
 \`\`\`tsx
-import { ${name} } from '@cerberus/react'
+import { ${name} } from '@cerberus-design/react'
 \`\`\`
 
 ## Usage

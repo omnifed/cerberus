@@ -55,7 +55,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Checkbox } from '@cerberus/react'
+ * import { Checkbox } from '@cerberus-design/react'
  *
  * <Checkbox name="terms" required>
  *   I agree to the terms

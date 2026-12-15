@@ -46,7 +46,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Accordion } from '@cerberus/react'
+ * import { Accordion } from '@cerberus-design/react'
  *
  * <Accordion defaultValue={['one']}>
  *   <Accordion.ItemGroup heading="What is Cerberus?" value="one">

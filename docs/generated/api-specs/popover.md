@@ -4,7 +4,7 @@ The Popover component is used to show detailed information inside a pop-up, anch
 
 Use the default `<Popover>` with a `trigger` to render the trigger, positioner and content for you, or compose the primitives for full structural control. `Popover.Header`, `Popover.Body` and `Popover.Footer` lay out the content with padding that follows the `size` variant. Set `usage="arrow"` to show an arrow tip.
 
-Import: `import { Popover } from '@cerberus/react'`
+Import: `import { Popover } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

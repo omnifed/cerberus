@@ -61,7 +61,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Clipboard } from '@cerberus/react'
+ * import { Clipboard } from '@cerberus-design/react'
  *
  * <Clipboard value="Hello, World!">
  *   <Clipboard.Label>Greeting</Clipboard.Label>

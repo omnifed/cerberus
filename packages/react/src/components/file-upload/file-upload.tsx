@@ -162,7 +162,7 @@ export type FileUploaderProps = FileUploadProps
  * @see {@link FileUploadEl}
  * @example
  * ```tsx
- * import { FileUploader } from '@cerberus/react'
+ * import { FileUploader } from '@cerberus-design/react'
  *
  * <FileUploader accept=".csv,.docx" heading="Upload Files" name="files" />
  * ```

@@ -52,7 +52,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Tooltip } from '@cerberus/react'
+ * import { Tooltip } from '@cerberus-design/react'
  *
  * <Tooltip content="This is a tooltip">
  *   <Information />

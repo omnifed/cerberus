@@ -32,7 +32,7 @@ export type { ProgressBarRootProps, ProgressBarBarProps } from './primitives'
  *
  * @example
  * ```tsx
- * import { ProgressBar } from '@cerberus/react'
+ * import { ProgressBar } from '@cerberus-design/react'
  *
  * <ProgressBar id="upload" label="Uploading" now={75} />
  * ```

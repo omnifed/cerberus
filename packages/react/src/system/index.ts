@@ -27,7 +27,7 @@ export function createCerberusPrimitive<T extends CerberusPrimitiveRecipe>(
  * They use `createSlotRecipeContext` from `internal/slot-recipe-context`, a
  * wrapper around Panda's whose `unstyled` cascades to every part.
  *
- * @module @cerberus/react/system
+ * @module @cerberus-design/react/system
  * @since 2.0.0
  */
 

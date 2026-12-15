@@ -77,7 +77,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Pagination } from '@cerberus/react'
+ * import { Pagination } from '@cerberus-design/react'
  *
  * <Pagination count={5000} pageSize={10} siblingCount={2} layout="attached" />
  * ```

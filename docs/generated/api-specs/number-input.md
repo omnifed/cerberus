@@ -4,7 +4,7 @@ The NumberInput component is used to manage numeric input fields. It includes in
 
 Rendered on its own, NumberInput displays the input with increment and decrement triggers using the Cerberus icons; pass `scrubber` to add the scrubber. It supports different sizes to match the design requirements of your application. To use it within a form, wrap it with the Field component.
 
-Import: `import { NumberInput } from '@cerberus/react'`
+Import: `import { NumberInput } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

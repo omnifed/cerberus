@@ -7,7 +7,7 @@ Use the `layout` and `orientation` props to choose how the children are grouped.
 
 **NOTE**: This API is _slotless_ and is a single rendered layer: `<Group>` renders `Group.Root`.
 
-Import: `import { Group } from '@cerberus/react'`
+Import: `import { Group } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

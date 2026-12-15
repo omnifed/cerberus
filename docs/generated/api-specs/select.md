@@ -4,7 +4,7 @@ The Select component is a dropdown list that lets users pick one or more options
 
 Use the default `<Select>` with a `placeholder` to render the trigger with its value text and Cerberus indicator, the positioned dropdown and the hidden native select for you, or compose the primitives for full structural control. Render options with `Select.ItemWithIndicator` (also available as `Option`) and group them with `Select.ItemGroupWithLabel` (also available as `OptionGroup`). Build the collection with `createSelectCollection`, or Ark's `createListCollection` for custom item shapes. It supports sizes from `sm` to `lg`; to use it within a form, wrap it with the Field component.
 
-Import: `import { Select } from '@cerberus/react'`
+Import: `import { Select } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

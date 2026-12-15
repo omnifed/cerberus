@@ -12,7 +12,7 @@ order: 16
 ## Import
 
 ```ts
-import { FileUploader, FileStatus, processStatus } from '@cerberus/react'
+import { FileUploader, FileStatus, processStatus } from '@cerberus-design/react'
 ```
 
 ## Uploading Files
@@ -26,7 +26,7 @@ Once a valid file is added, a preview card of the file will be displayed.
 
 ## File Status
 
-If you choose to process the file, you can use the `FileStatus` component to display the status of the job. It is also available on its own as `@cerberus/react/file-status`.
+If you choose to process the file, you can use the `FileStatus` component to display the status of the job. It is also available on its own as `@cerberus-design/react/file-status`.
 
 <Example path="components/file-uploader" demo="status" />
 
@@ -115,7 +115,7 @@ compression, format conversion, or adding metadata.
 - **Resizing**: Automatically resize images to specific dimensions
 
 ```tsx
-import { FileUploader } from '@cerberus/react'
+import { FileUploader } from '@cerberus-design/react'
 import { compressAccurately } from 'image-conversion'
 
 function FileTransformationsDemo() {

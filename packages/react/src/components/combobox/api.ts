@@ -91,7 +91,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Combobox } from '@cerberus/react'
+ * import { Combobox } from '@cerberus-design/react'
  *
  * const { collection, handleInputChange } = useStatefulCollection(items)
  *

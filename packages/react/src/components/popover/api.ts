@@ -76,7 +76,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Popover } from '@cerberus/react'
+ * import { Popover } from '@cerberus-design/react'
  *
  * <Popover trigger={<Button>Open</Button>} size="lg">
  *   <Popover.Header>

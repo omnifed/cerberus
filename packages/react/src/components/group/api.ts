@@ -27,7 +27,7 @@ export type { GroupRootProps, GroupProps } from './primitives'
  *
  * @example
  * ```tsx
- * import { Group } from '@cerberus/react'
+ * import { Group } from '@cerberus-design/react'
  *
  * <Group layout="attached">
  *   <Button usage="outlined">Item 1</Button>

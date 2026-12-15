@@ -30,7 +30,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Toggle } from '@cerberus/react'
+ * import { Toggle } from '@cerberus-design/react'
  *
  * <Toggle defaultPressed asChild>
  *   <IconButton ariaLabel="Notifications">

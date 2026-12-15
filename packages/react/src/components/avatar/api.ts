@@ -39,7 +39,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Avatar } from '@cerberus/react'
+ * import { Avatar } from '@cerberus-design/react'
  *
  * <Avatar alt="Cerberus" src="/logo.svg" fallback="CB" />
  * ```

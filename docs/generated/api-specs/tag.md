@@ -8,7 +8,7 @@ closable label.
 
 **NOTE**: This API is _slotless_: each part is a single rendered layer with its own recipe.
 
-Import: `import { Tag } from '@cerberus/react'`
+Import: `import { Tag } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

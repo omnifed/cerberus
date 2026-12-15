@@ -7,7 +7,7 @@
  * A helper object to represent the status of a file.
  * @example
  * ```tsx
- * import { processStatus } from '@cerberus/react'
+ * import { processStatus } from '@cerberus-design/react'
  * processStatus.TODO // 'todo'
  * ```
  */

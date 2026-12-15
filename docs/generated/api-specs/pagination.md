@@ -4,7 +4,7 @@ The Pagination component lets users navigate between the pages of a data set.
 
 Use the default `<Pagination>` to render the previous and next triggers around one button per page (with ellipses), or pass `compact` to show "page of total" text between the triggers instead. Non-part children render inside the root, where `usePaginationContext()` reads the state, e.g. to `slice()` your data. Compose `Pagination.ItemList`, `Pagination.CompactList`, `Pagination.PrevTriggerWithIcon`, `Pagination.NextTriggerWithIcon`, `Pagination.ItemButton` and `Pagination.EllipsisButton` for custom layouts, or the unstyled primitives for full structural control: every part accepts Panda style props, `css` and `asChild`.
 
-Import: `import { Pagination } from '@cerberus/react'`
+Import: `import { Pagination } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

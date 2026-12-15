@@ -4,7 +4,7 @@ The Table component displays tabular data with native table semantics: each part
 
 Set the `size` and `decoration` variants on `<Table>` (or `Table.Root`); they cascade to every part. `Table.Trigger` renders a button inside a `Table.HeaderCol` for clickable (e.g. sortable) columns.
 
-Import: `import { Table } from '@cerberus/react'`
+Import: `import { Table } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

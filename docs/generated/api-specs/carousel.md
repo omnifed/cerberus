@@ -4,7 +4,7 @@ The Carousel component is a versatile UI element that allows users to navigate t
 
 The Carousel component can be used in various contexts, mostly pertaining to marketing sites. It is uncommon for application development but is not restricted to for a UX pattern.
 
-Import: `import { Carousel } from '@cerberus/react'`
+Import: `import { Carousel } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

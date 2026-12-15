@@ -4,7 +4,7 @@ The Slider component allows users to make selections from a range of values by d
 
 Rendered on its own, Slider displays the control, track, range and one thumb per value, with optional marks and a dragging indicator. Children such as `Slider.Label` and `Slider.ValueText` render as a header above the control. It supports different sizes, usages, palettes and a vertical orientation to match the design requirements of your application.
 
-Import: `import { Slider } from '@cerberus/react'`
+Import: `import { Slider } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

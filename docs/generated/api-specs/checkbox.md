@@ -4,7 +4,7 @@ The Checkbox component allows users to select one or more options from a set. It
 
 Use the default `<Checkbox>` for a labeled checkbox with the Cerberus check and indeterminate icons, or compose the primitives for full structural control. Wrap several checkboxes in `Checkbox.Group` to manage their values together. It supports different sizes to match the design requirements of your application. To use it within a form, wrap it with the Field component.
 
-Import: `import { Checkbox } from '@cerberus/react'`
+Import: `import { Checkbox } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

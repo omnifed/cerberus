@@ -4,7 +4,7 @@ The Marquee component displays continuously scrolling content, horizontally or v
 
 The Marquee component can be used to showcase logos, announcements, or any repeating content. It supports controlling the spacing, speed, direction, and loop count of the animation, and can pause when users hover or focus on it.
 
-Import: `import { Marquee } from '@cerberus/react'`
+Import: `import { Marquee } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

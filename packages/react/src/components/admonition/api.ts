@@ -43,7 +43,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Admonition } from '@cerberus/react'
+ * import { Admonition } from '@cerberus-design/react'
  *
  * <Admonition palette="info" heading="Heads up">
  *   Something worth knowing.

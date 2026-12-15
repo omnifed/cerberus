@@ -4,7 +4,7 @@ The Rating component provides a way to select a value from a range of values, ty
 
 Use the default `<Rating>` for a labeled rating that renders one item per `count` (5 by default), with a render function child that returns each item's icon from its state (`highlighted`, `half`, `checked`), or compose the primitives for full structural control. It supports `readOnly`, half values, two sizes, two palettes and a horizontal or vertical orientation.
 
-Import: `import { Rating } from '@cerberus/react'`
+Import: `import { Rating } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

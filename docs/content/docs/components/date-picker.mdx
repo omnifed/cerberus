@@ -12,7 +12,7 @@ order: 12
 ## Import
 
 ```ts
-import { DatePicker } from '@cerberus/react'
+import { DatePicker } from '@cerberus-design/react'
 ```
 
 ## Usage
@@ -46,7 +46,7 @@ The `DatePicker` component relies on different date utilities to handle date par
 You can create a structured date Object using the `CalendarDate` class. This function accepts a date string or an object with year, month, and day properties.
 
 ```ts
-import { CalendarDate } from '@cerberus/react'
+import { CalendarDate } from '@cerberus-design/react'
 const date = new CalendarDate(2022, 2, 3)
 ```
 
@@ -71,7 +71,7 @@ const date = new CalendarDate(2022, 2, 3)
 You can use the `parseDate` function to convert an array of date strings into a date object that the `DatePicker` can understand.
 
 ```ts
-import { parseDate } from '@cerberus/react'
+import { parseDate } from '@cerberus-design/react'
 const date = parseDate(['2025-01-01', '2025-01-15'])
 ```
 
@@ -96,7 +96,7 @@ const date = parseDate(['2025-01-01', '2025-01-15'])
 You can use the `today` function to get the current date in a format that the `DatePicker` can understand.
 
 ```ts
-import { today, getLocalTimeZone } from '@cerberus/react'
+import { today, getLocalTimeZone } from '@cerberus-design/react'
 
 const nyDate = today('America/New_York')
 const localDate = today(getLocalTimeZone())
@@ -123,7 +123,7 @@ const localDate = today(getLocalTimeZone())
 You can use the `DateFormatter` class to format a date object into a string. This is useful for displaying dates in a human-readable format.
 
 ```ts
-import { DateFormatter } from '@cerberus/react'
+import { DateFormatter } from '@cerberus-design/react'
 
 const formatter = new DateFormatter('en-US', {
   dateStyle: 'long',

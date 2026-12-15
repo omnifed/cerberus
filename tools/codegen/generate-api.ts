@@ -326,7 +326,7 @@ export function generateComponentAPI(entry: ComponentEntry): GeneratedFile[] {
   jsDoc += ` *\n`
   jsDoc += ` * @example\n`
   jsDoc += ` * \`\`\`tsx\n`
-  jsDoc += ` * import { ${name} } from '@cerberus/react'\n`
+  jsDoc += ` * import { ${name} } from '@cerberus-design/react'\n`
   jsDoc += ` *\n`
   for (const line of componentExample(entry).split('\n')) {
     jsDoc += line ? ` * ${line}\n` : ` *\n`

@@ -4,7 +4,7 @@ The PinInput component lets users enter and manage fixed-length codes, such as v
 
 Rendered on its own, PinInput displays one input per `count` (3 by default) plus a hidden input that carries the combined value for form submission. It supports different sizes to match the design requirements of your application.
 
-Import: `import { PinInput } from '@cerberus/react'`
+Import: `import { PinInput } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

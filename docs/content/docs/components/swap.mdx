@@ -1,7 +1,7 @@
 ---
 title: 'Swap'
 description: Helps control the rendering and unmounting of your content based on a given state.
-npm: '@cerberus/react'
+npm: '@cerberus-design/react'
 arkUtility: 'swap'
 group: Utilities
 order: 19
@@ -10,7 +10,7 @@ order: 19
 ## Import
 
 ```ts
-import { Swap } from '@cerberus/react'
+import { Swap } from '@cerberus-design/react'
 ```
 
 ## Anatomy
@@ -30,7 +30,7 @@ Swap between two icons with a fade animation. Set the `swap` prop to toggle betw
 ```tsx
 'use client'
 
-import { Button, Swap } from '@cerberus/react'
+import { Button, Swap } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 import { CheckIcon, XIcon } from 'lucide-react'
 import styles from 'styles/swap.module.css'
@@ -58,7 +58,7 @@ export const Fade = () => {
 Add a 3D flip effect by setting `perspective` on the root and using `rotateY` keyframes on the indicators.
 
 ```tsx
-import { Button, Swap } from '@cerberus/react'
+import { Button, Swap } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 import { PauseIcon, PlayIcon } from 'lucide-react'
 import styles from 'styles/swap.module.css'
@@ -86,7 +86,7 @@ export const Flip = () => {
 Rotate the indicators in and out with a spin transition.
 
 ```tsx
-import { Swap } from '@cerberus/react'
+import { Swap } from '@cerberus-design/react'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useState } from 'react'
 import styles from 'styles/swap.module.css'
@@ -118,7 +118,7 @@ export const Rotate = () => {
 Scale the indicators up and down for a pop-in effect.
 
 ```tsx
-import { Swap } from '@cerberus/react'
+import { Swap } from '@cerberus-design/react'
 import { Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useState } from 'react'
 import styles from 'styles/swap.module.css'

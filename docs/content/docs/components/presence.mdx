@@ -1,7 +1,7 @@
 ---
 title: 'Presence'
 description: Helps control the rendering and unmounting of your content based on a given state.
-npm: '@cerberus/react'
+npm: '@cerberus-design/react'
 arkUtility: 'presence'
 group: Utilities
 order: 17
@@ -10,7 +10,7 @@ order: 17
 ## Import
 
 ```ts
-import { Presence } from '@cerberus/react'
+import { Presence } from '@cerberus-design/react'
 ```
 
 <NoteAdmonition description="If you are familiar with Vue, this is similar to the Transition component." />
@@ -24,7 +24,7 @@ no longer required.
 ```tsx
 'use client'
 
-import { Presence } from '@cerberus/react'
+import { Presence } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 
 export const Basic = () => {
@@ -47,7 +47,7 @@ To delay the mounting of a child component until the `present` prop is set to tr
 ```tsx
 'use client'
 
-import { Presence } from '@cerberus/react'
+import { Presence } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 
 export const LazyMount = () => {
@@ -72,7 +72,7 @@ To remove the child component from the DOM when it's not present, use the `unmou
 ```tsx
 'use client'
 
-import { Presence } from '@cerberus/react'
+import { Presence } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 
 export const UnmountOnExit = () => {
@@ -98,7 +98,7 @@ unmounted when it's no longer present:
 ```tsx
 'use client'
 
-import { Presence } from '@cerberus/react'
+import { Presence } from '@cerberus-design/react'
 import { useSignal } from '@cerberus/signals'
 
 export const LazyMountAndUnmountOnExit = () => {
