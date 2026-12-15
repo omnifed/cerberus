@@ -8,6 +8,8 @@ import { SizeDemo } from './size.demo'
 import { HighlightDemo } from './highlight.demo'
 import { ContextDemo } from './context.demo'
 import { CreatableDemo } from './creatable.demo'
+import { UnstyledDemo } from './unstyled.demo'
+import { UnstyledSlotDemo } from './unstyledSlot.demo'
 
 export const DEMOS = {
   basic: {
@@ -39,5 +41,11 @@ export const DEMOS = {
   },
   creatable: {
     preview: <CreatableDemo />,
+  },
+  unstyled: {
+    preview: <UnstyledDemo />,
+  },
+  unstyledSlot: {
+    preview: <UnstyledSlotDemo />,
   },
 }

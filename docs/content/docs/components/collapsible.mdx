@@ -45,11 +45,23 @@ Use the `open` and `onOpenChange` props to control the collapsible state.
 
 <Example path="components/collapsible" demo="controlled" />
 
-## Customization
+## Customizing
 
 You can customize the Collapsible component any way you like with style props and data-selectors.
 
 <Example path="components/collapsible" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Collapsible` (or `Collapsible.Root`) to remove the `collapsible` recipe styles from every part. Only the content has recipe styles: without them it opens and closes with no animation and no longer hides its overflow. The `effect` prop has no effect on an unstyled Collapsible.
+
+<Example path="components/collapsible" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to `Collapsible.Content` to remove only its recipe styles. This example styles the unstyled content with style props and gives it its own fade animation with `_open` and `_closed`.
+
+<Example path="components/collapsible" demo="unstyledSlot" />
 
 ## API
 

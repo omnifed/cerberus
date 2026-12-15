@@ -25,6 +25,24 @@ Use the `showIndicators` prop to display indicators for each slide.
 
 <Example path="components/carousel" demo="indicator" />
 
+## Customizing
+
+You can customize the Carousel with style props and data selectors, such as `_current` on `Carousel.Indicator` for the current page.
+
+<Example path="components/carousel" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Carousel.El` (or `Carousel.Root`) to remove the `carousel` recipe styles from every part. The root, item group and items lose their layout and spacing, and the indicators lose their bars, so they render as empty buttons with no size. Your own slide content keeps its styles.
+
+<Example path="components/carousel" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Carousel.IndicatorGroup` or `Carousel.Indicator`, to remove only that part's recipe styles. This example composes the parts and replaces the indicator bars with dots, while the item group keeps its recipe styles.
+
+<Example path="components/carousel" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="carousel" />

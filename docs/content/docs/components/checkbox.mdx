@@ -39,6 +39,18 @@ You can customize the Checkbox any way you like with style props and data-select
 
 <Example path="components/checkbox" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Checkbox` (or `Checkbox.Root`) to remove the `checkbox` recipe styles from every part. The control loses its size, border and background, so only the check icon shows, and only when the box is checked. The icon has no size of its own and fills the control, so this example gives `Checkbox.Control` a size with style props and starts checked so the checkbox is visible. The hidden input stays visually hidden, because Ark hides it with inline styles.
+
+<Example path="components/checkbox" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Checkbox.Control` or `Checkbox.Label`, to remove only that part's recipe styles. This example passes both parts as children of `Checkbox` and styles them with style props, while the indicator keeps its recipe styles.
+
+<Example path="components/checkbox" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="checkbox" />
