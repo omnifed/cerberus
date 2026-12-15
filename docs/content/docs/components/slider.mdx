@@ -129,7 +129,21 @@ Use the `onValueChangeEnd` prop to listen to the end of the slider change. This 
 
 ## Customizing
 
-You can fully customize every slot layer of the Slider using style props.
+You can customize `Slider` with style props and data selectors. Pass a part as a child, such as `Slider.Track`, `Slider.Range` or `Slider.Thumb`, to style that part; `Slider.Thumb` styles every thumb.
+
+<Example path="components/slider" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Slider` (or `Slider.Root`) to remove the `slider` recipe styles from every part. Only the positioning styles that Ark UI sets inline remain, so the track and thumbs have no size or color.
+
+<Example path="components/slider" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Slider.Track` or `Slider.Range`, to remove only that part's recipe styles. This example composes `Slider.Root` with its parts and styles the unstyled track and range with style props, while the thumb keeps its recipe styles.
+
+<Example path="components/slider" demo="unstyledSlot" />
 
 ## Guides
 
@@ -188,7 +202,6 @@ To help streamline custom styling, the slider uses a set of CSS variables that y
 '--slider-track-size': '0.5rem'   // height of the track
 '--slider-marker-center': '9px'   // the center position of the track
 '--slider-marker-size': '0.06rem' // size of the marker
-'--slider-marker-inset': '3px'    // distance from the track edge to the marker
 '--slider-dragging-indicator-offset': '-2rem' // The gap between the thumb and the dragging indicator`}
 />
 

@@ -63,6 +63,18 @@ To customize the `Rating` component use style props, direct part children (`Rati
 
 <Example path="components/rating" demo="custom" />
 
+### Unstyled
+
+Pass `unstyled` to `Rating` (or `Rating.Root`) to remove the `ratingGroup` recipe styles from every part. The items no longer change color when highlighted.
+
+<Example path="components/rating" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Rating.Label` or `Rating.Item`, to remove only that part's recipe styles. A `Rating.Item` child applies to every item, so this example restyles all of them with style props and the `_highlighted` condition.
+
+<Example path="components/rating" demo="unstyledSlot" />
+
 ## API
 
 <ComponentApi spec="rating" />

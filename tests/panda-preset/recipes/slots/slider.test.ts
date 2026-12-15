@@ -160,7 +160,6 @@ describe('Slider Recipe', () => {
           '--slider-track-size': '0.5rem',
           '--slider-marker-center': '9px',
           '--slider-marker-size': '0.06rem',
-          '--slider-marker-inset': '3px',
           '--slider-dragging-indicator-offset': '-2rem',
           _label: {
             textStyle: 'label-sm',
@@ -173,7 +172,6 @@ describe('Slider Recipe', () => {
           '--slider-track-size': '0.75rem',
           '--slider-marker-center': '10px',
           '--slider-marker-size': '0.12rem',
-          '--slider-marker-inset': '4px',
           '--slider-dragging-indicator-offset': '-2.25rem',
           _label: {
             textStyle: 'label-sm',
@@ -186,7 +184,6 @@ describe('Slider Recipe', () => {
           '--slider-track-size': '1rem',
           '--slider-marker-center': '11px',
           '--slider-marker-size': '0.19rem',
-          '--slider-marker-inset': '5px',
           '--slider-dragging-indicator-offset': '-2.5rem',
           _label: {
             textStyle: 'label-md',
@@ -315,7 +312,7 @@ describe('Slider Recipe', () => {
         },
         markerGroup: {
           insetStart: 'var(--slider-marker-center)',
-          insetBlock: 'var(--slider-marker-inset)',
+          insetBlock: '0',
         },
         marker: {
           flexDirection: 'row',
@@ -352,7 +349,7 @@ describe('Slider Recipe', () => {
           },
         },
         markerGroup: {
-          insetInline: 'var(--slider-marker-inset)',
+          insetInline: '0',
           top: 'var(--slider-marker-center)',
         },
         marker: {

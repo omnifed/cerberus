@@ -76,6 +76,24 @@ Both `ProgressBar` and `CircularProgress` components expose CSS variables for ea
 | `--circumference` | The circumference value for the root. |
 | `--offset`        | The offset position of the element    |
 
+## Customizing
+
+You can customize `ProgressBar` and `CircularProgress` with style props and data selectors. Pass a part as a child, such as `ProgressBar.Bar` or `CircularProgress.CircleRange`, to style that part. The `_isComplete` condition targets a progress indicator at 100%.
+
+<Example path="components/progress" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `CircularProgress` (or `CircularProgress.Root`) to remove the `circularProgress` recipe styles from every part. The circle loses its stroke colors, so only the value text and label are visible. `unstyled` on `ProgressBar` works the same way and leaves the bar with no height or color.
+
+<Example path="components/progress" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `ProgressBar.Bar` or `CircularProgress.Label`, to remove only that part's recipe styles and style it with style props.
+
+<Example path="components/progress" demo="unstyledSlot" />
+
 ## API
 
 The ProgressBar and CircularProgress parts are listed below. Compose them (`CircularProgress.Root`, `CircularProgress.Circle`, …) when the abstractions don't fit.

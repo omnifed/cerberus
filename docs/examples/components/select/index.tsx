@@ -3,6 +3,8 @@ import { CustomDemo } from './custom.demo'
 import { GroupedDemo } from './grouped.demo'
 import { SizeDemo } from './size.demo'
 import { WithDialogDemo } from './withDialog.demo'
+import { UnstyledDemo } from './unstyled.demo'
+import { UnstyledSlotDemo } from './unstyledSlot.demo'
 
 export const DEMOS = {
   basic: { preview: <BasicDemo /> },
@@ -10,4 +12,6 @@ export const DEMOS = {
   size: { preview: <SizeDemo /> },
   withDialog: { preview: <WithDialogDemo /> },
   custom: { preview: <CustomDemo /> },
+  unstyled: { preview: <UnstyledDemo /> },
+  unstyledSlot: { preview: <UnstyledSlotDemo /> },
 }

@@ -4,6 +4,8 @@ import { CustomDemo } from './custom.demo'
 import { DecorationDemo } from './decoration.demo'
 import { SizeDemo } from './size.demo'
 import { StickyDemo } from './sticky.demo'
+import { UnstyledDemo } from './unstyled.demo'
+import { UnstyledSlotDemo } from './unstyledSlot.demo'
 
 export const DEMOS = {
   basic: { preview: <BasicDemo /> },
@@ -12,4 +14,6 @@ export const DEMOS = {
   sticky: { preview: <StickyDemo /> },
   clickable: { preview: <ClickableDemo /> },
   custom: { preview: <CustomDemo /> },
+  unstyled: { preview: <UnstyledDemo /> },
+  unstyledSlot: { preview: <UnstyledSlotDemo /> },
 }
