@@ -55,6 +55,18 @@ The SplitButton accepts all standard `Button` props for the primary action butto
 
 `SplitButton` (also available as `Button.SplitButton`) renders an attached `Button.Group` with a `<Button>` for the primary action and an `IconButton` that opens a `Menu`; its children render in `Menu.ContentGroup`. Because the action is a `<Button>`, `pending` disables both buttons and swaps the action's `Button.Icon` for a Spinner.
 
+## Customizing
+
+Style props on `SplitButton` go to the action button, and its variant props (`palette`, `shape`, `usage`, `size`) apply to both buttons. Style the menu items with style props and data selectors on each `Menu.Item`, such as `_highlighted`.
+
+<Example path="components/split-button" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `SplitButton` to remove the recipe styles from the group, the action button and the menu trigger.
+
+<Example path="components/split-button" demo="unstyled" />
+
 ## API
 
 `SplitButton` lives with the other Button APIs. See `Button.SplitButton` below.

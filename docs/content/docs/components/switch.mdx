@@ -33,9 +33,21 @@ To change the visual size of the `Switch` use the `size` prop.
 
 ## Customizing
 
-To customize the `Switch` use style props or the [Primitives](#api)
+You can customize `Switch` with style props and data selectors on any part.
 
 <Example path="components/switch" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Switch` (or `Switch.Root`) to remove the `switch` recipe styles from every part.
+
+<Example path="components/switch" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Switch.Control` or `Switch.Thumb`, to remove only that part's recipe styles.
+
+<Example path="components/switch" demo="unstyledSlot" />
 
 ## API
 

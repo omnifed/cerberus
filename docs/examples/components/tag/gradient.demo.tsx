@@ -1,6 +1,6 @@
 import { Grid, GridItem } from '@/styled-system/jsx'
 import { Information } from '@carbon/icons-react'
-import { For, Tag, Text } from '@cerberus-design/react'
+import { For, Tag, cerberus } from '@cerberus-design/react'
 import { Fragment } from 'react'
 import { gradTagGradients, gradVariants } from './data'
 
@@ -15,11 +15,14 @@ export function GradientDemo() {
       <For each={VARIANTS}>
         {(option) => (
           <Fragment key={option.gradient}>
-            <Text as="small">{option.gradient}:</Text>
+            <cerberus.small>{option.gradient}:</cerberus.small>
 
             <For each={option.variants}>
               {({ usage, shape }) => (
-                <GridItem key={`${option.gradient}:${usage}:${shape}`} colSpan={1}>
+                <GridItem
+                  key={`${option.gradient}:${usage}:${shape}`}
+                  colSpan={1}
+                >
                   <Tag gradient={option.gradient} usage={usage} shape={shape}>
                     <Information />
                     Label

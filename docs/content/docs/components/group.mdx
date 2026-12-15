@@ -41,6 +41,18 @@ Use the `stack` variant of the `layout` with `orientation` to stack the children
 
 <Example path="components/group" demo="stack" />
 
+## Customizing
+
+You can customize `Group` with style props and data selectors, such as `[data-scope=button]` to target the buttons inside it.
+
+<Example path="components/group" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Group` to remove the `group` recipe styles, including the `layout` and `orientation` variants. The children fall back to normal document flow.
+
+<Example path="components/group" demo="unstyled" />
+
 ## API
 
 `<Group>` is `Group.Root`.

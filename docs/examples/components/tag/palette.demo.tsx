@@ -1,6 +1,6 @@
 import { Grid, GridItem } from '@/styled-system/jsx'
 import { Information } from '@carbon/icons-react'
-import { For, Tag, Text } from '@cerberus-design/react'
+import { For, Tag, cerberus } from '@cerberus-design/react'
 import { Fragment } from 'react'
 import { tagPalettes, variants } from './data'
 
@@ -12,7 +12,7 @@ export function PaletteDemo() {
       <For each={VARIANTS}>
         {({ palette, variants }) => (
           <Fragment key={String(palette)}>
-            <Text as="small">{String(palette)}:</Text>
+            <cerberus.small>{String(palette)}:</cerberus.small>
 
             <For each={variants}>
               {({ usage, shape }) => (
