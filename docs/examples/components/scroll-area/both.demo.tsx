@@ -1,73 +1,63 @@
-import { ScrollArea } from '@cerberus-design/react'
-import { styled } from 'styled-system/jsx'
+'use client'
+
+import { For, ScrollArea, Table } from '@cerberus-design/react'
 import { MONTHS, REGIONS } from './data'
 
 export function BothAxesDemo() {
   return (
     <ScrollArea
       border="1px solid"
-      borderColor="page.border.initial"
-      h="14rem"
+      borderColor="page.border.200"
+      h="16rem"
       maxW="32rem"
       rounded="md"
       w="full"
     >
-      <styled.table borderCollapse="collapse" textStyle="body-sm">
-        <styled.thead>
-          <styled.tr>
-            <styled.th
-              bgColor="page.surface.100"
-              left="0"
-              pos="sticky"
-              px="md"
-              py="sm"
-              textAlign="left"
-            >
+      <Table
+        caption="Monthly sales by region, in thousands"
+        border="none"
+        sticky
+      >
+        {/* Wider than the area, so it scrolls on both axes */}
+        <Table.Table minW="60rem" />
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCol left="0" pos="sticky" zIndex="decorator">
               Region
-            </styled.th>
-            {MONTHS.map((month) => (
-              <styled.th
-                key={month}
-                minW="5rem"
-                px="md"
-                py="sm"
-                textAlign="right"
-              >
-                {month}
-              </styled.th>
-            ))}
-          </styled.tr>
-        </styled.thead>
-        <styled.tbody>
-          {[
-            ...REGIONS,
-            ...REGIONS.map((r) => ({ ...r, name: `${r.name} 2` })),
-          ].map((region) => (
-            <styled.tr
-              key={region.name}
-              borderTop="1px solid"
-              borderColor="page.border.initial"
-            >
-              <styled.th
-                bgColor="page.surface.100"
-                left="0"
-                pos="sticky"
-                px="md"
-                py="sm"
-                textAlign="left"
-                whiteSpace="nowrap"
-              >
-                {region.name}
-              </styled.th>
-              {region.values.map((value, i) => (
-                <styled.td key={MONTHS[i]} px="md" py="sm" textAlign="right">
-                  {value}k
-                </styled.td>
-              ))}
-            </styled.tr>
-          ))}
-        </styled.tbody>
-      </styled.table>
+            </Table.HeaderCol>
+            <For each={MONTHS}>
+              {(month) => (
+                <Table.HeaderCol key={month} textAlign="right">
+                  {month}
+                </Table.HeaderCol>
+              )}
+            </For>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <For each={REGIONS}>
+            {(region) => (
+              <Table.Row key={region.name}>
+                <Table.HeaderCol
+                  bgColor="page.bg.initial"
+                  left="0"
+                  pos="sticky"
+                  scope="row"
+                >
+                  {region.name}
+                </Table.HeaderCol>
+                <For each={region.values}>
+                  {(value, i) => (
+                    <Table.Cell key={MONTHS[i]} textAlign="right">
+                      {value}k
+                    </Table.Cell>
+                  )}
+                </For>
+              </Table.Row>
+            )}
+          </For>
+        </Table.Body>
+      </Table>
     </ScrollArea>
   )
 }

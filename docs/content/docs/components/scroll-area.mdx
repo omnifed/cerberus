@@ -1,11 +1,12 @@
 ---
-title: ScrollArea
+title: Scroll Area
 description: A scroll container with overlay scrollbars that take no layout space.
 npm: '@cerberus-design/react'
 source: 'components/scroll-area'
 recipe: 'slots/scrollArea.ts'
 ark: 'scroll-area'
 group: Components
+order: 31
 since: '2.1.0'
 ---
 
@@ -34,17 +35,35 @@ edge. Nothing is reserved for it.
 ## Both axes
 
 When the content overflows both ways, each axis gets its own bar. Sticky
-content, like the first column here, stays in place.
+content stays in place: here a `Table` with a `sticky` header and a pinned
+first column.
 
 <Example path="components/scroll-area" demo="both" />
 
 ## Customizing
 
-Pass a part as a direct child to patch it. `ScrollArea.Scrollbar` and
+Customize `ScrollArea` with style props, direct child part overrides, or the
+primitives. Pass a part as a direct child to patch it. `ScrollArea.Scrollbar` and
 `ScrollArea.Thumb` patch both axes. A `ScrollArea.Viewport` patch is also how
 you get a `ref` to the element that scrolls.
 
 <Example path="components/scroll-area" demo="custom" />
+
+### Unstyled <FeatureBadge since="2.1.0" />
+
+Add `unstyled` to `ScrollArea` to strip the Cerberus recipe classes across the
+whole tree. The native scrollbars come back, and the overlay bars have no look
+until you style them.
+
+<Example path="components/scroll-area" demo="unstyled" />
+
+### Unstyled Slots <FeatureBadge since="2.1.0" />
+
+Pass `unstyled` to one part, such as `ScrollArea.Thumb`, to strip only that
+part's recipe classes. Here the thumbs are thin and brand-colored, while the
+bars keep their overlay, fade and overflow behavior.
+
+<Example path="components/scroll-area" demo="unstyledSlot" />
 
 ## Accessibility
 

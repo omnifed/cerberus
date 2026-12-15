@@ -1,22 +1,21 @@
 'use client'
 
-import { ScrollArea } from '@cerberus-design/react'
-import { Stack, styled } from 'styled-system/jsx'
+import { cerberus, For, ScrollArea } from '@cerberus-design/react'
 import { RELEASES } from './data'
 
 export function CustomDemo() {
   return (
     <ScrollArea h="15rem" w="20rem">
-      {/* Patches both bars and both thumbs */}
+      {/* Patches both thumbs */}
       <ScrollArea.Thumb bgColor="action.bg.initial/60" />
       <ScrollArea.Viewport aria-label="Release notes" />
-      <Stack gap="sm" pr="md">
-        {RELEASES.map((release) => (
-          <styled.p key={release.version} textStyle="body-sm">
-            <styled.strong>v{release.version}</styled.strong> {release.note}
-          </styled.p>
-        ))}
-      </Stack>
+      <For each={RELEASES}>
+        {(release) => (
+          <cerberus.p key={release.version} pb="sm" pr="md" textStyle="body-sm">
+            <cerberus.strong>v{release.version}</cerberus.strong> {release.note}
+          </cerberus.p>
+        )}
+      </For>
     </ScrollArea>
   )
 }

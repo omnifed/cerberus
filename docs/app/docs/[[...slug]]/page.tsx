@@ -1,6 +1,7 @@
 import { ApiLinks } from '@/components/api-links'
 import { CopyPageMenu } from '@/components/copy-page-menu'
 import { MDXContent } from '@/components/mdx-content'
+import { LifecycleTag } from '@/components/ui/lifecycle-tag'
 import { getDocPost, getDocSlugs } from '@/lib/docs-content'
 import { HStack, Stack } from '@/styled-system/jsx'
 import { Show, Text } from '@cerberus-design/react'
@@ -82,9 +83,12 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
           backdropFilter: 'var(--backdrop-blur) var(--backdrop-saturate)',
         }}
       >
-        <Text as="h1" color="inherit" textStyle="heading-md">
-          {doc.title}
-        </Text>
+        <HStack gap="md">
+          <Text as="h1" color="inherit" textStyle="heading-md">
+            {doc.title}
+          </Text>
+          <LifecycleTag state={doc.badgeState} />
+        </HStack>
         <Text color="inherit" textStyle="body-md" w="3/4">
           {doc.description}
         </Text>

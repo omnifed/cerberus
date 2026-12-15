@@ -1,5 +1,4 @@
-import { ScrollArea } from '@cerberus-design/react'
-import { Stack, styled } from 'styled-system/jsx'
+import { cerberus, For, ScrollArea } from '@cerberus-design/react'
 import { RELEASES } from './data'
 
 export function BasicDemo() {
@@ -11,25 +10,24 @@ export function BasicDemo() {
       rounded="md"
       w="20rem"
     >
-      <Stack gap="0">
-        {RELEASES.map((release) => (
-          <Stack
+      <For each={RELEASES}>
+        {(release) => (
+          <cerberus.div
             key={release.version}
             borderBottom="1px solid"
             borderColor="page.border.initial"
-            gap="1"
             px="md"
             py="sm"
           >
-            <styled.strong textStyle="label-md">
+            <cerberus.strong display="block" textStyle="label-md">
               v{release.version}
-            </styled.strong>
-            <styled.p color="page.text.100" textStyle="body-sm">
+            </cerberus.strong>
+            <cerberus.p color="page.text.100" textStyle="body-sm">
               {release.note}
-            </styled.p>
-          </Stack>
-        ))}
-      </Stack>
+            </cerberus.p>
+          </cerberus.div>
+        )}
+      </For>
     </ScrollArea>
   )
 }

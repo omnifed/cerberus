@@ -1,7 +1,8 @@
 'use client'
 
 import { getDocPageNavItems, OrderedNavTree } from '@/lib/docs-content'
-import { cerberus, For, Show, Tag, Text } from '@cerberus-design/react'
+import { cerberus, For, Text } from '@cerberus-design/react'
+import { LifecycleTag } from '../ui/lifecycle-tag'
 import { usePathname } from 'next/navigation'
 import { LinkItem } from './link-item'
 import { NEW } from './tags'
@@ -26,18 +27,25 @@ function NavList(props: NavListProps) {
     <For each={props.items}>
       {({ groupName, links }) => (
         <div key={groupName}>
-          <Text color="page.text.100" px="sm" py="0.75rem" textStyle="heading-2xs">
+          <Text
+            color="page.text.100"
+            px="sm"
+            py="0.75rem"
+            textStyle="heading-2xs"
+          >
             {groupName}
           </Text>
           <For each={links}>
             {(item, idx) => (
               <LinkItem key={`${item.title}:${idx}`} href={item.href}>
                 {item.title.replace(/data grid/i, '')}
-                <Show when={NEW.includes(item.href)}>
-                  <Tag palette="page" usage="outlined" textStyle="label-sm">
-                    Preview
-                  </Tag>
-                </Show>
+                <LifecycleTag
+                  state={
+                    item.badgeState ??
+                    (NEW.includes(item.href) ? 'preview' : null)
+                  }
+                  textStyle="label-sm"
+                />
               </LinkItem>
             )}
           </For>
