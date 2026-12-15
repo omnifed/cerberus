@@ -12,9 +12,22 @@ export interface ZagSource {
   machine: string | null
 }
 
-function readDistFile(distDir: string, suffix: string): string | null {
+/**
+ * Reads `dist/<key><suffix>`, else the first `*<suffix>` file by name. Some packages
+ * ship more than one machine (`@zag-js/toast` has `toast` and `toast-group`), and
+ * `readdirSync` order depends on the filesystem (sorted on macOS, not on Linux), so
+ * the file must never be picked by directory order.
+ */
+function readDistFile(
+  distDir: string,
+  key: string,
+  suffix: string,
+): string | null {
   if (!existsSync(distDir)) return null
-  const file = readdirSync(distDir).find((f) => f.endsWith(suffix))
+  const files = readdirSync(distDir)
+    .filter((f) => f.endsWith(suffix))
+    .sort()
+  const file = files.find((f) => f === `${key}${suffix}`) ?? files[0]
   return file ? readFileSync(join(distDir, file), 'utf-8') : null
 }
 
@@ -48,7 +61,7 @@ export function loadZagSource(key: string, arkEntry: string): ZagSource | null {
     packageName,
     version: (JSON.parse(readFileSync(pkgJson, 'utf-8')) as { version: string })
       .version,
-    connect: readDistFile(distDir, '.connect.mjs'),
-    machine: readDistFile(distDir, '.machine.mjs'),
+    connect: readDistFile(distDir, key, '.connect.mjs'),
+    machine: readDistFile(distDir, key, '.machine.mjs'),
   }
 }
