@@ -52,7 +52,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Rating } from '@cerberus/react'
+ * import { Rating } from '@cerberus-design/react'
  *
  * <Rating count={5} defaultValue={3} allowHalf label="Rate this course" />
  * ```

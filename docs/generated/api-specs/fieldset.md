@@ -4,7 +4,7 @@ The Fieldset component groups related form fields together with a shared legend,
 
 Use the `usage` prop to style it as a `fieldGroup` (default), labeling a group of Radio or Checkbox inputs, or as a `formSection`, grouping the fields of a larger form. Mark it `invalid` to show the error text.
 
-Import: `import { Fieldset } from '@cerberus/react'`
+Import: `import { Fieldset } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

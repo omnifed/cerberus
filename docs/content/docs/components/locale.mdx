@@ -1,7 +1,7 @@
 ---
 title: 'Locale'
 description: 'A component that sets the locale for your app, formatting dates, numbers, and other locale-specific data.'
-npm: '@cerberus/react'
+npm: '@cerberus-design/react'
 arkUtility: 'locale'
 group: Utilities
 order: 15
@@ -15,7 +15,7 @@ The `LocaleProvider` component sets the locale for your app, formatting dates, n
 > will be `ltr`.
 
 ```tsx
-import { LocaleProvider } from '@cerberus/react'
+import { LocaleProvider } from '@cerberus-design/react'
 
 export const App = () => {
   return <LocaleProvider locale="de-DE">{/* Your App */}</LocaleProvider>
@@ -27,7 +27,7 @@ export const App = () => {
 To access the current locale and direction settings, use the `useLocaleContext` hook.
 
 ```tsx
-import { useLocaleContext } from '@cerberus/react'
+import { useLocaleContext } from '@cerberus-design/react'
 
 export const Usage = () => {
   const { locale, dir } = useLocaleContext()

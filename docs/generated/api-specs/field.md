@@ -4,7 +4,7 @@ The Field component labels a form control and connects it to its helper text and
 
 Use the default `<Field>` with a `label`, `helperText` and `errorText` around a control: `Field.InputGroup` (also available as `Input`) renders an input with optional `startIcon`/`endIcon` and the Cerberus invalid icon, and `Field.Textarea` (also available as `Textarea`) a textarea. Mark it `invalid` to swap the helper text for the error text, `required` to show the required indicator, and set the `size` on the field (or on a single `Field.InputGroup`). Compose the primitives for full structural control.
 
-Import: `import { Field } from '@cerberus/react'`
+Import: `import { Field } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

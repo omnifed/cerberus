@@ -46,7 +46,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Switch } from '@cerberus/react'
+ * import { Switch } from '@cerberus-design/react'
  *
  * <Switch>Receive in app notifications</Switch>
  * ```

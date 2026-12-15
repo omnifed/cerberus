@@ -91,7 +91,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Select } from '@cerberus/react'
+ * import { Select } from '@cerberus-design/react'
  *
  * const collection = createSelectCollection([
  *   { label: 'Hades', value: 'hades' },

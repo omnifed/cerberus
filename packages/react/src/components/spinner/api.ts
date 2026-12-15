@@ -27,7 +27,7 @@ export type { SpinnerRootProps } from './primitives'
  *
  * @example
  * ```tsx
- * import { Spinner } from '@cerberus/react'
+ * import { Spinner } from '@cerberus-design/react'
  *
  * <Button>
  *   <Show when={loading} fallback={<>Save</>}>

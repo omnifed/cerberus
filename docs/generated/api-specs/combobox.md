@@ -4,7 +4,7 @@ The Combobox component is a filterable select: users type into an input to narro
 
 Use the default `<Combobox>` with a `label` and an optional `startIcon` to render the label, the input with its clear and open triggers, and the dropdown for you, or compose the primitives for full structural control. Render options with `Combobox.ItemWithIndicator` and `Combobox.ItemText`, and group them with `Combobox.ItemGroupWithLabel`. Pair it with the `useStatefulCollection` hook for a collection that filters as the user types. It supports sizes from `sm` to `lg`; to use it within a form, wrap it with the Field component.
 
-Import: `import { Combobox } from '@cerberus/react'`
+Import: `import { Combobox } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

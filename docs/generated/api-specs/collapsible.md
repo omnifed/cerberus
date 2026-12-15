@@ -4,7 +4,7 @@ The Collapsible component is used to expand and collapse additional content. It 
 
 It supports an initial open state, a partial collapsed height to preview the content, and different open/close effects on the content.
 
-Import: `import { Collapsible } from '@cerberus/react'`
+Import: `import { Collapsible } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

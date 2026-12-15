@@ -31,7 +31,7 @@ export type { TextRootProps } from './primitives'
  *
  * @example
  * ```tsx
- * import { Text } from '@cerberus/react'
+ * import { Text } from '@cerberus-design/react'
  *
  * <Text as="h1" color="page.text.100" textStyle={{
  *   base: 'heading-md',

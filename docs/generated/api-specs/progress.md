@@ -4,7 +4,7 @@ The ProgressBar component displays a linear progress indicator for a task. It ca
 
 The root renders with `role="progressbar"` and the ARIA value attributes, so the abstraction only needs an `id`, a `label` and either a `now` value or `indeterminate`.
 
-Import: `import { ProgressBar } from '@cerberus/react'`
+Import: `import { ProgressBar } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

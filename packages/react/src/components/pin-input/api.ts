@@ -46,7 +46,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { PinInput } from '@cerberus/react'
+ * import { PinInput } from '@cerberus-design/react'
  *
  * <Field label="Enter PIN">
  *   <PinInput />

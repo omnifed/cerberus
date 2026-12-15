@@ -4,7 +4,7 @@ The Tabs component is used to create a tabbed interface. It organizes related co
 
 Use `Tabs.ListGroup` for a tab list that renders the active tab indicator for you, or compose the primitives for full structural control. It supports different palettes, a vertical orientation, and placing the indicator at the start or end edge of the list.
 
-Import: `import { Tabs } from '@cerberus/react'`
+Import: `import { Tabs } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

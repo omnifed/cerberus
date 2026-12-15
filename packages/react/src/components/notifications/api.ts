@@ -49,7 +49,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Notification } from '@cerberus/react'
+ * import { Notification } from '@cerberus-design/react'
  *
  * <NotificationCenter />
  * ```

@@ -4,7 +4,7 @@ The Switch component is a toggle input that allows users to switch between two s
 
 Use the default `<Switch>` for a labeled switch with the Cerberus check indicator, or compose the primitives for full structural control. To use it within a form, wrap it with the Field component.
 
-Import: `import { Switch } from '@cerberus/react'`
+Import: `import { Switch } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

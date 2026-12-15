@@ -8,7 +8,7 @@ individual primitives of the Button component or style props.
 
 **NOTE**: This API is _slotless_ and is a single rendered layer abstraction.
 
-Import: `import { Button } from '@cerberus/react'`
+Import: `import { Button } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

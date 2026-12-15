@@ -40,7 +40,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Collapsible } from '@cerberus/react'
+ * import { Collapsible } from '@cerberus-design/react'
  *
  * <Collapsible>
  *   <Collapsible.Trigger>Toggle</Collapsible.Trigger>

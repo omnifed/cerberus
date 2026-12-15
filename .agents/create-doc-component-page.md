@@ -53,7 +53,7 @@ Use these sections, in this order:
 ## Import
 
 ```tsx
-import { Accordion } from '@cerberus/react'
+import { Accordion } from '@cerberus-design/react'
 ```
 ````
 

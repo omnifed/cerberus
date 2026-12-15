@@ -4,7 +4,7 @@ The Tooltip component is a small pop-up box that appears when a user hovers over
 
 Use the default `<Tooltip>` with a `content` prop to wrap a single trigger element, or compose the primitives for full structural control. `Tooltip.Root` renders no element: it provides the tooltip state and styles to the trigger, positioner, content and arrow parts. It supports every placement and can render its content in a Portal.
 
-Import: `import { Tooltip } from '@cerberus/react'`
+Import: `import { Tooltip } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

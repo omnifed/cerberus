@@ -15,7 +15,7 @@ export type { PortalProps }
  * ```tsx
  * 'use client'
  *
- * import { Portal } from '@cerberus/react'
+ * import { Portal } from '@cerberus-design/react'
  *
  * function SomeFeatureWithinSSRPage() {
  *   return (

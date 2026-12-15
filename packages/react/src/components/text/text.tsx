@@ -4,7 +4,7 @@ import type { CerberusProps } from '../../system/types'
 
 /**
  * This module exports a component for rendering text utilizing the styled-system JSX utility.
- * @module @cerberus/react/Text
+ * @module @cerberus-design/react/Text
  */
 
 export type Headings = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'

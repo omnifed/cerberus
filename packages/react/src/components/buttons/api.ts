@@ -50,7 +50,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Button } from '@cerberus/react'
+ * import { Button } from '@cerberus-design/react'
  *
  * <Button usage="filled" onClick={save}>
  *   Save

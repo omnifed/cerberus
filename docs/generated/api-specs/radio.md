@@ -4,7 +4,7 @@ The Radio component allows users to select one option from a set of choices.
 
 Wrap `<Radio>` items (also available as `RadioGroup.Radio`) in a `<RadioGroup>` for labeled radios with the Cerberus control, or compose the primitives for full structural control. The group supports a horizontal or vertical orientation and two sizes; a single radio can override the size. To use it within a form, wrap it with the Fieldset or Field component.
 
-Import: `import { RadioGroup } from '@cerberus/react'`
+Import: `import { RadioGroup } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

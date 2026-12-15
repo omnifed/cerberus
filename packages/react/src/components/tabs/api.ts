@@ -49,7 +49,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Tabs } from '@cerberus/react'
+ * import { Tabs } from '@cerberus-design/react'
  *
  * <Tabs.Root defaultValue="overview">
  *   <Tabs.ListGroup>

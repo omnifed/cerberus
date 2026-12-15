@@ -4,7 +4,7 @@ The Avatar component is a versatile UI element that allows users to have a visua
 
 The Avatar component can be used in various contexts, such as profiles, App Bars, menus, or any other content that benefits from a user representation. It supports different palettes, gradients, and layout styles to match the design requirements of your application.
 
-Import: `import { Avatar } from '@cerberus/react'`
+Import: `import { Avatar } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

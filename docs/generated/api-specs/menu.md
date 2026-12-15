@@ -4,7 +4,7 @@ The Menu component displays a list of actions or options that the user can choos
 
 `<Menu>` provides the menu state to its parts and renders no element. Use `Menu.Trigger` with `asChild` to open the menu from your own button, and `Menu.ContentGroup` to render the positioned menu content. Group items with `Menu.ItemGroup` and `Menu.ItemGroupLabel`, divide them with `Menu.Separator`, and use `Menu.CheckboxItem` or `Menu.RadioItemGroup` with `Menu.RadioItem` for selectable options. The `positioning` prop places the menu relative to its trigger.
 
-Import: `import { Menu } from '@cerberus/react'`
+Import: `import { Menu } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

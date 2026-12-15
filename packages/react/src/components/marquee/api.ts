@@ -49,7 +49,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Marquee } from '@cerberus/react'
+ * import { Marquee } from '@cerberus-design/react'
  *
  * <Marquee spacing="5rem">
  *   <Marquee.Item>One</Marquee.Item>

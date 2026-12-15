@@ -91,7 +91,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Menu } from '@cerberus/react'
+ * import { Menu } from '@cerberus-design/react'
  *
  * <Menu>
  *   <Menu.Trigger asChild>

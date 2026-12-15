@@ -4,7 +4,7 @@ The Notification component shows toast notifications created with the `toaster`.
 
 Render one `<NotificationCenter>` (also available as `Notification.Center`) near the root of your app and call `toaster.create()` to show a notification, or render your own toasts inside Ark's `Toaster` with the primitives for full structural control. Create a toaster with other placement, gap or overlap options with `createToaster` and pass it to the center.
 
-Import: `import { Notification } from '@cerberus/react'`
+Import: `import { Notification } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

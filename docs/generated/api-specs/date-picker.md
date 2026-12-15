@@ -4,7 +4,7 @@ The DatePicker component lets users enter a date, or a range of dates, by typing
 
 Use the default `<DatePicker>` as the root (its content is placed below the input by default) with `DatePicker.Label`, `DatePicker.InputGroup` (or `DatePicker.RangeInputGroup` with `selectionMode="range"`) and `DatePicker.Calendar` to render the input with its calendar trigger and the day, month and year views for you, or compose the primitives for full structural control. `DatePicker.DayView`, `DatePicker.MonthView`, `DatePicker.YearView` and `DatePicker.ViewControlGroup` build a custom calendar inside `DatePicker.ContentGroup`. To use it within a form, wrap it with the Field component.
 
-Import: `import { DatePicker } from '@cerberus/react'`
+Import: `import { DatePicker } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

@@ -4,7 +4,7 @@ The Spinner component displays an indeterminate loading indicator: an animated `
 
 The root renders with `role="status"` and `aria-busy="true"`. Set `size` for its width and height; without it the spinner fills its container's width.
 
-Import: `import { Spinner } from '@cerberus/react'`
+Import: `import { Spinner } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

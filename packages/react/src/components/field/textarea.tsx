@@ -10,7 +10,7 @@ import { FieldRoot, FieldTextarea, type FieldTextareaProps } from './primitives'
  * @see {@link FieldTextarea}
  * @example
  * ```tsx
- * import { Field, Textarea } from '@cerberus/react'
+ * import { Field, Textarea } from '@cerberus-design/react'
  *
  * <Field label="Comments" helperText="Your comments are valuable to us.">
  *   <Textarea />

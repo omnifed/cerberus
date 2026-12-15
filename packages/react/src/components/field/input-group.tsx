@@ -128,7 +128,7 @@ export type FieldInputElProps = FieldInputGroupProps
  * @see {@link FieldInputGroup}
  * @example
  * ```tsx
- * import { Field, Input } from '@cerberus/react'
+ * import { Field, Input } from '@cerberus-design/react'
  *
  * <Field
  *   label="Enter your email"

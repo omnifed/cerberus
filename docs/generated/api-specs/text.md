@@ -8,7 +8,7 @@ HTML attribute of that element, `ref` included.
 **NOTE**: This API is _slotless_ and has no recipe: nothing is styled until you
 pass style props.
 
-Import: `import { Text } from '@cerberus/react'`
+Import: `import { Text } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

@@ -37,7 +37,6 @@ async function ExampleContent({ path, demo }: ExampleProps) {
     // This is the true source of truth, so if this fails, we throw the error.
     const filePath = resolve(process.cwd(), `examples/${path}/${demo}.demo.tsx`)
     rawContent = await readFile(filePath, 'utf-8')
-    rawContent = rawContent.replaceAll('@cerberus-design', '@cerberus/react')
   } catch {
     return (
       <Stack
@@ -86,7 +85,13 @@ async function ExampleContent({ path, demo }: ExampleProps) {
       rounded="lg"
       w="full"
     >
-      <HStack data-slot="example:preview" gap="md" justify="center" py="md" w="full">
+      <HStack
+        data-slot="example:preview"
+        gap="md"
+        justify="center"
+        py="md"
+        w="full"
+      >
         {previewNode}
       </HStack>
 

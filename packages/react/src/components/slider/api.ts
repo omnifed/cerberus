@@ -73,7 +73,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Slider } from '@cerberus/react'
+ * import { Slider } from '@cerberus-design/react'
  *
  * <Slider defaultValue={[30]} />
  * ```

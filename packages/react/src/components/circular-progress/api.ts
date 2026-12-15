@@ -58,7 +58,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { CircularProgress } from '@cerberus/react'
+ * import { CircularProgress } from '@cerberus-design/react'
  *
  * <CircularProgress value={50} label="Uploading" size="md" />
  * ```

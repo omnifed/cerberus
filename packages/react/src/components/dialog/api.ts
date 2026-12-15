@@ -61,7 +61,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Dialog } from '@cerberus/react'
+ * import { Dialog } from '@cerberus-design/react'
  *
  * <Dialog.Root size="sm">
  *   <Dialog.Trigger asChild>

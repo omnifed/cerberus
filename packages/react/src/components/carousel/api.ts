@@ -67,7 +67,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Carousel } from '@cerberus/react'
+ * import { Carousel } from '@cerberus-design/react'
  *
  * <Carousel.El slideCount={items.length} slidesPerPage={2} showIndicators>
  *   <Carousel.ItemGroup>

@@ -813,7 +813,7 @@ export const TagAlias = TagEl
       generateComponentAPI(e).find((f) => f.path.endsWith('/api.ts'))
         ?.content ?? ''
     expect(api).toContain(
-      " * import { Tag } from '@cerberus/react'\n *\n * <Tag>\n *\n *   Hi\n * </Tag>\n * ```",
+      " * import { Tag } from '@cerberus-design/react'\n *\n * <Tag>\n *\n *   Hi\n * </Tag>\n * ```",
     )
 
     const diagnostics = new Diagnostics()

@@ -40,7 +40,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Tag } from '@cerberus/react'
+ * import { Tag } from '@cerberus-design/react'
  *
  * <Tag>Tag</Tag>
  * ```

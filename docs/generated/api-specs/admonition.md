@@ -4,7 +4,7 @@ The Admonition component is a versatile UI element that can be used to display i
 
 The Admonition component can be used in various contexts, such as displaying alerts, tips, or any other information that needs to be highlighted. It supports different palettes and usage styles to match the design requirements of your application.
 
-Import: `import { Admonition } from '@cerberus/react'`
+Import: `import { Admonition } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

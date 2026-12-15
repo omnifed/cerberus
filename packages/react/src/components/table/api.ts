@@ -58,7 +58,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { Table } from '@cerberus/react'
+ * import { Table } from '@cerberus-design/react'
  *
  * <Table caption="Products" size="sm" decoration="zebra">
  *   <Table.Header>

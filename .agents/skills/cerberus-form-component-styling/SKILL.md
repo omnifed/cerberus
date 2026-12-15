@@ -106,7 +106,7 @@ export default createCerberusConfig({
 ### Custom Form Component with Field primitives
 
 ```tsx
-import { Field, Show } from '@cerberus/react'
+import { Field, Show } from '@cerberus-design/react'
 import { Box } from 'styled-system/jsx'
 
 export function CustomFormField({ label, error, ...props }) {

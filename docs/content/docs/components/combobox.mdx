@@ -12,7 +12,7 @@ order: 9
 ## Import
 
 ```ts
-import { Combobox } from '@cerberus/react'
+import { Combobox } from '@cerberus-design/react'
 ```
 
 ## Usage
@@ -96,7 +96,7 @@ Pass `unstyled` to one part, such as `Combobox.Label` or `Combobox.Content`, to 
 Customize the `navigate` prop on `Combobox` to integrate with your router. Using Tanstack Router:
 
 ```tsx
-import { Combobox } from '@cerberus/react'
+import { Combobox } from '@cerberus-design/react'
 import { useNavigate } from '@tanstack/react-router'
 
 function Demo() {
@@ -139,7 +139,7 @@ const { collection } = useListCollection({
 The `ComboboxRootProps` type enables you to create typed wrapper components that maintain full type safety for collection items.
 
 ```tsx
-import { Combobox, type ComboboxRootProps } from '@cerberus/react'
+import { Combobox, type ComboboxRootProps } from '@cerberus-design/react'
 import type { CollectionItem } from '@ark-ui/react/collection'
 
 function TypedCombobox<T extends CollectionItem>(props: ComboboxRootProps<T>) {

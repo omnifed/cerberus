@@ -4,7 +4,7 @@ The Dialog component is a modal window that appears on top of the main content. 
 
 `Dialog.Root` provides the dialog state and the `size` variant to its parts without rendering an element. Use the default `<Dialog>` inside it to render the portalled backdrop, positioner and content for you, and `Dialog.CloseIconTrigger` for the default close button, or compose the primitives for full structural control. Use `Dialog.RootProvider` with `useDialog()` to control the dialog from outside.
 
-Import: `import { Dialog } from '@cerberus/react'`
+Import: `import { Dialog } from '@cerberus-design/react'`
 
 <!-- api-reference -->
 

@@ -58,7 +58,7 @@ export type {
  *
  * @example
  * ```tsx
- * import { NumberInput } from '@cerberus/react'
+ * import { NumberInput } from '@cerberus-design/react'
  *
  * <Field label="How many?">
  *   <NumberInput />
