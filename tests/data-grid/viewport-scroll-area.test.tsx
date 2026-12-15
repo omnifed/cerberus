@@ -94,5 +94,6 @@ describe('DataGrid viewport on ScrollArea', () => {
     const viewport = getViewport(container)
     expect(viewport).toHaveAttribute('data-lock', 'true')
     expect(viewport.parentElement).toHaveAttribute('data-lock', 'true')
+    expect(viewport).toHaveAttribute('tabindex', '-1')
   })
 })

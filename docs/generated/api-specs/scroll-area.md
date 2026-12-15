@@ -202,7 +202,7 @@ Exposes the ScrollArea state to a render function. Renders no element.
 
 ## Accessibility
 
-The viewport is focusable when it overflows, so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End.
+When the content overflows on both axes the viewport is focusable, so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End. Otherwise they scroll it by moving focus to the content inside.
 
 Moving focus with Tab into an element outside the visible area scrolls it into view.
 

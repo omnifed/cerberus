@@ -473,7 +473,7 @@
   "a11y": {
     "keyboard": [],
     "notes": [
-      "The viewport is focusable when it overflows, so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End.",
+      "When the content overflows on both axes the viewport is focusable, so keyboard users can scroll it with the arrow keys, Page Up, Page Down, Home and End. Otherwise they scroll it by moving focus to the content inside.",
       "Moving focus with Tab into an element outside the visible area scrolls it into view.",
       "The scrollbars have no ARIA role. Screen readers and keyboards use the native scroll position of the viewport.",
       "With `prefers-reduced-motion` the bars show and hide without a fade. With `forced-colors` the thumb uses the system text color."

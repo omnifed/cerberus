@@ -66,3 +66,13 @@ describe('scrollArea thumb placement', () => {
     expect(base.scrollbar._horizontal.justifyContent).toBeUndefined()
   })
 })
+
+describe('scrollArea stacking', () => {
+  test('the root isolates the bars from page-level layers', () => {
+    const base = slotRecipes.scrollArea.base as Record<
+      string,
+      Record<string, any>
+    >
+    expect(base.root.isolation).toBe('isolate')
+  })
+})

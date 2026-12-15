@@ -27,6 +27,8 @@ export const scrollArea: Partial<SlotRecipeConfig> = defineSlotRecipe({
       '--scroll-area-thumb-size-active': '{spacing.2.5}',
       display: 'flex',
       flexDirection: 'column',
+      // Keep the bars' z-index local so they never cover page-level layers
+      isolation: 'isolate',
       minH: '0',
       minW: '0',
       overflow: 'hidden',

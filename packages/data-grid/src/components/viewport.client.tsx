@@ -64,12 +64,20 @@ export const GridViewport = memo(function GridViewport(
           {
             display: 'none!',
           },
+        // Start the vertical bar below the sticky header so it never covers
+        // the header cells' menu triggers
+        '& > [data-scope=scroll-area][data-part=scrollbar][data-orientation=vertical]':
+          {
+            top: 'var(--row-height)!',
+          },
       }}
     >
       <ScrollArea.Viewport
         data-scope={SCOPE}
         data-part={PARTS.VIEWPORT}
         data-lock={locked}
+        // Locked: not a tab stop, since it can't scroll
+        {...(locked && { tabIndex: -1 })}
         pos="relative"
         css={{
           '&:is([data-lock=true])': {
