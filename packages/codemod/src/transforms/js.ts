@@ -23,6 +23,11 @@ export function quoteStyle(source: string): 'single' | 'double' {
   return match?.[1] === '"' ? 'double' : 'single'
 }
 
+/** Whether multi-line lists in the file end with a comma. */
+export function usesTrailingCommas(source: string): boolean {
+  return /,[ \t]*\r?\n[ \t]*[\]})]/.test(source)
+}
+
 /** Nodes that end in a `;` in semicolon style. */
 const TERMINATED = new Set([
   'ExpressionStatement',
@@ -121,7 +126,10 @@ export function jsTransform(
       const j = jscodeshift.withParser(parserFor(context.file))
       const root = j(source)
       if (!run({ j, root, context })) return undefined
-      const printed = root.toSource({ quote: quoteStyle(source) })
+      const printed = root.toSource({
+        quote: quoteStyle(source),
+        trailingComma: usesTrailingCommas(source),
+      })
       const output = matchSemicolons(j, source, printed)
       return output === source ? undefined : output
     },

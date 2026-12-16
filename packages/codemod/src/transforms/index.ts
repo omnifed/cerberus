@@ -1,9 +1,10 @@
 import type { Transform } from '../types'
+import { config } from './v2/config'
 import { imports } from './v2/imports'
 
 /** The transform groups and their transforms, in the order they run. */
 export const TRANSFORM_GROUPS: Record<string, Transform[]> = {
-  v2: [imports],
+  v2: [imports, config],
 }
 
 /** Every transform by name: `v2/imports`. */

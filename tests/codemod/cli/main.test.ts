@@ -144,8 +144,11 @@ describe('main', () => {
     write('src/broken.tsx', 'export const = (\n')
     const { code, stdout } = await cli(['v2', '--dry-run'])
     expect(code).toBe(1)
-    expect(stdout).toContain('Could not transform (1):')
-    expect(stdout).toContain('src/broken.tsx (v2/imports):')
+    // Every JS transform that reads it reports it
+    expect(stdout).toContain('Could not transform (')
+    expect(stdout).toContain(
+      'src/broken.tsx (v2/imports): Unexpected token (1:13)',
+    )
   })
 
   test('help, version and bad arguments', async () => {

@@ -28,6 +28,7 @@ export {
   rewriteCerberusImports,
   type ImportRewrite,
 } from './transforms/cerberus-imports'
+export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
 export {
   DEEP_PATH_MOVES,
