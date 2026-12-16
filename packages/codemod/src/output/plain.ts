@@ -5,6 +5,7 @@
 import { createTwoFilesPatch } from 'diff'
 import type { CliOptions } from '../args'
 import { GUIDE_URL } from '../guide'
+import { nextSteps } from '../next-steps'
 import type { RunResult } from '../run'
 
 export function formatDiff(result: RunResult): string {
@@ -66,16 +67,12 @@ export function formatSummary(
     }
   }
 
-  lines.push(
-    '',
-    'Next steps:',
-    options.dryRun
-      ? '  Run again without --dry-run to write the changes.'
-      : '  Run your formatter: the codemod keeps your formatting but does not format.',
-    '  Upgrade the packages: npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2',
-    '  Regenerate styled-system: npx panda codegen --clean',
-    '  Run tsc, then work through "Needs a decision" and §6 Changed behavior.',
-    `  Guide: ${GUIDE_URL}`,
-  )
+  lines.push('', 'Next steps:')
+  for (const step of nextSteps(options)) {
+    lines.push(`  ${step.title}`)
+    if (step.command) lines.push(`    ${step.command}`)
+    if (step.snippet) lines.push(`    ${step.snippet}`)
+  }
+  lines.push('', `Guide: ${GUIDE_URL}`)
   return lines.join('\n')
 }

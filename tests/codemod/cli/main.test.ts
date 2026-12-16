@@ -71,6 +71,34 @@ describe('main', () => {
       'src/a.tsx:2  MenuTrigger is Menu.Trigger with asChild',
     )
     expect(stdout).toContain('Run your formatter')
+    expect(stdout).toContain(
+      '    "paths": { "styled-system/*": ["./styled-system/*"] }',
+    )
+  })
+
+  test('a second run changes nothing and reports the same flags', async () => {
+    const first = await cli(['v2', '--report', 'first.json'])
+    git('add', '-A')
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.com',
+      'commit',
+      '-qm',
+      'v2',
+    )
+    const second = await cli(['v2', '--report', 'second.json'])
+    expect(first.code).toBe(0)
+    expect(second.code).toBe(0)
+    expect(read('src/a.tsx')).toBe(V2)
+    expect(second.stdout).toContain('Scanned 2 files, changed 0 files.')
+    const [a, b] = ['first.json', 'second.json'].map((f) => JSON.parse(read(f)))
+    expect(b.flags).toEqual(a.flags)
+    expect(b.status).toBe('flags')
+    expect(b.files).toEqual([
+      { file: 'src/a.tsx', changed: false, transforms: [], edits: 0, flags: 1 },
+    ])
   })
 
   test('--dry-run prints the diff and writes nothing', async () => {
@@ -116,6 +144,7 @@ describe('main', () => {
   })
 
   test('--report writes the JSON report', async () => {
+    write('src/b.html', '<html data-color-mode="dark"></html>\n')
     const { code, stdout } = await cli([
       'v2',
       '--dry-run',
@@ -125,21 +154,103 @@ describe('main', () => {
     expect(code).toBe(0)
     expect(stdout).toContain('Report: out/report.json')
     const report = JSON.parse(read('out/report.json'))
+    expect(Object.keys(report)).toEqual([
+      'reportVersion',
+      'codemod',
+      'target',
+      'transforms',
+      'paths',
+      'dryRun',
+      'guide',
+      'status',
+      'summary',
+      'counts',
+      'files',
+      'flags',
+      'edits',
+      'errors',
+      'nextSteps',
+    ])
     expect(report).toMatchObject({
       reportVersion: 1,
       codemod: { name: '@cerberus-design/codemod', version: packageVersion() },
       target: 'v2',
+      transforms: ['v2/imports', 'v2/config', 'v2/styling', 'v2/props'],
       dryRun: true,
       paths: ['.'],
-      summary: { scanned: 2, changed: 1, edits: 1, flags: 1, errors: 0 },
-      files: [{ file: 'src/a.tsx', transforms: ['v2/imports'] }],
+      status: 'flags',
+      summary: { scanned: 3, changed: 2, edits: 1, flags: 2, errors: 0 },
+      counts: {
+        'v2/imports': { files: 1, edits: 1, flags: 1 },
+        'v2/styling': { files: 1, edits: 0, flags: 1 },
+      },
+      errors: [],
     })
-    expect(report.flags[0]).toMatchObject({
+    expect(report.files).toEqual([
+      {
+        file: 'src/a.tsx',
+        changed: true,
+        transforms: ['v2/imports'],
+        edits: 1,
+        flags: 1,
+      },
+      {
+        file: 'src/b.html',
+        changed: true,
+        transforms: ['v2/styling'],
+        edits: 0,
+        flags: 1,
+      },
+    ])
+    expect(report.flags[0]).toEqual({
+      transform: 'v2/imports',
       file: 'src/a.tsx',
       line: 2,
+      message:
+        'MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.',
+      url: 'https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu',
+      comment: TODO,
+    })
+    expect(report.flags[1].comment).toStartWith('<!-- TODO(cerberus-v2): ')
+    // Edit lines are in the file before the run
+    expect(report.edits).toEqual([
+      {
+        transform: 'v2/imports',
+        file: 'src/a.tsx',
+        line: 1,
+        from: 'Thead',
+        to: 'Table.Header',
+      },
+    ])
+    expect(report.nextSteps.map((s: { id: string }) => s.id)).toEqual([
+      'write',
+      'install',
+      'codegen',
+      'aliases',
+      'decisions',
+      'changed-behavior',
+    ])
+  })
+
+  test('the report says errors when a file fails', async () => {
+    write('src/broken.tsx', 'export const = (\n')
+    const { code } = await cli(['v2', '--dry-run', '--report', 'r.json'])
+    expect(code).toBe(1)
+    const report = JSON.parse(read('r.json'))
+    expect(report.status).toBe('errors')
+    expect(report.errors[0]).toMatchObject({
+      file: 'src/broken.tsx',
       transform: 'v2/imports',
     })
-    expect(report.edits[0]).toMatchObject({ from: 'Thead', to: 'Table.Header' })
+  })
+
+  test('the report is clean when nothing needs a person', async () => {
+    write('src/a.tsx', "import { Thead } from '@cerberus-design/react'\n")
+    const { code } = await cli(['v2', '--force', '--report', 'r.json'])
+    expect(code).toBe(0)
+    const report = JSON.parse(read('r.json'))
+    expect(report.status).toBe('clean')
+    expect(report.nextSteps[0].id).toBe('format')
   })
 
   test('reports files it could not parse and exits 1', async () => {

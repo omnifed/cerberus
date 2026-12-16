@@ -45,7 +45,18 @@ export {
   type TodoRequest,
   type TodoResult,
 } from './todo'
-export { buildReport } from './report'
+export {
+  REPORT_VERSION,
+  buildReport,
+  type CodemodReport,
+  type ReportFile,
+} from './report'
+export {
+  ALIAS_SNIPPET,
+  INSTALL_COMMAND,
+  nextSteps,
+  type NextStep,
+} from './next-steps'
 export { formatDiff, formatSummary } from './output/plain'
 export { TRANSFORMS, TRANSFORM_GROUPS } from './transforms/index'
 export {
