@@ -299,6 +299,15 @@ describe('the summary', () => {
     expect(text(tiny)).toContain('and 11 more kinds')
   })
 
+  test('a run with no decisions says so', () => {
+    const clean = summary()
+    clean.result = { ...clean.result, flags: [], errors: [] }
+    const shown = text(frame(clean, 120))
+    expect(shown).toContain('Nothing needs a decision.')
+    expect(shown).toContain('0 TODOs')
+    expect(shown).not.toContain('COULD NOT TRANSFORM')
+  })
+
   test('notices fade, report errors show', () => {
     const notice = { text: 'Copied 3 commands', at: LATE - 100 }
     expect(text(frame(summary({ notice }), 120))).toContain('Copied 3 commands')
