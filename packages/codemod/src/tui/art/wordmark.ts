@@ -5,8 +5,9 @@
  * `palette` (`.` for none), and whether it is the letter face (`f`) or
  * its extruded side (`s`).
  *
- * Generated once from the approved prototype (#2896). Its generator,
- * `art/wordmark.mjs` in packages/codemod/prototype, is in git history.
+ * Generated once from the approved prototype (#2896). This file is the
+ * source of truth now; the generator was deleted with the prototype:
+ * `git show 44cb75b1:packages/codemod/prototype/art/wordmark.mjs`.
  */
 export const WORDMARK = {
   palette: [
