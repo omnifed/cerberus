@@ -4,6 +4,30 @@
  */
 export type { Edit, Flag, Transform, TransformContext } from './types'
 export { GUIDE_URL, guide } from './guide'
+export {
+  main,
+  packageVersion,
+  usePlainOutput,
+  type CliEnvironment,
+} from './cli'
+export { parseCliArgs, usage, type CliOptions, type ParsedArgs } from './args'
+export {
+  SKIPPED_DIRECTORIES,
+  discoverFiles,
+  findGitRoot,
+  isSourceFile,
+} from './discover'
+export { gitStatus, type GitStatus } from './git'
+export { runTransforms, type RunOptions, type RunResult } from './run'
+export { buildReport } from './report'
+export { formatDiff, formatSummary } from './output/plain'
+export { TRANSFORMS, TRANSFORM_GROUPS } from './transforms/index'
+export {
+  CERBERUS_SOURCE,
+  isCerberusSource,
+  rewriteCerberusImports,
+  type ImportRewrite,
+} from './transforms/cerberus-imports'
 export { imports } from './transforms/v2/imports'
 export {
   DEEP_PATH_MOVES,

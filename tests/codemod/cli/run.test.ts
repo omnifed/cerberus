@@ -1,0 +1,124 @@
+import { runTransforms, type Transform } from '@cerberus-design/codemod'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+let dir: string
+const write = (file: string, content: string) => {
+  const full = path.join(dir, file)
+  mkdirSync(path.dirname(full), { recursive: true })
+  writeFileSync(full, content)
+  return full
+}
+
+/** A transform that appends `!` and reports what it saw. */
+const bang: Transform = {
+  name: 'test/bang',
+  title: 'Bang',
+  description: 'Appends !',
+  accepts: (file) => file.endsWith('.ts'),
+  apply(source, context) {
+    const deps = context.dependencies()
+    context.edit(1, 'a', 'b')
+    context.flag(
+      1,
+      `deps: ${Object.keys(deps).join(',')}`,
+      'https://example.com',
+    )
+    context.flag(
+      1,
+      `deps: ${Object.keys(deps).join(',')}`,
+      'https://example.com',
+    )
+    return `${source}!`
+  },
+}
+const noop: Transform = { ...bang, name: 'test/noop', apply: () => undefined }
+const broken: Transform = {
+  ...bang,
+  name: 'test/broken',
+  apply: () => {
+    throw new Error('bad input\nwith detail')
+  },
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), 'codemod-run-'))
+})
+afterEach(() => rmSync(dir, { recursive: true, force: true }))
+
+describe('runTransforms', () => {
+  test('chains transforms, counts and writes once', () => {
+    write(
+      'package.json',
+      JSON.stringify({ dependencies: { a: '1' }, devDependencies: { b: '1' } }),
+    )
+    write('pkg/package.json', '{ not json')
+    const files = [
+      write('src/x.ts', 'x'),
+      write('pkg/y.ts', 'y'),
+      write('src/z.css', 'z'),
+    ]
+    const edits: string[] = []
+    const flags: string[] = []
+    const result = runTransforms({
+      files,
+      transforms: [bang, noop, bang],
+      cwd: dir,
+      write: true,
+      onEdit: (e) => edits.push(e.file),
+      onFlag: (f) => flags.push(`${f.file}: ${f.message}`),
+    })
+    expect(readFileSync(files[0], 'utf8')).toBe('x!!')
+    expect(readFileSync(files[2], 'utf8')).toBe('z')
+    expect(result.scanned).toBe(3)
+    expect(result.changed.map((c) => [c.file, c.transforms])).toEqual([
+      ['src/x.ts', ['test/bang', 'test/bang']],
+      ['pkg/y.ts', ['test/bang', 'test/bang']],
+    ])
+    // bang runs twice per file and shares its counter
+    expect(result.counts['test/bang']).toEqual({ files: 4, edits: 4, flags: 4 })
+    expect(result.counts['test/noop']).toEqual({ files: 0, edits: 0, flags: 0 })
+    expect(edits).toEqual(['src/x.ts', 'src/x.ts', 'pkg/y.ts', 'pkg/y.ts'])
+    // Each flag once per transform run; the broken package.json reads as empty
+    expect(flags).toEqual([
+      'src/x.ts: deps: a,b',
+      'src/x.ts: deps: a,b',
+      'pkg/y.ts: deps: ',
+      'pkg/y.ts: deps: ',
+    ])
+  })
+
+  test('without write, leaves files alone', () => {
+    const file = write('x.ts', 'x')
+    const result = runTransforms({
+      files: [file],
+      transforms: [bang],
+      cwd: dir,
+      write: false,
+    })
+    expect(readFileSync(file, 'utf8')).toBe('x')
+    expect(result.changed[0].after).toBe('x!')
+  })
+
+  test('records a transform that throws and keeps going', () => {
+    const file = write('x.ts', 'x')
+    const result = runTransforms({
+      files: [file],
+      transforms: [broken, bang],
+      cwd: dir,
+      write: false,
+    })
+    expect(result.errors).toEqual([
+      { file: 'x.ts', transform: 'test/broken', message: 'bad input' },
+    ])
+    expect(result.changed[0].after).toBe('x!')
+  })
+})

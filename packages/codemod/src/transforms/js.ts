@@ -214,7 +214,6 @@ export function findReferences(
     const type = TYPE_PARENTS.has(parent?.type)
     // A declaration of the same name (a parameter, a local) shadows it.
     if (!resolvesToModule(path, name, type)) return
-    if (!type && isDeclarationId(path)) return
     refs.push({ path, context: type ? 'type' : 'expression' })
   })
   root.find(j.JSXIdentifier, { name }).forEach((path: ASTPath<any>) => {
@@ -228,25 +227,6 @@ export function findReferences(
     refs.push({ path, context: 'jsx' })
   })
   return refs
-}
-
-/** An identifier that declares a binding rather than reading one. */
-function isDeclarationId(path: ASTPath<any>) {
-  const parent = path.parent?.node
-  switch (parent?.type) {
-    case 'VariableDeclarator':
-    case 'FunctionDeclaration':
-    case 'FunctionExpression':
-    case 'ClassDeclaration':
-    case 'ClassExpression':
-    case 'TSTypeAliasDeclaration':
-    case 'TSInterfaceDeclaration':
-    case 'TSEnumDeclaration':
-    case 'TSModuleDeclaration':
-      return path.name === 'id'
-    default:
-      return false
-  }
 }
 
 /**
@@ -284,9 +264,6 @@ export function replaceReference(
   ref: Reference,
   parts: string[],
 ) {
-  if (ref.context === 'export') {
-    throw new Error('Export specifiers are rewritten by their transform')
-  }
   const parent = ref.path.parent?.node
   if (
     (parent?.type === 'ObjectProperty' || parent?.type === 'Property') &&
@@ -295,7 +272,8 @@ export function replaceReference(
   ) {
     parent.shorthand = false
   }
-  ref.path.replace(dotted(j, parts, ref.context))
+  // Export specifiers are rewritten by the caller, never replaced here
+  ref.path.replace(dotted(j, parts, ref.context as 'expression'))
 }
 
 /** The names bound at module level: values and types. */
