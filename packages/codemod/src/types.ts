@@ -57,6 +57,8 @@ export interface Transform {
   /** A short title for output: `Imports`. */
   title: string
   description: string
+  /** A few words for the interactive checklist. Falls back to `description`. */
+  summary?: string
   /**
    * The migration guide sections (anchors) its flags link to. A TODO comment
    * found in a file is reported under the first transform in the run that

@@ -3,14 +3,21 @@
  * @module
  */
 export type { Edit, Flag, Transform, TransformContext } from './types'
-export { GUIDE_URL, guide } from './guide'
+export { GUIDE_SUBSECTIONS, GUIDE_URL, guide, guideSection } from './guide'
 export {
   main,
   packageVersion,
   usePlainOutput,
   type CliEnvironment,
 } from './cli'
+export { targetVersion } from './version'
 export { lineWriter, type WritableLike } from './output/stream'
+export {
+  CERBERUS_PACKAGES,
+  cerberusPackage,
+  importsCerberus,
+  type CerberusPackage,
+} from './preflight'
 export { parseCliArgs, usage, type CliOptions, type ParsedArgs } from './args'
 export {
   SKIPPED_DIRECTORIES,
@@ -18,7 +25,13 @@ export {
   findGitRoot,
   isSourceFile,
 } from './discover'
-export { gitStatus, type GitStatus } from './git'
+export {
+  gitHead,
+  gitStatus,
+  porcelainPath,
+  type GitHead,
+  type GitStatus,
+} from './git'
 export {
   runTransforms,
   runTransformsAsync,
@@ -51,8 +64,10 @@ export {
   type TodoResult,
 } from './todo'
 export {
+  DEFAULT_REPORT,
   REPORT_VERSION,
   buildReport,
+  writeReport,
   type CodemodReport,
   type ReportFile,
 } from './report'

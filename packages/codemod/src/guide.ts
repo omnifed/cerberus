@@ -6,3 +6,24 @@ export const GUIDE_URL =
 export function guide(anchor: string): string {
   return `${GUIDE_URL}#${anchor}`
 }
+
+/**
+ * The numbered section of each unnumbered heading the codemod links to, for
+ * short labels. `guide-anchors.test.ts` checks it against the guide.
+ */
+export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
+  'color-modes-use-class-names': 4,
+  fonts: 4,
+  'the-panda-factory-is-styled-cerberus-comes-from-react': 4,
+  'text-is-deprecated': 4,
+  types: 5,
+  table: 6,
+  menu: 6,
+}
+
+/** A short label for a guide link: `§5`, or the anchor (`checklist`). */
+export function guideSection(url: string): string {
+  const anchor = url.split('#')[1] ?? ''
+  const number = /^(\d+)-/.exec(anchor)?.[1] ?? GUIDE_SUBSECTIONS[anchor]
+  return number ? `§${number}` : anchor
+}

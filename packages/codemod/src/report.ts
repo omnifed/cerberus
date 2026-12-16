@@ -5,6 +5,8 @@
  * `reportVersion` changes only when a field is removed or changes meaning;
  * new fields can appear in the same version.
  */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import type { CliOptions } from './args'
 import { GUIDE_URL } from './guide'
 import { nextSteps, type NextStep } from './next-steps'
@@ -114,4 +116,25 @@ export function buildReport(
     errors: result.errors,
     nextSteps: nextSteps(options),
   }
+}
+
+/** Where the interactive mode writes the report when `--report` isn't given. */
+export const DEFAULT_REPORT = 'cerberus-v2-report.json'
+
+/**
+ * Write a report as JSON, creating its folder. Returns its path relative to
+ * `cwd` (absolute when it is outside).
+ */
+export function writeReport(
+  cwd: string,
+  file: string,
+  report: CodemodReport,
+): string {
+  const absolute = path.resolve(cwd, file)
+  mkdirSync(path.dirname(absolute), { recursive: true })
+  writeFileSync(absolute, `${JSON.stringify(report, null, 2)}\n`)
+  const relative = path.relative(cwd, absolute)
+  return relative && !relative.startsWith('..') && !path.isAbsolute(relative)
+    ? relative
+    : absolute
 }

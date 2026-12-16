@@ -2,15 +2,17 @@
  * The `cerberus-codemod` command. `main` takes its environment as arguments
  * so tests can run it in-process.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import path from 'node:path'
 import { parseCliArgs, usage } from './args'
-import { discoverFiles } from './discover'
-import { gitStatus } from './git'
+import { discoverFiles, findGitRoot } from './discover'
+import { gitStatus, porcelainPath, type GitStatus } from './git'
 import { formatDiff, formatSummary } from './output/plain'
-import { buildReport } from './report'
+import { DEFAULT_REPORT, buildReport, writeReport } from './report'
 import { runTransforms } from './run'
+import type { Terminal, TuiEnvironment } from './tui/start'
+import { packageVersion } from './version'
+
+export { packageVersion } from './version'
 
 export interface CliEnvironment {
   cwd: string
@@ -19,12 +21,13 @@ export interface CliEnvironment {
   isTTY: boolean
   stdout: (text: string) => void
   stderr: (text: string) => void
-}
-
-/** The package version, read the same way from `src` and `dist`. */
-export function packageVersion(): string {
-  const require = createRequire(import.meta.url)
-  return (require('../package.json') as { version: string }).version
+  /**
+   * The terminal's streams, for the interactive mode. Without them the
+   * output is plain.
+   */
+  terminal?: Terminal
+  /** The interactive mode's clock, system and seed, for tests. */
+  tui?: Pick<TuiEnvironment, 'timing' | 'system' | 'seed' | 'debug'>
 }
 
 /**
@@ -40,6 +43,25 @@ export function usePlainOutput(
 }
 
 const MAX_LISTED_CHANGES = 10
+
+/**
+ * `git status` without the codemod's own reports, so a report left by a dry
+ * run doesn't stop the real run.
+ */
+function withoutReports(git: GitStatus, cwd: string, report?: string) {
+  const root = findGitRoot(cwd) ?? cwd
+  const reports = new Set(
+    [DEFAULT_REPORT, report]
+      .filter((file): file is string => Boolean(file))
+      .map((file) => path.resolve(cwd, file)),
+  )
+  return {
+    ...git,
+    changes: git.changes.filter(
+      (line) => !reports.has(path.resolve(root, porcelainPath(line))),
+    ),
+  }
+}
 
 export async function main(
   argv: string[],
@@ -69,8 +91,11 @@ export async function main(
     return 1
   }
 
+  const plain =
+    usePlainOutput(options.plain, environment) || !environment.terminal
+  let git: GitStatus | undefined
   if (!options.dryRun) {
-    const git = gitStatus(cwd)
+    git = withoutReports(gitStatus(cwd), cwd, options.report)
     if (git.repository && git.changes.length && !options.force) {
       const listed = git.changes.slice(0, MAX_LISTED_CHANGES)
       const more = git.changes.length - listed.length
@@ -85,15 +110,29 @@ export async function main(
       )
       return 1
     }
-    if (!git.repository) {
+    // The interactive mode shows this in its preflight
+    if (!git.repository && plain) {
       stderr(
         'Not a git repository: there is no git history to undo the changes with.',
       )
     }
   }
 
-  // Every mode prints plain output until the interactive TUI lands; it will
-  // take over when usePlainOutput() is false.
+  if (!plain) {
+    // Loaded only for a terminal: plain runs never pay for Ink and React
+    const { runTui } = await import('./tui/start')
+    const outcome = await runTui(options, files, {
+      cwd,
+      env: environment.env,
+      terminal: environment.terminal as Terminal,
+      git: git ?? withoutReports(gitStatus(cwd), cwd, options.report),
+      ...environment.tui,
+    })
+    if (outcome.after) stdout(outcome.after)
+    if (outcome.error) stderr(outcome.error.message)
+    return outcome.code
+  }
+
   const result = runTransforms({
     files,
     transforms: options.transforms,
@@ -106,11 +145,7 @@ export async function main(
 
   if (options.report) {
     const file = path.resolve(cwd, options.report)
-    mkdirSync(path.dirname(file), { recursive: true })
-    writeFileSync(
-      file,
-      `${JSON.stringify(buildReport(result, options, packageVersion()), null, 2)}\n`,
-    )
+    writeReport(cwd, file, buildReport(result, options, packageVersion()))
     stdout(`Report: ${path.relative(cwd, file) || file}`)
   }
 

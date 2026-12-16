@@ -17,6 +17,7 @@ export {
 } from './color'
 export {
   fit,
+  fitHeight,
   lineWidth,
   plain,
   row,
@@ -45,3 +46,68 @@ export {
   splashFrame,
   type SplashOptions,
 } from './art/splash'
+export {
+  App,
+  AUTO_RUN_AT,
+  realTiming,
+  type AppProps,
+  type Outcome,
+  type Timing,
+} from './app'
+export { runTui, type Terminal, type TuiEnvironment } from './start'
+export {
+  clipboardCommands,
+  createSystem,
+  openCommand,
+  type System,
+} from './system'
+export type * from './model'
+export {
+  COMPACT_SPLASH_ROWS,
+  FULL_SPLASH_ROWS,
+  UI_AT,
+  selectFrame,
+  selectedEdits,
+  splashKind,
+  type SplashKind,
+} from './screens/select'
+export {
+  HANDOFF_MS,
+  barEnd,
+  barMinMs,
+  barValue,
+  feedAt,
+  runEnd,
+  runFrame,
+} from './screens/run'
+export {
+  NOTICE_MS,
+  decisionGroups,
+  stepCommands,
+  summaryFrame,
+  type DecisionGroup,
+} from './screens/summary'
+export { clampScroll, diffFrame, diffPageSize } from './screens/diff'
+export {
+  SHADES,
+  SPIN,
+  blank,
+  clean,
+  dotBar,
+  dotRule,
+  header,
+  indent,
+  keys,
+  pageOf,
+  panel,
+  plural,
+  reveal,
+  shownPaths,
+  spinner,
+  t as TOKENS,
+  type HeaderInfo,
+  type KeyHint,
+  type Page,
+  type PanelOptions,
+  type PanelRow,
+} from './widgets'

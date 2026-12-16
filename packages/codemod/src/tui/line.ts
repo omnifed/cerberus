@@ -158,3 +158,20 @@ export function toAnsi(line: Line, depth: ColorDepth): string {
   }
   return current ? `${out}\x1b[0m` : out
 }
+
+/**
+ * At most `max` lines: blank lines go first, doubled ones before single
+ * ones, then lines from the top. Ink redraws the whole screen and flickers
+ * when a frame is taller than the window.
+ */
+export function fitHeight(lines: Line[], max: number): Line[] {
+  const out = [...lines]
+  const isBlank = (line: Line | undefined) =>
+    line !== undefined && plain(line).trim() === ''
+  for (const doubled of [true, false]) {
+    for (let i = out.length - 1; i > 0 && out.length > max; i--) {
+      if (isBlank(out[i]) && (!doubled || isBlank(out[i - 1]))) out.splice(i, 1)
+    }
+  }
+  return out.length > max ? out.slice(out.length - Math.max(0, max)) : out
+}

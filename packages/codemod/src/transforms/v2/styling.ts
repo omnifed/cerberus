@@ -316,6 +316,7 @@ const scripts = jsTransform(
 export const styling: Transform = {
   name: 'v2/styling',
   title: 'Styling',
+  summary: 'Conditions, font variables, color modes, styled',
   sections: [
     'color-modes-use-class-names',
     'the-panda-factory-is-styled-cerberus-comes-from-react',

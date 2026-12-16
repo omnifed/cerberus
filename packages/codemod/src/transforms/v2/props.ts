@@ -65,6 +65,7 @@ export const props = jsTransform(
   {
     name: 'v2/props',
     title: 'Props',
+    summary: 'Button shape, Tabs, DialogProvider, Text as → cerberus.*',
     sections: ['7-prop-and-variant-changes', 'text-is-deprecated', 'table'],
     description:
       'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, flags changed props',

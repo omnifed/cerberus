@@ -3,9 +3,12 @@
  * migration guide, so a renamed heading fails here and not in someone's TODO.
  */
 import {
+  GUIDE_SUBSECTIONS,
   GUIDE_URL,
   TRANSFORMS,
   findTodos,
+  guide,
+  guideSection,
   nextSteps,
 } from '@cerberus-design/codemod'
 import { describe, expect, test } from 'bun:test'
@@ -28,6 +31,22 @@ function headingIds(mdx: string) {
         .replaceAll(' ', '-'),
     ),
   )
+}
+
+/** Each heading id, with the number of the `## N.` section it sits in. */
+function sectionOf(mdx: string) {
+  const sections = new Map<string, number | undefined>()
+  let current: number | undefined
+  for (const [, hashes, title] of mdx.matchAll(/^(#{2,6}) (.+)$/gm)) {
+    if (hashes === '##')
+      current = Number(/^(\d+)\./.exec(title)?.[1]) || undefined
+    const id = title
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} _-]/gu, '')
+      .replaceAll(' ', '-')
+    sections.set(id, current)
+  }
+  return sections
 }
 
 function fixtureUrls() {
@@ -78,5 +97,27 @@ describe('guide links', () => {
       .map((url) => url.split('#')[1])
       .filter((id) => !owned.has(id))
     expect(orphans).toEqual([])
+  })
+
+  test('every link has a short label that names its section', () => {
+    const sections = sectionOf(readFileSync(GUIDE, 'utf8'))
+    for (const [anchor, number] of Object.entries(GUIDE_SUBSECTIONS)) {
+      expect([anchor, sections.get(anchor)]).toEqual([anchor, number])
+    }
+    const urls = [
+      ...[...TRANSFORMS.values()].flatMap((t) => (t.sections ?? []).map(guide)),
+      ...nextSteps({ dryRun: true }).map((step) => step.url),
+      ...fixtureUrls(),
+    ]
+    for (const url of urls) {
+      const anchor = url.split('#')[1]
+      const number = sections.get(anchor)
+      expect([anchor, guideSection(url)]).toEqual([
+        anchor,
+        number ? `§${number}` : anchor,
+      ])
+    }
+    expect(guideSection(guide('checklist'))).toBe('checklist')
+    expect(guideSection(GUIDE_URL)).toBe('')
   })
 })

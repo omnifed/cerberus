@@ -10,6 +10,8 @@ export interface CliOptions {
   transforms: Transform[]
   /** What the user asked for: `v2` or `v2/imports`. */
   target: string
+  /** Whether `--transforms` picked them (the TUI then skips its checklist). */
+  picked: boolean
   /** Files and folders to scan, as given. */
   paths: string[]
   dryRun: boolean
@@ -142,6 +144,7 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     options: {
       transforms,
       target,
+      picked: values.transforms !== undefined,
       paths: paths.length ? paths : ['.'],
       dryRun: values['dry-run'],
       force: values.force,

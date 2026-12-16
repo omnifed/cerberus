@@ -45,6 +45,7 @@ export const config = jsTransform(
   {
     name: 'v2/config',
     title: 'Panda config',
+    summary: 'createCerberusPreset() → designSystem',
     sections: ['fonts'],
     description:
       "presets: [createCerberusPreset()] → designSystem, drops the buildinfo include and jsxFactory: 'cerberus'",
