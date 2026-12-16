@@ -24,6 +24,10 @@ export interface BuildLibraryOptions {
   explicitDeclarationExtensions?: boolean
   /** Entries in `dist` to keep between builds (e.g. `panda`). */
   preserve?: string[]
+  /** Runtime the output targets. Default `browser`; a CLI uses `node`. */
+  target?: 'browser' | 'node'
+  /** Module formats to emit. Default both; an ESM-only package passes `['esm']`. */
+  formats?: Array<'esm' | 'cjs'>
 }
 
 const SOURCE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js']
@@ -170,7 +174,13 @@ function withExplicitExtensions(
 }
 
 export async function buildLibrary(options: BuildLibraryOptions) {
-  const { root, externalPackages, preserve = [] } = options
+  const {
+    root,
+    externalPackages,
+    preserve = [],
+    target = 'browser',
+    formats: wantedFormats = ['esm', 'cjs'],
+  } = options
   const SRC = path.join(root, 'src')
   const OUT = path.join(root, 'dist')
 
@@ -224,10 +234,12 @@ export async function buildLibrary(options: BuildLibraryOptions) {
       }),
     )
 
-    const formats = [
-      { format: 'esm', ext: '.js' },
-      { format: 'cjs', ext: '.cjs' },
-    ] as const
+    const formats = (
+      [
+        { format: 'esm', ext: '.js' },
+        { format: 'cjs', ext: '.cjs' },
+      ] as const
+    ).filter(({ format }) => wantedFormats.includes(format))
 
     const outputs: string[] = []
     for (const { format, ext } of formats) {
@@ -236,7 +248,7 @@ export async function buildLibrary(options: BuildLibraryOptions) {
         root: SRC,
         outdir: OUT,
         format,
-        target: 'browser',
+        target,
         minify: false,
         splitting: false,
         sourcemap: 'none',
@@ -264,10 +276,15 @@ export async function buildLibrary(options: BuildLibraryOptions) {
     await Promise.all(
       decls.map(async (file) => {
         const cts = file.replace(/\.d\.ts$/, '.d.cts')
-        if (!options.explicitDeclarationExtensions) return copyFile(file, cts)
+        const withCjs = wantedFormats.includes('cjs')
+        if (!options.explicitDeclarationExtensions) {
+          return withCjs ? copyFile(file, cts) : undefined
+        }
         const source = await readFile(file, 'utf8')
         await writeFile(file, withExplicitExtensions(source, file, '.js'))
-        await writeFile(cts, withExplicitExtensions(source, file, '.cjs'))
+        if (withCjs) {
+          await writeFile(cts, withExplicitExtensions(source, file, '.cjs'))
+        }
       }),
     )
     return decls.length
