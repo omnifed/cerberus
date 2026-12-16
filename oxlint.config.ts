@@ -7,5 +7,8 @@ export default defineConfig({
     'packages/tokens/src/data/**/*',
     'styled-system/**/*',
     '!styled-system/panda.config.ts',
+    // Codemod fixtures are v1 code and exact expected output
+    'tests/codemod/**/*.input.*',
+    'tests/codemod/**/*.output.*',
   ],
 })

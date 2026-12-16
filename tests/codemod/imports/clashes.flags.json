@@ -1,0 +1,5 @@
+[
+  "1: Thead is Table.Header in v2, but Table is already a name in this file. Rename one and update the import.",
+  "1: Tbody is Table.Body in v2, but Table is already a name in this file. Rename one and update the import.",
+  "1: DialogHeadingProps is DialogTitleProps in v2, but DialogTitleProps is already a name in this file. Rename one and update the import."
+]
