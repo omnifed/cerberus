@@ -45,9 +45,6 @@ const TERMINATED = new Set([
   'TSExportAssignment',
   'ClassProperty',
   'ClassPrivateProperty',
-  'TSPropertySignature',
-  'TSMethodSignature',
-  'TSIndexSignature',
 ])
 
 /** The `;` offsets of terminated nodes, and how many such nodes there are. */
@@ -97,6 +94,18 @@ export function matchSemicolons(
     last = end + 1
   }
   return result + output.slice(last)
+}
+
+/**
+ * A string literal printed with the given quote. recast prints a Babel
+ * `StringLiteral` from its value with the file's quote option, but keeps the
+ * raw text of a `Literal`.
+ */
+export function quotedString(j: JSCodeshift, value: string, quote: string) {
+  const body = value.replaceAll('\\', '\\\\').replaceAll(quote, `\\${quote}`)
+  const node: any = j.literal(value)
+  node.extra = { raw: `${quote}${body}${quote}`, rawValue: value }
+  return node
 }
 
 /** The 1-based line a node started on in the original source (0 if new). */

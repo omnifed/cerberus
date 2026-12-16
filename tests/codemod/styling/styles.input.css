@@ -1,0 +1,26 @@
+:root {
+  --font-poppins: 'Poppins', sans-serif;
+}
+
+body {
+  font-family: var(--font-poppins), sans-serif;
+}
+
+code {
+  font-family: var(--font-recursive);
+}
+
+html[data-color-mode=dark] .card,
+[data-color-mode="light"] .card,
+[data-color-mode='system'] .card {
+  color: red;
+}
+
+[data-color-mode] .card,
+[data-color-mode=high-contrast] .card {
+  color: blue;
+}
+
+.custom {
+  --font-poppins-weight: 600;
+}

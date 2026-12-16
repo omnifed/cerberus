@@ -31,6 +31,12 @@ export {
 export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
 export {
+  CONDITION_RENAMES,
+  FONT_VARIABLES,
+  styledName,
+  styling,
+} from './transforms/v2/styling'
+export {
   DEEP_PATH_MOVES,
   DEEP_PATH_RENAMES,
   MEMBER_RENAMES,

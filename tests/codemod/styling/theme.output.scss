@@ -1,0 +1,9 @@
+$body: var(--font-body);
+
+.page {
+  font-family: $body;
+
+  .dark & {
+    font-family: var(--font-mono);
+  }
+}
