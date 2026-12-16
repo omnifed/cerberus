@@ -30,6 +30,7 @@ export {
 } from './transforms/cerberus-imports'
 export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
+export { props } from './transforms/v2/props'
 export {
   CONDITION_RENAMES,
   FONT_VARIABLES,

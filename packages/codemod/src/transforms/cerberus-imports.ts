@@ -169,7 +169,7 @@ export function rewriteCerberusImports(
       return existing.local
     }
     if (bindings.has(ns)) return null
-    const specifier = j.importSpecifier(j.identifier(ns))
+    const specifier = j.importSpecifier(j.identifier(ns), j.identifier(ns))
     if (typeOnly) (specifier as any).importKind = 'type'
     create(specifier)
     namespaces.set(ns, {
