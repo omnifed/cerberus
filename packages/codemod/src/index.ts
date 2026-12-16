@@ -10,6 +10,7 @@ export {
   usePlainOutput,
   type CliEnvironment,
 } from './cli'
+export { lineWriter, type WritableLike } from './output/stream'
 export { parseCliArgs, usage, type CliOptions, type ParsedArgs } from './args'
 export {
   SKIPPED_DIRECTORIES,
