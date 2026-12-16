@@ -30,6 +30,9 @@
     ".": {
       "default": "./src/index.ts"
     },
+    "./tui": {
+      "default": "./src/tui/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -44,6 +47,10 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./tui": {
+        "types": "./dist/tui/index.d.ts",
+        "default": "./dist/tui/index.js"
+      },
       "./package.json": "./package.json"
     },
     "access": "public"
@@ -56,13 +63,17 @@
   "dependencies": {
     "diff": "^9.0.0",
     "ignore": "^7.0.5",
-    "jscodeshift": "^17.3.0"
+    "ink": "^8.0.0",
+    "jscodeshift": "^17.3.0",
+    "react": "catalog:jsx",
+    "string-width": "^8.3.0"
   },
   "devDependencies": {
     "@types/jscodeshift": "^17.3.0",
-    "@types/node": "catalog:types"
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:jsx"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
