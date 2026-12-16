@@ -1,6 +1,10 @@
 import type { Edit, Flag, Transform } from '@cerberus-design/codemod'
 
-/** Run one transform on a source string, collecting its flags and edits. */
+/**
+ * Call one transform's `apply` on a source string, collecting its flags and
+ * edits as it records them: no TODO comments, lines in the source given. The
+ * fixtures use `transformSource`, which does what the CLI does.
+ */
 export function applyTransform(
   transform: Transform,
   source: string,
@@ -15,7 +19,14 @@ export function applyTransform(
       edit: (line, from, to) =>
         edits.push({ transform: transform.name, file, line, from, to }),
       flag: (line, message, url) =>
-        flags.push({ transform: transform.name, file, line, message, url }),
+        flags.push({
+          transform: transform.name,
+          file,
+          line,
+          message,
+          url,
+          comment: null,
+        }),
       dependencies: () => dependencies,
     }) ?? source
   return { output, flags, edits }

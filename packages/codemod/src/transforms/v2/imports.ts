@@ -16,6 +16,7 @@ export const imports = jsTransform(
   {
     name: 'v2/imports',
     title: 'Imports',
+    sections: ['5-component-namespaces', 'types', 'menu'],
     description:
       'Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports',
   },

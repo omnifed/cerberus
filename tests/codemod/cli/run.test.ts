@@ -76,7 +76,9 @@ describe('runTransforms', () => {
       onEdit: (e) => edits.push(e.file),
       onFlag: (f) => flags.push(`${f.file}: ${f.message}`),
     })
-    expect(readFileSync(files[0], 'utf8')).toBe('x!!')
+    const todo = '// TODO(cerberus-v2): deps: a,b https://example.com'
+    // The second bang finds the first one's TODO and adds no other
+    expect(readFileSync(files[0], 'utf8')).toBe(`${todo}\nx!!`)
     expect(readFileSync(files[2], 'utf8')).toBe('z')
     expect(result.scanned).toBe(3)
     expect(result.changed.map((c) => [c.file, c.transforms])).toEqual([
@@ -91,8 +93,8 @@ describe('runTransforms', () => {
     expect(flags).toEqual([
       'src/x.ts: deps: a,b',
       'src/x.ts: deps: a,b',
-      'pkg/y.ts: deps: ',
-      'pkg/y.ts: deps: ',
+      'pkg/y.ts: deps:',
+      'pkg/y.ts: deps:',
     ])
   })
 
@@ -105,7 +107,9 @@ describe('runTransforms', () => {
       write: false,
     })
     expect(readFileSync(file, 'utf8')).toBe('x')
-    expect(result.changed[0].after).toBe('x!')
+    expect(result.changed[0].after).toBe(
+      '// TODO(cerberus-v2): deps: https://example.com\nx!',
+    )
   })
 
   test('records a transform that throws and keeps going', () => {
@@ -119,6 +123,96 @@ describe('runTransforms', () => {
     expect(result.errors).toEqual([
       { file: 'x.ts', transform: 'test/broken', message: 'bad input' },
     ])
-    expect(result.changed[0].after).toBe('x!')
+    expect(result.changed[0].after).toBe(
+      '// TODO(cerberus-v2): deps: https://example.com\nx!',
+    )
+  })
+
+  test('maps edit lines to the file before the run, flag lines to the file after', () => {
+    /** Flags line 3, and inserts a line at the top. */
+    const first: Transform = {
+      name: 'test/first',
+      title: 'First',
+      description: '',
+      accepts: () => true,
+      apply(source, context) {
+        context.flag(3, 'Third line', 'https://example.com/#a')
+        return `// header\n${source}`
+      },
+    }
+    /** Edits and flags the line that says `c`. */
+    const second: Transform = {
+      name: 'test/second',
+      title: 'Second',
+      description: '',
+      accepts: () => true,
+      apply(source, context) {
+        const line = source.split('\n').indexOf('c') + 1
+        context.edit(line, 'c', 'C')
+        context.flag(line, 'Seen by second', 'https://example.com/#b')
+        return undefined
+      },
+    }
+    const file = write('x.ts', 'a\nb\nc\n')
+    const result = runTransforms({
+      files: [file],
+      transforms: [first, second],
+      cwd: dir,
+      write: true,
+    })
+    expect(readFileSync(file, 'utf8')).toBe(
+      [
+        '// header',
+        'a',
+        'b',
+        '// TODO(cerberus-v2): Third line https://example.com/#a',
+        '// TODO(cerberus-v2): Seen by second https://example.com/#b',
+        'c',
+        '',
+      ].join('\n'),
+    )
+    expect(result.edits.map((e) => e.line)).toEqual([3])
+    expect(result.flags.map((f) => [f.transform, f.line])).toEqual([
+      ['test/first', 6],
+      ['test/second', 6],
+    ])
+    // Only the second changed nothing itself, but its TODO counts as a change
+    expect(result.changed[0].transforms).toEqual(['test/first', 'test/second'])
+  })
+
+  test('reports TODOs an earlier run left, under the transform that owns them', () => {
+    const owner: Transform = {
+      name: 'test/owner',
+      title: 'Owner',
+      description: '',
+      sections: ['a'],
+      accepts: () => true,
+      apply: () => undefined,
+    }
+    const source = [
+      '// TODO(cerberus-v2): Left behind https://example.com/#a',
+      '// TODO(cerberus-v2): Someone else https://example.com/#z',
+      'x',
+      '',
+    ].join('\n')
+    const file = write('x.ts', source)
+    const result = runTransforms({
+      files: [file],
+      transforms: [owner],
+      cwd: dir,
+      write: true,
+    })
+    expect(result.changed).toEqual([])
+    expect(result.flags).toEqual([
+      {
+        transform: 'test/owner',
+        file: 'x.ts',
+        line: 3,
+        message: 'Left behind',
+        url: 'https://example.com/#a',
+        comment: '// TODO(cerberus-v2): Left behind https://example.com/#a',
+      },
+    ])
+    expect(result.counts['test/owner'].flags).toBe(1)
   })
 })

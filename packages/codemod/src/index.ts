@@ -18,7 +18,33 @@ export {
   isSourceFile,
 } from './discover'
 export { gitStatus, type GitStatus } from './git'
-export { runTransforms, type RunOptions, type RunResult } from './run'
+export {
+  runTransforms,
+  transformSource,
+  type FileError,
+  type FileResult,
+  type RunOptions,
+  type RunResult,
+  type SourceError,
+  type SourceOptions,
+  type SourceResult,
+  type TransformCount,
+} from './run'
+export {
+  TODO_TAG,
+  diffLineMap,
+  findTodos,
+  type FoundTodo,
+  fileCommentSyntax,
+  insertTodos,
+  oneLine,
+  todoComment,
+  todoText,
+  type CommentSyntax,
+  type LineMap,
+  type TodoRequest,
+  type TodoResult,
+} from './todo'
 export { buildReport } from './report'
 export { formatDiff, formatSummary } from './output/plain'
 export { TRANSFORMS, TRANSFORM_GROUPS } from './transforms/index'

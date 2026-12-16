@@ -16,6 +16,7 @@
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
+import { TODO_TAG } from '../../todo'
 import type { Transform, TransformContext } from '../../types'
 import {
   findReferences,
@@ -67,11 +68,19 @@ function lineAt(text: string, offset: number) {
   return line
 }
 
+/** Whether an offset sits on a line holding one of our TODO comments. */
+function onTodoLine(text: string, offset: number) {
+  const start = text.lastIndexOf('\n', offset - 1) + 1
+  const end = text.indexOf('\n', offset)
+  return text.slice(start, end === -1 ? undefined : end).includes(TODO_TAG)
+}
+
 function renameFonts(
   text: string,
   onRename: (offset: number, from: string, to: string) => void,
 ) {
   return text.replace(FONT_VARIABLE, (match, offset: number) => {
+    if (onTodoLine(text, offset)) return match
     onRename(offset, match, FONT_VARIABLES[match])
     return FONT_VARIABLES[match]
   })
@@ -85,6 +94,8 @@ function stylesheet(source: string, context: TransformContext) {
   output = output.replace(
     /\[\s*data-color-mode\s*(?:=\s*(["']?)([\w-]+)\1\s*)?\]/g,
     (match, _quote, mode: string | undefined, offset: number) => {
+      // Our own TODO comments quote the selector
+      if (onTodoLine(output, offset)) return match
       const line = lineAt(output, offset)
       if (!mode || !COLOR_MODES.has(mode)) {
         context.flag(
@@ -104,7 +115,7 @@ function stylesheet(source: string, context: TransformContext) {
 /** HTML is flagged, not rewritten. */
 function html(source: string, context: TransformContext) {
   source.split('\n').forEach((text, index) => {
-    if (text.includes('data-color-mode')) {
+    if (text.includes('data-color-mode') && !text.includes(TODO_TAG)) {
       context.flag(
         index + 1,
         'data-color-mode is a class in v2: write class="light", "dark" or "system".',
@@ -305,6 +316,10 @@ const scripts = jsTransform(
 export const styling: Transform = {
   name: 'v2/styling',
   title: 'Styling',
+  sections: [
+    'color-modes-use-class-names',
+    'the-panda-factory-is-styled-cerberus-comes-from-react',
+  ],
   description:
     'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS)',
   accepts: (file) => scripts.accepts(file) || /\.(?:css|scss|html)$/.test(file),

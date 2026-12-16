@@ -1,4 +1,4 @@
 [
-  "19: [data-color-mode] targets data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
-  "20: [data-color-mode=high-contrast] targets data-color-mode, which v2 doesn't set. Use the light, dark or system class."
+  "20: [data-color-mode] targets data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
+  "22: [data-color-mode=high-contrast] targets data-color-mode, which v2 doesn't set. Use the light, dark or system class."
 ]

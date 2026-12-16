@@ -1,5 +1,5 @@
 [
-  "2: CerberusProps: The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.",
-  "4: MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.",
-  "5: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider."
+  "3: CerberusProps: The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.",
+  "6: MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.",
+  "8: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider."
 ]

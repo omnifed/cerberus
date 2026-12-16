@@ -13,7 +13,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 const V1 = `import { Thead, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Thead><MenuTrigger /></Thead>\n`
-const V2 = `import { Table, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Table.Header><MenuTrigger /></Table.Header>\n`
+const TODO =
+  '// TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu'
+const V2 = `${TODO}\nimport { Table, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Table.Header><MenuTrigger /></Table.Header>\n`
 
 let dir: string
 const write = (file: string, content: string) => {
@@ -66,7 +68,7 @@ describe('main', () => {
     expect(stdout).toContain('v2/imports  1 file     1 edit     1 flag')
     expect(stdout).toContain('Needs a decision (1):')
     expect(stdout).toContain(
-      'src/a.tsx:1  MenuTrigger is Menu.Trigger with asChild',
+      'src/a.tsx:2  MenuTrigger is Menu.Trigger with asChild',
     )
     expect(stdout).toContain('Run your formatter')
   })
@@ -79,7 +81,7 @@ describe('main', () => {
     expect(code).toBe(0)
     expect(read('src/a.tsx')).toBe(V1)
     expect(stdout).toContain(
-      '--- a/src/a.tsx\n+++ b/src/a.tsx\n@@ -1,3 +1,3 @@',
+      `--- a/src/a.tsx\n+++ b/src/a.tsx\n@@ -1,3 +1,4 @@\n-import { Thead, MenuTrigger } from '@cerberus-design/react'\n+${TODO}`,
     )
     expect(stdout).toContain(
       "-import { Thead, MenuTrigger } from '@cerberus-design/react'",
@@ -134,7 +136,7 @@ describe('main', () => {
     })
     expect(report.flags[0]).toMatchObject({
       file: 'src/a.tsx',
-      line: 1,
+      line: 2,
       transform: 'v2/imports',
     })
     expect(report.edits[0]).toMatchObject({ from: 'Thead', to: 'Table.Header' })
