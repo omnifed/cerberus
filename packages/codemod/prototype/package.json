@@ -1,0 +1,16 @@
+{
+  "name": "cerberus-codemod-tui-prototype",
+  "private": true,
+  "description": "Approved TUI prototype for @cerberus-design/codemod (#2896). Not a workspace package and never published.",
+  "type": "module",
+  "scripts": {
+    "start": "bun tui.tsx"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
