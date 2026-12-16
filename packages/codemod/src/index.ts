@@ -20,10 +20,14 @@ export {
 export { gitStatus, type GitStatus } from './git'
 export {
   runTransforms,
+  runTransformsAsync,
   transformSource,
+  transformSteps,
+  type AsyncRunOptions,
   type FileError,
   type FileResult,
   type RunOptions,
+  type RunProgress,
   type RunResult,
   type SourceError,
   type SourceOptions,

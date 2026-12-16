@@ -127,6 +127,22 @@ export function transformSource(
   source: string,
   options: SourceOptions,
 ): SourceResult {
+  const steps = transformSteps(source, options)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/**
+ * `transformSource` one transform at a time: yields each transform's name
+ * once it has run (or skipped the file), and returns the result after the
+ * last one. A runner can step many files through transform 1, then
+ * transform 2, and get what `transformSource` gives for each.
+ */
+export function* transformSteps(
+  source: string,
+  options: SourceOptions,
+): Generator<string, SourceResult, void> {
   const { file, transforms } = options
   const result: SourceResult = {
     output: source,
@@ -139,73 +155,93 @@ export function transformSource(
   let toSource = (line: number) => line
 
   for (const transform of transforms) {
-    if (!transform.accepts(file)) continue
-    const input = result.output
-    const edits: Edit[] = []
-    const flags: Array<Omit<Flag, 'comment'>> = []
-    const seen = new Set<string>()
-    let next: string | undefined
-    try {
-      next = transform.apply(input, {
-        file,
-        edit(line, from, to) {
-          edits.push({ transform: transform.name, file, line, from, to })
-        },
-        flag(line, message, url) {
-          const text = oneLine(message)
-          const key = `${line}\n${text}`
-          if (seen.has(key)) return
-          seen.add(key)
-          flags.push({
-            transform: transform.name,
-            file,
-            line,
-            message: text,
-            url,
+    if (transform.accepts(file)) {
+      const step = applyTransform(transform, result.output, options)
+      if ('error' in step) {
+        result.errors.push({ transform: transform.name, message: step.error })
+      } else {
+        for (const edit of step.edits) {
+          const recorded = { ...edit, line: toSource(edit.line) }
+          result.edits.push(recorded)
+          options.onEdit?.(recorded)
+        }
+        const rewritten = step.output ?? result.output
+        const rewrite = diffLineMap(result.output, rewritten)
+        const todos = insertTodos(
+          rewritten,
+          file,
+          step.flags.map((flag) => ({
+            ...flag,
+            line: rewrite.forward(flag.line),
+          })),
+        )
+        const map = composeLineMaps(rewrite, todos.map)
+        for (const flag of result.flags) flag.line = map.forward(flag.line)
+        step.flags.forEach((flag, index) => {
+          result.flags.push({
+            ...flag,
+            line: map.forward(flag.line),
+            comment: todos.comments[index],
           })
-        },
-        dependencies: options.dependencies ?? (() => ({})),
-      })
-    } catch (error) {
-      result.errors.push({
-        transform: transform.name,
-        message: (error as Error).message.split('\n')[0],
-      })
-      continue
-    }
+        })
+        const previous = toSource
+        toSource = (line) => previous(map.backward(line))
 
-    for (const edit of edits) {
-      const recorded = { ...edit, line: toSource(edit.line) }
-      result.edits.push(recorded)
-      options.onEdit?.(recorded)
+        if (todos.source !== result.output) {
+          result.output = todos.source
+          result.transforms.push(transform.name)
+        }
+      }
     }
-
-    const rewritten = next ?? input
-    const rewrite = diffLineMap(input, rewritten)
-    const todos = insertTodos(
-      rewritten,
-      file,
-      flags.map((flag) => ({ ...flag, line: rewrite.forward(flag.line) })),
-    )
-    const step = composeLineMaps(rewrite, todos.map)
-    for (const flag of result.flags) flag.line = step.forward(flag.line)
-    flags.forEach((flag, index) => {
-      result.flags.push({
-        ...flag,
-        line: step.forward(flag.line),
-        comment: todos.comments[index],
-      })
-    })
-    const previous = toSource
-    toSource = (line) => previous(step.backward(line))
-
-    if (todos.source !== input) {
-      result.output = todos.source
-      result.transforms.push(transform.name)
-    }
+    yield transform.name
   }
   result.flags = reconcileTodos(result.output, file, transforms, result.flags)
   return result
+}
+
+type TransformStep =
+  | {
+      output: string | undefined
+      edits: Edit[]
+      flags: Array<Omit<Flag, 'comment'>>
+    }
+  | { error: string }
+
+/** Run one transform, collecting its edits and flags in its input's lines. */
+function applyTransform(
+  transform: Transform,
+  input: string,
+  options: SourceOptions,
+): TransformStep {
+  const { file } = options
+  const edits: Edit[] = []
+  const flags: Array<Omit<Flag, 'comment'>> = []
+  const seen = new Set<string>()
+  try {
+    const output = transform.apply(input, {
+      file,
+      edit(line, from, to) {
+        edits.push({ transform: transform.name, file, line, from, to })
+      },
+      flag(line, message, url) {
+        const text = oneLine(message)
+        const key = `${line}\n${text}`
+        if (seen.has(key)) return
+        seen.add(key)
+        flags.push({
+          transform: transform.name,
+          file,
+          line,
+          message: text,
+          url,
+        })
+      },
+      dependencies: options.dependencies ?? (() => ({})),
+    })
+    return { output, edits, flags }
+  } catch (error) {
+    return { error: (error as Error).message.split('\n')[0] }
+  }
 }
 
 /**
@@ -263,47 +299,153 @@ function reconcileTodos(
   )
 }
 
-export function runTransforms(options: RunOptions): RunResult {
-  const { files, transforms, cwd, write } = options
-  const dependencies = dependencyReader()
-  const result: RunResult = {
-    scanned: files.length,
+const relative = (cwd: string, absolute: string) =>
+  path.relative(cwd, absolute).split(path.sep).join('/')
+
+function emptyResult(options: RunOptions): RunResult {
+  return {
+    scanned: options.files.length,
     changed: [],
     edits: [],
     flags: [],
     errors: [],
     counts: Object.fromEntries(
-      transforms.map((t) => [t.name, { files: 0, edits: 0, flags: 0 }]),
+      options.transforms.map((t) => [t.name, { files: 0, edits: 0, flags: 0 }]),
     ),
   }
+}
 
-  for (const absolute of files) {
-    const file = path.relative(cwd, absolute).split(path.sep).join('/')
+/** Add one file's outcome to the run, and write it when it changed. */
+function record(
+  result: RunResult,
+  options: RunOptions,
+  absolute: string,
+  before: string,
+  source: SourceResult,
+) {
+  const file = relative(options.cwd, absolute)
+  for (const edit of source.edits) result.counts[edit.transform].edits++
+  for (const flag of source.flags) {
+    result.counts[flag.transform].flags++
+    options.onFlag?.(flag)
+  }
+  for (const name of source.transforms) result.counts[name].files++
+  result.edits.push(...source.edits)
+  result.flags.push(...source.flags)
+  result.errors.push(...source.errors.map((error) => ({ file, ...error })))
+  if (source.output !== before) {
+    result.changed.push({
+      file,
+      before,
+      after: source.output,
+      transforms: source.transforms,
+    })
+    if (options.write) writeFileSync(absolute, source.output)
+  }
+}
+
+export function runTransforms(options: RunOptions): RunResult {
+  const dependencies = dependencyReader()
+  const result = emptyResult(options)
+  for (const absolute of options.files) {
     const before = readFileSync(absolute, 'utf8')
     const source = transformSource(before, {
-      file,
-      transforms,
+      file: relative(options.cwd, absolute),
+      transforms: options.transforms,
       dependencies: () => dependencies(absolute),
       onEdit: options.onEdit,
     })
-    for (const edit of source.edits) result.counts[edit.transform].edits++
-    for (const flag of source.flags) {
-      result.counts[flag.transform].flags++
-      options.onFlag?.(flag)
-    }
-    for (const name of source.transforms) result.counts[name].files++
-    result.edits.push(...source.edits)
-    result.flags.push(...source.flags)
-    result.errors.push(...source.errors.map((error) => ({ file, ...error })))
-    if (source.output !== before) {
-      result.changed.push({
-        file,
-        before,
-        after: source.output,
-        transforms: source.transforms,
+    record(result, options, absolute, before, source)
+  }
+  return result
+}
+
+/** Where an async run is: transform `index` has seen `done` of `total` files. */
+export interface RunProgress {
+  transform: string
+  index: number
+  done: number
+  /** The files this transform reads. */
+  total: number
+}
+
+export interface AsyncRunOptions extends RunOptions {
+  /** After a transform has seen a file it reads. */
+  onProgress?: (progress: RunProgress) => void
+  /**
+   * Awaited once a transform has seen every file, before the next one
+   * starts. A progress display can hold here.
+   */
+  onTransformEnd?: (name: string, index: number) => void | Promise<void>
+  /** Stops the run between files, before anything is written. */
+  signal?: AbortSignal
+  /** Yield to the event loop at least this often, in ms. Default 12. */
+  sliceMs?: number
+}
+
+/**
+ * `runTransforms` for an interactive display: it runs transform by
+ * transform across all the files (each file still sees the transforms in
+ * order), yields to the event loop between files, and writes every changed
+ * file at the end. It returns what `runTransforms` returns; only the order
+ * of `onEdit` calls differs. An aborted run throws the signal's reason and
+ * writes nothing.
+ */
+export async function runTransformsAsync(
+  options: AsyncRunOptions,
+): Promise<RunResult> {
+  const { transforms, signal, sliceMs = 12 } = options
+  const dependencies = dependencyReader()
+  const entries = options.files.map((absolute) => ({
+    absolute,
+    file: relative(options.cwd, absolute),
+    before: '',
+    steps: undefined as Generator<string, SourceResult, void> | undefined,
+  }))
+  const start = (entry: (typeof entries)[number]) => {
+    if (!entry.steps) {
+      entry.before = readFileSync(entry.absolute, 'utf8')
+      entry.steps = transformSteps(entry.before, {
+        file: entry.file,
+        transforms,
+        dependencies: () => dependencies(entry.absolute),
+        onEdit: options.onEdit,
       })
-      if (write) writeFileSync(absolute, source.output)
     }
+    return entry.steps
+  }
+
+  let slice = performance.now()
+  const breathe = async () => {
+    if (performance.now() - slice < sliceMs) return
+    await new Promise((resolve) => setImmediate(resolve))
+    signal?.throwIfAborted()
+    slice = performance.now()
+  }
+
+  signal?.throwIfAborted()
+  for (const [index, transform] of transforms.entries()) {
+    const total = entries.filter((e) => transform.accepts(e.file)).length
+    let done = 0
+    for (const entry of entries) {
+      start(entry).next()
+      if (transform.accepts(entry.file)) {
+        done++
+        options.onProgress?.({ transform: transform.name, index, done, total })
+        await breathe()
+      }
+    }
+    await options.onTransformEnd?.(transform.name, index)
+    signal?.throwIfAborted()
+  }
+
+  const outcomes = entries.map((entry) => {
+    const step = start(entry).next()
+    return { entry, source: step.value as SourceResult }
+  })
+  const result = emptyResult(options)
+  for (const { entry, source } of outcomes) {
+    record(result, options, entry.absolute, entry.before, source)
   }
   return result
 }
