@@ -36,7 +36,7 @@ What the codemod does for each step:
 
 - **It rewrites** most of steps 2, 4 and 5: `designSystem`, theme and color
   mode conditions, `data-color-mode` in JSX and CSS, the font variables, the
-  `styled` factory, `<Text as>`, Button `shape`, and every renamed part,
+  `styled` factory, paths to `styled-system` `.mjs` files, `<Text as>`, Button `shape`, and every renamed part,
   export, prop type and deep import. From step 6 it rewrites Tabs,
   `DialogProvider`, the Dialog `size` and Collapsible `effect` that moved to
   the root, `Carousel.El` and the dropped Slider props.
@@ -120,7 +120,8 @@ prefer `.mjs` keep loading the v1 runtime. You'll see errors like
 <BashTabs code="npx panda codegen --clean" />
 
 Also update any alias or path that points at a `*.mjs` file inside
-`styled-system`.
+`styled-system`. The codemod rewrites them to `.js` in JS and TS files, but
+not in `tsconfig.json`.
 
 ### Panda spec files
 

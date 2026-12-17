@@ -55,7 +55,7 @@ Transforms:
   v2          Run every v2 transform in order
   v2/imports  Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports
   v2/config   presets: [createCerberusPreset()] → designSystem, drops the buildinfo include and jsxFactory: 'cerberus'
-  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS)
+  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js
   v2/props    shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Carousel.El, flags changed props
 
 Options:
@@ -217,6 +217,10 @@ It rewrites:
   → `--font-mono`, in CSS, SCSS and every JS or TS string, including
   `next/font` options. v2 has no fallback to the v1 names, so missing one
   gives you the wrong font.
+- Paths to a v1 `.mjs` file in `styled-system` → `.js`, in imports, exports,
+  `require()` and other strings such as a bundler alias
+  (`'./styled-system/jsx/index.mjs'` → `'./styled-system/jsx/index.js'`).
+  Panda v2 writes `.js`, and `panda codegen --clean` removes the `.mjs` files.
 
 It flags:
 

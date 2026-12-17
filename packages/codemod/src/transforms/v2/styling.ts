@@ -10,6 +10,9 @@
  *   after the factory (`HTMLCerberusProps` → `HTMLStyledProps`)
  * - `--font-poppins` → `--font-body`, `--font-recursive` → `--font-mono` in
  *   every string literal and template-literal chunk
+ * - a path to a v1 `styled-system/**.mjs` file → `.js` (Panda v2 writes
+ *   `.js`, and `codegen --clean` removes the `.mjs` files), in imports,
+ *   exports, `require()` and any other string such as a bundler alias
  *
  * In CSS/SCSS, the font variables and `[data-color-mode=X]` → `.X`. In HTML,
  * `data-color-mode` is flagged, not rewritten.
@@ -48,6 +51,9 @@ const FONT_VARIABLE = /--font-(?:poppins|recursive)(?![\w-])/g
 const COLOR_MODES = new Set(['light', 'dark', 'system'])
 /** `styled-system/jsx`, `styled-system/types` and their files, from any folder. */
 const STYLED_SYSTEM = /(?:^|\/)styled-system\/(?:jsx|types)(?:\/[\w.-]+)?$/
+/** A whole string that is a path to a file in `styled-system/` ending in `.mjs`. */
+const STYLED_SYSTEM_MJS =
+  /(?:^|\/)styled-system\/(?:[^\s'"`]+\/)?[^\s/'"`]+\.mjs$/
 /** A Panda v1 spec file in `styled-system/specs/` (v2 writes `design-system.json`). */
 const SPEC_FILE = /(?:^|\/)styled-system\/specs\/(?!design-system\.json$)/
 
@@ -295,7 +301,8 @@ const scripts = jsTransform(
         )
       })
 
-    // Font variables in strings and template chunks
+    // Font variables in strings and template chunks, and .mjs paths into
+    // styled-system in strings
     root.find(j.Node).forEach((path: ASTPath<any>) => {
       const node = path.node
       if (isString(node)) {
@@ -309,9 +316,14 @@ const scripts = jsTransform(
             COLOR_MODE_URL,
           )
         }
-        const next = renameFonts(node.value, (_, from, to) =>
+        let next = renameFonts(node.value, (_, from, to) =>
           context.edit(lineOf(node), from, to),
         )
+        if (STYLED_SYSTEM_MJS.test(next)) {
+          const js = `${next.slice(0, -'.mjs'.length)}.js`
+          context.edit(lineOf(node), next, js)
+          next = js
+        }
         if (next !== node.value) {
           const raw: string = node.extra?.raw ?? node.raw ?? "'"
           path.replace(quotedString(j, next, raw[0]))
@@ -348,7 +360,7 @@ export const styling: Transform = {
     'panda-spec-files',
   ],
   description:
-    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS)',
+    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js',
   accepts: (file) => scripts.accepts(file) || /\.(?:css|scss|html)$/.test(file),
   apply(source, context) {
     if (/\.(?:css|scss)$/.test(context.file)) return stylesheet(source, context)
