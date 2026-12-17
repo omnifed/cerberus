@@ -13,6 +13,9 @@
  *
  * In CSS/SCSS, the font variables and `[data-color-mode=X]` → `.X`. In HTML,
  * `data-color-mode` is flagged, not rewritten.
+ *
+ * Imports from `styled-system/specs/` are flagged (guide §2): Panda v2 writes
+ * one `design-system.json` in another shape, so a person rewrites the reads.
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
@@ -45,6 +48,8 @@ const FONT_VARIABLE = /--font-(?:poppins|recursive)(?![\w-])/g
 const COLOR_MODES = new Set(['light', 'dark', 'system'])
 /** `styled-system/jsx`, `styled-system/types` and their files, from any folder. */
 const STYLED_SYSTEM = /(?:^|\/)styled-system\/(?:jsx|types)(?:\/[\w.-]+)?$/
+/** A Panda v1 spec file in `styled-system/specs/` (v2 writes `design-system.json`). */
+const SPEC_FILE = /(?:^|\/)styled-system\/specs\/(?!design-system\.json$)/
 
 /**
  * The v2 name of a `styled-system` export named after the v1 factory:
@@ -57,6 +62,7 @@ export function styledName(name: string): string | undefined {
 }
 
 const COLOR_MODE_URL = guide('color-modes-use-class-names')
+const SPEC_URL = guide('panda-spec-files')
 const FACTORY_URL = guide(
   'the-panda-factory-is-styled-cerberus-comes-from-react',
 )
@@ -270,6 +276,25 @@ const scripts = jsTransform(
         }
       })
 
+    // Panda v1 spec files: v2 writes one design-system.json, in another shape
+    root
+      .find(j.Node)
+      .filter(
+        (p: ASTPath<any>) =>
+          (p.node.type === 'ImportDeclaration' ||
+            p.node.type === 'ExportNamedDeclaration' ||
+            p.node.type === 'ExportAllDeclaration') &&
+          typeof p.node.source?.value === 'string' &&
+          SPEC_FILE.test(p.node.source.value),
+      )
+      .forEach((p: ASTPath<any>) => {
+        context.flag(
+          lineOf(p.node),
+          `Panda v2 doesn't write ${p.node.source.value.replace(/^.*?(styled-system\/)/, '$1')}: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there.`,
+          SPEC_URL,
+        )
+      })
+
     // Font variables in strings and template chunks
     root.find(j.Node).forEach((path: ASTPath<any>) => {
       const node = path.node
@@ -320,6 +345,7 @@ export const styling: Transform = {
   sections: [
     'color-modes-use-class-names',
     'the-panda-factory-is-styled-cerberus-comes-from-react',
+    'panda-spec-files',
   ],
   description:
     'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS)',

@@ -1,0 +1,5 @@
+[
+  "2: Panda v2 doesn't write styled-system/specs/recipes.json: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there.",
+  "4: Panda v2 doesn't write styled-system/specs/patterns.json: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there.",
+  "7: Panda v2 doesn't write styled-system/specs/tokens.json: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there."
+]
