@@ -1,8 +1,8 @@
 import { Dialog, DialogTrigger } from '@cerberus-design/react'
 
 export const Confirm = () => (
-  <Dialog.Root>
+  <Dialog.Root size="sm">
     <DialogTrigger>Open</DialogTrigger>
-    <Dialog size="sm">Body</Dialog>
+    <Dialog>Body</Dialog>
   </Dialog.Root>
 )

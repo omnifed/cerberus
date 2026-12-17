@@ -6,10 +6,18 @@
  * - `Tabs.Tab`/`Tabs.Panel` → `Tabs.Trigger`/`Tabs.Content`
  * - `DialogProvider` → `Dialog.Root`
  * - `<Text as="h1">` → `<cerberus.h1>` when `as` is a string literal
+ * - Variants that moved to the root (§6): `size` from `<Dialog>` to the
+ *   enclosing `Dialog.Root`, `effect` from `Collapsible.Content` to
+ *   `Collapsible.Root`
+ * - `Carousel.Root` with `showIndicators` → `Carousel.El`
+ * - `Slider.Thumbs` and `Slider.Marks` lose the props v2 reads from the root
+ *   (`value`, `direction`)
  *
  * Flags: `<Text as>` with any other value, `<Table.Root caption>`,
- * `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, and
- * Tag palette, shape and usage combinations v2 doesn't have.
+ * `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, Tag
+ * palette, shape and usage combinations v2 doesn't have (or can't rule out),
+ * a moved variant with no root in the same JSX (or a root that already sets
+ * it), and `Slider.Thumbs` `usage`.
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
@@ -34,6 +42,15 @@ const PROPS_TABLE: ReadonlyMap<string, Target> = new Map([
 ])
 
 const PROPS_URL = guide('7-prop-and-variant-changes')
+const DIALOG_URL = guide('dialog')
+const PART_VARIANTS_URL = guide('variant-props-on-parts')
+const CAROUSEL_URL = guide('carousel')
+const SLIDER_URL = guide('slider')
+/** Props v1 `Slider.Thumbs` and `Slider.Marks` took that v2 reads from the root. */
+const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
+  'Slider.Thumbs': ['value', 'direction'],
+  'Slider.Marks': ['direction'],
+}
 const TEXT_URL = guide('text-is-deprecated')
 const CLOSABLE_PALETTES = new Set(['action', 'secondaryAction', 'danger'])
 const HTML_ELEMENT = /^[a-z][a-z0-9]*$/
@@ -65,10 +82,18 @@ export const props = jsTransform(
   {
     name: 'v2/props',
     title: 'Props',
-    summary: 'Button shape, Tabs, DialogProvider, Text as → cerberus.*',
-    sections: ['7-prop-and-variant-changes', 'text-is-deprecated', 'table'],
+    summary: 'Button shape, Tabs, Dialog, Text as → cerberus.*',
+    sections: [
+      '7-prop-and-variant-changes',
+      'text-is-deprecated',
+      'table',
+      'dialog',
+      'variant-props-on-parts',
+      'carousel',
+      'slider',
+    ],
     description:
-      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, flags changed props',
+      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Carousel.El, flags changed props',
   },
   ({ j, root, context }) => {
     let changed = rewriteCerberusImports(j, root, context, {
@@ -148,6 +173,65 @@ export const props = jsTransform(
       return (cerberusLocal = 'cerberus')
     }
 
+    const nameOf = (path: ASTPath<any>): string | null => {
+      const parts = jsxName(path.node.openingElement.name)
+      return parts && resolve(parts)
+    }
+    const attributeOf = (element: any, key: string) =>
+      element.openingElement.attributes.find(
+        (a: any) => a.type === 'JSXAttribute' && a.name.name === key,
+      )
+
+    /**
+     * Move a variant from a part to its nearest enclosing root in the same
+     * JSX (§6): `<Dialog size>` → `<Dialog.Root size>`. `<Name>.RootProvider`
+     * takes the variants too. Flags it when there is no root there, or the
+     * root already sets it.
+     */
+    const moveToRoot = (
+      path: ASTPath<any>,
+      key: string,
+      part: string,
+      rootName: string,
+      url: string,
+    ) => {
+      const attribute = attributeOf(path.node, key)
+      if (!attribute) return
+      const line = lineOf(path.node.openingElement)
+      let parent = path.parent
+      const roots = [rootName, `${rootName}Provider`]
+      while (
+        parent &&
+        !(
+          parent.node.type === 'JSXElement' &&
+          roots.includes(nameOf(parent) as string)
+        )
+      ) {
+        parent = parent.parent
+      }
+      if (!parent) {
+        context.flag(
+          line,
+          `${key} moved from <${part}> to <${rootName}> in v2: move it to the ${rootName} around this ${part}.`,
+          url,
+        )
+        return
+      }
+      if (attributeOf(parent.node, key)) {
+        context.flag(
+          line,
+          `${key} moved from <${part}> to <${rootName}> in v2, and the ${rootName} already sets it: keep one.`,
+          url,
+        )
+        return
+      }
+      const attributes: any[] = path.node.openingElement.attributes
+      attributes.splice(attributes.indexOf(attribute), 1)
+      parent.node.openingElement.attributes.push(attribute)
+      context.edit(line, `<${part} ${key}>`, `<${nameOf(parent)} ${key}>`)
+      changed = true
+    }
+
     root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
       const opening = path.node.openingElement
       const parts = jsxName(opening.name)
@@ -158,6 +242,61 @@ export const props = jsTransform(
         attributes.find((a) => a.type === 'JSXAttribute' && a.name.name === key)
       const hasSpread = attributes.some((a) => a.type === 'JSXSpreadAttribute')
       const line = lineOf(opening)
+
+      if (name === 'Dialog') {
+        moveToRoot(path, 'size', 'Dialog', 'Dialog.Root', DIALOG_URL)
+      }
+
+      if (name === 'Collapsible.Content') {
+        moveToRoot(
+          path,
+          'effect',
+          'Collapsible.Content',
+          'Collapsible.Root',
+          PART_VARIANTS_URL,
+        )
+      }
+
+      if (
+        name === 'Carousel.Root' &&
+        attribute('showIndicators') &&
+        opening.name.type !== 'JSXMemberExpression'
+      ) {
+        // A flat v1 name (`CarouselRoot`) when v2/props runs without v2/imports
+        context.flag(
+          line,
+          'Carousel.Root ignores showIndicators in v2: use <Carousel.El showIndicators>.',
+          CAROUSEL_URL,
+        )
+      } else if (name === 'Carousel.Root' && attribute('showIndicators')) {
+        // Keep the object as written: `Carousel.Root` or `C.Carousel.Root`
+        const rename = (node: any) => {
+          node.name.property = j.jsxIdentifier('El')
+        }
+        rename(opening)
+        if (path.node.closingElement) rename(path.node.closingElement)
+        context.edit(
+          line,
+          '<Carousel.Root showIndicators>',
+          '<Carousel.El showIndicators>',
+        )
+        changed = true
+      }
+
+      for (const key of SLIDER_DROPPED[name] ?? []) {
+        const dropped = attribute(key)
+        if (!dropped) continue
+        attributes.splice(attributes.indexOf(dropped), 1)
+        context.edit(line, `<${name} ${key}>`, `<${name}>`)
+        changed = true
+      }
+      if (name === 'Slider.Thumbs' && attribute('usage')) {
+        context.flag(
+          line,
+          'Slider.Thumbs takes no usage in v2: set usage on the Slider root.',
+          SLIDER_URL,
+        )
+      }
 
       if (
         name === 'Button' ||
@@ -272,14 +411,29 @@ export const props = jsTransform(
             PROPS_URL,
           )
         }
-        if (
-          attribute('gradient') &&
-          typeof usage === 'string' &&
-          usage !== 'outlined'
-        ) {
+        // A palette or usage that isn't a literal can't be checked: flag it
+        // when it could be one v2 doesn't have
+        if (palette === undefined && attribute('palette')) {
+          if (closable) {
+            context.flag(
+              line,
+              "Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
+              PROPS_URL,
+            )
+          } else if (usage !== 'outlined') {
+            context.flag(
+              line,
+              "Tag palette isn't a literal: filled tags have no secondaryAction palette in v2, so check it can't be.",
+              PROPS_URL,
+            )
+          }
+        }
+        if (attribute('gradient') && usage !== 'outlined') {
           context.flag(
             line,
-            'Gradient tags take only usage="outlined" in v2.',
+            typeof usage === 'string'
+              ? 'Gradient tags take only usage="outlined" in v2.'
+              : 'Gradient tags take only usage="outlined" in v2, and this usage isn\'t a literal: check it.',
             PROPS_URL,
           )
         }

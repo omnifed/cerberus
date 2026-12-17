@@ -12,13 +12,18 @@ export function guide(anchor: string): string {
  * short labels. `guide-anchors.test.ts` checks it against the guide.
  */
 export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
+  'panda-spec-files': 2,
   'color-modes-use-class-names': 4,
   fonts: 4,
   'the-panda-factory-is-styled-cerberus-comes-from-react': 4,
   'text-is-deprecated': 4,
   types: 5,
+  dialog: 6,
   table: 6,
   menu: 6,
+  carousel: 6,
+  slider: 6,
+  'variant-props-on-parts': 6,
 }
 
 /** A short label for a guide link: `§5`, or the anchor (`checklist`). */
