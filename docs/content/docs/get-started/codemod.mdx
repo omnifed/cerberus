@@ -6,6 +6,8 @@ order: 4
 since: '2.1.0'
 ---
 
+## What it does
+
 `@cerberus-design/codemod` moves a Cerberus v1 (`1.9.x`) app to v2. It does
 the mechanical parts of the [migration guide](/docs/get-started/migrating-to-v2)
 for you: component namespaces, renamed exports and types, the Panda config,
@@ -342,7 +344,7 @@ In a terminal, the codemod runs as an interactive app:
   unoptimized
   style={{ width: '100%', height: 'auto' }}
 />
-
+<br />
 <Image
   src="/images/codemod/summary.gif"
   alt="The summary screen: 291 edits in 148 files, a breakdown per transform, a Needs a decision panel that groups the 52 TODO(cerberus-v2) comments with their guide sections, a Next steps panel with the formatter, install, codegen, path alias, tsc and changed-behavior steps, and keys to copy the commands, open the report and open the guide."
@@ -352,9 +354,11 @@ In a terminal, the codemod runs as an interactive app:
   style={{ width: '100%', height: 'auto' }}
 />
 
+<br />
+
 `--yes` and `--transforms` skip the checklist. The interactive mode writes the
-report to `./cerberus-v2-report.json` unless `--report` names another file,
-in a dry run too.
+report to `./cerberus-v2-report.json` unless `--report` names another file, in a
+dry run too.
 
 Plain mode prints the diff (with `--dry-run`), the counts per transform,
 "Needs a decision" and the next steps, with no animation. It's on when
