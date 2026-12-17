@@ -26,6 +26,10 @@ import { WORDMARK } from '../../../packages/codemod/src/tui/art/wordmark'
 import type { Terminal, Timing } from '../../../packages/codemod/src/tui/index'
 import { framePng } from './frames'
 
+/** Escape codes, to read a frame as text. */
+// oxlint-disable-next-line no-control-regex
+const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g
+
 const REPO = path.resolve(import.meta.dir, '../../..')
 const V1_TAG = 'v1.9.0'
 
@@ -185,9 +189,7 @@ export function startSession(
       await pause(ms)
       return stdout.frames.at(-1) ?? ''
     },
-    // oxlint-disable-next-line no-control-regex
-    text: () =>
-      (stdout.frames.at(-1) ?? '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, ''),
+    text: () => (stdout.frames.at(-1) ?? '').replace(ANSI, ''),
   }
 }
 
@@ -204,12 +206,7 @@ const usedRows = (frames: string[]) =>
   Math.max(
     ...frames.map(
       (f) =>
-        f
-          .replace(/\r/g, '')
-          // oxlint-disable-next-line no-control-regex
-          .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
-          .trimEnd()
-          .split('\n').length,
+        f.replace(/\r/g, '').replace(ANSI, '').trimEnd().split('\n').length,
     ),
   )
 
@@ -315,7 +312,7 @@ if (import.meta.main) {
       // Let the checklist settle, then run
       for (let i = 0; i < 20; i++) await session.step(STEP)
       session.stdin.press(KEYS.enter)
-      const run = await waitFor(session, 'Next steps', STEP)
+      const run = await waitFor(session, 'NEXT STEPS', STEP)
       if (screen === 'run') {
         writeGif(run.slice(0, -1), cols, values.out ?? 'run.gif')
       } else {
@@ -331,6 +328,9 @@ if (import.meta.main) {
       process.exitCode = 2
     }
     session.stdin.press(KEYS.q)
+  } catch (error) {
+    console.error(error)
+    process.exitCode = 1
   } finally {
     rmSync(app, { recursive: true, force: true })
     process.exit(process.exitCode ?? 0)
