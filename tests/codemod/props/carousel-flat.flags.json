@@ -1,3 +1,0 @@
-[
-  "5: CarouselRoot is the bare root in v1 and v2, so it never rendered indicators: remove showIndicators, or use <Carousel.El showIndicators> to show them."
-]

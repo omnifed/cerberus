@@ -6,7 +6,7 @@
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
 import type { TransformContext } from '../../types'
-import { isCerberusSource, rewriteCerberusImports } from '../cerberus-imports'
+import { rewriteCerberusImports } from '../cerberus-imports'
 import { jsTransform, lineOf } from '../js'
 import {
   DEEP_PATH_MOVES,
@@ -14,24 +14,36 @@ import {
   MEMBER_RENAMES,
   RENAME_TABLE,
 } from './rename-table'
+import { directChildren, rewriteV1Objects, v1JsxNames } from './v1-objects'
 
 export const imports = jsTransform(
   {
     name: 'v2/imports',
     title: 'Imports',
     summary: 'Namespaces, renamed parts, deep import paths',
-    sections: ['5-component-namespaces', 'types', 'menu'],
+    sections: [
+      '5-component-namespaces',
+      'types',
+      'menu',
+      'tabs',
+      'table',
+      'clipboard',
+      'carousel',
+    ],
     description:
-      'Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports',
+      'Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports, MenuTrigger → Menu.Trigger asChild, v1 object members that changed',
   },
   ({ j, root, context }) => {
     flagPositionerChildren(j, root, context)
-    return rewriteCerberusImports(j, root, context, {
+    // Before the members below lose where they came from
+    const objects = rewriteV1Objects(j, root, context)
+    const names = rewriteCerberusImports(j, root, context, {
       table: RENAME_TABLE,
       members: MEMBER_RENAMES,
       deepPaths: DEEP_PATH_RENAMES,
       deepMoves: DEEP_PATH_MOVES,
     })
+    return objects || names
   },
 )
 
@@ -47,40 +59,7 @@ function flagPositionerChildren(
   root: Collection,
   context: TransformContext,
 ) {
-  // Local name → v1 export, and namespace imports
-  const named = new Map<string, string>()
-  const namespaces = new Set<string>()
-  root
-    .find(j.ImportDeclaration)
-    .filter((p: ASTPath<any>) => isCerberusSource(p.node.source.value))
-    .forEach((p: ASTPath<any>) => {
-      for (const s of p.node.specifiers ?? []) {
-        if (s.type === 'ImportSpecifier')
-          named.set(s.local.name, s.imported.name)
-        if (s.type === 'ImportNamespaceSpecifier') namespaces.add(s.local.name)
-      }
-    })
-  const v1Name = (name: any): string | undefined => {
-    if (name.type === 'JSXIdentifier') return named.get(name.name)
-    if (
-      name.type === 'JSXMemberExpression' &&
-      name.object.type === 'JSXIdentifier' &&
-      namespaces.has(name.object.name)
-    ) {
-      return name.property.name
-    }
-    return undefined
-  }
-  /** Direct children, through fragments, as `extractParts` sees them. */
-  const directChildren = (children: any[]): any[] =>
-    children.flatMap((child) =>
-      child.type === 'JSXFragment' ||
-      (child.type === 'JSXElement' &&
-        child.openingElement.name.type === 'JSXIdentifier' &&
-        child.openingElement.name.name === 'Fragment')
-        ? directChildren(child.children)
-        : [child],
-    )
+  const v1Name = v1JsxNames(j, root)
   root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
     if (v1Name(path.node.openingElement.name) !== 'MenuContent') return
     const positioner = directChildren(path.node.children).find(

@@ -13,10 +13,10 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-const V1 = `import { Thead, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Thead><MenuTrigger /></Thead>\n`
+const V1 = `import { Thead, FileUploadContent } from '@cerberus-design/react'\n\nexport const A = () => <Thead><FileUploadContent /></Thead>\n`
 const TODO =
-  '// TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu'
-const V2 = `${TODO}\nimport { Table, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Table.Header><MenuTrigger /></Table.Header>\n`
+  '// TODO(cerberus-v2): FileUploadContent was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces'
+const V2 = `${TODO}\nimport { Table, FileUploadContent } from '@cerberus-design/react'\n\nexport const A = () => <Table.Header><FileUploadContent /></Table.Header>\n`
 
 let dir: string
 const write = (file: string, content: string) => {
@@ -68,9 +68,7 @@ describe('main', () => {
     expect(stdout).toContain('Scanned 2 files, changed 1 file.')
     expect(stdout).toContain('v2/imports  1 file     1 edit     1 flag')
     expect(stdout).toContain('Needs a decision (1):')
-    expect(stdout).toContain(
-      'src/a.tsx:2  MenuTrigger is Menu.Trigger with asChild',
-    )
+    expect(stdout).toContain('src/a.tsx:2  FileUploadContent was removed')
     expect(stdout).toContain('Run your formatter')
     expect(stdout).toContain(
       '    "paths": { "styled-system/*": ["./styled-system/*"] }',
@@ -110,13 +108,13 @@ describe('main', () => {
     expect(code).toBe(0)
     expect(read('src/a.tsx')).toBe(V1)
     expect(stdout).toContain(
-      `--- a/src/a.tsx\n+++ b/src/a.tsx\n@@ -1,3 +1,4 @@\n-import { Thead, MenuTrigger } from '@cerberus-design/react'\n+${TODO}`,
+      `--- a/src/a.tsx\n+++ b/src/a.tsx\n@@ -1,3 +1,4 @@\n-import { Thead, FileUploadContent } from '@cerberus-design/react'\n+${TODO}`,
     )
     expect(stdout).toContain(
-      "-import { Thead, MenuTrigger } from '@cerberus-design/react'",
+      "-import { Thead, FileUploadContent } from '@cerberus-design/react'",
     )
     expect(stdout).toContain(
-      '+export const A = () => <Table.Header><MenuTrigger /></Table.Header>',
+      '+export const A = () => <Table.Header><FileUploadContent /></Table.Header>',
     )
     expect(stdout).toContain('would change 2 files')
     expect(stdout).toContain('Run again without --dry-run')
@@ -211,8 +209,8 @@ describe('main', () => {
       file: 'src/a.tsx',
       line: 2,
       message:
-        'MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.',
-      url: 'https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu',
+        'FileUploadContent was removed. Use a div with className={fileUploader().label}.',
+      url: 'https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces',
       comment: TODO,
     })
     expect(report.flags[1].comment).toStartWith('<!-- TODO(cerberus-v2): ')

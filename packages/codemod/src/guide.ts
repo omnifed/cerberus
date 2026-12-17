@@ -22,6 +22,8 @@ export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
   dialog: 6,
   table: 6,
   menu: 6,
+  tabs: 6,
+  clipboard: 6,
   carousel: 6,
   slider: 6,
   'variant-props-on-parts': 6,

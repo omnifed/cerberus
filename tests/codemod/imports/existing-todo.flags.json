@@ -1,4 +1,4 @@
 [
-  "2: MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.",
-  "8: MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>."
+  "2: FileUploadContent was removed. Use a div with className={fileUploader().label}.",
+  "8: FileUploadContent was removed. Use a div with className={fileUploader().label}."
 ]

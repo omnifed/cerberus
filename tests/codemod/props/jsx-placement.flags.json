@@ -1,6 +1,7 @@
 [
-  "5: Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.",
+  "5: Accordion.ItemGroup requires a value in v2.",
   "13: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
-  "16: Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.",
-  "26: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
+  "17: size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup.",
+  "17: Accordion.ItemGroup requires a value in v2.",
+  "27: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
 ]

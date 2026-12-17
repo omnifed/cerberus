@@ -1,5 +1,5 @@
 import { Table } from './local-table'
 
-// TODO(cerberus-v2): Thead is Table.Header in v2, but Table is already a name in this file. Rename one and update the import. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces
-export { Thead } from '@cerberus-design/react'
+import { Table as CerberusTable } from '@cerberus-design/react'
+export const Thead = CerberusTable.Header
 export const local = Table

@@ -10,8 +10,12 @@ import { guide } from '../../guide'
 
 /** Where a v1 export went. */
 export type Target =
-  /** A part of a v2 namespace: `Thead` → `Table.Header`. */
-  | { kind: 'member'; namespace: string; member: string }
+  /**
+   * A part of a v2 namespace: `Thead` → `Table.Header`. With `asChild`, the
+   * v1 export rendered the part with `asChild` forced on, so each JSX use
+   * gets `asChild` last and any other use is flagged.
+   */
+  | { kind: 'member'; namespace: string; member: string; asChild?: boolean }
   /** A plain rename, mostly prop types: `DialogHeadingProps` → `DialogTitleProps`. */
   | { kind: 'rename'; name: string }
   /** A v1 `*Parts` object, now the v2 namespace: `DialogParts` → `Dialog`. */
@@ -422,10 +426,6 @@ const FACTORY_TYPE =
 
 /** v1 exports that are gone or need a person. Left in place and flagged. */
 const FLAGS: Record<string, { message: string; url: string }> = {
-  MenuTrigger: removed(
-    'MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.',
-    'menu',
-  ),
   useAvatarContext: removed(
     'useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.',
   ),
@@ -485,6 +485,13 @@ function buildTable(): Map<string, Target> {
   for (const [from, namespace] of Object.entries(PARTS_OBJECTS)) {
     table.set(from, { kind: 'parts', namespace })
   }
+  // v1 `MenuTrigger` was `<MenuTriggerEl {...props} asChild />`
+  table.set('MenuTrigger', {
+    kind: 'member',
+    namespace: 'Menu',
+    member: 'Trigger',
+    asChild: true,
+  })
   for (const [from, flag] of Object.entries(FLAGS)) {
     table.set(from, { kind: 'flag', ...flag })
   }

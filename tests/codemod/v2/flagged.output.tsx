@@ -1,12 +1,6 @@
 'use client'
-import {
-  Menu,
-  // TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu
-  MenuTrigger,
-  Text,
-  // TODO(cerberus-v2): useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces
-  useAvatarContext,
-} from '@cerberus-design/react'
+// TODO(cerberus-v2): useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces
+import { Menu, Text, useAvatarContext } from '@cerberus-design/react'
 import { styled } from 'styled-system/jsx'
 
 export function Page({ tag }: { tag: 'h1' }) {
@@ -16,7 +10,7 @@ export function Page({ tag }: { tag: 'h1' }) {
       {/* TODO(cerberus-v2): Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…). https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#text-is-deprecated */}
       <Text as={tag}>{avatar.name}</Text>
       <Menu>
-        <MenuTrigger>Open</MenuTrigger>
+        <Menu.Trigger asChild>Open</Menu.Trigger>
       </Menu>
     </styled.div>
   )

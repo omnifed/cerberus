@@ -221,7 +221,8 @@ export function findReferences(
 ): Reference[] {
   const refs: Reference[] = []
   root.find(j.Identifier, { name }).forEach((path: ASTPath<any>) => {
-    if (isNamePosition(path)) return
+    // JSX names match `Identifier` too: the JSX pass below finds them
+    if (path.node.type !== 'Identifier' || isNamePosition(path)) return
     const parent = path.parent?.node
     if (parent?.type === 'ExportSpecifier') {
       const declaration = path.parent.parent?.node

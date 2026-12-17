@@ -10,6 +10,10 @@
  * see a v2 config with Panda's defaults (`jsxFactory: 'styled'`, `.js`), or
  * the folder's `panda` option.
  *
+ * An optional `<case>.dependencies.json` is what `context.dependencies`
+ * returns (the merged dependencies of the nearest `package.json`), instead
+ * of the folder's `dependencies` option.
+ *
  * Running again on the output must change nothing, add no TODO and report the
  * same flags.
  *
@@ -82,6 +86,12 @@ export function describeFixtures(
       const source = read(input)
       const file = `src/${fixture}${ext}`
       const configFile = `${fixture}.panda-config.ts`
+      const dependenciesFile = `${fixture}.dependencies.json`
+      const dependencies: Record<string, string> = existsSync(
+        at(dependenciesFile),
+      )
+        ? JSON.parse(read(dependenciesFile))
+        : (options.dependencies ?? {})
       const settings = existsSync(at(configFile))
         ? readPandaSettings(read(configFile), 'panda.config.ts')
         : options.panda === undefined
@@ -95,7 +105,7 @@ export function describeFixtures(
         transformSource(code, {
           file,
           transforms: list,
-          dependencies: () => options.dependencies ?? {},
+          dependencies: () => dependencies,
           panda: () => panda,
         })
       const flagLines = (result: ReturnType<typeof run>) =>

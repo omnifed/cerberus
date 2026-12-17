@@ -2,9 +2,9 @@ import { Table as T, DialogTitleProps as TitleProps } from '@cerberus-design/rea
 
 export function Users(props: { title: TitleProps }) {
   return (
-    <T.Root>
+    <T>
       <T.Header />
       <T.Body />
-    </T.Root>
+    </T>
   )
 }

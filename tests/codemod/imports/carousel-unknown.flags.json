@@ -1,0 +1,4 @@
+[
+  "6: v1 Carousel.Root is Carousel.El in v2, where Carousel.Root is another component. Nothing in this file or package.json says whether it's v1 code: if it is, use Carousel.El.",
+  "9: v1 Carousel.Root is Carousel.El in v2, where Carousel.Root is another component. Nothing in this file or package.json says whether it's v1 code: if it is, use Carousel.El."
+]

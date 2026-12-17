@@ -1,0 +1,3 @@
+[
+  "2: NumberInputRoot is NumberInput.Root in v2, but NumberInput and CerberusNumberInput are already names in this file. Rename one and update the import."
+]
