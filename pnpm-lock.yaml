@@ -819,6 +819,9 @@ importers:
       '@types/react':
         specifier: catalog:jsx
         version: 19.3.4
+      '@types/react-dom':
+        specifier: catalog:jsx
+        version: 19.3.0(@types/react@19.3.4)
       codegen:
         specifier: workspace:*
         version: link:../tools/codegen

@@ -1,7 +1,8 @@
 /**
  * The public exports of `@cerberus-design/react@1.9.0`, read from the
- * `v1.9.0` git tag. CI checks out without tags, so the result is committed as
- * `tests/codemod/data/v1.9.0-exports.json`. Regenerate it with:
+ * `v1.9.0` git tag. The result is committed as
+ * `tests/codemod/data/v1.9.0-exports.json`, and a test rebuilds it from the
+ * tag to check it (CI fetches the tag in the tests job). Regenerate it with:
  *
  *   bun tests/codemod/utils/v1-snapshot.ts
  */

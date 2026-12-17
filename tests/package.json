@@ -32,6 +32,7 @@
     "@types/bun": "catalog:types",
     "@types/jscodeshift": "^17.3.0",
     "@types/react": "catalog:jsx",
+    "@types/react-dom": "catalog:jsx",
     "codegen": "workspace:*",
     "jscodeshift": "^17.3.0",
     "react": "catalog:jsx",
