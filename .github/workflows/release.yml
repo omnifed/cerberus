@@ -149,6 +149,27 @@ jobs:
       - run: pnpm build && pnpm publish --tag latest --access public --no-git-checks
         working-directory: ./packages/data-grid
 
+  npm-publish-codemod:
+    if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
+    runs-on: ubuntu-latest
+    name: NPM - Publish Codemod
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'pnpm'
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: pnpm install
+      - run: pnpm --filter @cerberus-design/codemod build
+      # pnpm, not npm: npm ignores publishConfig.bin/main/exports and would
+      # ship src/*.ts
+      - run: pnpm publish --tag latest --access public --no-git-checks
+        working-directory: ./packages/codemod
+
   jsr-publish-figma:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-latest
@@ -322,6 +343,7 @@ jobs:
     name: Create GitHub Release Tag
     needs:
       - npm-publish-data-grid
+      - npm-publish-codemod
       - jsr-publish-preset-acheron
       - jsr-publish-preset-elysium
       - jsr-publish-preset
