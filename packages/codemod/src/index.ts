@@ -37,6 +37,8 @@ export {
   runTransformsAsync,
   transformSource,
   transformSteps,
+  stagedPath,
+  writeChanges,
   type AsyncRunOptions,
   type FileError,
   type FileResult,
@@ -47,6 +49,7 @@ export {
   type SourceOptions,
   type SourceResult,
   type TransformCount,
+  type WriteFs,
 } from './run'
 export {
   TODO_TAG,

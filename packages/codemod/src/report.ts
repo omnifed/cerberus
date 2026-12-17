@@ -37,6 +37,11 @@ export interface CodemodReport {
   paths: string[]
   /** Nothing was written. Flag lines are in the files as they would be. */
   dryRun: boolean
+  /**
+   * Whether the changed files were written: `false` in a dry run, and when
+   * a file couldn't be written (then nothing was, and `errors` says why).
+   */
+  written: boolean
   guide: string
   /**
    * `errors` when a file could not be transformed (exit code 1), `flags` when
@@ -94,6 +99,7 @@ export function buildReport(
     transforms: options.transforms.map((t) => t.name),
     paths: options.paths,
     dryRun: options.dryRun,
+    written: !options.dryRun && !result.unwritten,
     guide: GUIDE_URL,
     status: result.errors.length
       ? 'errors'

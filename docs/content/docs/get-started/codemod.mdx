@@ -95,6 +95,11 @@ It scans `.js`, `.jsx`, `.ts`, `.tsx` (and their `.mjs`, `.cjs`, `.mts` and
 It keeps your formatting, quotes, semicolons and trailing commas, and it
 never runs a formatter. Run yours after it.
 
+It writes every changed file or none. Each change is staged in a temporary
+file next to its file, and the files are replaced only once every change is
+staged. If a file can't be written (it's read-only, say), nothing is written
+and the summary and report say which file and why.
+
 ### `v2/imports`
 
 Moves the flat part names and `*Parts` objects to
@@ -337,6 +342,7 @@ An abridged report:
   "transforms": ["v2/imports", "v2/config", "v2/styling", "v2/props"],
   "paths": ["./src"],
   "dryRun": false,
+  "written": true,
   "guide": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2",
   "status": "flags",
   "summary": {
@@ -393,6 +399,8 @@ An abridged report:
   own, including ones an earlier run left. `line` is the flagged code, under
   its comment, and `comment` is the comment's exact text, so a tool can find
   and remove it.
+- `written` is `false` in a dry run, and when a changed file couldn't be
+  written. Then nothing was written, and `errors` says why.
 - `edits` lines are in the files as they were before the run.
 - `nextSteps` are the guide steps the codemod leaves to you, each with a
   stable `id` (`write` or `format`, `install`, `codegen`, `aliases`,

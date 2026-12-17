@@ -2,7 +2,16 @@
  * Runs transforms over files: each file is read once, passed through every
  * transform that accepts it, and written once when something changed.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  accessSync,
+  constants,
+  existsSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import {
   composeLineMaps,
@@ -45,6 +54,11 @@ export interface RunResult {
   errors: FileError[]
   /** Per transform, by name, in run order. */
   counts: Record<string, TransformCount>
+  /**
+   * Set when the run meant to write but a file couldn't be written, so
+   * nothing was: `errors` says why (transform `write`).
+   */
+  unwritten?: true
 }
 
 export interface RunOptions {
@@ -315,7 +329,7 @@ function emptyResult(options: RunOptions): RunResult {
   }
 }
 
-/** Add one file's outcome to the run, and write it when it changed. */
+/** Add one file's outcome to the run. */
 function record(
   result: RunResult,
   options: RunOptions,
@@ -340,7 +354,79 @@ function record(
       after: source.output,
       transforms: source.transforms,
     })
-    if (options.write) writeFileSync(absolute, source.output)
+  }
+}
+
+/** The file system calls `writeChanges` makes, so tests can fail them. */
+export interface WriteFs {
+  access: (file: string) => void
+  mode: (file: string) => number
+  write: (file: string, text: string, mode: number) => void
+  rename: (from: string, to: string) => void
+  remove: (file: string) => void
+}
+
+const nodeFs: WriteFs = {
+  access: (file) => accessSync(file, constants.W_OK),
+  mode: (file) => statSync(file).mode,
+  write: (file, text, mode) => writeFileSync(file, text, { mode }),
+  rename: renameSync,
+  remove: (file) => rmSync(file, { force: true }),
+}
+
+/** The temporary file a change is staged in, next to its file. */
+export function stagedPath(absolute: string): string {
+  return path.join(
+    path.dirname(absolute),
+    `.${path.basename(absolute)}.cerberus-codemod.tmp`,
+  )
+}
+
+const writeError = (file: string, error: unknown): FileError => ({
+  file,
+  transform: 'write',
+  message: (error as Error).message.split('\n')[0],
+})
+
+/**
+ * Write every changed file, or none. Each file must be writable, and each
+ * change is written to a temporary file next to it first; if any of that
+ * fails, the temporary files are removed, nothing is written, and the run is
+ * marked `unwritten` with an error per file. Only then are the temporary
+ * files renamed into place. A rename that fails (rare: the folder changed
+ * under the run) is an error too, but the renames before it stay.
+ */
+export function writeChanges(
+  result: RunResult,
+  cwd: string,
+  fs: WriteFs = nodeFs,
+): void {
+  const staged: Array<{ file: string; absolute: string; temp: string }> = []
+  const failed: FileError[] = []
+  for (const { file, after } of result.changed) {
+    const absolute = path.resolve(cwd, file)
+    const temp = stagedPath(absolute)
+    try {
+      fs.access(absolute)
+      fs.write(temp, after, fs.mode(absolute) & 0o777)
+      staged.push({ file, absolute, temp })
+    } catch (error) {
+      failed.push(writeError(file, error))
+    }
+  }
+  if (failed.length) {
+    for (const { temp } of staged) fs.remove(temp)
+    result.errors.push(...failed)
+    result.unwritten = true
+    return
+  }
+  for (const { file, absolute, temp } of staged) {
+    try {
+      fs.rename(temp, absolute)
+    } catch (error) {
+      fs.remove(temp)
+      result.errors.push(writeError(file, error))
+    }
   }
 }
 
@@ -357,6 +443,7 @@ export function runTransforms(options: RunOptions): RunResult {
     })
     record(result, options, absolute, before, source)
   }
+  if (options.write) writeChanges(result, options.cwd)
   return result
 }
 
@@ -447,5 +534,6 @@ export async function runTransformsAsync(
   for (const { entry, source } of outcomes) {
     record(result, options, entry.absolute, entry.before, source)
   }
+  if (options.write) writeChanges(result, options.cwd)
   return result
 }

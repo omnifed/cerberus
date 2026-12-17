@@ -13,6 +13,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -376,15 +377,32 @@ describe('the interactive mode', () => {
     }
   })
 
-  test('a run that fails to write ends the app with an error', async () => {
+  test('a file that cannot be written: nothing is written, the report says why', async () => {
     // Readable, so the run gets through it, but not writable
     const file = path.join(dir, 'src/a.tsx')
     chmodSync(file, 0o444)
     try {
       const app = start(['v2', '--yes'])
+      await app.advance(AUTO_RUN_AT)
+      await app.waitFor('MIGRATING')
+      await app.waitFor('NEXT STEPS')
+      await app.advance(3000)
+      expect(app.screen()).toContain('Wrote nothing')
+      expect(app.screen()).toContain('would change')
+      expect(app.screen()).toContain('EACCES')
+      app.stdin.press('q')
       expect(await app.exited()).toBe(1)
-      expect(app.session.stderr.join('\n')).toContain('EACCES')
       expect(read('src/a.tsx')).toBe(V1)
+      expect(
+        readdirSync(path.join(dir, 'src')).filter((f) => f.endsWith('.tmp')),
+      ).toEqual([])
+      const report = JSON.parse(read(DEFAULT_REPORT))
+      expect(report.status).toBe('errors')
+      expect(report.written).toBe(false)
+      expect(report.errors[0]).toMatchObject({
+        file: 'src/a.tsx',
+        transform: 'write',
+      })
     } finally {
       chmodSync(file, 0o644)
     }

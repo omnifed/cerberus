@@ -76,11 +76,13 @@ function title(model: SummaryModel, ms: number): Line {
   const head = clamp(ms / 350)
   const text = dryRun
     ? `Previewed the move to Cerberus ${versions.target}`
-    : errors
-      ? `Migrated to Cerberus ${versions.target}, with errors`
-      : `Migrated to Cerberus ${versions.target}`
+    : result.unwritten
+      ? 'Wrote nothing: a file could not be written'
+      : errors
+        ? `Migrated to Cerberus ${versions.target}, with errors`
+        : `Migrated to Cerberus ${versions.target}`
   const stats = [
-    `${plural(result.changed.length, 'file')}${dryRun ? ' would change' : ''}`,
+    `${plural(result.changed.length, 'file')}${dryRun || result.unwritten ? ' would change' : ''}`,
     plural(result.edits.length, 'edit'),
     `${(runMs / 1000).toFixed(1)}s`,
     errors ? plural(errors, 'error') : dryRun ? 'nothing written' : 'no errors',

@@ -2,6 +2,7 @@ import { main, packageVersion, usePlainOutput } from '@cerberus-design/codemod'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -161,6 +162,7 @@ describe('main', () => {
       'transforms',
       'paths',
       'dryRun',
+      'written',
       'guide',
       'status',
       'summary',
@@ -177,6 +179,7 @@ describe('main', () => {
       target: 'v2',
       transforms: ['v2/imports', 'v2/config', 'v2/styling', 'v2/props'],
       dryRun: true,
+      written: false,
       paths: ['.'],
       status: 'flags',
       summary: { scanned: 3, changed: 2, edits: 1, flags: 2, errors: 0 },
@@ -242,6 +245,38 @@ describe('main', () => {
       file: 'src/broken.tsx',
       transform: 'v2/imports',
     })
+  })
+
+  test('a file it cannot write: nothing is written, the report says why', async () => {
+    write('src/b.tsx', "import { Tbody } from '@cerberus-design/react'\n")
+    git('add', '-A')
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.com',
+      'commit',
+      '-qm',
+      'b',
+    )
+    chmodSync(path.join(dir, 'src/a.tsx'), 0o444)
+    try {
+      const { code, stdout } = await cli(['v2', '--report', 'r.json'])
+      expect(code).toBe(1)
+      expect(stdout).toContain('would change 2 files')
+      expect(stdout).toContain('Nothing was written')
+      expect(stdout).toContain('src/a.tsx (write): EACCES')
+      expect(read('src/a.tsx')).toBe(V1)
+      // The writable file isn't written either
+      expect(read('src/b.tsx')).toContain('Tbody')
+      expect(
+        existsSync(path.join(dir, 'src/.b.tsx.cerberus-codemod.tmp')),
+      ).toBe(false)
+      const report = JSON.parse(read('r.json'))
+      expect(report).toMatchObject({ status: 'errors', written: false })
+    } finally {
+      chmodSync(path.join(dir, 'src/a.tsx'), 0o644)
+    }
   })
 
   test('the report is clean when nothing needs a person', async () => {

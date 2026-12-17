@@ -36,11 +36,16 @@ export function formatSummary(
   options: Pick<CliOptions, 'dryRun' | 'transforms'>,
 ): string {
   const lines: string[] = []
-  const verb = options.dryRun ? 'would change' : 'changed'
+  const verb = options.dryRun || result.unwritten ? 'would change' : 'changed'
   lines.push(
     `Scanned ${plural(result.scanned, 'file')}, ${verb} ${plural(result.changed.length, 'file')}.`,
-    '',
   )
+  if (result.unwritten) {
+    lines.push(
+      'Nothing was written: a changed file could not be written (see below). Fix that and run again.',
+    )
+  }
+  lines.push('')
 
   const width = Math.max(...options.transforms.map((t) => t.name.length))
   for (const transform of options.transforms) {
