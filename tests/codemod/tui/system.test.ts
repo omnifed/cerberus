@@ -28,9 +28,10 @@ describe('clipboardCommands', () => {
 describe('openCommand', () => {
   test('per platform', () => {
     expect(openCommand('darwin', 'a.json')).toEqual(['open', ['a.json']])
-    expect(openCommand('win32', 'a.json')).toEqual([
-      'cmd',
-      ['/c', 'start', '""', 'a.json'],
+    // No shell on Windows: a path with & or ^ stays one argument
+    expect(openCommand('win32', 'C:\\a&calc\\a.json')).toEqual([
+      'explorer.exe',
+      ['C:\\a&calc\\a.json'],
     ])
     expect(openCommand('linux', 'a.json')).toEqual(['xdg-open', ['a.json']])
   })

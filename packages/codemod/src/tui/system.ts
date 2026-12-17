@@ -28,10 +28,14 @@ export function clipboardCommands(
   ]
 }
 
-/** The command that opens a file or URL with the default app. */
+/**
+ * The command that opens a file or URL with the default app. None of them
+ * goes through a shell: on Windows `explorer.exe` takes the target as is,
+ * where `cmd /c start` would read `&` or `^` in a path as more commands.
+ */
 export function openCommand(platform: string, target: string): Command {
   if (platform === 'darwin') return ['open', [target]]
-  if (platform === 'win32') return ['cmd', ['/c', 'start', '""', target]]
+  if (platform === 'win32') return ['explorer.exe', [target]]
   return ['xdg-open', [target]]
 }
 
