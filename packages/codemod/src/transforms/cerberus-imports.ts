@@ -48,6 +48,35 @@ interface NamespaceImport {
 }
 
 const CLASH_URL = guide('5-component-namespaces')
+const MENU_URL = guide('menu')
+
+/** The local name tried when a v2 namespace's name is taken: `CerberusTable`. */
+export const aliasFor = (ns: string) => `Cerberus${ns}`
+
+/**
+ * Whether a reference to an `asChild` target can keep v1's behavior: a JSX
+ * element name gets `asChild`, and a type is the same. A value (`as={X}`, a
+ * component map, an export) can't.
+ */
+function asChildUse(ref: Reference, node: ASTPath<any>) {
+  if (ref.context === 'type') return true
+  // A JSX name is found as an identifier too: go by where it sits
+  const parent = node.parent?.node?.type
+  return parent === 'JSXOpeningElement' || parent === 'JSXClosingElement'
+}
+
+/** Put `asChild` last on the element `name` opens, dropping the user's. */
+function forceAsChild(j: JSCodeshift, name: ASTPath<any>) {
+  const opening = name.parent?.node
+  if (opening?.type !== 'JSXOpeningElement') return
+  opening.attributes = opening.attributes.filter(
+    (a: any) => !(a.type === 'JSXAttribute' && a.name.name === 'asChild'),
+  )
+  opening.attributes.push(j.jsxAttribute(j.jsxIdentifier('asChild')))
+}
+
+const asChildFlag = (from: string, to: string) =>
+  `${from} was <${to} asChild> in v1 and is gone in v2. This use isn't a JSX element, so asChild can't be added: render <${to} asChild {...props} /> here instead.`
 
 /** The imported name of an import or export specifier. */
 const nameOf = (node: any): string => node?.name ?? node?.value
@@ -168,18 +197,20 @@ export function rewriteCerberusImports(
       }
       return existing.local
     }
-    if (bindings.has(ns)) return null
-    const specifier = j.importSpecifier(j.identifier(ns), j.identifier(ns))
+    // A local component of the same name: import it under an alias
+    const local = bindings.has(ns) ? aliasFor(ns) : ns
+    if (bindings.has(local)) return null
+    const specifier = j.importSpecifier(j.identifier(ns), j.identifier(local))
     if (typeOnly) (specifier as any).importKind = 'type'
     create(specifier)
     namespaces.set(ns, {
-      local: ns,
+      local,
       typeOnly,
       specifier,
       declarationTypeOnly: false,
     })
-    bindings.add(ns)
-    return ns
+    bindings.add(local)
+    return local
   }
 
   /** Where a renamed member of `owner` now lives, or a flag. */
@@ -277,12 +308,21 @@ export function rewriteCerberusImports(
         resolvesToModule(ref.path, ns, ref.context === 'type'),
     )
 
-  const clash = (line: number, from: string, to: string) =>
+  /**
+   * `aliased`: the namespace's alias (`CerberusTable`) was tried and is
+   * taken too.
+   */
+  const clash = (line: number, from: string, to: string, aliased = false) => {
+    const name = to.split('.')[0]
+    const taken = aliased
+      ? `${name} and ${aliasFor(name)} are already names`
+      : `${name} is already a name`
     context.flag(
       line,
-      `${from} is ${to} in v2, but ${to.split('.')[0]} is already a name in this file. Rename one and update the import.`,
+      `${from} is ${to} in v2, but ${taken} in this file. Rename one and update the import.`,
       CLASH_URL,
     )
+  }
 
   // Named imports
   cerberusImports.forEach((declaration: ASTPath<any>) => {
@@ -328,18 +368,37 @@ export function rewriteCerberusImports(
 
       const ns = target.namespace
       const to = target.kind === 'member' ? `${ns}.${target.member}` : ns
-      const refs = findReferences(j, root, local)
-      const nsLocal = useNamespace(ns, typeOnly, (specifier) =>
-        next.push(specifier),
-      )
+      let refs = findReferences(j, root, local)
+      if (target.kind === 'member' && target.asChild) {
+        // Values keep the v1 import, flagged where they are used
+        const kept = refs.filter((ref) => !asChildUse(ref, ref.path))
+        for (const ref of kept) {
+          context.flag(
+            lineOf(ref.path.node),
+            asChildFlag(imported, to),
+            MENU_URL,
+          )
+        }
+        if (kept.length) next.push(s)
+        refs = refs.filter((ref) => asChildUse(ref, ref.path))
+        if (refs.length === 0) continue
+      }
+      const nsLocal = useNamespace(ns, typeOnly, (specifier) => {
+        // `import type { type X }` doesn't parse
+        if (decl.importKind === 'type') specifier.importKind = 'value'
+        next.push(specifier)
+      })
       if (nsLocal === null || !unshadowed(refs, nsLocal)) {
-        clash(line, imported, to)
-        next.push(s)
+        clash(line, imported, to, nsLocal === null && !namespaces.has(ns))
+        if (!next.includes(s)) next.push(s)
         continue
       }
       for (const ref of refs) {
         const value =
           target.kind === 'member' ? [nsLocal, target.member] : [nsLocal]
+        if (target.kind === 'member' && target.asChild) {
+          forceAsChild(j, ref.path)
+        }
         if (ref.context === 'export') exportAlias(ref, value)
         else if (target.kind === 'member') replaceReference(j, ref, value)
         else renameMembers(ref, imported, [nsLocal])
@@ -419,6 +478,15 @@ export function rewriteCerberusImports(
         )
         return true
       case 'member':
+        if (target.asChild && !asChildUse(ref, access.path)) {
+          context.flag(
+            line,
+            asChildFlag(name, `${target.namespace}.${target.member}`),
+            MENU_URL,
+          )
+          return false
+        }
+        if (target.asChild) forceAsChild(j, access.path)
         context.edit(line, name, `${target.namespace}.${target.member}`)
         access.path.replace(
           dotted(
@@ -454,6 +522,13 @@ export function rewriteCerberusImports(
         } else if (target.kind === 'flag') {
           context.flag(line, target.message, target.url)
           next.push(s)
+        } else if (target.kind === 'member' && target.asChild) {
+          context.flag(
+            line,
+            asChildFlag(local, `${target.namespace}.${target.member}`),
+            MENU_URL,
+          )
+          next.push(s)
         } else if (target.kind === 'rename') {
           next.push(
             j.exportSpecifier.from({
@@ -473,7 +548,7 @@ export function rewriteCerberusImports(
               ? `${target.namespace}.${target.member}`
               : target.namespace
           if (nsLocal === null) {
-            clash(line, local, to)
+            clash(line, local, to, !namespaces.has(target.namespace))
             next.push(s)
             continue
           }

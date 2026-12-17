@@ -1,10 +1,9 @@
 [
-  "13: Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.",
-  "16: bgStyle was removed from CircularProgress: use usage=\"filled\" or usage=\"transparent\".",
-  "18: Accordion.ItemGroup requires a value in v2.",
-  "20: Accordion.ItemGroup requires a value in v2.",
-  "24: Filled tags have no secondaryAction palette in v2: use another palette or usage=\"outlined\".",
-  "28: Closable tags (with onClick) have no shape in v2.",
-  "28: Closable tags take palette action, secondaryAction or danger in v2, not info.",
-  "31: Gradient tags take only usage=\"outlined\" in v2."
+  "12: bgStyle was removed from CircularProgress: use usage=\"filled\" or usage=\"transparent\".",
+  "14: Accordion.ItemGroup requires a value in v2.",
+  "16: Accordion.ItemGroup requires a value in v2.",
+  "20: Filled tags have no secondaryAction palette in v2: use another palette or usage=\"outlined\".",
+  "24: Closable tags (with onClick) have no shape in v2.",
+  "24: Closable tags take palette action, secondaryAction or danger in v2, not info.",
+  "27: Gradient tags take only usage=\"outlined\" in v2."
 ]

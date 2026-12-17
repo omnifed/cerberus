@@ -1,0 +1,3 @@
+[
+  "28: v1 Tabs.List rendered this indicator and its own after it. Tabs.ListGroup reads a direct Tabs.Indicator child as props for its own indicator: keep one, or use Tabs.List with this indicator alone."
+]

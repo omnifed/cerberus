@@ -1,8 +1,8 @@
-import { Table, Text } from '@cerberus-design/react'
+import { Accordion, Text } from '@cerberus-design/react'
 
 export function One() {
-  // TODO(cerberus-v2): Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#table
-  return <Table.Root caption="Inline" />
+  // TODO(cerberus-v2): Accordion.ItemGroup requires a value in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes
+  return <Accordion.ItemGroup heading="Inline" />
 }
 
 export function Two({ tag }: { tag: 'h1' | 'h2' }) {
@@ -12,10 +12,11 @@ export function Two({ tag }: { tag: 'h1' | 'h2' }) {
       {/* TODO(cerberus-v2): Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…). https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#text-is-deprecated */}
       <Text as={tag}>Child</Text>
       <section>
-        {/* TODO(cerberus-v2): Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#table */}
-        <Table.Root
-          sticky
-          caption="Attribute line"
+        {/* TODO(cerberus-v2): size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes */}
+        {/* TODO(cerberus-v2): Accordion.ItemGroup requires a value in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes */}
+        <Accordion.ItemGroup
+          heading="Attribute line"
+          size="sm"
         />
       </section>
     </div>

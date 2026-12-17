@@ -1,0 +1,4 @@
+[
+  "12: v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon.",
+  "19: v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon."
+]

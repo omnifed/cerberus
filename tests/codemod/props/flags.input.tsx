@@ -2,15 +2,12 @@ import {
   Accordion,
   AccordionItemGroup,
   CircularProgress,
-  Table,
   Tag,
 } from '@cerberus-design/react'
 
 export function Page(props: Record<string, string>) {
   return (
     <>
-      <Table.Root caption="Users" sticky />
-      <Table.Root />
       <CircularProgress bgStyle="transparent" now={50} />
       <Accordion.ItemGroup heading="One" />
       <AccordionItemGroup heading="Two" />

@@ -38,12 +38,14 @@ What the codemod does for each step:
   mode conditions, `data-color-mode` in JSX and CSS, the font variables, the
   `styled` factory, paths to `styled-system` `.mjs` files, `<Text as>`, Button `shape`, and every renamed part,
   export, prop type and deep import. From step 6 it rewrites Tabs,
-  `DialogProvider`, the Dialog `size` and Collapsible `effect` that moved to
-  the root, `Carousel.El` and the dropped Slider props, and from step 7 the
-  `Accordion.ItemGroup` `size` that moved to `<Accordion>`.
+  `<MenuTrigger>` to `<Menu.Trigger asChild>`, v1 `Table.Root`, the
+  Clipboard trigger and indicator, `DialogProvider`, the Dialog `size` and
+  Collapsible `effect` that moved to the root, `Carousel.El` and the dropped
+  Slider props, and from step 7 the `Accordion.ItemGroup` `size` that moved
+  to `<Accordion>`.
 - **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
-  APIs, `MenuTrigger`, `MenuContent` with a positioner child,
-  `<Table.Root caption>`, Panda spec file imports, a `styled` factory or
+  APIs, `MenuTrigger` used as a value, `MenuContent` with a positioner child,
+  part children v2 reads differently, Panda spec file imports, a `styled` factory or
   `.mjs` path your Panda config can't confirm,
   `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
   `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` and
@@ -496,8 +498,11 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 - `Tabs.Tab` and `Tabs.Panel` are gone. They're `undefined` at runtime, so
   rendering them throws `Element type is invalid`. Use `Tabs.Trigger` and
   `Tabs.Content`.
-- `Tabs.List` no longer adds the active indicator. Use `Tabs.ListGroup`, or
-  add `<Tabs.Indicator />` yourself.
+- `Tabs.List` from the v1 `Tabs` object added the active indicator. v2
+  `Tabs.List` doesn't: use `Tabs.ListGroup`, or add `<Tabs.Indicator />`
+  yourself. Flat `TabsList` and `TabsParts.List` were already the bare list.
+- `Tabs.ListGroup` reads a direct `Tabs.Indicator` child as props for its own
+  indicator. v1 `Tabs.List` rendered that child and its own indicator.
 
 ### Menu
 
@@ -514,10 +519,12 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 
 ### Clipboard
 
-- `Clipboard.Trigger` was the trigger with a "Copy" tooltip. It's now the raw
-  trigger. Use `Clipboard.TriggerWithTooltip`.
-- `Clipboard.Indicator` showed the copy and check icons. It now renders
-  nothing by default. Use `Clipboard.CopyIndicator`.
+- `Clipboard.Trigger` from the v1 `Clipboard` object was the trigger with a
+  "Copy" tooltip. It's now the raw trigger. Use `Clipboard.TriggerWithTooltip`.
+- `Clipboard.Indicator` from the v1 object showed the copy and check icons. It
+  now renders nothing by default. Use `Clipboard.CopyIndicator`. Its children
+  replace the copy icon; v1 ignored them.
+- Flat `ClipboardTrigger` and `ClipboardIndicator` were already the raw parts.
 
 ### Field
 

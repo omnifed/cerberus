@@ -114,6 +114,18 @@ export function createApp(): string {
     execFileSync('git', ['show', `${V1_TAG}:${PANDA_CONFIG}`], { cwd: REPO }),
   )
   symlinkSync(path.join(TESTS, 'node_modules'), path.join(app, 'node_modules'))
+  // The v1 docs asked for `workspace:*`; an app asks for the release
+  writeFileSync(
+    path.join(app, 'package.json'),
+    `${JSON.stringify(
+      {
+        private: true,
+        dependencies: { '@cerberus-design/react': V1_TAG.slice(1) },
+      },
+      null,
+      2,
+    )}\n`,
+  )
   writeFileSync(path.join(app, 'env.d.ts'), AMBIENT)
   writeFileSync(
     path.join(app, 'tsconfig.json'),

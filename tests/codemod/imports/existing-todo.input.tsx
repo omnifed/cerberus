@@ -1,11 +1,11 @@
-// TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu
-import { Menu, MenuTrigger } from '@cerberus-design/react'
+// TODO(cerberus-v2): FileUploadContent was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces
+import { FileUploadContent } from '@cerberus-design/react'
 
-export function Actions() {
+export function Upload() {
   return (
-    <Menu>
-      {/* TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu */}
-      <MenuTrigger>Open</MenuTrigger>
-    </Menu>
+    <div>
+      {/* TODO(cerberus-v2): FileUploadContent was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces */}
+      <FileUploadContent>Drop files</FileUploadContent>
+    </div>
   )
 }

@@ -9,7 +9,7 @@
  * counts as excluded when none of its errors are left. A flag that explains
  * nothing (`Accordion.ItemGroup` without `value`, say) excludes nothing, and
  * an error the flag doesn't cover (a `<Dialog size>` next to a flagged
- * `MenuTrigger`) still fails.
+ * `Text as`) still fails.
  */
 import type { Flag } from '@cerberus-design/codemod'
 import type { TypeError } from './harness'
@@ -36,22 +36,24 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
       error.code === 'TS7006',
   },
   {
-    flag: 'MenuTrigger is Menu.Trigger with asChild',
-    why: 'v2 has no MenuTrigger export: a person adds asChild where it is used',
-    explains: (error, flag) =>
-      error.code === 'TS2305' &&
-      near(error, flag) &&
-      error.message.includes("'MenuTrigger'"),
+    flag: 'MenuTrigger was <Menu.Trigger asChild> in v1',
+    why: 'A use that is not a JSX element keeps the v1 import, which v2 no longer exports',
+    // The error is on the import the flagged use keeps, not at the use
+    explains: (error) =>
+      error.code === 'TS2305' && error.message.includes("'MenuTrigger'"),
   },
-  {
-    flag: 'Table.Root is only the wrapping div in v2',
-    why: 'Table.Root takes no caption: a person moves the table to <Table caption>',
+  ...[
+    'v1 Table.Root rendered this child inside its table',
+    'v1 Table.Root is Table in v2',
+  ].map((flag) => ({
+    flag,
+    why: 'Table.Root is left in place, and v2 Table.Root takes no caption: a person moves the table to <Table caption>',
     // The error is on the attribute, which can sit on the next line
-    explains: (error, flag) =>
+    explains: (error: TypeError, found: Flag) =>
       error.code === 'TS2322' &&
-      near(error, flag, 2) &&
+      near(error, found, 2) &&
       error.message.includes('caption'),
-  },
+  })),
   {
     flag: 'Closable tags take palette action, secondaryAction or danger',
     why: 'The palette is one closable tags no longer have',

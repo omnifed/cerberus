@@ -5,5 +5,5 @@ export const Body = Table.Body
 export type { DialogTitleProps as DialogHeadingProps, TableHeaderProps as HeadProps } from '@cerberus-design/react'
 export const DialogParts = Dialog
 export * from '@cerberus-design/react/buttons'
-// TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu
+// TODO(cerberus-v2): MenuTrigger was <Menu.Trigger asChild> in v1 and is gone in v2. This use isn't a JSX element, so asChild can't be added: render <Menu.Trigger asChild {...props} /> here instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu
 export { MenuTrigger } from '@cerberus-design/react'

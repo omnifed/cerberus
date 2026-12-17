@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { FakeTiming, KEYS, fakeTerminal, until } from '../utils/terminal'
 
-const V1 = `import { Thead, MenuTrigger } from '@cerberus-design/react'\n\nexport const A = () => <Thead><MenuTrigger /></Thead>\n`
+const V1 = `import { Thead, FileUploadContent } from '@cerberus-design/react'\n\nexport const A = () => <Thead><FileUploadContent /></Thead>\n`
 const CONFIG = `import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'\n\nexport default createCerberusConfig({\n  presets: [createCerberusPreset()],\n  include: ['./src/**/*.tsx'],\n})\n`
 const STYLES = `:root { font-family: var(--font-poppins); }\n`
 
@@ -187,7 +187,7 @@ describe('the interactive mode', () => {
     expect(summary).toContain('3 files')
     expect(summary).toContain('no errors')
     expect(summary).toContain('NEEDS A DECISION')
-    expect(summary).toMatch(/1 {2}MenuTrigger is Menu\.Trigger/)
+    expect(summary).toMatch(/1 {2}FileUploadContent was removed/)
     expect(summary).toContain('guide §6')
     expect(summary).toContain('$ npx panda codegen --clean')
     expect(summary).toContain(`Report saved to ${DEFAULT_REPORT}`)

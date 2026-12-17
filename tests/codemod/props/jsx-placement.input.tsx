@@ -1,7 +1,7 @@
-import { Table, Text } from '@cerberus-design/react'
+import { Accordion, Text } from '@cerberus-design/react'
 
 export function One() {
-  return <Table.Root caption="Inline" />
+  return <Accordion.ItemGroup heading="Inline" />
 }
 
 export function Two({ tag }: { tag: 'h1' | 'h2' }) {
@@ -10,9 +10,9 @@ export function Two({ tag }: { tag: 'h1' | 'h2' }) {
       Some text
       <Text as={tag}>Child</Text>
       <section>
-        <Table.Root
-          sticky
-          caption="Attribute line"
+        <Accordion.ItemGroup
+          heading="Attribute line"
+          size="sm"
         />
       </section>
     </div>

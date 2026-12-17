@@ -9,20 +9,17 @@
  * - Variants that moved to the root (§6): `size` from `<Dialog>` to the
  *   enclosing `Dialog.Root`, `effect` from `Collapsible.Content` to
  *   `Collapsible.Root`
- * - `Carousel.Root` with `showIndicators` → `Carousel.El`
  * - `Slider.Thumbs` and `Slider.Marks` lose the props v2 reads from the root
  *   (`value`, `direction`)
  *
- * Flags: `<Text as>` with any other value, `<Table.Root caption>`,
- * `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, Tag
+ * Flags: `<Text as>` with any other value, `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, Tag
  * palette, shape and usage combinations v2 doesn't have (or can't rule out),
  * a moved variant with no root in the same JSX (or a root that already sets
- * it), `Carousel.Root` with spread props that may hold `showIndicators`, and
- * `Slider.Thumbs` `usage`.
+ * it), and `Slider.Thumbs` `usage`.
  *
- * `Carousel.Root showIndicators` → `Carousel.El` keeps what v1 rendered: v1
- * `Carousel.Root` was the same abstraction, so children that hold their own
- * indicators showed two sets in v1 too.
+ * The members of v1 objects that changed meaning (`Carousel.Root`,
+ * `Table.Root`, `Tabs.List`, `Clipboard.Trigger`) are v2/imports' job: only
+ * it can tell them from the flat parts it rewrites into the same form.
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
@@ -49,7 +46,6 @@ const PROPS_TABLE: ReadonlyMap<string, Target> = new Map([
 const PROPS_URL = guide('7-prop-and-variant-changes')
 const DIALOG_URL = guide('dialog')
 const PART_VARIANTS_URL = guide('variant-props-on-parts')
-const CAROUSEL_URL = guide('carousel')
 const SLIDER_URL = guide('slider')
 /** Props v1 `Slider.Thumbs` and `Slider.Marks` took that v2 reads from the root. */
 const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
@@ -93,14 +89,12 @@ export const props = jsTransform(
     sections: [
       '7-prop-and-variant-changes',
       'text-is-deprecated',
-      'table',
       'dialog',
       'variant-props-on-parts',
-      'carousel',
       'slider',
     ],
     description:
-      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Carousel.El, flags changed props',
+      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, flags changed props',
   },
   ({ j, root, context }) => {
     let changed = rewriteCerberusImports(j, root, context, {
@@ -301,43 +295,6 @@ export const props = jsTransform(
         )
       }
 
-      if (
-        name === 'Carousel.Root' &&
-        attribute('showIndicators') &&
-        opening.name.type !== 'JSXMemberExpression'
-      ) {
-        // A flat v1 name (`CarouselRoot`) when v2/props runs without v2/imports
-        context.flag(
-          line,
-          'CarouselRoot is the bare root in v1 and v2, so it never rendered indicators: remove showIndicators, or use <Carousel.El showIndicators> to show them.',
-          CAROUSEL_URL,
-        )
-      } else if (
-        name === 'Carousel.Root' &&
-        !attribute('showIndicators') &&
-        hasSpread
-      ) {
-        // v1 Carousel.Root read showIndicators from a spread too: v2 ignores it
-        context.flag(
-          line,
-          'Carousel.Root ignores showIndicators in v2, and these spread props may set it. If they can, use <Carousel.El> (v1 Carousel.Root) here.',
-          CAROUSEL_URL,
-        )
-      } else if (name === 'Carousel.Root' && attribute('showIndicators')) {
-        // Keep the object as written: `Carousel.Root` or `C.Carousel.Root`
-        const rename = (node: any) => {
-          node.name.property = j.jsxIdentifier('El')
-        }
-        rename(opening)
-        if (path.node.closingElement) rename(path.node.closingElement)
-        context.edit(
-          line,
-          '<Carousel.Root showIndicators>',
-          '<Carousel.El showIndicators>',
-        )
-        changed = true
-      }
-
       for (const key of SLIDER_DROPPED[name] ?? []) {
         const dropped = attribute(key)
         if (!dropped) continue
@@ -407,14 +364,6 @@ export const props = jsTransform(
         attributes.splice(attributes.indexOf(as), 1)
         context.edit(line, `<Text as="${element}">`, `<cerberus.${element}>`)
         changed = true
-      }
-
-      if (name === 'Table.Root' && attribute('caption')) {
-        context.flag(
-          line,
-          'Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.',
-          guide('table'),
-        )
       }
 
       if (name === 'CircularProgress' && attribute('bgStyle')) {

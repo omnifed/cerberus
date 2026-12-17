@@ -1,5 +1,4 @@
 [
-  "5: MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>.",
-  "8: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
-  "17: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
+  "3: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
+  "11: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
 ]
