@@ -134,6 +134,34 @@ describe('insertTodos', () => {
 })
 
 describe('findTodos', () => {
+  test('reads --!> endings, spaced */ }, and a link glued to the message', () => {
+    const found = findTodos(
+      lines(
+        `<!-- TODO(cerberus-v2): Bang ${URL} --!>`,
+        `{/* TODO(cerberus-v2): Spaced ${URL} */  }`,
+        `// TODO(cerberus-v2): Glued:${URL}`,
+        '// TODO(cerberus-v2): Ends in a brace }',
+        '// TODO(cerberus-v2):',
+        'code()',
+      ),
+    )
+    expect(found.map(({ message, url }) => [message, url])).toEqual([
+      ['Bang', URL],
+      ['Spaced', URL],
+      ['Glued:', URL],
+      ['Ends in a brace }', ''],
+      ['', ''],
+    ])
+  })
+
+  test('stays fast on long runs of spaces (CodeQL js/polynomial-redos)', () => {
+    const spaces = ' '.repeat(100_000)
+    const start = performance.now()
+    const found = findTodos(`// TODO(cerberus-v2): a${spaces}b${spaces}-->x\n`)
+    expect(performance.now() - start).toBeLessThan(500)
+    expect(found[0].message).toBe(`a${spaces}b${spaces}-->x`)
+  })
+
   test('reads each comment syntax back', () => {
     const source = lines(
       `// TODO(cerberus-v2): One ${URL}`,

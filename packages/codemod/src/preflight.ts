@@ -79,7 +79,9 @@ function installedVersion(dir: string, name: string): string | null {
   }
 }
 
-const SPECIFIER = /\b(?:from|import|require)\s*\(?\s*(['"])([^'"\n]+)\1/g
+// `\s*(?:\(\s*)?` rather than `\s*\(?\s*`: two optional runs of spaces in a
+// row can match the same spaces many ways, which is slow on long runs
+const SPECIFIER = /\b(?:from|import|require)\s*(?:\(\s*)?(['"])([^'"\n]+)\1/g
 
 /** Whether a source file imports Cerberus React (any specifier it accepts). */
 export function importsCerberus(source: string): boolean {

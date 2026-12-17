@@ -123,6 +123,15 @@ describe('importsCerberus', () => {
   ])('%s → %p', (source, expected) => {
     expect(importsCerberus(source)).toBe(expected)
   })
+
+  test('stays fast on long runs of spaces (CodeQL js/polynomial-redos)', () => {
+    const start = performance.now()
+    expect(importsCerberus(`from${' '.repeat(100_000)}x`)).toBe(false)
+    expect(
+      importsCerberus(`require(${' '.repeat(100_000)}'@cerberus/react')`),
+    ).toBe(true)
+    expect(performance.now() - start).toBeLessThan(500)
+  })
 })
 
 describe('gitHead', () => {

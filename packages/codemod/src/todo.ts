@@ -303,6 +303,35 @@ export interface FoundTodo {
   url: string
 }
 
+// Comment ends and the guide link are cut off with string methods, not a
+// regular expression: patterns such as `\s*…\s*$` slow down a lot on long
+// runs of spaces.
+
+/** A comment's text without its closing `*\/`, `*\/}`, `-->` or `--!>`. */
+function withoutCommentEnd(text: string): string {
+  let rest = text.trimEnd()
+  if (rest.endsWith('}') && rest.slice(0, -1).trimEnd().endsWith('*/')) {
+    rest = rest.slice(0, -1).trimEnd()
+  }
+  for (const end of ['*/', '-->', '--!>']) {
+    if (rest.endsWith(end)) return rest.slice(0, -end.length)
+  }
+  return rest
+}
+
+/** A TODO's message and the guide link that ends it, if any. */
+function splitUrl(body: string): { message: string; url: string } {
+  // The link is the end of the last word, from its first `http(s)://`
+  let word = body.length
+  while (word > 0 && !/\s/.test(body[word - 1])) word--
+  const start = body.slice(word).search(/https?:\/\//)
+  if (start === -1) return { message: body, url: '' }
+  return {
+    message: body.slice(0, word + start).trimEnd(),
+    url: body.slice(word + start),
+  }
+}
+
 /** Every `TODO(cerberus-v2):` comment in a source, in order. */
 export function findTodos(source: string): FoundTodo[] {
   const lines = source.split('\n')
@@ -312,17 +341,12 @@ export function findTodos(source: string): FoundTodo[] {
     if (at === -1) return
     let line = index + 1
     while (line - 1 < lines.length && lines[line - 1].includes(TODO_TAG)) line++
-    const body = text
-      .slice(at + TODO_TAG.length)
-      .replace(/\s*(?:\*\/\s*\}?|-->)\s*$/, '')
-      .trim()
-    const match = /^(.*?)\s*(https?:\/\/\S+)?$/.exec(body)!
+    const body = withoutCommentEnd(text.slice(at + TODO_TAG.length)).trim()
     found.push({
       commentLine: index + 1,
       line,
       comment: text.trim(),
-      message: match[1],
-      url: match[2] ?? '',
+      ...splitUrl(body),
     })
   })
   return found
