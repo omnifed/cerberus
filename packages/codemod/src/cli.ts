@@ -157,9 +157,12 @@ export async function main(
   stdout(formatSummary(result, options))
 
   if (options.report) {
-    const file = path.resolve(cwd, options.report)
-    writeReport(cwd, file, buildReport(result, options, packageVersion()))
-    stdout(`Report: ${path.relative(cwd, file) || file}`)
+    const shown = writeReport(
+      cwd,
+      options.report,
+      buildReport(result, options, packageVersion()),
+    )
+    stdout(`Report: ${shown}`)
   }
 
   return result.errors.length ? 1 : 0

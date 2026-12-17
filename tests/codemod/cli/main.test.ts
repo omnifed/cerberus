@@ -308,6 +308,18 @@ describe('main', () => {
     )
   })
 
+  test('a report outside the folder is shown with its absolute path', async () => {
+    const outside = mkdtempSync(path.join(tmpdir(), 'codemod-report-'))
+    try {
+      const file = path.join(outside, 'r.json')
+      const { stdout } = await cli(['v2', '--dry-run', '--report', file])
+      expect(stdout).toContain(`Report: ${file}`)
+      expect(existsSync(file)).toBe(true)
+    } finally {
+      rmSync(outside, { recursive: true, force: true })
+    }
+  })
+
   test('the report is clean when nothing needs a person', async () => {
     write('src/a.tsx', "import { Thead } from '@cerberus-design/react'\n")
     const { code } = await cli(['v2', '--force', '--report', 'r.json'])
