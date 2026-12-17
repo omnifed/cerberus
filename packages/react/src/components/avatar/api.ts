@@ -4,6 +4,7 @@
  */
 
 import { AvatarEl } from './avatar'
+export type { AvatarProps, AvatarWithImage, AvatarWithoutImage } from './avatar'
 import {
   AvatarRoot,
   AvatarImage,

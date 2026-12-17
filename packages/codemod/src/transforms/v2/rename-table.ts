@@ -435,18 +435,6 @@ const FLAGS: Record<string, { message: string; url: string }> = {
   FileUploadContentProps: removed(
     'FileUploadContentProps was removed with FileUploadContent.',
   ),
-  AvatarProps: removed(
-    'AvatarProps is not exported in v2. Use ComponentProps<typeof Avatar>.',
-    'types',
-  ),
-  AvatarWithImage: removed(
-    'AvatarWithImage is not exported in v2. Use ComponentProps<typeof Avatar>.',
-    'types',
-  ),
-  AvatarWithoutImage: removed(
-    'AvatarWithoutImage is not exported in v2. Use ComponentProps<typeof Avatar>.',
-    'types',
-  ),
   TriggerProps: removed(
     'TriggerProps is now PaginationPrevTriggerWithIconProps or PaginationNextTriggerWithIconProps.',
     'types',

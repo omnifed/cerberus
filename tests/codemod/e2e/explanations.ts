@@ -44,14 +44,6 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
       error.message.includes("'MenuTrigger'"),
   },
   {
-    flag: 'AvatarProps is not exported in v2',
-    why: 'v2 has no AvatarProps export',
-    explains: (error, flag) =>
-      error.code === 'TS2305' &&
-      near(error, flag) &&
-      error.message.includes("'AvatarProps'"),
-  },
-  {
     flag: 'Table.Root is only the wrapping div in v2',
     why: 'Table.Root takes no caption: a person moves the table to <Table caption>',
     // The error is on the attribute, which can sit on the next line
