@@ -13,6 +13,18 @@ theme conditions, color modes, fonts and the props that moved. Where a change
 needs a person, it leaves a `TODO(cerberus-v2)` comment above the line and
 lists it in its summary and report.
 
+<Image
+  src="/images/codemod/select.gif"
+  alt="The codemod's interactive mode in a terminal: the three-headed Cerberus logo and wordmark in amber dots, a preflight list (git tree clean, @cerberus-design/react 1.9.0 found, files scanned), and a Transforms panel listing v2/imports, v2/config, v2/styling and v2/props with the edits and files each would change."
+  width={1024}
+  height={946}
+  unoptimized
+  style={{ width: '100%', height: 'auto' }}
+/>
+
+_The interactive mode. These recordings are from the approved design, so the
+numbers and file names in them are examples._
+
 ## Run it
 
 Start from a clean git tree, so you can review the changes and undo them with
@@ -323,6 +335,24 @@ In a terminal, the codemod runs as an interactive app:
    the commands, `r` opens the report, `g` opens the migration guide, `d`
    shows the diff and enter or `q` exits.
 
+<Image
+  src="/images/codemod/run.gif"
+  alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens, such as Button shape default → squared and Text as h2 → cerberus.h2."
+  width={1024}
+  height={555}
+  unoptimized
+  style={{ width: '100%', height: 'auto' }}
+/>
+
+<Image
+  src="/images/codemod/summary.gif"
+  alt="The summary screen: a breakdown of edits per transform, a Needs a decision panel that groups the TODO(cerberus-v2) comments with their guide sections, a Next steps panel with the install, codegen, path alias and tsc steps, and keys to copy the commands, open the report and open the guide."
+  width={1024}
+  height={725}
+  unoptimized
+  style={{ width: '100%', height: 'auto' }}
+/>
+
 `--yes` and `--transforms` skip the checklist. The interactive mode writes the
 report to `./cerberus-v2-report.json` unless `--report` names another file,
 in a dry run too.
@@ -330,12 +360,33 @@ in a dry run too.
 Plain mode prints the diff (with `--dry-run`), the counts per transform,
 "Needs a decision" and the next steps, with no animation. It's on when
 `--plain` is passed, when it isn't running in an interactive terminal, or
-when `CI` or
-`NO_COLOR` is set. It writes a report only with `--report`.
+when `CI` or `NO_COLOR` is set. It writes a report only with `--report`.
 
 The exit code is `1` when a file couldn't be transformed or the git tree
 stopped the run, `130` when you stop a run with ctrl+c, and `0` otherwise,
 flags included. In CI, read `status` from the report.
+
+## Use it from CI or an agent
+
+Run it without prompts or animation, and read the report rather than the
+terminal output:
+
+```sh
+npx @cerberus-design/codemod@2 v2 ./src --plain --yes --report cerberus-v2-report.json
+```
+
+1. Check `status`. `errors` means a file couldn't be transformed or written
+   (see `errors`); fix that first.
+2. Run each `nextSteps` entry in order: its `command`, or add its `snippet`.
+3. For each entry in `flags`, open `file` at `line`, do what `message` says
+   (the guide section at `url` explains it), then delete the comment, whose
+   exact text is in `comment`.
+4. Migrate the MDX files in `unscanned` by hand.
+5. Run `tsc --noEmit`, then run the codemod again. When nothing is left, it
+   reports `status: clean`.
+
+Exit codes: `0` when it ran (flags included), `1` for an error or a dirty git
+tree, `130` when stopped with ctrl+c.
 
 ## The JSON report
 

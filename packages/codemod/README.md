@@ -1,10 +1,14 @@
 # Cerberus Codemod
 
 [![NPM Version](https://img.shields.io/npm/v/@cerberus-design/codemod)](https://www.npmjs.com/package/@cerberus-design/codemod)
+[![Node](https://img.shields.io/node/v/@cerberus-design/codemod)](https://nodejs.org)
 
-Moves a Cerberus v1 (`1.9.x`) app to v2. It does the mechanical parts of the
+Moves a Cerberus v1 (`1.9.x`) app to v2 in one command. It does the
+mechanical parts of the
 [migration guide](https://cerberus.digitalu.design/docs/get-started/migrating-to-v2)
-and flags the parts that need a person with a `TODO(cerberus-v2)` comment.
+and marks the parts that need a person with a `TODO(cerberus-v2)` comment.
+
+<img width="1024" alt="The codemod's interactive mode: the three-headed Cerberus logo and wordmark in amber dots, a preflight list (git tree clean, @cerberus-design/react 1.9.0 found, files scanned), and a Transforms panel with the edits and files each of v2/imports, v2/config, v2/styling and v2/props would change." src="https://github.com/user-attachments/assets/9f7dd065-cfd4-4e7a-be2c-5312b870524f" />
 
 📖 [Read the codemod docs](https://cerberus.digitalu.design/docs/get-started/codemod)
 
@@ -40,15 +44,48 @@ the guide section that explains it:
 ```
 
 It's safe to run again: a second run changes nothing and adds no TODO twice.
-In a terminal it runs as an interactive app. `--plain`, CI or a pipe give
-plain text, and `--report <file>` writes a JSON report for CI and agents.
+It writes every changed file or none.
+
+## The interactive mode
+
+In a terminal it runs as an app. You pick the transforms, watch each one run,
+and finish on a summary of what needs a decision and what to do next.
+
+<img width="1024" alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens." src="https://github.com/user-attachments/assets/53c91e70-a79f-4edb-9107-2b8801c671f4" />
+
+<img width="1024" alt="The summary screen: edits per transform, a Needs a decision panel that groups the TODO(cerberus-v2) comments with their guide sections, a Next steps panel, and keys to copy the commands, open the report and open the guide." src="https://github.com/user-attachments/assets/4b9a1943-dd4d-48bc-912b-6a9aad88b814" />
+
+_These recordings are from the approved design, so the numbers and file
+names in them are examples._
+
+`--plain`, `CI`, `NO_COLOR` or a pipe give plain text output instead.
+
+## In CI or from an agent
+
+Run it without prompts and read the JSON report, not the terminal:
+
+```sh
+npx @cerberus-design/codemod@2 v2 ./src --plain --yes --report cerberus-v2-report.json
+```
+
+- `status` is `clean`, `flags` (TODOs need a person) or `errors`.
+- `flags` lists each TODO with its `file`, `line`, `message`, guide `url` and
+  the exact `comment` to delete once the code is fixed.
+- `nextSteps` are the commands and snippets to run next, with stable `id`s.
+- `unscanned` lists the `.mdx` files that import Cerberus, which it doesn't
+  change.
+- The exit code is `0` when it ran (flags included), `1` for an error or a
+  dirty git tree, and `130` when stopped.
+
+Re-run it after fixing the TODOs: when nothing is left, it reports `clean`.
+The [docs](https://cerberus.digitalu.design/docs/get-started/codemod#the-json-report)
+describe every field.
 
 ## What it leaves to you
 
 Upgrading the packages, `panda codegen --clean`, the `styled-system/*` path
 alias, the [changed behavior](https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#6-changed-behavior)
-`tsc` can't catch, and `.mdx` files, which it lists but doesn't change. Its
-summary prints each step.
+`tsc` can't catch, and `.mdx` files. Its summary prints each step.
 
 ## License
 
