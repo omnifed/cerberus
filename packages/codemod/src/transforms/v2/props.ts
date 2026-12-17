@@ -17,7 +17,12 @@
  * `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, Tag
  * palette, shape and usage combinations v2 doesn't have (or can't rule out),
  * a moved variant with no root in the same JSX (or a root that already sets
- * it), and `Slider.Thumbs` `usage`.
+ * it), `Carousel.Root` with spread props that may hold `showIndicators`, and
+ * `Slider.Thumbs` `usage`.
+ *
+ * `Carousel.Root showIndicators` → `Carousel.El` keeps what v1 rendered: v1
+ * `Carousel.Root` was the same abstraction, so children that hold their own
+ * indicators showed two sets in v1 too.
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
@@ -304,7 +309,18 @@ export const props = jsTransform(
         // A flat v1 name (`CarouselRoot`) when v2/props runs without v2/imports
         context.flag(
           line,
-          'Carousel.Root ignores showIndicators in v2: use <Carousel.El showIndicators>.',
+          'CarouselRoot is the bare root in v1 and v2, so it never rendered indicators: remove showIndicators, or use <Carousel.El showIndicators> to show them.',
+          CAROUSEL_URL,
+        )
+      } else if (
+        name === 'Carousel.Root' &&
+        !attribute('showIndicators') &&
+        hasSpread
+      ) {
+        // v1 Carousel.Root read showIndicators from a spread too: v2 ignores it
+        context.flag(
+          line,
+          'Carousel.Root ignores showIndicators in v2, and these spread props may set it. If they can, use <Carousel.El> (v1 Carousel.Root) here.',
           CAROUSEL_URL,
         )
       } else if (name === 'Carousel.Root' && attribute('showIndicators')) {

@@ -21,6 +21,7 @@ function rewrite(source: string) {
       edit: () => {},
       flag: (line, message) => flags.push(`${line}: ${message}`),
       dependencies: () => ({}),
+      panda: () => null,
     },
     {
       table: new Map(),

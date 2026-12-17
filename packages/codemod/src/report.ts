@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { CliOptions } from './args'
 import { GUIDE_URL } from './guide'
-import { nextSteps, type NextStep } from './next-steps'
+import { nextSteps, rewrittenPaths, type NextStep } from './next-steps'
 import type { FileError, RunResult, TransformCount } from './run'
 import type { Edit, Flag } from './types'
 
@@ -126,6 +126,7 @@ export function buildReport(
     nextSteps: nextSteps({
       dryRun: options.dryRun,
       unscanned: result.unscanned?.length,
+      paths: rewrittenPaths(result.edits),
     }),
   }
 }

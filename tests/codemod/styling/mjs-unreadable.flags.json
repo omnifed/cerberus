@@ -1,0 +1,3 @@
+[
+  "5: Panda v2 writes styled-system files as .js unless its config sets outExtension: 'mjs', but panda.config.ts doesn't set outExtension in a way the codemod can read. Point this path at the extension that config writes (./styled-system/css/index.js by default), and run panda codegen --clean before you start the app."
+]

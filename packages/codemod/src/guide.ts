@@ -13,6 +13,7 @@ export function guide(anchor: string): string {
  */
 export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
   'panda-spec-files': 2,
+  'regenerate-with---clean': 2,
   'color-modes-use-class-names': 4,
   fonts: 4,
   'the-panda-factory-is-styled-cerberus-comes-from-react': 4,

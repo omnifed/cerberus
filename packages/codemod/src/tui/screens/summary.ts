@@ -4,7 +4,7 @@
  * result and `nextSteps()`, the same data as the plain summary and the report.
  */
 import { guideSection } from '../../guide'
-import { nextSteps } from '../../next-steps'
+import { nextSteps, rewrittenPaths } from '../../next-steps'
 import type { Flag } from '../../types'
 import { mix } from '../color'
 import { row, seg, space, type Line } from '../line'
@@ -244,6 +244,7 @@ function stepsPanel(
   const steps = nextSteps({
     dryRun: model.dryRun,
     unscanned: model.result.unscanned?.length,
+    paths: rewrittenPaths(model.result.edits),
   })
   const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
   const rows = steps.flatMap((step, i) => {

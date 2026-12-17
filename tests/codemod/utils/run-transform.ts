@@ -1,4 +1,10 @@
-import type { Edit, Flag, Transform } from '@cerberus-design/codemod'
+import type {
+  Edit,
+  Flag,
+  PandaConfig,
+  Transform,
+} from '@cerberus-design/codemod'
+import { DEFAULT_PANDA } from './fixtures'
 
 /**
  * Call one transform's `apply` on a source string, collecting its flags and
@@ -10,6 +16,7 @@ export function applyTransform(
   source: string,
   file = 'src/file.tsx',
   dependencies: Record<string, string> = {},
+  panda: PandaConfig | null = { file: 'panda.config.ts', ...DEFAULT_PANDA },
 ) {
   const flags: Flag[] = []
   const edits: Edit[] = []
@@ -28,6 +35,7 @@ export function applyTransform(
           comment: null,
         }),
       dependencies: () => dependencies,
+      panda: () => panda,
     }) ?? source
   return { output, flags, edits }
 }

@@ -42,7 +42,9 @@ What the codemod does for each step:
   the root, `Carousel.El` and the dropped Slider props, and from step 7 the
   `Accordion.ItemGroup` `size` that moved to `<Accordion>`.
 - **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
-  APIs, `MenuTrigger`, `<Table.Root caption>`, Panda spec file imports,
+  APIs, `MenuTrigger`, `MenuContent` with a positioner child,
+  `<Table.Root caption>`, Panda spec file imports, a `styled` factory or
+  `.mjs` path your Panda config can't confirm,
   `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
   `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` and
   `fileStatus` recipe `status` changes.
@@ -108,7 +110,10 @@ export default createCerberusConfig({
   (`@cerberus/react@npm:@cerberus-design/react`), use
   `designSystem: '@cerberus/react'`.
 - Remove `jsxFactory: 'cerberus'` if you set it. `createCerberusConfig` sets
-  `jsxFactory: 'styled'`.
+  `jsxFactory: 'styled'`. Check every config that generates a `styled-system`
+  your app imports, including one in another workspace package: as long as it
+  sets `jsxFactory: 'cerberus'`, its `styled-system/jsx` exports `cerberus`,
+  and the codemod leaves your `cerberus` imports alone and flags them.
 - Theme presets still go in `presets`, for example
   `presets: [presetAcheronTheme]`.
 
@@ -124,7 +129,10 @@ prefer `.mjs` keep loading the v1 runtime. You'll see errors like
 
 Also update any alias or path that points at a `*.mjs` file inside
 `styled-system`. The codemod rewrites them to `.js` in JS and TS files, but
-not in `tsconfig.json`.
+not in `tsconfig.json`. A rewritten bundler alias (`resolveAlias`,
+`resolve.alias`) points at a file that only exists after this codegen, so run
+it before you start the app. If your config sets `outExtension: 'mjs'`, Panda
+v2 keeps writing `.mjs` and the codemod keeps your paths.
 
 ### Panda spec files
 
@@ -499,6 +507,10 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 - `Menu.Content` has no positioner, so the menu isn't placed next to its
   trigger. Use `Menu.ContentGroup`, which renders the positioner and the
   content like v1 `MenuContent`.
+- `Menu.ContentGroup` reads a direct `Menu.Positioner` child as props for its
+  own positioner and drops that child's children. v1 `MenuContent` rendered
+  it as a second positioner inside the content. Move the props onto an empty
+  `<Menu.Positioner />` and the children into `Menu.ContentGroup`.
 
 ### Clipboard
 
@@ -532,7 +544,10 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 
 v1 `Carousel.Root` was the abstraction that accepted `showIndicators`. v2
 `Carousel.Root` is the bare root and ignores it. Use
-`<Carousel.El showIndicators>`.
+`<Carousel.El showIndicators>`. Check wrappers that pass their props through
+with a spread (`<Carousel.Root {...props}>`): if a caller sets
+`showIndicators`, the wrapper needs `Carousel.El`. v1 `CarouselRoot` and
+`CarouselParts.Root` were already the bare root.
 
 ### Button
 

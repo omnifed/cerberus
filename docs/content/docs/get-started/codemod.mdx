@@ -158,6 +158,8 @@ It rewrites:
 It flags:
 
 - `MenuTrigger`, which is `<Menu.Trigger asChild>` in v2.
+- `MenuContent` with a `MenuPositioner` as a direct child. `Menu.ContentGroup`
+  reads that child as props for its own positioner and drops its children.
 - Removed APIs: `useAvatarContext`, `FileUploadContent` and
   `FileUploadParts.Content`, the factory types (`CerberusProps`,
   `CerberusPrimitiveProps`, …), `TriggerProps`, `TablePartsValue` and
@@ -224,7 +226,10 @@ It rewrites:
 - `[data-color-mode=dark]` in CSS and SCSS → `.dark` (and `light`, `system`).
 - `cerberus` from `styled-system/jsx` → `styled`, and the types named after it
   from `styled-system/jsx` and `styled-system/types` (`HTMLCerberusProps` →
-  `HTMLStyledProps`). The Cerberus factory is now
+  `HTMLStyledProps`), through named imports, namespace imports
+  (`jsx.cerberus` → `jsx.styled`) and re-exports
+  (`export { cerberus } from` → `export { styled as cerberus } from`, so the
+  files that import from yours keep working). The Cerberus factory is now
   [`cerberus` from `@cerberus-design/react`](/docs/styling/cerberus-factory).
 - The font variables, `--font-poppins` → `--font-body` and `--font-recursive`
   → `--font-mono`, in CSS, SCSS and every JS or TS string, including
@@ -234,6 +239,17 @@ It rewrites:
   `require()` and other strings such as a bundler alias
   (`'./styled-system/jsx/index.mjs'` → `'./styled-system/jsx/index.js'`).
   Panda v2 writes `.js`, and `panda codegen --clean` removes the `.mjs` files.
+  A rewritten path resolves only after you run `panda codegen --clean`, which
+  the summary's next steps say.
+
+The factory and the `.mjs` paths depend on your Panda config, so the codemod
+reads it first. It finds the `panda.config.*` above the file (or above the
+`styled-system` folder of a relative path), and reads it as the run leaves it:
+when `v2/config` runs on it too, the `jsxFactory: 'cerberus'` it removes no
+longer counts. It renames the factory only when the config sets
+`jsxFactory: 'styled'` or leaves it out, and rewrites a path only when it sets
+`outExtension: 'js'` or leaves it out. A config with `outExtension: 'mjs'`
+keeps its paths. Everything else is flagged instead of rewritten (see below).
 
 It flags:
 
@@ -244,6 +260,15 @@ It flags:
   another shape.
 - `cerberus` from `styled-system/jsx` when `styled` is already a name in the
   file.
+- `cerberus` from `styled-system/jsx`, and `.mjs` paths into `styled-system`,
+  when the config can't confirm the change: it still sets
+  `jsxFactory: 'cerberus'` (it lives in another package, or the run didn't
+  include it), it sets a value the codemod can't read (a variable, or a spread
+  after the key), its `outdir` isn't `styled-system`, or there is no config
+  above the file. `styled-system` imported from a package
+  (`@acme/ui/styled-system/jsx`) counts as having no config.
+- `export * from 'styled-system/jsx'`: files that import `cerberus` from yours
+  need `styled`.
 
 ### `v2/props`
 
@@ -277,7 +302,10 @@ It rewrites:
   `Collapsible.Content` to `Collapsible.Root`, and `size` from
   `Accordion.ItemGroup` to the enclosing `Accordion` (groups that set the
   same size just drop it).
-- `<Carousel.Root showIndicators>` → `<Carousel.El showIndicators>`.
+- `<Carousel.Root showIndicators>` → `<Carousel.El showIndicators>`. v1
+  `Carousel.Root` was the abstraction that v2 calls `Carousel.El`, so this
+  renders what v1 did, including a second set of indicators when the
+  children render their own.
 - `value` and `direction` on `Slider.Thumbs`, and `direction` on
   `Slider.Marks`, which v2 reads from the root.
 
@@ -295,6 +323,8 @@ It flags:
   v2 has no `status` variant, and the root sets `data-status`.
 - `Tag` palettes, shapes and usages v2 doesn't have, and palettes or usages
   it can't check because they aren't literals.
+- `<Carousel.Root {...props}>` with no `showIndicators`: the spread may hold
+  it, and v2 `Carousel.Root` ignores it.
 
 ## TODO comments
 

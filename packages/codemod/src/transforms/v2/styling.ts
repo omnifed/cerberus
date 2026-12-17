@@ -14,14 +14,25 @@
  *   `.js`, and `codegen --clean` removes the `.mjs` files), in imports,
  *   exports, `require()` and any other string such as a bundler alias
  *
+ * The last two depend on the Panda config that generates that
+ * `styled-system` (`context.panda`), as this run leaves it: the factory is
+ * renamed only when it will be `styled`, and a path only when Panda will
+ * write `.js`. A config that keeps `outExtension: 'mjs'` keeps its paths; one
+ * the codemod can't find or read is flagged. `export { cerberus } from`
+ * becomes `export { styled as cerberus } from`, `jsx.cerberus` through a
+ * namespace import becomes `jsx.styled`, and `export *` from
+ * `styled-system/jsx` is flagged.
+ *
  * In CSS/SCSS, the font variables and `[data-color-mode=X]` → `.X`. In HTML,
  * `data-color-mode` is flagged, not rewritten.
  *
  * Imports from `styled-system/specs/` are flagged (guide §2): Panda v2 writes
  * one `design-system.json` in another shape, so a person rewrites the reads.
  */
+import path from 'node:path'
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
+import type { PandaConfig } from '../../panda-config'
 import { TODO_TAG } from '../../todo'
 import type { Transform, TransformContext } from '../../types'
 import {
@@ -68,6 +79,7 @@ export function styledName(name: string): string | undefined {
 }
 
 const COLOR_MODE_URL = guide('color-modes-use-class-names')
+const CODEGEN_URL = guide('regenerate-with---clean')
 const SPEC_URL = guide('panda-spec-files')
 const FACTORY_URL = guide(
   'the-panda-factory-is-styled-cerberus-comes-from-react',
@@ -136,6 +148,27 @@ function html(source: string, context: TransformContext) {
     }
   })
   return undefined
+}
+
+/** Why a config can't confirm a setting, for a flag; `null` when it can. */
+function unconfirmed(
+  config: PandaConfig | null,
+  key: 'jsxFactory' | 'outExtension',
+  source: string,
+): string | null {
+  if (!config) {
+    return `the codemod found no panda.config that generates ${source}`
+  }
+  for (const setting of [key, 'outdir'] as const) {
+    if (config[setting] === null) {
+      return `${config.file} doesn't set ${setting} in a way the codemod can read`
+    }
+  }
+  const outdir = (config.outdir as string).replace(/\/+$/, '')
+  if (path.posix.basename(outdir) !== 'styled-system') {
+    return `${config.file} writes to ${outdir}, not the styled-system folder of ${source}`
+  }
+  return null
 }
 
 const isString = (node: any) =>
@@ -226,19 +259,54 @@ const scripts = jsTransform(
     })
 
     // cerberus from styled-system/jsx → styled, and the JSX types named
-    // after the factory: HTMLCerberusProps → HTMLStyledProps
+    // after the factory: HTMLCerberusProps → HTMLStyledProps. Only when the
+    // Panda config that generates that styled-system is known to write
+    // `styled` after this run: one that keeps jsxFactory: 'cerberus' (in
+    // another package, or not rewritten by v2/config) still exports cerberus.
     const bindings = moduleBindings(j, root)
+    /** A flag message when `name` can't be renamed for `source`, else `null`. */
+    const factoryBlocked = (
+      source: string,
+      name: string,
+      next: string,
+    ): string | null => {
+      const config = context.panda(source)
+      const reason = unconfirmed(config, 'jsxFactory', source)
+      if (reason) {
+        return `${name} from styled-system is ${next} in v2 once the Panda config sets jsxFactory: 'styled' (the default), but ${reason}. Check the config that generates ${source}: remove any jsxFactory: 'cerberus', then rename ${name} to ${next}.`
+      }
+      const factory = (config as PandaConfig).jsxFactory as string
+      if (factory === 'styled') return null
+      return `${(config as PandaConfig).file} sets jsxFactory: '${factory}', so ${source} keeps exporting ${factory}. v2 uses styled: remove jsxFactory from the config, then rename ${name} to ${next}.`
+    }
+    const isStyledSystem = (p: ASTPath<any>) =>
+      typeof p.node.source?.value === 'string' &&
+      STYLED_SYSTEM.test(p.node.source.value)
+
     root
       .find(j.ImportDeclaration)
-      .filter((p: ASTPath<any>) => STYLED_SYSTEM.test(p.node.source.value))
+      .filter(isStyledSystem)
       .forEach((p: ASTPath<any>) => {
+        const source: string = p.node.source.value
         const specifiers: any[] = p.node.specifiers ?? []
         for (const specifier of [...specifiers]) {
+          if (specifier.type === 'ImportNamespaceSpecifier') {
+            // import * as jsx from 'styled-system/jsx': jsx.cerberus.div
+            if (renameNamespaceMembers(specifier.local.name, source)) {
+              changed = true
+            }
+            continue
+          }
           if (specifier.type !== 'ImportSpecifier') continue
           const imported: string = specifier.imported.name
           const next = styledName(imported)
           if (!next) continue
           const line = lineOf(specifier)
+          const blocked = factoryBlocked(source, imported, next)
+          if (blocked) {
+            context.flag(line, blocked, FACTORY_URL)
+            continue
+          }
           const local: string = specifier.local.name
           const existing = specifiers.find(
             (s) => s.type === 'ImportSpecifier' && s.imported.name === next,
@@ -282,6 +350,90 @@ const scripts = jsTransform(
         }
       })
 
+    /** `jsx.cerberus` → `jsx.styled` through a namespace import. */
+    function renameNamespaceMembers(local: string, source: string) {
+      let renamed = false
+      for (const ref of findReferences(j, root, local)) {
+        const parent = ref.path.parent?.node
+        const field = ref.path.name
+        const property =
+          (parent?.type === 'MemberExpression' &&
+            field === 'object' &&
+            !parent.computed &&
+            parent.property) ||
+          (parent?.type === 'JSXMemberExpression' &&
+            field === 'object' &&
+            parent.property) ||
+          (parent?.type === 'TSQualifiedName' &&
+            field === 'left' &&
+            parent.right)
+        const name: string | undefined = property?.name
+        const next = name ? styledName(name) : undefined
+        if (!next) continue
+        const line = lineOf(parent)
+        const blocked = factoryBlocked(
+          source,
+          `${local}.${name}`,
+          `${local}.${next}`,
+        )
+        if (blocked) {
+          context.flag(line, blocked, FACTORY_URL)
+          continue
+        }
+        property.name = next
+        context.edit(line, `${local}.${name}`, `${local}.${next}`)
+        renamed = true
+      }
+      return renamed
+    }
+
+    // Re-exports keep the name they export: export { cerberus } from
+    // 'styled-system/jsx' → export { styled as cerberus } from …
+    root
+      .find(j.ExportNamedDeclaration)
+      .filter(isStyledSystem)
+      .forEach((p: ASTPath<any>) => {
+        const source: string = p.node.source.value
+        p.node.specifiers = (p.node.specifiers ?? []).map((specifier: any) => {
+          const name: string | undefined =
+            specifier.local?.name ?? specifier.local?.value
+          const next = name ? styledName(name) : undefined
+          if (!name || !next) return specifier
+          const line = lineOf(specifier)
+          const blocked = factoryBlocked(source, name, next)
+          if (blocked) {
+            context.flag(line, blocked, FACTORY_URL)
+            return specifier
+          }
+          const exported: string =
+            specifier.exported?.name ?? specifier.exported?.value ?? name
+          context.edit(line, name, next)
+          changed = true
+          const replacement: any = j.exportSpecifier.from({
+            local: j.identifier(next),
+            exported: j.identifier(exported),
+          })
+          replacement.exportKind = specifier.exportKind
+          return replacement
+        })
+      })
+    // export * from 'styled-system/jsx' passes the new names on: the files
+    // that import cerberus from this one are out of reach
+    root
+      .find(j.ExportAllDeclaration)
+      .filter(
+        (p: ASTPath<any>) =>
+          isStyledSystem(p) &&
+          /(?:^|\/)styled-system\/jsx(?:\/[\w.-]+)?$/.test(p.node.source.value),
+      )
+      .forEach((p: ASTPath<any>) => {
+        context.flag(
+          lineOf(p.node),
+          `This re-exports ${p.node.source.value}, whose factory is styled in v2: files that import cerberus or the HTMLCerberusProps types from this file need styled and HTMLStyledProps.`,
+          FACTORY_URL,
+        )
+      })
+
     // Panda v1 spec files: v2 writes one design-system.json, in another shape
     root
       .find(j.Node)
@@ -320,9 +472,23 @@ const scripts = jsTransform(
           context.edit(lineOf(node), from, to),
         )
         if (STYLED_SYSTEM_MJS.test(next)) {
+          // Panda v2 writes .js unless the config keeps outExtension: 'mjs'
+          const config = context.panda(next)
           const js = `${next.slice(0, -'.mjs'.length)}.js`
-          context.edit(lineOf(node), next, js)
-          next = js
+          const reason = unconfirmed(config, 'outExtension', next)
+          const extension = config?.outExtension
+          if (reason || (extension !== 'js' && extension !== 'mjs')) {
+            context.flag(
+              lineOf(node),
+              reason
+                ? `Panda v2 writes styled-system files as .js unless its config sets outExtension: 'mjs', but ${reason}. Point this path at the extension that config writes (${js} by default), and run panda codegen --clean before you start the app.`
+                : `${(config as PandaConfig).file} sets outExtension: '${extension}': point this path at the .${extension} file Panda v2 writes, and run panda codegen --clean before you start the app.`,
+              CODEGEN_URL,
+            )
+          } else if (extension === 'js') {
+            context.edit(lineOf(node), next, js)
+            next = js
+          }
         }
         if (next !== node.value) {
           const raw: string = node.extra?.raw ?? node.raw ?? "'"
@@ -358,6 +524,7 @@ export const styling: Transform = {
     'color-modes-use-class-names',
     'the-panda-factory-is-styled-cerberus-comes-from-react',
     'panda-spec-files',
+    'regenerate-with---clean',
   ],
   description:
     'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js',
