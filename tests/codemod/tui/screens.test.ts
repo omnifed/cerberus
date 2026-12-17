@@ -7,6 +7,7 @@ import {
   COMPACT_SPLASH_ROWS,
   FULL_SPLASH_ROWS,
   NOTICE_MS,
+  NUDGE_MS,
   UI_AT,
   clampScroll,
   diffFrame,
@@ -144,9 +145,16 @@ describe('the checklist', () => {
   test('while the scan runs, and when files fail to parse', () => {
     const scanning = frame(model({ scan: { done: false, progress: 0.42 } }))
     expect(scanning).toContain('Scanning 12 files')
-    expect(scanning).toContain('42%')
-    expect(scanning).toContain('Looking for places that need a decision')
-    expect(scanning).toContain('enter run once the scan is done')
+    // A dot bar fills as the scan reads, then its percentage
+    expect(scanning).toMatch(/Scanning 12 files +⠶+.⠒+ +42%/)
+    // The checklist is sealed: no rows to pick, nothing to run
+    expect(scanning).toContain('sealed · scanning 42%')
+    expect(scanning).toContain('The gate stays sealed until the scan is done')
+    expect(scanning).toContain('reading 12 files before anything can run')
+    expect(scanning).not.toContain('v2/imports')
+    expect(scanning).not.toContain('edits')
+    expect(scanning).toContain('enter locked until the scan is done')
+    expect(scanning).not.toContain('space toggle')
 
     const result = {
       scanned: 12,
@@ -166,6 +174,48 @@ describe('the checklist', () => {
     )
     expect(parsed).toContain("1 file can't be parsed")
     expect(parsed).toContain('Nothing needs a decision')
+  })
+
+  test('a key pressed during the scan gets an answer for a moment', () => {
+    const nudged = model({ scan: { done: false, progress: 0.5 }, nudge: LATE })
+    expect(frame(nudged, LATE + 200)).toContain(
+      'Not yet: the gate opens when the scan is done',
+    )
+    expect(frame(nudged, LATE + NUDGE_MS)).toContain(
+      'The gate stays sealed until the scan is done',
+    )
+  })
+
+  test('a narrow window shows the scan as a percentage alone', () => {
+    const narrow = text(
+      selectFrame(model({ scan: { done: false, progress: 0.07 } }), {
+        cols: 50,
+        rows: 30,
+        ms: LATE,
+      }),
+    )
+    expect(narrow).toMatch(/Scanning 12 files +7%/)
+  })
+
+  test('a long scan opens the sealed panel row by row', () => {
+    const result = {
+      scanned: 12,
+      changed: [],
+      edits: [],
+      flags: [],
+      errors: [],
+      counts: counts({ 'v2/imports': 2 }),
+    }
+    const opened = model({
+      scan: { done: true, result, cerberusFiles: 3, ms: 9000, at: LATE },
+    })
+    const opening = frame(opened, LATE + 120)
+    expect(opening).toContain('v2/imports')
+    expect(opening).not.toContain('v2/props')
+    expect(opening).not.toContain('sealed')
+    const open = frame(opened, LATE + 2000)
+    expect(open).toContain('v2/props')
+    expect(open).toContain('Nothing needs a decision')
   })
 
   test('before the panel draws in, only the splash and preflight show', () => {

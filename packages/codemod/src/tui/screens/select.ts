@@ -5,10 +5,11 @@
 import { splashFrame } from '../art/splash'
 import { mix } from '../color'
 import { lineWidth, row, seg, space, type Line } from '../line'
-import { clamp } from '../math'
+import { clamp, easeOut } from '../math'
 import type { Frame, Preflight, Scan, SelectModel } from '../model'
 import {
   blank,
+  dotBar,
   dotRule,
   header,
   indent,
@@ -24,6 +25,10 @@ import {
 
 /** The page builds in under the splash. */
 export const UI_AT = 1900
+/** How long a key pressed during the scan keeps its "not yet" answer. */
+export const NUDGE_MS = 1400
+/** When the transform rows (or the sealed gate in their place) build in. */
+const ROWS_AT = UI_AT + 1250
 /** Windows this tall get the dog; shorter ones the compact splash. */
 export const FULL_SPLASH_ROWS = 60
 /** Windows shorter than this get no splash, only the header. */
@@ -70,7 +75,7 @@ type Mark = 'ok' | 'warn' | 'busy'
 interface Check {
   mark: Mark
   title: string
-  detail: string
+  detail: string | Line
 }
 
 function gitCheck({ git, dryRun, force }: Preflight): Check {
@@ -125,7 +130,26 @@ function cerberusCheck({ cerberus }: Preflight): Check {
   }
 }
 
-function scanCheck(preflight: Preflight, scan: Scan | undefined): Check {
+const PERCENT_WIDTH = 6
+
+/** A dot bar that fills as the scan reads, then its percentage. */
+function scanProgress(progress: number, width: number, ms: number): Line {
+  const percent = seg(
+    `${Math.floor(clamp(progress) * 100)}%`.padStart(PERCENT_WIDTH - 2),
+    t.a40,
+  )
+  const bar = Math.min(32, width - PERCENT_WIDTH)
+  return bar < 6
+    ? [percent]
+    : [...dotBar(progress, bar, true, ms), space(2), percent]
+}
+
+function scanCheck(
+  preflight: Preflight,
+  scan: Scan | undefined,
+  width: number,
+  ms: number,
+): Check {
   if (!scan) {
     return {
       mark: 'ok',
@@ -137,10 +161,10 @@ function scanCheck(preflight: Preflight, scan: Scan | undefined): Check {
     return {
       mark: 'busy',
       title: `Scanning ${plural(preflight.files, 'file')}`,
-      detail: `checking…  ${Math.floor(scan.progress * 100)}%`,
+      detail: scanProgress(scan.progress, width, ms),
     }
   }
-  const { result, cerberusFiles, ms } = scan
+  const { result, cerberusFiles } = scan
   const errors = new Set(result.errors.map((e) => e.file)).size
   return {
     mark: errors ? 'warn' : 'ok',
@@ -148,16 +172,20 @@ function scanCheck(preflight: Preflight, scan: Scan | undefined): Check {
     detail: [
       `${cerberusFiles.toLocaleString('en-US')} import Cerberus`,
       ...(errors ? [`${plural(errors, 'file')} can't be parsed`] : []),
-      `${(ms / 1000).toFixed(1)}s`,
+      `${(scan.ms / 1000).toFixed(1)}s`,
     ].join('  ·  '),
   }
 }
 
+const ICON_WIDTH = 4
+const TITLE_WIDTH = 36
+
 function preflightRows(page: Page, model: SelectModel, ms: number): Line[] {
+  const detailWidth = page.w - ICON_WIDTH - TITLE_WIDTH
   const checks = [
     gitCheck(model.preflight),
     cerberusCheck(model.preflight),
-    scanCheck(model.preflight, model.scan),
+    scanCheck(model.preflight, model.scan, detailWidth, ms),
   ]
   return checks.flatMap((check, i) => {
     const at = UI_AT + 250 + i * 220
@@ -172,14 +200,20 @@ function preflightRows(page: Page, model: SelectModel, ms: number): Line[] {
       indent(
         page,
         row(page.w, [
-          { content: icon, width: 4 },
-          { content: seg(check.title, settled ? t.text : t.sub), width: 36 },
+          { content: icon, width: ICON_WIDTH },
+          {
+            content: seg(check.title, settled ? t.text : t.sub),
+            width: TITLE_WIDTH,
+          },
           {
             // A busy check has its own progress to show
-            content: seg(
-              settled || check.mark === 'busy' ? check.detail : 'checking…',
-              settled ? t.muted : t.faint,
-            ),
+            content:
+              typeof check.detail !== 'string'
+                ? check.detail
+                : seg(
+                    settled ? check.detail : 'checking…',
+                    settled ? t.muted : t.faint,
+                  ),
           },
         ]),
       ),
@@ -189,15 +223,13 @@ function preflightRows(page: Page, model: SelectModel, ms: number): Line[] {
 
 const COUNT_WIDTH = 8
 
-function decisionNote(flags: number | undefined, scanning: boolean): Line {
+function decisionNote(flags: number | undefined): Line {
   const todo = [
     seg('TODO(cerberus-v2)', t.a40),
     seg(' comment you can search for.', t.muted),
   ]
   if (flags === undefined) {
-    return scanning
-      ? [seg('Looking for places that need a decision…', t.muted)]
-      : [seg('Places that need a decision get a ', t.muted), ...todo]
+    return [seg('Places that need a decision get a ', t.muted), ...todo]
   }
   if (flags === 0) return [seg('Nothing needs a decision.', t.muted)]
   return [
@@ -210,15 +242,137 @@ function decisionNote(flags: number | undefined, scanning: boolean): Line {
   ]
 }
 
+/** Braille cells by how many dots they light, sparse to dense. */
+const MIST = [
+  ['⠁', '⠂', '⠄', '⠈', '⠐', '⠠', '⡀', '⢀'],
+  ['⠃', '⠆', '⠘', '⠰', '⠉', '⠤', '⡄', '⢂'],
+  ['⠇', '⠸', '⠖', '⠲', '⠣', '⠜', '⡆', '⢰'],
+  ['⠏', '⠹', '⠼', '⠧', '⡇', '⢸', '⠶', '⠛'],
+]
+
+/**
+ * One row of the mist that fills the sealed panel. Embers drift through
+ * the part already read (left of the scan's front), cold ash through the
+ * rest, and the front itself glows.
+ */
+function mistRow(
+  width: number,
+  y: number,
+  strength: number,
+  progress: number,
+  ms: number,
+): Line {
+  const front = clamp(progress) * width
+  return Array.from({ length: width }, (_, x) => {
+    const wave =
+      (Math.sin(x * 0.23 + ms / 650 + y * 0.9) +
+        Math.sin(x * 0.071 - ms / 1300 + y * 2.1) +
+        Math.sin((x * 0.5 - y * 1.7) * 0.31 + ms / 420)) /
+      3
+    const edge = clamp(Math.min(x, width - 1 - x) / 8)
+    const density = ((wave + 1) / 2) ** 2 * edge * strength
+    if (density < 0.12) return space(1)
+    const level = Math.min(3, Math.floor((density - 0.12) / 0.16))
+    const cells = MIST[level]
+    // A cheap hash, so the dots twinkle without a pattern to them
+    const tick = Math.floor(ms / 240)
+    const hash = Math.imul(x * 374761 + y * 668265 + tick * 2246822, 3266489)
+    const char = cells[(hash >>> 13) % cells.length]
+    const glow = clamp(1 - Math.abs(x - front) / 3)
+    const lit = x < front
+    const base = lit
+      ? mix(t.a90, t.a60, density)
+      : mix(t.rule, t.faint, density * 0.6)
+    return seg(char, mix(mix(t.bg, base, 0.35 + density * 0.65), t.a30, glow))
+  })
+}
+
+/** A line centered in `width` columns. */
+const centered = (line: Line, width: number): Line => [
+  space(Math.floor((width - lineWidth(line)) / 2)),
+  ...line,
+]
+
+/**
+ * What the panel shows while the scan runs: the transforms stay sealed
+ * behind drifting mist, so it is plain that nothing can run yet.
+ */
+function sealedRows(
+  page: Page,
+  model: SelectModel,
+  progress: number,
+  height: number,
+  ms: number,
+): Line[] {
+  const nudged =
+    model.nudge !== undefined &&
+    ms >= model.nudge &&
+    ms - model.nudge < NUDGE_MS
+  const breath = (Math.sin(ms / 500) + 1) / 2
+  const headline: Line = nudged
+    ? [
+        seg(spinner(ms), t.a30),
+        seg('  Not yet: the gate opens when the scan is done', t.a20, {
+          bold: true,
+        }),
+      ]
+    : [
+        seg(spinner(ms), t.a50),
+        seg(
+          '  The gate stays sealed until the scan is done',
+          mix(t.sub, t.a40, breath * 0.6),
+        ),
+      ]
+  const detail: Line = [
+    seg(
+      `The hounds are reading ${plural(model.preflight.files, 'file')} before anything can run.`,
+      t.muted,
+    ),
+  ]
+  const top = Math.max(0, Math.floor((height - 2) / 2))
+  return Array.from({ length: height }, (_, y) => {
+    if (y === top) return centered(headline, page.w)
+    if (y === top + 1) return centered(detail, page.w)
+    // The mist thins next to the words
+    const near = y === top - 1 || y === top + 2
+    return mistRow(page.w, y, near ? 0.45 : 1, progress, ms)
+  })
+}
+
+/** The panel while the scan runs: sealed, no rows to pick, nothing to run. */
+function sealedPanel(
+  page: Page,
+  model: SelectModel,
+  progress: number,
+  ms: number,
+): Line[] {
+  const pulse = (Math.sin(ms / 500) + 1) / 2
+  const nudge =
+    model.nudge !== undefined ? clamp(1 - (ms - model.nudge) / NUDGE_MS) : 0
+  // As tall as the checklist it stands in for, so nothing moves when it opens
+  const height = model.transforms.length + 4
+  return panel(page, {
+    title: 'Transforms',
+    aside: `sealed · scanning ${Math.floor(clamp(progress) * 100)}%`,
+    ms,
+    at: UI_AT + 1000,
+    flash: Math.max(pulse * 0.25, nudge),
+    rows: reveal(ms, ROWS_AT, sealedRows(page, model, progress, height, ms)),
+  })
+}
+
 function transformsPanel(page: Page, model: SelectModel, ms: number): Line[] {
   const { transforms, selected, cursor, scan, prompt } = model
+  if (scan && !scan.done) return sealedPanel(page, model, scan.progress, ms)
   const counts = scan?.done ? scan.result.counts : undefined
   // The caret blinks 530ms on, 530ms off, like a terminal cursor
   const caretOn = prompt && Math.floor(ms / 530) % 2 === 0
   const nameWidth = Math.max(...transforms.map((tr) => tr.name.length)) + 4
-  const pending = seg(scan && !scan.done ? spinner(ms) : '·', t.faint)
+  const pending = seg('·', t.faint)
 
-  const columns = reveal(ms, UI_AT + 1250, [
+  // Rows build in once the panel shows them: after the scan, if it ran long
+  const rowsAt = scan?.done ? Math.max(ROWS_AT, scan.at) : ROWS_AT
+  const columns = reveal(ms, rowsAt, [
     row(page.w, [
       { content: '' },
       { content: seg('edits', t.faint), width: COUNT_WIDTH, align: 'right' },
@@ -263,7 +417,7 @@ function transformsPanel(page: Page, model: SelectModel, ms: number): Line[] {
         align: 'right',
       },
     ])
-    const at = UI_AT + 1250 + i * 110
+    const at = rowsAt + i * 110
     if (ms < at) return blank()
     return [active ? { line, bg: t.surface } : line]
   })
@@ -274,8 +428,11 @@ function transformsPanel(page: Page, model: SelectModel, ms: number): Line[] {
         0,
       )
     : undefined
-  const note = decisionNote(flags, Boolean(scan))
+  const note = decisionNote(flags)
   const chosen = selected.filter(Boolean).length
+  // A scan that kept the panel sealed opens it with a flash
+  const opened =
+    scan?.done && scan.at > ROWS_AT ? clamp((ms - scan.at) / 700) : 1
   return panel(page, {
     title: 'Transforms',
     cta: true,
@@ -284,12 +441,13 @@ function transformsPanel(page: Page, model: SelectModel, ms: number): Line[] {
       : `running ${chosen} of ${transforms.length}`,
     ms,
     at: UI_AT + 1000,
+    flash: 1 - easeOut(opened),
     rows: [
       ...columns,
       [],
       ...rows,
       [],
-      ...reveal(ms, UI_AT + 1800, [[space(4), ...note]]),
+      ...reveal(ms, rowsAt + 550, [[space(4), ...note]]),
     ],
   })
 }
@@ -304,25 +462,35 @@ export function selectedEdits(model: SelectModel): number | undefined {
   )
 }
 
-function keyLine(model: SelectModel): Line {
+/** While the scan runs, every key but quit waits: say so, louder when pressed. */
+function lockedKeyLine(model: SelectModel, ms: number): Line {
+  const nudge =
+    model.nudge !== undefined ? clamp(1 - (ms - model.nudge) / NUDGE_MS) : 0
+  return [
+    seg('enter', mix(t.faint, t.a30, nudge), { bold: nudge > 0 }),
+    seg(' locked until the scan is done', mix(t.faint, t.a50, nudge)),
+    space(4),
+    ...keys([{ key: 'q', label: 'quit' }]),
+  ]
+}
+
+function keyLine(model: SelectModel, ms: number): Line {
   if (!model.prompt) return keys([{ key: 'ctrl+c', label: 'stop' }])
-  const edits = selectedEdits(model)
+  if (!model.scan?.done) return lockedKeyLine(model, ms)
+  const edits = selectedEdits(model) as number
   const verb = model.preflight.dryRun ? 'preview' : 'run'
-  const enter =
-    edits === undefined
-      ? { key: 'enter', label: `${verb} once the scan is done` }
-      : model.selected.some(Boolean)
-        ? {
-            key: 'enter',
-            label: `${verb} ${plural(edits, 'change')}`,
-            primary: true,
-          }
-        : { key: 'enter', label: 'select a transform first' }
+  const enter = model.selected.some(Boolean)
+    ? {
+        key: 'enter',
+        label: `${verb} ${plural(edits, 'change')}`,
+        primary: true,
+      }
+    : { key: 'enter', label: 'select a transform first' }
   return keys([
     enter,
     { key: '↑↓', label: 'move' },
     { key: 'space', label: 'toggle' },
-    ...(model.scan?.done ? [{ key: 'd', label: 'preview diff' }] : []),
+    { key: 'd', label: 'preview diff' },
     { key: 'q', label: 'quit' },
   ])
 }
@@ -345,6 +513,6 @@ export function selectFrame(model: SelectModel, frame: Frame): Line[] {
     ...blank(2),
     ...transformsPanel(page, model, ms),
     [],
-    ...reveal(ms, UI_AT + 2000, [indent(page, keyLine(model))]),
+    ...reveal(ms, UI_AT + 2000, [indent(page, keyLine(model, ms))]),
   ]
 }
