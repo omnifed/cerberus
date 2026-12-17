@@ -87,6 +87,8 @@ class Live {
   diff: DiffModel | null = null
   /** How far the dry scan is, 0 to 1. */
   scanProgress = 0
+  /** When a key was pressed before the scan was done, on the select clock. */
+  nudged?: number
   run: RunState | null = null
   ended = false
   constructor(
@@ -110,6 +112,9 @@ class Live {
   }
   scanned(progress: number) {
     this.scanProgress = progress
+  }
+  nudge(ms: number) {
+    this.nudged = ms
   }
   started(run: RunState) {
     this.run = run
@@ -137,11 +142,16 @@ const relative = (cwd: string, file: string) =>
   path.relative(cwd, file).split(path.sep).join('/')
 
 /** Files that import Cerberus, reading in slices so the splash keeps moving. */
-async function countCerberusFiles(files: string[], signal: AbortSignal) {
+async function countCerberusFiles(
+  files: string[],
+  signal: AbortSignal,
+  onFile: (done: number) => void,
+) {
   let count = 0
-  for (const file of files) {
+  for (const [i, file] of files.entries()) {
     if (importsCerberus(await readFile(file, 'utf8'))) count++
     signal.throwIfAborted()
+    onFile(i + 1)
   }
   return count
 }
@@ -182,7 +192,9 @@ export function App(props: AppProps) {
       (transform) =>
         files.filter((file) => transform.accepts(relative(cwd, file))).length,
     )
-    const steps = totals.reduce((a, b) => a + b, 0)
+    // Every transform reads its files, then every file is read once more for
+    // its imports: the bar fills over both
+    const steps = totals.reduce((a, b) => a + b, 0) + files.length
     runTransformsAsync({
       files,
       transforms: group,
@@ -195,7 +207,12 @@ export function App(props: AppProps) {
       },
     })
       .then(async (result) => {
-        const cerberusFiles = await countCerberusFiles(files, controller.signal)
+        const read = steps - files.length
+        const cerberusFiles = await countCerberusFiles(
+          files,
+          controller.signal,
+          (done) => live.scanned((read + done) / steps),
+        )
         setScanned({
           done: true,
           result,
@@ -354,6 +371,7 @@ export function App(props: AppProps) {
     selected: live.selected,
     cursor: live.cursor,
     prompt,
+    nudge: live.nudged,
     seed: props.seed,
     snarls,
   })
@@ -389,16 +407,23 @@ export function App(props: AppProps) {
       if (ctrlC) return finish({ code: 130 })
       if (input === 'q' || key.escape) return finish({ code: 0 })
       if (!prompt) return
+      // The checklist is sealed until the scan is done: answer, don't act
+      if (!scanned) {
+        if (key.return || key.upArrow || key.downArrow || input === ' ') {
+          live.nudge(ms)
+        }
+        return
+      }
       if (key.upArrow || input === 'k') live.move(-1)
       if (key.downArrow || input === 'j') live.move(1)
       if (input === ' ') live.toggle()
-      if (input === 'd' && scanned?.result.changed.length) {
+      if (input === 'd' && scanned.result.changed.length) {
         openDiff(
           `preview · ${plural(group.length, 'transform')}`,
           scanned.result,
         )
       }
-      if (key.return && scanned && live.selected.some(Boolean)) {
+      if (key.return && live.selected.some(Boolean)) {
         startRun(group.filter((_, i) => live.selected[i]))
       }
       return

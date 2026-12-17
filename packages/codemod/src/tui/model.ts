@@ -60,6 +60,8 @@ export interface SelectModel {
   cursor: number
   /** Whether the checklist takes keys. */
   prompt: boolean
+  /** When a key was last pressed too early, during the scan (screen clock). */
+  nudge?: number
   seed: number
   snarls: number[]
 }

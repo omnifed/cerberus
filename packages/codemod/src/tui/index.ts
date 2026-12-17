@@ -65,6 +65,7 @@ export type * from './model'
 export {
   COMPACT_SPLASH_ROWS,
   FULL_SPLASH_ROWS,
+  NUDGE_MS,
   UI_AT,
   selectFrame,
   selectedEdits,

@@ -152,7 +152,7 @@ function start(
 describe('the interactive mode', () => {
   test('scans, takes a selection, runs and sums up', async () => {
     const app = start(['v2'])
-    await app.waitFor('q quit')
+    await app.waitFor('enter run')
     const select = app.screen()
     expect(select).toContain('Git tree is clean')
     expect(select).toMatch(/main {2}· {2}[0-9a-f]{7}/)
@@ -290,6 +290,22 @@ describe('the interactive mode', () => {
     const app = start(['v2', '--yes'])
     await app.advance(UI_AT + 2400)
     await app.waitFor('Git tree is clean')
+    app.stdin.press('q')
+    expect(await app.exited()).toBe(0)
+  })
+
+  test('keys pressed during the scan wait for it, and nothing runs', async () => {
+    // Enough files that the scan is still going when the keys arrive
+    for (let i = 0; i < 400; i++) write(`src/many/f${i}.tsx`, V1)
+    commit()
+    const app = start(['v2'])
+    await app.waitFor('PREFLIGHT', 0)
+    app.stdin.press(KEYS.down, KEYS.space, KEYS.enter)
+    await app.waitFor('enter run')
+    // The toggle and the run waited: everything is still selected
+    expect(app.screen()).toContain('4 of 4 selected')
+    expect(app.screen()).not.toContain('MIGRATING')
+    expect(read('src/a.tsx')).toBe(V1)
     app.stdin.press('q')
     expect(await app.exited()).toBe(0)
   })
