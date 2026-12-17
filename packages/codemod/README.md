@@ -8,7 +8,7 @@ mechanical parts of the
 [migration guide](https://cerberus.digitalu.design/docs/get-started/migrating-to-v2)
 and marks the parts that need a person with a `TODO(cerberus-v2)` comment.
 
-<img width="1024" alt="The codemod's interactive mode: the three-headed Cerberus logo and wordmark in amber dots, a preflight list (git tree clean, @cerberus-design/react 1.9.0 found, files scanned), and a Transforms panel with the edits and files each of v2/imports, v2/config, v2/styling and v2/props would change." src="https://github.com/user-attachments/assets/9f7dd065-cfd4-4e7a-be2c-5312b870524f" />
+<img width="1024" alt="The codemod's interactive mode in a terminal: the three-headed Cerberus logo and the CERBERUS wordmark in amber dots rising out of a glowing line, a preflight list (git tree clean, @cerberus-design/react 1.9.0 installed, 525 files scanned, 333 import Cerberus), and a Transforms panel with the edits and files each of v2/imports, v2/config, v2/styling and v2/props would change: 291 changes, and 52 places that need a decision." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/select.gif" />
 
 📖 [Read the codemod docs](https://cerberus.digitalu.design/docs/get-started/codemod)
 
@@ -51,12 +51,11 @@ It writes every changed file or none.
 In a terminal it runs as an app. You pick the transforms, watch each one run,
 and finish on a summary of what needs a decision and what to do next.
 
-<img width="1024" alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens." src="https://github.com/user-attachments/assets/53c91e70-a79f-4edb-9107-2b8801c671f4" />
+<img width="1024" alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens, such as ButtonGroup → Button.Group and Text as small → cerberus.small." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/run.gif" />
 
-<img width="1024" alt="The summary screen: edits per transform, a Needs a decision panel that groups the TODO(cerberus-v2) comments with their guide sections, a Next steps panel, and keys to copy the commands, open the report and open the guide." src="https://github.com/user-attachments/assets/4b9a1943-dd4d-48bc-912b-6a9aad88b814" />
+<img width="1024" alt="The summary screen: 291 edits in 148 files, a breakdown per transform, a Needs a decision panel that groups the 52 TODO(cerberus-v2) comments with their guide sections, a Next steps panel with the formatter, install, codegen, path alias, tsc and changed-behavior steps, and keys to copy the commands, open the report and open the guide." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/summary.gif" />
 
-_These recordings are from the approved design, so the numbers and file
-names in them are examples._
+_Recorded on the `docs/examples` of Cerberus 1.9.0._
 
 `--plain`, `CI`, `NO_COLOR` or a pipe give plain text output instead.
 
