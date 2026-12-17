@@ -1,0 +1,4 @@
+[
+  "36: size moved from <Dialog> to <Dialog.Root> in v2: move it to the Dialog.Root around this Dialog.",
+  "41: size moved from <Dialog> to <Dialog.Root> in v2, and the Dialog.Root already sets it: keep one."
+]

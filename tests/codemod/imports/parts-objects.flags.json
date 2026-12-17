@@ -1,0 +1,3 @@
+[
+  "24: FileUploadParts.Content was removed. Use a div with className={fileUploader().label}."
+]

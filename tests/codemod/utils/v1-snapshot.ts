@@ -1,0 +1,107 @@
+/**
+ * The public exports of `@cerberus-design/react@1.9.0`, read from the
+ * `v1.9.0` git tag. The result is committed as
+ * `tests/codemod/data/v1.9.0-exports.json`, and a test rebuilds it from the
+ * tag to check it (CI fetches the tag in the tests job). Regenerate it with:
+ *
+ *   bun tests/codemod/utils/v1-snapshot.ts
+ */
+import { execFileSync } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import path from 'node:path'
+import {
+  collectExports,
+  namespaceMembers,
+  type ExportKind,
+  type ReadSource,
+} from './collect-exports'
+
+export const V1_TAG = 'v1.9.0'
+const REPO = path.resolve(import.meta.dir, '../../..')
+const SRC = 'packages/react/src'
+export const SNAPSHOT_FILE = path.join(
+  import.meta.dir,
+  '../data/v1.9.0-exports.json',
+)
+
+export interface V1Snapshot {
+  tag: string
+  /** Every export of the package root, with its kind. */
+  exports: Record<string, ExportKind>
+  /**
+   * The members of each namespace-style export (`TableParts`, `Slider`), each
+   * with the v1 identifier it points at (`TableParts.Header` → `Thead`).
+   */
+  namespaces: Record<string, Record<string, string | null>>
+  /** The exports of each deep path (`@cerberus-design/react/<folder>`). */
+  deepPaths: Record<string, string[]>
+}
+
+function git(args: string[]) {
+  return execFileSync('git', args, {
+    cwd: REPO,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 64 * 1024 * 1024,
+  })
+}
+
+/** Whether the tag is in this checkout (CI clones without tags). */
+export function hasV1Tag() {
+  try {
+    git(['rev-parse', '--verify', '--quiet', `${V1_TAG}^{commit}`])
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function buildV1Snapshot(): V1Snapshot {
+  const sources = new Map<string, string | null>()
+  const read: ReadSource = (file) => {
+    if (!sources.has(file)) {
+      let source: string | null = null
+      try {
+        source = git(['show', `${V1_TAG}:${file}`])
+      } catch {}
+      sources.set(file, source)
+    }
+    return sources.get(file) ?? null
+  }
+
+  const root = collectExports(`${SRC}/index.ts`, read)
+  const exports: Record<string, ExportKind> = {}
+  const namespaces: V1Snapshot['namespaces'] = {}
+  for (const [name, info] of [...root].sort(([a], [b]) => a.localeCompare(b))) {
+    exports[name] = info.kind
+    const members = namespaceMembers(info, read)
+    if (Object.keys(members).length) namespaces[name] = members
+  }
+
+  const folders = git([
+    'ls-tree',
+    '-d',
+    '--name-only',
+    `${V1_TAG}:${SRC}/components`,
+  ])
+    .split('\n')
+    .filter(Boolean)
+  const deepPaths: Record<string, string[]> = {}
+  for (const folder of folders) {
+    const index = ['index.ts', 'index.tsx']
+      .map((name) => `${SRC}/components/${folder}/${name}`)
+      .find((file) => read(file) !== null)
+    if (!index) continue
+    deepPaths[folder] = [...collectExports(index, read).keys()].sort()
+  }
+
+  return { tag: V1_TAG, exports, namespaces, deepPaths }
+}
+
+if (import.meta.main) {
+  writeFileSync(
+    SNAPSHOT_FILE,
+    `${JSON.stringify(buildV1Snapshot(), null, 2)}\n`,
+  )
+  console.log(`Wrote ${path.relative(REPO, SNAPSHOT_FILE)}`)
+}

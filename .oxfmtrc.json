@@ -7,7 +7,9 @@
     "packages/*/dist",
     "packages/*/build",
     "tests/codegen/fixtures",
-    "docs/generated/api-specs/*.md"
+    "docs/generated/api-specs/*.md",
+    "tests/codemod/**/*.input.*",
+    "tests/codemod/**/*.output.*"
   ],
   "printWidth": 80,
   "semi": false,

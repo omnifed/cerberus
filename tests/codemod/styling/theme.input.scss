@@ -1,0 +1,9 @@
+$body: var(--font-poppins);
+
+.page {
+  font-family: $body;
+
+  [data-color-mode=dark] & {
+    font-family: var(--font-recursive);
+  }
+}

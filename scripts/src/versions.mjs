@@ -2,8 +2,10 @@ import { version as currentVersion } from '../../packages/data-grid/package.json
 
 export const version = currentVersion
 
-// order matters
-export const npmPackages = ['react', 'signals', 'data-grid']
+// Order matters. Every @cerberus-design/* package, each with its own
+// npm-publish-<name> job in .github/workflows/release.yml
+// (tests/scripts/release.test.ts checks both).
+export const npmPackages = ['react', 'signals', 'data-grid', 'codemod']
 
 // Order matters
 export const jsrPackages = [

@@ -1,0 +1,79 @@
+{
+  "name": "@cerberus-design/codemod",
+  "version": "2.0.0",
+  "description": "Codemods that move a Cerberus v1 app to v2.",
+  "keywords": [
+    "cerberus",
+    "codemod",
+    "jscodeshift",
+    "migration",
+    "panda-css",
+    "react"
+  ],
+  "license": "ISC",
+  "author": "developers@omnifederal.com",
+  "repository": {
+    "url": "https://github.com/omnifed/cerberus"
+  },
+  "bin": {
+    "cerberus-codemod": "./src/bin.ts"
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "src/index.ts",
+  "module": "src/index.ts",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./tui": {
+      "default": "./src/tui/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "cerberus-codemod": "./dist/bin.js"
+    },
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./tui": {
+        "types": "./dist/tui/index.d.ts",
+        "default": "./dist/tui/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "clean": "rm -rf ./dist",
+    "lint:ts": "tsc --project tsconfig.lint.json --noEmit"
+  },
+  "dependencies": {
+    "diff": "^9.0.0",
+    "ignore": "^7.0.5",
+    "ink": "^8.0.0",
+    "jscodeshift": "^17.3.0",
+    "react": "catalog:jsx",
+    "string-width": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/jscodeshift": "^17.3.0",
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:jsx"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -15,6 +15,9 @@ API that was renamed or now behaves differently.
 
 Work through these in order. Each step depends on the one before it.
 
+0. [Run the codemod](/docs/get-started/codemod) from a clean git tree:
+   `npx @cerberus-design/codemod@2 v2 ./src --dry-run`, then without
+   `--dry-run`. It does much of steps 2, 4 and 5 (see below).
 1. [Upgrade the packages](#1-upgrade-the-packages), including Panda CSS v2.
 2. [Update your Panda config](#2-update-your-panda-config) and regenerate
    `styled-system` with `panda codegen --clean`.
@@ -25,9 +28,28 @@ Work through these in order. Each step depends on the one before it.
 5. [Move to component namespaces](#5-component-namespaces) and run `tsc`.
    Every missing export is a compile error.
 6. Check the [changed behavior](#6-changed-behavior) list. `tsc` can't find
-   these, so search your code for each one.
+   most of these, so search your code for each one.
 7. Fix the [prop and variant changes](#7-prop-and-variant-changes).
 8. Check the [known issues](#known-issues) for workarounds.
+
+What the codemod does for each step:
+
+- **It rewrites** most of steps 2, 4 and 5: `designSystem`, theme and color
+  mode conditions, `data-color-mode` in JSX and CSS, the font variables, the
+  `styled` factory, paths to `styled-system` `.mjs` files, `<Text as>`, Button `shape`, and every renamed part,
+  export, prop type and deep import. From step 6 it rewrites Tabs,
+  `DialogProvider`, the Dialog `size` and Collapsible `effect` that moved to
+  the root, `Carousel.El` and the dropped Slider props, and from step 7 the
+  `Accordion.ItemGroup` `size` that moved to `<Accordion>`.
+- **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
+  APIs, `MenuTrigger`, `<Table.Root caption>`, Panda spec file imports,
+  `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
+  `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` and
+  `fileStatus` recipe `status` changes.
+- **It leaves to you** step 1 (`package.json`), `panda codegen --clean`, step
+  3 (path aliases), the rest of steps 6 and 7 (such as the `FileStatus`
+  progress bar `id`), and the
+  [stricter types](#stricter-types) `tsc` finds. Its summary lists them.
 
 ## 1. Upgrade the packages
 
@@ -101,7 +123,16 @@ prefer `.mjs` keep loading the v1 runtime. You'll see errors like
 <BashTabs code="npx panda codegen --clean" />
 
 Also update any alias or path that points at a `*.mjs` file inside
-`styled-system`.
+`styled-system`. The codemod rewrites them to `.js` in JS and TS files, but
+not in `tsconfig.json`.
+
+### Panda spec files
+
+Panda v2 no longer writes `styled-system/specs/recipes.json` and the other
+per-kind spec files. `panda codegen --spec` writes one
+`styled-system/specs/design-system.json`, in a different shape: recipe
+variants are under `recipes.<name>.variants.<variant>.values` (and
+`slotRecipes`). Rewrite code that imports a v1 spec file.
 
 ### PostCSS
 
@@ -345,10 +376,31 @@ The factory types (`CerberusProps`, `CerberusPrimitiveProps`,
 `CerberusFactory`, `CerberusRecipe`, `CerberusSlotRecipe` and the rest of
 `system/types`) are no longer exported.
 
+### Stricter types
+
+Some v1 code that compiled is a type error in v2. `tsc` points at each one:
+
+- Variant props are responsive. `ButtonProps['size']` is a `ConditionalValue`
+  (a value, an array or a breakpoint object), so it can't be a `key` or a
+  child. For the plain values, use the recipe's variant type from
+  `styled-system/recipes`: `ButtonVariant['size']`.
+- `DialogProps` is the content's props (`<Dialog>`). It has no `size` and no
+  root props such as `open` or `onOpenChange`. Type the root with
+  `DialogRootProps`.
+- `RadioProps` has only `size`. Read other variants, such as `orientation`,
+  from `RadioGroupRootProps`. `RadioGroup.Item` requires `value`.
+- `TagProps` is a union of filled, gradient and closable tags, and closable
+  tags have no `shape`, so `TagProps['shape']` is an error. Use
+  `FilledTagProps['shape']`.
+- Abstractions such as `Popover` only accept their own props and the variant
+  values their recipe has. Unknown props (v1 accepted a misspelled
+  `lazyMounted`) and variants typed as `string` are errors.
+
 ## 6. Changed behavior
 
-These names exist in both versions, so the code compiles. Search your app for
-each one.
+Most of these names exist in both versions, so the code compiles but behaves
+differently. Search your app for each one. A few, such as a `size` left on
+`<Dialog>`, are also type errors.
 
 ### Dialog
 
@@ -490,7 +542,8 @@ v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
 
 ### Slider
 
-- `Slider.Thumbs` reads the thumbs from context and ignores `value`.
+- `Slider.Thumbs` reads the thumbs from context and no longer takes `value`,
+  `direction` or `usage`. Set `usage` on the root.
 - `Slider.Marks` no longer takes `direction`. Set variants on the root.
 
 ### Variant props on parts

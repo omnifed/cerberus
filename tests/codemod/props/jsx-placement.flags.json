@@ -1,0 +1,6 @@
+[
+  "5: Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.",
+  "13: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
+  "16: Table.Root is only the wrapping div in v2: move caption and the table to <Table caption>.",
+  "26: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
+]

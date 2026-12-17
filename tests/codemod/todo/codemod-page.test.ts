@@ -1,0 +1,96 @@
+/**
+ * The codemod docs page quotes the CLI: its `--help` block is `usage()`, its
+ * sample report has the report's fields, and its links into the migration
+ * guide resolve. Change the CLI and this fails until the page follows.
+ */
+import {
+  DEFAULT_REPORT,
+  REPORT_VERSION,
+  SKIPPED_DIRECTORIES,
+  TRANSFORMS,
+  buildReport,
+  nextSteps,
+  usage,
+} from '@cerberus-design/codemod'
+import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const DOCS = path.resolve(import.meta.dir, '../../../docs/content/docs')
+const PAGE = readFileSync(path.join(DOCS, 'get-started/codemod.mdx'), 'utf8')
+const GUIDE = readFileSync(
+  path.join(DOCS, 'get-started/migrating-to-v2.mdx'),
+  'utf8',
+)
+
+/** The fenced block whose info string contains `marker`. */
+function block(marker: string): string {
+  const match = new RegExp(
+    `\`\`\`[^\\n]*${marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\n]*\\n([\\s\\S]*?)\\n\`\`\``,
+  ).exec(PAGE)
+  if (!match) throw new Error(`No code block for ${marker}`)
+  return match[1]
+}
+
+const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .replaceAll(' ', '-')
+
+describe('codemod docs page', () => {
+  test('quotes --help exactly', () => {
+    expect(block('--help')).toBe(usage())
+  })
+
+  test('names every transform', () => {
+    for (const name of TRANSFORMS.keys()) {
+      expect(PAGE).toContain(`### \`${name}\``)
+    }
+  })
+
+  test('the sample report has every report field', () => {
+    const sample = JSON.parse(block(DEFAULT_REPORT))
+    const real = buildReport(
+      { scanned: 0, changed: [], edits: [], flags: [], errors: [], counts: {} },
+      { target: 'v2', transforms: [], dryRun: false, paths: ['.'] },
+      '0.0.0',
+    )
+    expect(Object.keys(sample)).toEqual(Object.keys(real))
+    expect(sample.reportVersion).toBe(REPORT_VERSION)
+    expect(Object.keys(sample.summary)).toEqual(Object.keys(real.summary))
+    expect(Object.keys(sample.files[0]).sort()).toEqual(
+      ['changed', 'edits', 'file', 'flags', 'transforms'].sort(),
+    )
+  })
+
+  test('lists every next step id and the default report file', () => {
+    const ids = new Set([
+      ...nextSteps({ dryRun: true }).map((step) => step.id),
+      ...nextSteps({ dryRun: false, unscanned: 1 }).map((step) => step.id),
+    ])
+    for (const id of ids) expect(PAGE).toContain(`\`${id}\``)
+    expect(PAGE).toContain(`./${DEFAULT_REPORT}`)
+  })
+
+  test('lists every skipped folder', () => {
+    for (const dir of SKIPPED_DIRECTORIES) expect(PAGE).toContain(`\`${dir}\``)
+  })
+
+  test('links only to guide headings that exist', () => {
+    const ids = new Set(
+      [...GUIDE.matchAll(/^#{2,6} (.+)$/gm)].map(([, title]) => slug(title)),
+    )
+    const anchors = [
+      ...PAGE.matchAll(/\/docs\/get-started\/migrating-to-v2#([\w-]+)/g),
+    ].map(([, anchor]) => anchor)
+    expect(anchors.length).toBeGreaterThan(0)
+    expect(anchors.filter((anchor) => !ids.has(anchor))).toEqual([])
+  })
+
+  test('the guide checklist starts with the codemod', () => {
+    expect(GUIDE).toMatch(
+      /^0\. \[Run the codemod\]\(\/docs\/get-started\/codemod\)/m,
+    )
+  })
+})

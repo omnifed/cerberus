@@ -16,6 +16,8 @@ jobs:
     name: Unit tests pass
     steps:
       - uses: actions/checkout@v7
+      # The codemod tests read the v1.9.0 release (exports and docs/examples)
+      - run: git fetch --no-tags --depth=1 origin +refs/tags/v1.9.0:refs/tags/v1.9.0
       - uses: oven-sh/setup-bun@v2
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -26,6 +28,8 @@ jobs:
       - run: pnpm install
       - run: pnpm run test:ci
         working-directory: ./tests
+        env:
+          CODEMOD_REQUIRE_V1_TAG: '1'
 
   generated-docs:
     runs-on: ubuntu-latest

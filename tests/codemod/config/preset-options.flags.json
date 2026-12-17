@@ -1,0 +1,3 @@
+[
+  "5: createCerberusPreset options were dropped: v2 has no preset options. Set the fonts with the --font-body and --font-mono variables."
+]

@@ -1,0 +1,118 @@
+/**
+ * Fixture pairs for a transform, or a group run in CLI order:
+ * `<case>.input.<ext>` is rewritten, TODO comments included, and must equal
+ * `<case>.output.<ext>` (no output file means "left unchanged"). An optional
+ * `<case>.flags.json` lists the expected flags as `"<line>: <message>"`, with
+ * lines in the output.
+ *
+ * Running again on the output must change nothing, add no TODO and report the
+ * same flags.
+ *
+ * Re-record after a deliberate change, then review the diff:
+ *
+ *   CODEMOD_RECORD=1 pnpm --filter tests exec bun test codemod
+ */
+import {
+  TODO_TAG,
+  transformSource,
+  type Transform,
+} from '@cerberus-design/codemod'
+import { describe, expect, test } from 'bun:test'
+import jscodeshift from 'jscodeshift'
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import path from 'node:path'
+
+const RECORD = Boolean(process.env.CODEMOD_RECORD)
+
+const todoCount = (source: string) => source.split(TODO_TAG).length - 1
+
+/** Whether a JS/TS output still parses, so no TODO broke the syntax. */
+function parses(file: string, source: string) {
+  if (!/\.[cm]?[jt]sx?$/.test(file)) return true
+  const parser = /\.[cm]?ts$/.test(file) ? 'ts' : 'tsx'
+  jscodeshift.withParser(parser)(source)
+  return true
+}
+
+export function describeFixtures(
+  transforms: Transform | Transform[],
+  dir: string,
+  options: { name?: string; dependencies?: Record<string, string> } = {},
+) {
+  const list = Array.isArray(transforms) ? transforms : [transforms]
+  const name = options.name ?? list.map((t) => t.name).join(' → ')
+  const inputs = readdirSync(dir).filter((f) => /\.input\.\w+$/.test(f))
+  describe(`${name} fixtures`, () => {
+    test('has fixtures', () => {
+      expect(inputs.length).toBeGreaterThan(0)
+    })
+    for (const input of inputs) {
+      const fixture = input.replace(/\.input\.\w+$/, '')
+      const ext = path.extname(input)
+      const at = (file: string) => path.join(dir, file)
+      const read = (file: string) => readFileSync(at(file), 'utf8')
+      const outputFile = `${fixture}.output${ext}`
+      const flagsFile = `${fixture}.flags.json`
+      const source = read(input)
+      const file = `src/${fixture}${ext}`
+      const run = (code: string) =>
+        transformSource(code, {
+          file,
+          transforms: list,
+          dependencies: () => options.dependencies ?? {},
+        })
+      const flagLines = (result: ReturnType<typeof run>) =>
+        result.flags.map((f) => `${f.line}: ${f.message}`)
+
+      if (RECORD) {
+        const result = run(source)
+        if (result.output === source) rmSync(at(outputFile), { force: true })
+        else writeFileSync(at(outputFile), result.output)
+        if (result.flags.length === 0) rmSync(at(flagsFile), { force: true })
+        else {
+          writeFileSync(
+            at(flagsFile),
+            `${JSON.stringify(flagLines(result), null, 2)}\n`,
+          )
+        }
+      }
+
+      const expected = existsSync(at(outputFile)) ? read(outputFile) : source
+      const expectedFlags: string[] = existsSync(at(flagsFile))
+        ? JSON.parse(read(flagsFile))
+        : []
+
+      test(fixture, () => {
+        const result = run(source)
+        expect(result.errors).toEqual([])
+        expect(result.output).toBe(expected)
+        expect(flagLines(result)).toEqual(expectedFlags)
+        expect(parses(file, result.output)).toBe(true)
+        // Each flag's comment is in the output, at or above its line
+        const lines = result.output.split('\n')
+        for (const flag of result.flags) {
+          expect(flag.comment).not.toBeNull()
+          const above = lines.slice(0, flag.line - 1)
+          expect(
+            above.some((line) => line.includes(flag.comment as string)),
+          ).toBe(true)
+        }
+      })
+
+      test(`${fixture}: a second run changes nothing`, () => {
+        const first = run(source)
+        const second = run(expected)
+        expect(second.output).toBe(expected)
+        expect(todoCount(second.output)).toBe(todoCount(expected))
+        expect(flagLines(second)).toEqual(expectedFlags)
+        expect(second.flags).toEqual(first.flags)
+      })
+    }
+  })
+}
