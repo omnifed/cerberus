@@ -260,8 +260,10 @@ It rewrites:
 - `<Text as="h1">` → `<cerberus.h1>` when `as` is an element name in a
   string, importing `cerberus` from the package the file imports `Text` from.
 - Variants that moved to the root: `size` from `<Dialog>` to the enclosing
-  `Dialog.Root` (or `Dialog.RootProvider`), and `effect` from
-  `Collapsible.Content` to `Collapsible.Root`.
+  `Dialog.Root` (or `Dialog.RootProvider`), `effect` from
+  `Collapsible.Content` to `Collapsible.Root`, and `size` from
+  `Accordion.ItemGroup` to the enclosing `Accordion` (groups that set the
+  same size just drop it).
 - `<Carousel.Root showIndicators>` → `<Carousel.El showIndicators>`.
 - `value` and `direction` on `Slider.Thumbs`, and `direction` on
   `Slider.Marks`, which v2 reads from the root.
@@ -272,8 +274,12 @@ It flags:
   `cerberus` is already a name in the file.
 - `<Table.Root caption>`: in v2 the whole table is `<Table caption>`.
 - A moved variant with no root in the same JSX, or a root that already sets
-  it. `usage` on `Slider.Thumbs`.
-- `CircularProgress` `bgStyle`, and `Accordion.ItemGroup` without `value`.
+  it, such as two `Accordion.ItemGroup`s with different sizes. `usage` on
+  `Slider.Thumbs`.
+- `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, and
+  `Admonition` `icon` (deprecated: pass an `<Admonition.Indicator>` child).
+- A `status` passed to the `fileStatus` recipe from `styled-system/recipes`:
+  v2 has no `status` variant, and the root sets `data-status`.
 - `Tag` palettes, shapes and usages v2 doesn't have, and palettes or usages
   it can't check because they aren't literals.
 

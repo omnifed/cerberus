@@ -39,13 +39,16 @@ What the codemod does for each step:
   `styled` factory, paths to `styled-system` `.mjs` files, `<Text as>`, Button `shape`, and every renamed part,
   export, prop type and deep import. From step 6 it rewrites Tabs,
   `DialogProvider`, the Dialog `size` and Collapsible `effect` that moved to
-  the root, `Carousel.El` and the dropped Slider props.
+  the root, `Carousel.El` and the dropped Slider props, and from step 7 the
+  `Accordion.ItemGroup` `size` that moved to `<Accordion>`.
 - **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
   APIs, `MenuTrigger`, `<Table.Root caption>`, Panda spec file imports,
-  `data-color-mode` in HTML, name clashes, and the Tag, `CircularProgress` and
-  `Accordion.ItemGroup` changes from step 7.
+  `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
+  `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` and
+  `fileStatus` recipe `status` changes.
 - **It leaves to you** step 1 (`package.json`), `panda codegen --clean`, step
-  3 (path aliases), the rest of steps 6 and 7, and the
+  3 (path aliases), the rest of steps 6 and 7 (such as the `FileStatus`
+  progress bar `id`), and the
   [stricter types](#stricter-types) `tsc` finds. Its summary lists them.
 
 ## 1. Upgrade the packages

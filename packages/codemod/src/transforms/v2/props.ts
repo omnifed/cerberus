@@ -54,6 +54,8 @@ const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
 const TEXT_URL = guide('text-is-deprecated')
 const CLOSABLE_PALETTES = new Set(['action', 'secondaryAction', 'danger'])
 const HTML_ELEMENT = /^[a-z][a-z0-9]*$/
+/** `styled-system/recipes` or one of its files, from any folder. */
+const RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
 
 /** A JSX attribute's static string value, `null` if it has no value, or `undefined` if it isn't static. */
 function staticValue(attribute: any): string | null | undefined {
@@ -186,7 +188,9 @@ export const props = jsTransform(
      * Move a variant from a part to its nearest enclosing root in the same
      * JSX (§6): `<Dialog size>` → `<Dialog.Root size>`. `<Name>.RootProvider`
      * takes the variants too. Flags it when there is no root there, or the
-     * root already sets it.
+     * root already sets it. With `sameIsFine`, a part that sets the root's
+     * own literal value just drops it (several `Accordion.ItemGroup`s with
+     * one size).
      */
     const moveToRoot = (
       path: ASTPath<any>,
@@ -194,12 +198,13 @@ export const props = jsTransform(
       part: string,
       rootName: string,
       url: string,
+      options: { roots?: string[]; sameIsFine?: boolean } = {},
     ) => {
       const attribute = attributeOf(path.node, key)
       if (!attribute) return
       const line = lineOf(path.node.openingElement)
       let parent = path.parent
-      const roots = [rootName, `${rootName}Provider`]
+      const roots = options.roots ?? [rootName, `${rootName}Provider`]
       while (
         parent &&
         !(
@@ -217,7 +222,21 @@ export const props = jsTransform(
         )
         return
       }
-      if (attributeOf(parent.node, key)) {
+      const existing = attributeOf(parent.node, key)
+      const value = staticValue(attribute)
+      if (
+        existing &&
+        options.sameIsFine &&
+        typeof value === 'string' &&
+        staticValue(existing) === value
+      ) {
+        const attributes: any[] = path.node.openingElement.attributes
+        attributes.splice(attributes.indexOf(attribute), 1)
+        context.edit(line, `<${part} ${key}>`, `<${nameOf(parent)} ${key}>`)
+        changed = true
+        return
+      }
+      if (existing) {
         context.flag(
           line,
           `${key} moved from <${part}> to <${rootName}> in v2, and the ${rootName} already sets it: keep one.`,
@@ -247,6 +266,26 @@ export const props = jsTransform(
         moveToRoot(path, 'size', 'Dialog', 'Dialog.Root', DIALOG_URL)
       }
 
+      if (name === 'Accordion.ItemGroup') {
+        moveToRoot(
+          path,
+          'size',
+          'Accordion.ItemGroup',
+          'Accordion',
+          PROPS_URL,
+          {
+            roots: ['Accordion', 'Accordion.Root', 'Accordion.RootProvider'],
+            sameIsFine: true,
+          },
+        )
+      }
+      if (name === 'Admonition' && attribute('icon')) {
+        context.flag(
+          line,
+          'Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead.',
+          PROPS_URL,
+        )
+      }
       if (name === 'Collapsible.Content') {
         moveToRoot(
           path,
@@ -439,6 +478,49 @@ export const props = jsTransform(
         }
       }
     })
+
+    // The fileStatus recipe has no status variant: the root sets data-status
+    root
+      .find(j.ImportDeclaration)
+      .filter((p: ASTPath<any>) => RECIPES.test(p.node.source.value))
+      .forEach((p: ASTPath<any>) => {
+        for (const specifier of p.node.specifiers ?? []) {
+          if (
+            specifier.type !== 'ImportSpecifier' ||
+            specifier.imported.name !== 'fileStatus'
+          ) {
+            continue
+          }
+          const local: string = specifier.local.name
+          root
+            .find(j.CallExpression)
+            .filter((call: ASTPath<any>) => {
+              const callee = call.node.callee
+              return (
+                (callee.type === 'Identifier' && callee.name === local) ||
+                (callee.type === 'MemberExpression' &&
+                  callee.object.type === 'Identifier' &&
+                  callee.object.name === local &&
+                  callee.property.name === 'raw')
+              )
+            })
+            .forEach((call: ASTPath<any>) => {
+              const [options] = call.node.arguments
+              const status =
+                options?.type === 'ObjectExpression' &&
+                options.properties.find(
+                  (property: any) =>
+                    (property.key?.name ?? property.key?.value) === 'status',
+                )
+              if (!status) return
+              context.flag(
+                lineOf(status),
+                'The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead.',
+                PROPS_URL,
+              )
+            })
+        }
+      })
 
     // Drop Text imports that <cerberus.x> replaced
     if (cerberusLocal) {
