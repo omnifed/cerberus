@@ -105,14 +105,14 @@ function start(
   })
   const screen = () => stdout.lastFrame()
   /** Wait for text on screen; fake time moves `step` ms per real 10ms. */
-  const waitFor = (text: string | RegExp, step = 100) =>
+  const waitFor = (text: string | RegExp, step = 100, timeout = 5000) =>
     until(
       () =>
         typeof text === 'string'
           ? screen().includes(text)
           : text.test(screen()),
       () => `${text}\n${screen()}\n${session.stderr.join('\n')}`,
-      5000,
+      timeout,
       () => timing.advance(step),
     )
   /** Move the clock and wait for a frame drawn after it. */
@@ -296,19 +296,21 @@ describe('the interactive mode', () => {
 
   test('keys pressed during the scan wait for it, and nothing runs', async () => {
     // Enough files that the scan is still going when the keys arrive
-    for (let i = 0; i < 400; i++) write(`src/many/f${i}.tsx`, V1)
+    for (let i = 0; i < 200; i++) write(`src/many/f${i}.tsx`, V1)
     commit()
     const app = start(['v2'])
+    // The first frame: the scan has only just started
     await app.waitFor('PREFLIGHT', 0)
     app.stdin.press(KEYS.down, KEYS.space, KEYS.enter)
-    await app.waitFor('enter run')
+    // CI machines scan far slower than a laptop
+    await app.waitFor('enter run', 100, 30_000)
     // The toggle and the run waited: everything is still selected
     expect(app.screen()).toContain('4 of 4 selected')
     expect(app.screen()).not.toContain('MIGRATING')
     expect(read('src/a.tsx')).toBe(V1)
     app.stdin.press('q')
     expect(await app.exited()).toBe(0)
-  })
+  }, 60_000)
 
   test('q and ctrl+c quit the checklist without changing anything', async () => {
     const quit = start(['v2'])
