@@ -15,6 +15,9 @@ API that was renamed or now behaves differently.
 
 Work through these in order. Each step depends on the one before it.
 
+0. [Run the codemod](/docs/get-started/codemod) from a clean git tree:
+   `npx @cerberus-design/codemod@2 v2 ./src --dry-run`, then without
+   `--dry-run`. It does much of steps 2, 4 and 5 (see below).
 1. [Upgrade the packages](#1-upgrade-the-packages), including Panda CSS v2.
 2. [Update your Panda config](#2-update-your-panda-config) and regenerate
    `styled-system` with `panda codegen --clean`.
@@ -28,6 +31,22 @@ Work through these in order. Each step depends on the one before it.
    most of these, so search your code for each one.
 7. Fix the [prop and variant changes](#7-prop-and-variant-changes).
 8. Check the [known issues](#known-issues) for workarounds.
+
+What the codemod does for each step:
+
+- **It rewrites** most of steps 2, 4 and 5: `designSystem`, theme and color
+  mode conditions, `data-color-mode` in JSX and CSS, the font variables, the
+  `styled` factory, `<Text as>`, Button `shape`, and every renamed part,
+  export, prop type and deep import. From step 6 it rewrites Tabs,
+  `DialogProvider`, the Dialog `size` and Collapsible `effect` that moved to
+  the root, `Carousel.El` and the dropped Slider props.
+- **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
+  APIs, `MenuTrigger`, `<Table.Root caption>`, Panda spec file imports,
+  `data-color-mode` in HTML, name clashes, and the Tag, `CircularProgress` and
+  `Accordion.ItemGroup` changes from step 7.
+- **It leaves to you** step 1 (`package.json`), `panda codegen --clean`, step
+  3 (path aliases), the rest of steps 6 and 7, and the
+  [stricter types](#stricter-types) `tsc` finds. Its summary lists them.
 
 ## 1. Upgrade the packages
 

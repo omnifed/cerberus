@@ -1,0 +1,421 @@
+---
+title: Codemod
+description: Move a Cerberus v1 app to v2 with one command. The codemod rewrites the mechanical parts of the migration and flags the parts that need you.
+group: Overview
+order: 4
+since: '2.1.0'
+---
+
+`@cerberus-design/codemod` moves a Cerberus v1 (`1.9.x`) app to v2. It does
+the mechanical parts of the [migration guide](/docs/get-started/migrating-to-v2)
+for you: component namespaces, renamed exports and types, the Panda config,
+theme conditions, color modes, fonts and the props that moved. Where a change
+needs a person, it leaves a `TODO(cerberus-v2)` comment above the line and
+lists it in its summary and report.
+
+## Run it
+
+Start from a clean git tree, so you can review the changes and undo them with
+git. Preview first:
+
+```sh
+npx @cerberus-design/codemod@2 v2 ./src --dry-run
+```
+
+Then run it for real and review the diff:
+
+```sh
+npx @cerberus-design/codemod@2 v2 ./src
+git diff
+```
+
+- It needs **Node 22 or newer** (Panda CSS v2 does too).
+- It migrates from **`1.9.x`**. On an earlier v1, upgrade to `1.9` first. It
+  warns, but doesn't stop, when it can't find a supported version.
+- Paths default to the current folder. Pass your app's source folders and its
+  `panda.config.ts`, or run it from the app's root.
+- It covers `@cerberus-design/react` and the Panda config. `signals` and
+  `data-grid` had no breaking API changes in v2.
+
+After the run, the summary lists the next steps from the migration guide:
+upgrade the packages, run `panda codegen --clean`, add the `styled-system/*`
+path alias, run `tsc`, and work through the TODOs and
+[changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior).
+
+## Options
+
+This is the codemod's `--help`:
+
+```text title="npx @cerberus-design/codemod@2 --help"
+Usage: cerberus-codemod <transform> [paths...] [options]
+
+Moves a Cerberus v1 (1.9.x) app to v2. Paths default to the current folder.
+
+Transforms:
+  v2          Run every v2 transform in order
+  v2/imports  Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports
+  v2/config   presets: [createCerberusPreset()] → designSystem, drops the buildinfo include and jsxFactory: 'cerberus'
+  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS)
+  v2/props    shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Carousel.El, flags changed props
+
+Options:
+  --dry-run            Print the diff and the report without writing anything
+  --force              Run even when the git tree has uncommitted changes
+  --transforms <list>  With a group, run only these (e.g. imports,styling)
+  -y, --yes            Skip the prompts
+  --plain              Plain output with no animation
+  --report <file>      Write a JSON report to <file>
+  -h, --help           Show this help
+  -v, --version        Show the version
+
+Example:
+  npx @cerberus-design/codemod@2 v2 ./src --dry-run
+```
+
+- `v2` runs the four transforms in order. Run one alone by name
+  (`v2/styling`), or pick some of them with `--transforms`; they still run
+  in the group's order:
+
+  ```sh
+  npx @cerberus-design/codemod@2 v2 ./src --transforms imports,styling
+  ```
+
+- Without `--force`, a run that writes stops when the git tree has
+  uncommitted changes. `--dry-run` never writes, so it runs on any tree. The
+  codemod's own reports don't count as changes.
+- Outside a git repository it warns and runs.
+
+## What it changes
+
+It scans `.js`, `.jsx`, `.ts`, `.tsx` (and their `.mjs`, `.cjs`, `.mts` and
+`.cts` forms), `.css`, `.scss` and `.html` files. It follows your
+`.gitignore` files and always skips `node_modules`, `styled-system`, `dist`,
+`build`, `.next`, `.git` and `*.d.ts`.
+
+It keeps your formatting, quotes, semicolons and trailing commas, and it
+never runs a formatter. Run yours after it.
+
+### `v2/imports`
+
+Moves the flat part names and `*Parts` objects to
+[component namespaces](/docs/get-started/migrating-to-v2#5-component-namespaces),
+and merges each component's imports into one:
+
+```tsx
+// Before
+import { Dialog, DialogHeading, DialogTrigger } from '@cerberus-design/react'
+
+<DialogTrigger asChild>…</DialogTrigger>
+<DialogHeading>Title</DialogHeading>
+
+// After
+import { Dialog } from '@cerberus-design/react'
+
+<Dialog.Trigger asChild>…</Dialog.Trigger>
+<Dialog.Title>Title</Dialog.Title>
+```
+
+It rewrites:
+
+- Flat parts and `*Parts.X`: `AccordionItem` → `Accordion.Item`,
+  `FieldParts.Input` → `Field.Input`, `Thead` → `Table.Header`, and every name
+  in the guide's table of names that don't follow the pattern
+  (`DatePickerInput` → `DatePicker.InputGroup`, `MenuContent` →
+  `Menu.ContentGroup`, `PrevTrigger` → `Pagination.PrevTriggerWithIcon`, …).
+- Parts renamed inside a namespace: `DialogParts.Heading` → `Dialog.Title`,
+  `ButtonParts.Root` → `Button`, `Slider.Provider` → `Slider.RootProvider`.
+- Prop types: `DialogHeadingProps` → `DialogTitleProps`, `TheadProps` →
+  `TableHeaderProps`.
+- Deep imports: `/button`, `/icon-button` and `/split-button` →
+  `@cerberus-design/react/buttons`, and the `FileStatus` names from
+  `/file-upload` → `/file-status`.
+- Aliased imports, re-exports and namespace imports (`C.Thead` →
+  `C.Table.Header`). It keeps the specifier your file uses:
+  `@cerberus-design/react`, a deep path, or a `@cerberus/react` alias.
+
+It flags:
+
+- `MenuTrigger`, which is `<Menu.Trigger asChild>` in v2.
+- Removed APIs: `useAvatarContext`, `FileUploadContent` and
+  `FileUploadParts.Content`, the factory types (`CerberusProps`,
+  `CerberusPrimitiveProps`, …), `TriggerProps`, `TablePartsValue`,
+  `TabsPartsValue`, and `AvatarProps`, `AvatarWithImage` and
+  `AvatarWithoutImage`.
+- A new name that clashes with a name already in the file, such as a local
+  `Table` next to `Thead`. The import is left alone.
+
+### `v2/config`
+
+Points your Panda config at the
+[design system](/docs/get-started/migrating-to-v2#2-update-your-panda-config):
+
+```ts title="panda.config.ts"
+// Before
+export default createCerberusConfig({
+  presets: [createCerberusPreset()],
+  include: [
+    './node_modules/@cerberus/react/dist/panda.buildinfo.json',
+    './app/**/*.{ts,tsx}',
+  ],
+})
+
+// After
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  include: ['./app/**/*.{ts,tsx}'],
+})
+```
+
+- `designSystem` is the name your nearest `package.json` installs the package
+  under: `@cerberus-design/data-grid` when the Data Grid is a dependency, else
+  React (a `@cerberus/react` alias stays `@cerberus/react`).
+- It removes the `panda.buildinfo.json` entry from `include` and
+  `jsxFactory: 'cerberus'`. Theme presets stay in `presets`.
+- It flags `createCerberusPreset()` options: v2 has none. Set fonts with the
+  `--font-body` and `--font-mono` variables.
+
+### `v2/styling`
+
+Applies the [theme and styling changes](/docs/get-started/migrating-to-v2#4-theme-and-styling-changes):
+
+```tsx
+// Before
+import { cerberus } from 'styled-system/jsx'
+
+<html data-color-mode="dark">
+<cerberus.div _darkMode={{ bgColor: 'page.surface.initial' }} />
+
+// After
+import { styled } from 'styled-system/jsx'
+
+<html className="dark">
+<styled.div _dark={{ bgColor: 'page.surface.initial' }} />
+```
+
+It rewrites:
+
+- Theme conditions: `_cerberusTheme`, `_acheronTheme`, `_elysiumTheme` and
+  `_oceanusTheme` → `_themeCerberus` and so on. Color mode conditions:
+  `_lightMode`, `_darkMode` and `_systemMode` → `_light`, `_dark` and
+  `_system`. As object keys and as JSX style props.
+- `data-color-mode` on a JSX element → `className`, merged into a
+  `className` string that's already there.
+- `[data-color-mode=dark]` in CSS and SCSS → `.dark` (and `light`, `system`).
+- `cerberus` from `styled-system/jsx` → `styled`, and the types named after it
+  from `styled-system/jsx` and `styled-system/types` (`HTMLCerberusProps` →
+  `HTMLStyledProps`). The Cerberus factory is now
+  [`cerberus` from `@cerberus-design/react`](/docs/styling/cerberus-factory).
+- The font variables, `--font-poppins` → `--font-body` and `--font-recursive`
+  → `--font-mono`, in CSS, SCSS and every JS or TS string, including
+  `next/font` options. v2 has no fallback to the v1 names, so missing one
+  gives you the wrong font.
+
+It flags:
+
+- `data-color-mode` in HTML files, in JS strings, with a value other than
+  `light`, `dark` or `system`, or next to a `className` it can't merge into.
+- Imports of the Panda v1 spec files (`styled-system/specs/recipes.json` and
+  the rest). `panda codegen --spec` now writes one `design-system.json` in
+  another shape.
+- `cerberus` from `styled-system/jsx` when `styled` is already a name in the
+  file.
+
+### `v2/props`
+
+Rewrites the [props and parts that changed](/docs/get-started/migrating-to-v2#6-changed-behavior):
+
+```tsx
+// Before
+<DialogProvider>
+  <Dialog size="sm">
+    <Text as="h2">Title</Text>
+  </Dialog>
+</DialogProvider>
+
+// After
+<Dialog.Root size="sm">
+  <Dialog>
+    <cerberus.h2>Title</cerberus.h2>
+  </Dialog>
+</Dialog.Root>
+```
+
+It rewrites:
+
+- `shape="default"` → `shape="squared"` on `Button` and `SplitButton`.
+- `Tabs.Tab` and `Tabs.Panel` → `Tabs.Trigger` and `Tabs.Content`.
+- `DialogProvider` → `Dialog.Root`.
+- `<Text as="h1">` → `<cerberus.h1>` when `as` is an element name in a
+  string, importing `cerberus` from the package the file imports `Text` from.
+- Variants that moved to the root: `size` from `<Dialog>` to the enclosing
+  `Dialog.Root` (or `Dialog.RootProvider`), and `effect` from
+  `Collapsible.Content` to `Collapsible.Root`.
+- `<Carousel.Root showIndicators>` → `<Carousel.El showIndicators>`.
+- `value` and `direction` on `Slider.Thumbs`, and `direction` on
+  `Slider.Marks`, which v2 reads from the root.
+
+It flags:
+
+- `<Text as>` when `as` isn't an element name in a string, or when
+  `cerberus` is already a name in the file.
+- `<Table.Root caption>`: in v2 the whole table is `<Table caption>`.
+- A moved variant with no root in the same JSX, or a root that already sets
+  it. `usage` on `Slider.Thumbs`.
+- `CircularProgress` `bgStyle`, and `Accordion.ItemGroup` without `value`.
+- `Tag` palettes, shapes and usages v2 doesn't have, and palettes or usages
+  it can't check because they aren't literals.
+
+## TODO comments
+
+Each flag is a comment above the line it's about, with what to do and a link
+to the guide section that explains it:
+
+```tsx
+// TODO(cerberus-v2): MenuTrigger is Menu.Trigger with asChild in v2: write <Menu.Trigger asChild>. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#menu
+import { MenuTrigger } from '@cerberus-design/react'
+```
+
+Between JSX children it writes `{/* TODO(cerberus-v2): … */}`, in CSS and
+SCSS `/* … */`, and in HTML `<!-- … -->`. Find them all with:
+
+```sh
+git grep -n "TODO(cerberus-v2)"
+```
+
+Fix the code, then delete the comment.
+
+## Running it again
+
+It's safe to run again. On code it already migrated it changes nothing and
+doesn't add a TODO twice. It reports the TODOs still in your code, so the
+summary and the report list what's left until you delete them.
+
+## Interactive mode and plain mode
+
+In a terminal, the codemod runs as an interactive app:
+
+1. **Preflight**: the git tree, the installed Cerberus version and the files
+   that import Cerberus.
+2. **Transforms**: a checklist with the edits and files each transform would
+   change. Move with the arrow keys (or `j`/`k`), toggle with space, preview
+   the diff with `d` and start with enter.
+3. **Run**: a progress bar per transform and a live feed of the rewrites.
+   ctrl+c stops the run before anything is written.
+4. **Summary**: the counts, "Needs a decision" and the next steps. `c` copies
+   the commands, `r` opens the report, `g` opens the migration guide, `d`
+   shows the diff and enter or `q` exits.
+
+`--yes` and `--transforms` skip the checklist. The interactive mode writes the
+report to `./cerberus-v2-report.json` unless `--report` names another file,
+in a dry run too.
+
+Plain mode prints the diff (with `--dry-run`), the counts per transform,
+"Needs a decision" and the next steps, with no animation. It's on when
+`--plain` is passed, when it isn't running in an interactive terminal, or
+when `CI` or
+`NO_COLOR` is set. It writes a report only with `--report`.
+
+The exit code is `1` when a file couldn't be transformed or the git tree
+stopped the run, `130` when you stop a run with ctrl+c, and `0` otherwise,
+flags included. In CI, read `status` from the report.
+
+## The JSON report
+
+`--report <file>` writes what the run did as JSON, for CI and for agents that
+work through the TODOs:
+
+```sh
+npx @cerberus-design/codemod@2 v2 ./src --plain --report cerberus-v2-report.json
+```
+
+An abridged report:
+
+```json title="cerberus-v2-report.json"
+{
+  "reportVersion": 1,
+  "codemod": { "name": "@cerberus-design/codemod", "version": "2.1.0" },
+  "target": "v2",
+  "transforms": ["v2/imports", "v2/config", "v2/styling", "v2/props"],
+  "paths": ["./src"],
+  "dryRun": false,
+  "guide": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2",
+  "status": "flags",
+  "summary": {
+    "scanned": 51,
+    "changed": 45,
+    "edits": 169,
+    "flags": 39,
+    "errors": 0
+  },
+  "counts": { "v2/imports": { "files": 23, "edits": 93, "flags": 16 } },
+  "files": [
+    {
+      "file": "src/panda.config.ts",
+      "changed": true,
+      "transforms": ["v2/config"],
+      "edits": 1,
+      "flags": 1
+    }
+  ],
+  "flags": [
+    {
+      "transform": "v2/config",
+      "file": "src/panda.config.ts",
+      "line": 5,
+      "message": "createCerberusPreset options were dropped: v2 has no preset options. Set the fonts with the --font-body and --font-mono variables.",
+      "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#fonts",
+      "comment": "// TODO(cerberus-v2): createCerberusPreset options were dropped: …"
+    }
+  ],
+  "edits": [
+    {
+      "transform": "v2/config",
+      "file": "src/panda.config.ts",
+      "line": 4,
+      "from": "presets: [createCerberusPreset()]",
+      "to": "designSystem: '@cerberus-design/react'"
+    }
+  ],
+  "errors": [],
+  "nextSteps": [
+    {
+      "id": "install",
+      "title": "Upgrade the packages (Panda CSS v2 needs Node 22 or newer).",
+      "command": "npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2",
+      "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#1-upgrade-the-packages"
+    }
+  ]
+}
+```
+
+- `status` is `errors` when a file couldn't be transformed (exit code `1`),
+  `flags` when TODO comments need a person, else `clean`.
+- `flags` lists every TODO in the scanned files that the transforms run
+  own, including ones an earlier run left. `line` is the flagged code, under
+  its comment, and `comment` is the comment's exact text, so a tool can find
+  and remove it.
+- `edits` lines are in the files as they were before the run.
+- `nextSteps` are the guide steps the codemod leaves to you, each with a
+  stable `id` (`write` or `format`, `install`, `codegen`, `aliases`,
+  `decisions`, `changed-behavior`) and a `command` or `snippet` when there is
+  one.
+- `errors` lists each file that couldn't be transformed, with the transform
+  and the message.
+
+`reportVersion` changes only when a field is removed or changes meaning. New
+fields can appear in version `1`.
+
+## What it doesn't do
+
+- **Changed behavior.** Most of
+  [§6](/docs/get-started/migrating-to-v2#6-changed-behavior) compiles in v2
+  and behaves differently, such as `Menu.Content` without a positioner or
+  `Field.StatusIndicator` without an icon. Check each item by hand.
+- **`package.json`.** It doesn't install or upgrade packages. The summary
+  prints the command.
+- **Path aliases.** It doesn't edit `tsconfig.json` or your bundler config.
+  The summary prints the `styled-system/*` alias to add.
+- **Formatting.** Run your formatter after it.
+- **Stricter types.** Some v1 code is a
+  [type error in v2](/docs/get-started/migrating-to-v2#stricter-types). Run
+  `tsc` after the codemod: it finds them.
