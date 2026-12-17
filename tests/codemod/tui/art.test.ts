@@ -147,6 +147,12 @@ describe('splashFrame', () => {
     }
   })
 
+  test('the whole wordmark fits an 80-column window', () => {
+    expect([...WORDMARK.chars[0]].length).toBeLessThanOrEqual(78)
+    const still = text(splashFrame({ width: 80, ms: 0, still: true }))
+    for (const row of wordmarkRows) expect(still).toContain(row)
+  })
+
   test('starts dark and settles on the logo and the wordmark', () => {
     expect(text(splashFrame({ width: 100, ms: 0 })).trim()).toBe('')
     const still = text(splashFrame({ width: 100, ms: 0, still: true }))
@@ -173,7 +179,9 @@ describe('splashFrame', () => {
     // The left letters lead
     const rising = T.riseStart + 500
     expect(solid(rising, 0, 50)).toBeGreaterThan(solid(rising, 50, 100))
-    expect(solid(rising)).toBeLessThan(solid(4000))
+    // The right letters are still rising (the left ones may overshoot, so
+    // count the trailing half)
+    expect(solid(rising, 50, 100)).toBeLessThan(solid(4000, 50, 100))
   })
 
   test('the threshold glows while letters break through, then fades', () => {
@@ -197,9 +205,10 @@ describe('splashFrame', () => {
     )
   })
 
-  test('frames stay the same as the approved prototype', () => {
+  test('frames stay the same as the approved design', () => {
     // A digest of the whole timeline. The port was checked cell by cell
-    // against packages/codemod/prototype before it was deleted.
+    // against packages/codemod/prototype before it was deleted; the
+    // wordmark has been Unbounded Black since (#2896).
     const hash = createHash('sha256')
     for (const logo of [true, false]) {
       for (let ms = 0; ms <= 12000; ms += 250) {
