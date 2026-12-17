@@ -10,6 +10,7 @@
     "cerb",
     "Changeblog",
     "Checkmark",
+    "codemod",
     "csstools",
     "esbuild",
     "estree",
