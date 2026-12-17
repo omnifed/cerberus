@@ -1,0 +1,3 @@
+[
+  "3: cerberus from styled-system is styled in v2 once the Panda config sets jsxFactory: 'styled' (the default), but panda.config.ts doesn't set jsxFactory in a way the codemod can read. Check the config that generates styled-system/jsx: remove any jsxFactory: 'cerberus', then rename cerberus to styled."
+]

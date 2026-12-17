@@ -5,6 +5,11 @@
  * `<case>.flags.json` lists the expected flags as `"<line>: <message>"`, with
  * lines in the output.
  *
+ * An optional `<case>.panda-config.ts` is the project's Panda config, as
+ * `context.panda` returns it for every specifier. Without one, the fixtures
+ * see a v2 config with Panda's defaults (`jsxFactory: 'styled'`, `.js`), or
+ * the folder's `panda` option.
+ *
  * Running again on the output must change nothing, add no TODO and report the
  * same flags.
  *
@@ -14,7 +19,10 @@
  */
 import {
   TODO_TAG,
+  readPandaSettings,
   transformSource,
+  type PandaConfig,
+  type PandaSettings,
   type Transform,
 } from '@cerberus-design/codemod'
 import { describe, expect, test } from 'bun:test'
@@ -30,6 +38,13 @@ import path from 'node:path'
 
 const RECORD = Boolean(process.env.CODEMOD_RECORD)
 
+/** What a v2 config with Panda's defaults sets. */
+export const DEFAULT_PANDA: PandaSettings = {
+  jsxFactory: 'styled',
+  outExtension: 'js',
+  outdir: 'styled-system',
+}
+
 const todoCount = (source: string) => source.split(TODO_TAG).length - 1
 
 /** Whether a JS/TS output still parses, so no TODO broke the syntax. */
@@ -43,7 +58,12 @@ function parses(file: string, source: string) {
 export function describeFixtures(
   transforms: Transform | Transform[],
   dir: string,
-  options: { name?: string; dependencies?: Record<string, string> } = {},
+  options: {
+    name?: string
+    dependencies?: Record<string, string>
+    /** The Panda config every fixture sees; `null` for none. */
+    panda?: PandaSettings | null
+  } = {},
 ) {
   const list = Array.isArray(transforms) ? transforms : [transforms]
   const name = options.name ?? list.map((t) => t.name).join(' → ')
@@ -61,11 +81,22 @@ export function describeFixtures(
       const flagsFile = `${fixture}.flags.json`
       const source = read(input)
       const file = `src/${fixture}${ext}`
+      const configFile = `${fixture}.panda-config.ts`
+      const settings = existsSync(at(configFile))
+        ? readPandaSettings(read(configFile), 'panda.config.ts')
+        : options.panda === undefined
+          ? DEFAULT_PANDA
+          : options.panda
+      const panda: PandaConfig | null = settings && {
+        file: 'panda.config.ts',
+        ...settings,
+      }
       const run = (code: string) =>
         transformSource(code, {
           file,
           transforms: list,
           dependencies: () => options.dependencies ?? {},
+          panda: () => panda,
         })
       const flagLines = (result: ReturnType<typeof run>) =>
         result.flags.map((f) => `${f.line}: ${f.message}`)

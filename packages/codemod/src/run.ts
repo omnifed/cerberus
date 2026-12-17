@@ -21,6 +21,7 @@ import {
   oneLine,
   todoText,
 } from './todo'
+import { pandaConfigReader, type PandaConfig } from './panda-config'
 import type { Edit, Flag, Transform } from './types'
 
 export interface FileResult {
@@ -135,6 +136,8 @@ export interface SourceOptions {
   file: string
   transforms: Transform[]
   dependencies?: () => Record<string, string>
+  /** The Panda config for a `styled-system` specifier: `TransformContext.panda`. */
+  panda?: (specifier?: string) => PandaConfig | null
   /** Called after each transform with its edits, in source lines. */
   onEdit?: (edit: Edit) => void
 }
@@ -258,6 +261,7 @@ function applyTransform(
         })
       },
       dependencies: options.dependencies ?? (() => ({})),
+      panda: options.panda ?? (() => null),
     })
     return { output, edits, flags }
   } catch (error) {
@@ -439,15 +443,41 @@ export function writeChanges(
   }
 }
 
-export function runTransforms(options: RunOptions): RunResult {
+/**
+ * The context readers a run shares across files: `package.json`
+ * dependencies, and Panda configs as the run leaves them (a config the run
+ * changes is read after the same transforms).
+ */
+function contextReaders(options: RunOptions) {
   const dependencies = dependencyReader()
+  const files = new Set(options.files)
+  const panda = pandaConfigReader({
+    cwd: options.cwd,
+    transformed: (absolute, source) => {
+      if (!files.has(absolute)) return undefined
+      return transformSource(source, {
+        file: relative(options.cwd, absolute),
+        transforms: options.transforms,
+        dependencies: () => dependencies(absolute),
+        panda: (specifier) => panda(absolute, specifier),
+      }).output
+    },
+  })
+  return (absolute: string) => ({
+    dependencies: () => dependencies(absolute),
+    panda: (specifier?: string) => panda(absolute, specifier),
+  })
+}
+
+export function runTransforms(options: RunOptions): RunResult {
+  const readers = contextReaders(options)
   const result = emptyResult(options)
   for (const absolute of options.files) {
     const before = readFileSync(absolute, 'utf8')
     const source = transformSource(before, {
       file: relative(options.cwd, absolute),
       transforms: options.transforms,
-      dependencies: () => dependencies(absolute),
+      ...readers(absolute),
       onEdit: options.onEdit,
     })
     record(result, options, absolute, before, source)
@@ -491,7 +521,7 @@ export async function runTransformsAsync(
   options: AsyncRunOptions,
 ): Promise<RunResult> {
   const { transforms, signal, sliceMs = 12 } = options
-  const dependencies = dependencyReader()
+  const readers = contextReaders(options)
   const entries = options.files.map((absolute) => ({
     absolute,
     file: relative(options.cwd, absolute),
@@ -504,7 +534,7 @@ export async function runTransformsAsync(
       entry.steps = transformSteps(entry.before, {
         file: entry.file,
         transforms,
-        dependencies: () => dependencies(entry.absolute),
+        ...readers(entry.absolute),
         onEdit: options.onEdit,
       })
     }

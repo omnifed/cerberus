@@ -3,6 +3,14 @@
  * @module
  */
 export type { Edit, Flag, Transform, TransformContext } from './types'
+export {
+  PANDA_CONFIG_FILES,
+  pandaConfigReader,
+  readPandaSettings,
+  searchStart,
+  type PandaConfig,
+  type PandaSettings,
+} from './panda-config'
 export { GUIDE_SUBSECTIONS, GUIDE_URL, guide, guideSection } from './guide'
 export {
   cerberusMdx,
@@ -80,6 +88,7 @@ export {
   ALIAS_SNIPPET,
   INSTALL_COMMAND,
   nextSteps,
+  rewrittenPaths,
   type NextStep,
 } from './next-steps'
 export { formatDiff, formatSummary } from './output/plain'

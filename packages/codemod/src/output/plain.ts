@@ -5,7 +5,7 @@
 import { createTwoFilesPatch } from 'diff'
 import type { CliOptions } from '../args'
 import { GUIDE_URL } from '../guide'
-import { nextSteps } from '../next-steps'
+import { nextSteps, rewrittenPaths } from '../next-steps'
 import type { RunResult } from '../run'
 
 export function formatDiff(result: RunResult): string {
@@ -84,6 +84,7 @@ export function formatSummary(
   for (const step of nextSteps({
     dryRun: options.dryRun,
     unscanned: result.unscanned?.length,
+    paths: rewrittenPaths(result.edits),
   })) {
     lines.push(`  ${step.title}`)
     if (step.command) lines.push(`    ${step.command}`)

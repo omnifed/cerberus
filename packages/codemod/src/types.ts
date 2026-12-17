@@ -1,3 +1,5 @@
+import type { PandaConfig } from './panda-config'
+
 /** A spot a transform left for a person to decide. */
 export interface Flag {
   /** The transform that raised it, e.g. `v2/imports`. */
@@ -49,6 +51,13 @@ export interface TransformContext {
    * merged), or an empty object.
    */
   dependencies(): Record<string, string>
+  /**
+   * The Panda config that generates the `styled-system` a specifier points at
+   * (`styled-system/jsx`, `../styled-system/css/index.mjs`), as this run
+   * leaves it, or `null` when none was found. Without a specifier, the
+   * config for the file's own folder.
+   */
+  panda(specifier?: string): PandaConfig | null
 }
 
 export interface Transform {

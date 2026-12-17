@@ -27,6 +27,12 @@ import { V1_TAG } from '../utils/v1-snapshot'
 export const REPO = path.resolve(import.meta.dir, '../../..')
 const TESTS = path.join(REPO, 'tests')
 const EXAMPLES = 'docs/examples'
+/**
+ * The v1 docs app's Panda config, at the app root. The run covers only
+ * `examples`, so it stays v1: `createCerberusConfig` with no `jsxFactory`,
+ * which v2 sets to `styled`.
+ */
+const PANDA_CONFIG = 'docs/panda.config.ts'
 /** The report the CLI writes, relative to the app. */
 export const REPORT = 'cerberus-v2-report.json'
 
@@ -103,6 +109,10 @@ export function createApp(): string {
     mkdirSync(path.dirname(to), { recursive: true })
     copyFileSync(path.join(REPO, file), to)
   }
+  writeFileSync(
+    path.join(app, 'panda.config.ts'),
+    execFileSync('git', ['show', `${V1_TAG}:${PANDA_CONFIG}`], { cwd: REPO }),
+  )
   symlinkSync(path.join(TESTS, 'node_modules'), path.join(app, 'node_modules'))
   writeFileSync(path.join(app, 'env.d.ts'), AMBIENT)
   writeFileSync(
