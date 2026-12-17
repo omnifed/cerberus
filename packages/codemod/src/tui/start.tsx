@@ -20,6 +20,8 @@ export interface TuiEnvironment {
   terminal: Terminal
   /** `git status` around `cwd`, with the codemod's own reports left out. */
   git: GitStatus
+  /** MDX files that import Cerberus, relative: listed, not transformed. */
+  unscanned?: string[]
   timing?: Timing
   system?: System
   /** Seeds the ember field and the snarls. Random by default. */
@@ -40,6 +42,7 @@ export async function runTui(
       options={options}
       group={TRANSFORM_GROUPS[options.target] ?? options.transforms}
       files={files}
+      unscanned={environment.unscanned}
       cwd={cwd}
       preflight={{
         git: {

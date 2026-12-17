@@ -171,6 +171,7 @@ describe('main', () => {
       'flags',
       'edits',
       'errors',
+      'unscanned',
       'nextSteps',
     ])
     expect(report).toMatchObject({
@@ -277,6 +278,34 @@ describe('main', () => {
     } finally {
       chmodSync(path.join(dir, 'src/a.tsx'), 0o644)
     }
+  })
+
+  test('lists the MDX files that import Cerberus, and leaves them alone', async () => {
+    const MDX = "import { Thead } from '@cerberus-design/react'\n\n<Thead />\n"
+    write('docs/a.mdx', MDX)
+    write('docs/b.mdx', '# No Cerberus here\n')
+    write('docs/ignored/c.mdx', MDX)
+    write('.gitignore', 'docs/ignored/\n')
+    const { code, stdout } = await cli([
+      'v2',
+      '--dry-run',
+      '--report',
+      'r.json',
+    ])
+    expect(code).toBe(0)
+    expect(stdout).toContain(
+      "Not scanned (1): MDX files that import Cerberus. The codemod doesn't read MDX.\n  docs/a.mdx",
+    )
+    expect(stdout).toContain(
+      "Migrate the MDX file that imports Cerberus by hand: the codemod doesn't read MDX.",
+    )
+    expect(read('docs/a.mdx')).toBe(MDX)
+    const report = JSON.parse(read('r.json'))
+    expect(report.unscanned).toEqual(['docs/a.mdx'])
+    expect(report.summary.scanned).toBe(2)
+    expect(report.nextSteps.map((step: { id: string }) => step.id)).toContain(
+      'mdx',
+    )
   })
 
   test('the report is clean when nothing needs a person', async () => {

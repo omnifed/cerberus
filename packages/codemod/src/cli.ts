@@ -2,10 +2,12 @@
  * The `cerberus-codemod` command. `main` takes its environment as arguments
  * so tests can run it in-process.
  */
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseCliArgs, usage } from './args'
-import { discoverFiles, findGitRoot } from './discover'
+import { discoverFiles, discoverMdxFiles, findGitRoot } from './discover'
 import { gitStatus, porcelainPath, type GitStatus } from './git'
+import { importsCerberus } from './preflight'
 import { formatDiff, formatSummary } from './output/plain'
 import { DEFAULT_REPORT, buildReport, writeReport } from './report'
 import { runTransforms } from './run'
@@ -63,6 +65,13 @@ function withoutReports(git: GitStatus, cwd: string, report?: string) {
   }
 }
 
+/** The MDX files under `paths` that import Cerberus, relative to `cwd`. */
+export function cerberusMdx(paths: string[], cwd: string): string[] {
+  return discoverMdxFiles(paths, cwd)
+    .filter((file) => importsCerberus(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(cwd, file).split(path.sep).join('/'))
+}
+
 export async function main(
   argv: string[],
   environment: CliEnvironment,
@@ -84,8 +93,10 @@ export async function main(
   const { options } = parsed
 
   let files: string[]
+  let unscanned: string[]
   try {
     files = discoverFiles(options.paths, cwd)
+    unscanned = cerberusMdx(options.paths, cwd)
   } catch (error) {
     stderr((error as Error).message)
     return 1
@@ -122,6 +133,7 @@ export async function main(
     // Loaded only for a terminal: plain runs never pay for Ink and React
     const { runTui } = await import('./tui/start')
     const outcome = await runTui(options, files, {
+      unscanned,
       cwd,
       env: environment.env,
       terminal: environment.terminal as Terminal,
@@ -134,6 +146,7 @@ export async function main(
   }
 
   const result = runTransforms({
+    unscanned,
     files,
     transforms: options.transforms,
     cwd,

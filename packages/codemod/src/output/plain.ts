@@ -72,8 +72,19 @@ export function formatSummary(
     }
   }
 
+  if (result.unscanned) {
+    lines.push(
+      '',
+      `Not scanned (${result.unscanned.length}): MDX files that import Cerberus. The codemod doesn't read MDX.`,
+      ...result.unscanned.map((file) => `  ${file}`),
+    )
+  }
+
   lines.push('', 'Next steps:')
-  for (const step of nextSteps(options)) {
+  for (const step of nextSteps({
+    dryRun: options.dryRun,
+    unscanned: result.unscanned?.length,
+  })) {
     lines.push(`  ${step.title}`)
     if (step.command) lines.push(`    ${step.command}`)
     if (step.snippet) lines.push(`    ${step.snippet}`)

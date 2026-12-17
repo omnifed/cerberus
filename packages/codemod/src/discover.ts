@@ -69,7 +69,14 @@ function isIgnored(target: string, isDirectory: boolean, chain: IgnoreRules[]) {
   })
 }
 
-function walk(dir: string, chain: IgnoreRules[], files: string[]) {
+const MDX_FILE = /\.mdx$/
+
+function walk(
+  dir: string,
+  chain: IgnoreRules[],
+  files: string[],
+  accept: (name: string) => boolean,
+) {
   const own = readIgnore(dir)
   const rules = own ? [...chain, own] : chain
   const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
@@ -80,8 +87,8 @@ function walk(dir: string, chain: IgnoreRules[], files: string[]) {
     if (entry.isDirectory()) {
       if (SKIPPED_DIRECTORIES.has(entry.name)) continue
       if (isIgnored(full, true, rules)) continue
-      walk(full, rules, files)
-    } else if (entry.isFile() && isSourceFile(entry.name)) {
+      walk(full, rules, files, accept)
+    } else if (entry.isFile() && accept(entry.name)) {
       if (!isIgnored(full, false, rules)) files.push(full)
     }
   }
@@ -93,13 +100,30 @@ function walk(dir: string, chain: IgnoreRules[], files: string[]) {
  * kept even when git ignores it.
  */
 export function discoverFiles(paths: string[], cwd: string): string[] {
+  return discover(paths, cwd, isSourceFile)
+}
+
+/**
+ * The `.mdx` files under `paths`, found like `discoverFiles` finds source
+ * files. The codemod doesn't transform MDX; it lists the ones that import
+ * Cerberus.
+ */
+export function discoverMdxFiles(paths: string[], cwd: string): string[] {
+  return discover(paths, cwd, (file) => MDX_FILE.test(file))
+}
+
+function discover(
+  paths: string[],
+  cwd: string,
+  accept: (file: string) => boolean,
+): string[] {
   const files: string[] = []
   for (const given of paths) {
     const full = path.resolve(cwd, given)
     if (!existsSync(full)) throw new Error(`No such file or folder: ${given}`)
     if (statSync(full).isDirectory()) {
-      walk(full, ancestorIgnores(path.dirname(full)), files)
-    } else if (isSourceFile(full)) {
+      walk(full, ancestorIgnores(path.dirname(full)), files, accept)
+    } else if (accept(full)) {
       files.push(full)
     }
   }

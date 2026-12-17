@@ -67,7 +67,7 @@ describe('codemod docs page', () => {
   test('lists every next step id and the default report file', () => {
     const ids = new Set([
       ...nextSteps({ dryRun: true }).map((step) => step.id),
-      ...nextSteps({ dryRun: false }).map((step) => step.id),
+      ...nextSteps({ dryRun: false, unscanned: 1 }).map((step) => step.id),
     ])
     for (const id of ids) expect(PAGE).toContain(`\`${id}\``)
     expect(PAGE).toContain(`./${DEFAULT_REPORT}`)

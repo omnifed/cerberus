@@ -92,6 +92,10 @@ It scans `.js`, `.jsx`, `.ts`, `.tsx` (and their `.mjs`, `.cjs`, `.mts` and
 `.gitignore` files and always skips `node_modules`, `styled-system`, `dist`,
 `build`, `.next`, `.git` and `*.d.ts`.
 
+It doesn't change `.mdx` files. It lists the ones that import Cerberus under
+"Not scanned" in the summary and in the report's `unscanned`, with a next step
+to migrate them by hand.
+
 It keeps your formatting, quotes, semicolons and trailing commas, and it
 never runs a formatter. Run yours after it.
 
@@ -382,6 +386,7 @@ An abridged report:
     }
   ],
   "errors": [],
+  "unscanned": ["docs/getting-started.mdx"],
   "nextSteps": [
     {
       "id": "install",
@@ -404,8 +409,10 @@ An abridged report:
 - `edits` lines are in the files as they were before the run.
 - `nextSteps` are the guide steps the codemod leaves to you, each with a
   stable `id` (`write` or `format`, `install`, `codegen`, `aliases`,
-  `decisions`, `changed-behavior`) and a `command` or `snippet` when there is
-  one.
+  `decisions`, `mdx` when MDX files import Cerberus, `changed-behavior`) and
+  a `command` or `snippet` when there is one.
+- `unscanned` lists the MDX files that import Cerberus, which the codemod
+  doesn't change.
 - `errors` lists each file that couldn't be transformed, with the transform
   and the message.
 
@@ -422,6 +429,8 @@ fields can appear in version `1`.
   prints the command.
 - **Path aliases.** It doesn't edit `tsconfig.json` or your bundler config.
   The summary prints the `styled-system/*` alias to add.
+- **MDX.** It lists the `.mdx` files that import Cerberus but doesn't change
+  them.
 - **Formatting.** Run your formatter after it.
 - **Stricter types.** Some v1 code is a
   [type error in v2](/docs/get-started/migrating-to-v2#stricter-types). Run

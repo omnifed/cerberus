@@ -5,6 +5,7 @@
 export type { Edit, Flag, Transform, TransformContext } from './types'
 export { GUIDE_SUBSECTIONS, GUIDE_URL, guide, guideSection } from './guide'
 export {
+  cerberusMdx,
   main,
   packageVersion,
   usePlainOutput,
@@ -22,6 +23,7 @@ export { parseCliArgs, usage, type CliOptions, type ParsedArgs } from './args'
 export {
   SKIPPED_DIRECTORIES,
   discoverFiles,
+  discoverMdxFiles,
   findGitRoot,
   isSourceFile,
 } from './discover'

@@ -59,6 +59,8 @@ export interface AppProps {
   group: Transform[]
   /** Absolute paths. */
   files: string[]
+  /** MDX files that import Cerberus, relative: listed, not transformed. */
+  unscanned?: string[]
   cwd: string
   preflight: Preflight
   versions: Versions
@@ -247,6 +249,7 @@ export function App(props: AppProps) {
     let held = 0
     runTransformsAsync({
       files,
+      unscanned: props.unscanned,
       transforms,
       cwd,
       write: !options.dryRun,

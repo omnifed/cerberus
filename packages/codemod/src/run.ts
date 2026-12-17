@@ -59,6 +59,11 @@ export interface RunResult {
    * nothing was: `errors` says why (transform `write`).
    */
   unwritten?: true
+  /**
+   * MDX files that import Cerberus, relative to the working directory. The
+   * codemod doesn't read MDX, so a person migrates them.
+   */
+  unscanned?: string[]
 }
 
 export interface RunOptions {
@@ -68,6 +73,8 @@ export interface RunOptions {
   cwd: string
   /** Write the changed files. Off for `--dry-run`. */
   write: boolean
+  /** MDX files that import Cerberus, relative: listed, not transformed. */
+  unscanned?: string[]
   onEdit?: (edit: Edit) => void
   onFlag?: (flag: Flag) => void
 }
@@ -317,7 +324,7 @@ const relative = (cwd: string, absolute: string) =>
   path.relative(cwd, absolute).split(path.sep).join('/')
 
 function emptyResult(options: RunOptions): RunResult {
-  return {
+  const result: RunResult = {
     scanned: options.files.length,
     changed: [],
     edits: [],
@@ -327,6 +334,8 @@ function emptyResult(options: RunOptions): RunResult {
       options.transforms.map((t) => [t.name, { files: 0, edits: 0, flags: 0 }]),
     ),
   }
+  if (options.unscanned?.length) result.unscanned = [...options.unscanned]
+  return result
 }
 
 /** Add one file's outcome to the run. */

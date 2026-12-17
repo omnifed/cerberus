@@ -1,6 +1,7 @@
 import {
   SKIPPED_DIRECTORIES,
   discoverFiles,
+  discoverMdxFiles,
   findGitRoot,
   isSourceFile,
 } from '@cerberus-design/codemod'
@@ -93,6 +94,20 @@ describe('discoverFiles', () => {
     write('ignored.tsx')
     write('notes.md')
     expect(found(['ignored.tsx', 'notes.md', '.'])).toEqual(['ignored.tsx'])
+  })
+
+  test('discoverMdxFiles finds MDX the same way, and only MDX', () => {
+    write('.gitignore', 'drafts/\n')
+    write('docs/a.mdx')
+    write('docs/b.tsx')
+    write('drafts/c.mdx')
+    write('node_modules/pkg/d.mdx')
+    const mdx = (paths: string[]) =>
+      discoverMdxFiles(paths, dir).map((f) =>
+        path.relative(dir, f).split(path.sep).join('/'),
+      )
+    expect(mdx(['.'])).toEqual(['docs/a.mdx'])
+    expect(mdx(['drafts/c.mdx', 'docs/b.tsx'])).toEqual(['drafts/c.mdx'])
   })
 
   test('works outside a git repository', () => {

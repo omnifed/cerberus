@@ -21,7 +21,12 @@ export const INSTALL_COMMAND =
 export const ALIAS_SNIPPET =
   '"paths": { "styled-system/*": ["./styled-system/*"] }'
 
-export function nextSteps(options: { dryRun: boolean }): NextStep[] {
+export function nextSteps(options: {
+  dryRun: boolean
+  /** How many MDX files import Cerberus (the codemod doesn't read MDX). */
+  unscanned?: number
+}): NextStep[] {
+  const mdx = options.unscanned ?? 0
   return [
     options.dryRun
       ? {
@@ -61,6 +66,15 @@ export function nextSteps(options: { dryRun: boolean }): NextStep[] {
       command: 'npx tsc --noEmit',
       url: guide('5-component-namespaces'),
     },
+    ...(mdx
+      ? [
+          {
+            id: 'mdx',
+            title: `Migrate ${mdx === 1 ? 'the MDX file that imports' : `the ${mdx} MDX files that import`} Cerberus by hand: the codemod doesn't read MDX.`,
+            url: guide('checklist'),
+          },
+        ]
+      : []),
     {
       id: 'changed-behavior',
       title:

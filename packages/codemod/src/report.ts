@@ -68,6 +68,8 @@ export interface CodemodReport {
   /** Lines are in the files as they were before the run. */
   edits: Edit[]
   errors: FileError[]
+  /** MDX files that import Cerberus. The codemod doesn't read MDX. */
+  unscanned: string[]
   /** The guide steps the codemod leaves to a person. */
   nextSteps: NextStep[]
 }
@@ -120,7 +122,11 @@ export function buildReport(
     flags: result.flags,
     edits: result.edits,
     errors: result.errors,
-    nextSteps: nextSteps(options),
+    unscanned: result.unscanned ?? [],
+    nextSteps: nextSteps({
+      dryRun: options.dryRun,
+      unscanned: result.unscanned?.length,
+    }),
   }
 }
 

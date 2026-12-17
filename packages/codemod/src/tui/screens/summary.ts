@@ -241,7 +241,10 @@ function stepsPanel(
   ms: number,
   stepGap: boolean,
 ): Line[] {
-  const steps = nextSteps({ dryRun: model.dryRun })
+  const steps = nextSteps({
+    dryRun: model.dryRun,
+    unscanned: model.result.unscanned?.length,
+  })
   const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
   const rows = steps.flatMap((step, i) => {
     const lines: Line[] = [
