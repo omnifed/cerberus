@@ -7,6 +7,7 @@
  * mapped here or listed as removed, and every target must exist in v2.
  */
 import { guide } from '../../guide'
+import type { RuleId } from '../../rules'
 
 /** Where a v1 export went. */
 export type Target =
@@ -21,7 +22,14 @@ export type Target =
   /** A v1 `*Parts` object, now the v2 namespace: `DialogParts` → `Dialog`. */
   | { kind: 'parts'; namespace: string }
   /** Gone, or kept but needs a person: left in place and flagged. */
-  | { kind: 'flag'; message: string; url: string }
+  | { kind: 'flag'; rule: RuleId; message: string; url: string }
+
+/** A flag for a v1 export or member: what it is, what to do, where to read. */
+export interface FlagTarget {
+  rule: RuleId
+  message: string
+  url: string
+}
 
 /**
  * v1 flat parts that follow the pattern: `<Namespace><Part>` →
@@ -388,6 +396,14 @@ const PARTS_OBJECTS: Record<string, string> = {
   TooltipParts: 'Tooltip',
 }
 
+function removed(
+  rule: RuleId,
+  message: string,
+  anchor = '5-component-namespaces',
+): FlagTarget {
+  return { rule, message, url: guide(anchor) }
+}
+
 /**
  * Parts that changed name inside a namespace. Keys are v1 namespaces (and
  * `*Parts` objects). `''` is the namespace itself: `ButtonParts.Root` →
@@ -395,17 +411,16 @@ const PARTS_OBJECTS: Record<string, string> = {
  */
 export const MEMBER_RENAMES: Record<
   string,
-  Record<string, string | { message: string; url: string }>
+  Record<string, string | FlagTarget>
 > = {
   ButtonParts: { Root: '' },
   DialogParts: { Heading: 'Title' },
   FieldParts: { StatusIndicator: 'StatusIndicatorWithIcon' },
   FileUploadParts: {
-    Content: {
-      message:
-        'FileUploadParts.Content was removed. Use a div with className={fileUploader().label}.',
-      url: guide('5-component-namespaces'),
-    },
+    Content: removed(
+      'file-upload-content-removed',
+      'FileUploadParts.Content was removed. Use a div with className={fileUploader().label}.',
+    ),
   },
   NotificationParts: { Heading: 'Title' },
   Slider: { Provider: 'RootProvider' },
@@ -416,34 +431,35 @@ export const PROP_MEMBER_RENAMES: Record<string, Record<string, string>> = {
   Tabs: { Tab: 'Trigger', Panel: 'Content' },
 }
 
-const removed = (message: string, anchor = '5-component-namespaces') => ({
-  message,
-  url: guide(anchor),
-})
-
 const FACTORY_TYPE =
   'The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.'
 
 /** v1 exports that are gone or need a person. Left in place and flagged. */
-const FLAGS: Record<string, { message: string; url: string }> = {
+const FLAGS: Record<string, FlagTarget> = {
   useAvatarContext: removed(
+    'avatar-context-removed',
     'useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.',
   ),
   FileUploadContent: removed(
+    'file-upload-content-removed',
     'FileUploadContent was removed. Use a div with className={fileUploader().label}.',
   ),
   FileUploadContentProps: removed(
+    'file-upload-content-removed',
     'FileUploadContentProps was removed with FileUploadContent.',
   ),
   TriggerProps: removed(
+    'pagination-trigger-props-removed',
     'TriggerProps is now PaginationPrevTriggerWithIconProps or PaginationNextTriggerWithIconProps.',
     'types',
   ),
   TablePartsValue: removed(
+    'parts-value-type-removed',
     'TablePartsValue was removed with TableParts. Use typeof Table.',
     'types',
   ),
   TabsPartsValue: removed(
+    'parts-value-type-removed',
     'TabsPartsValue was removed with TabsParts. Use typeof Tabs.',
     'types',
   ),
@@ -462,7 +478,10 @@ const FLAGS: Record<string, { message: string; url: string }> = {
       'CerberusRecipe',
       'CerberusSlotRecipe',
       'WithRecipeOptions',
-    ].map((name) => [name, removed(`${name}: ${FACTORY_TYPE}`, 'types')]),
+    ].map((name) => [
+      name,
+      removed('factory-type-removed', `${name}: ${FACTORY_TYPE}`, 'types'),
+    ]),
   ),
 }
 

@@ -1,7 +1,7 @@
 [
-  "5: Accordion.ItemGroup requires a value in v2.",
-  "13: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
-  "17: size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup.",
-  "17: Accordion.ItemGroup requires a value in v2.",
-  "27: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
+  "5 accordion-item-group-value: Accordion.ItemGroup requires a value in v2.",
+  "13 text-as-dynamic: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
+  "17 variant-root-missing: size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup.",
+  "17 accordion-item-group-value: Accordion.ItemGroup requires a value in v2.",
+  "27 text-as-dynamic: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
 ]

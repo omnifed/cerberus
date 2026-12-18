@@ -1,4 +1,4 @@
 [
-  "6: Thead is Table.Header in v2, but Table and CerberusTable are already names in this file. Rename one and update the import.",
-  "9: TablePartsValue was removed with TableParts. Use typeof Table."
+  "6 namespace-clash: Thead is Table.Header in v2, but Table and CerberusTable are already names in this file. Rename one and update the import.",
+  "9 parts-value-type-removed: TablePartsValue was removed with TableParts. Use typeof Table."
 ]

@@ -20,7 +20,7 @@ export function Parts() {
         <RadioGroup.Item value="a" />
       </RadioGroup.Root>
       <Notification.Title>Saved</Notification.Title>
-      {/* TODO(cerberus-v2): FileUploadParts.Content was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces */}
+      {/* TODO(cerberus-v2): FileUploadParts.Content was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces [file-upload-content-removed] */}
       <FileUpload.Content />
     </Dialog.Root>
   )

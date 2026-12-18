@@ -290,6 +290,7 @@ describe('the run', () => {
 describe('the summary', () => {
   const flags: Flag[] = Array.from({ length: 12 }, (_, i) => ({
     transform: 'v2/props',
+    rule: 'admonition-icon',
     file: `f${i}.tsx`,
     line: 1,
     message: `Decision kind ${i}`,

@@ -14,10 +14,17 @@
  */
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
+import type { RuleId } from '../../rules'
 import type { TransformContext } from '../../types'
 import { isCerberusSource } from '../cerberus-imports'
 import { findReferences, lineOf, type Reference } from '../js'
 import { RENAME_TABLE } from './rename-table'
+
+/** A flag a member rewrite can raise: its rule id and message. */
+interface MemberFlag {
+  rule: RuleId
+  message: string
+}
 
 /** What a v1 member becomes. */
 interface MemberRewrite {
@@ -27,11 +34,11 @@ interface MemberRewrite {
    * Direct children (v1 names) that v2 reads as a part of the new
    * component instead of rendering them: the use is flagged.
    */
-  partChildren?: { names: string[]; message: string }
+  partChildren?: MemberFlag & { names: string[] }
   /** A JSX use with children of its own is flagged: v1 ignored them. */
-  ignoredChildren?: string
+  ignoredChildren?: MemberFlag
   /** A use that isn't a JSX element or a type is flagged. */
-  valueMessage?: string
+  value?: MemberFlag
   /**
    * A JSX element renders the same either way unless it sets one of these
    * props or spreads props: otherwise it's left as it is.
@@ -72,6 +79,7 @@ export const V1_OBJECTS: Record<string, V1Object> = {
         to: 'ListGroup',
         partChildren: {
           names: ['TabsIndicator', 'TabsParts.Indicator'],
+          rule: 'tabs-list-indicator',
           message:
             'v1 Tabs.List rendered this indicator and its own after it. Tabs.ListGroup reads a direct Tabs.Indicator child as props for its own indicator: keep one, or use Tabs.List with this indicator alone.',
         },
@@ -104,11 +112,15 @@ export const V1_OBJECTS: Record<string, V1Object> = {
             'TableEl',
             'TableParts.Table',
           ],
+          rule: 'table-root-part-child',
           message:
             'v1 Table.Root rendered this child inside its table. <Table> reads a direct Table.Caption or Table.Table child as that part instead: move the caption to the caption prop, or use Table.Root with Table.Table inside.',
         },
-        valueMessage:
-          'v1 Table.Root was the whole table; v2 Table.Root is only the wrapping div. Use Table here, and check its children: a direct Table.Caption or Table.Table child replaces that part.',
+        value: {
+          rule: 'table-root-value',
+          message:
+            'v1 Table.Root was the whole table; v2 Table.Root is only the wrapping div. Use Table here, and check its children: a direct Table.Caption or Table.Table child replaces that part.',
+        },
       },
     },
   },
@@ -159,8 +171,11 @@ export const V1_OBJECTS: Record<string, V1Object> = {
       Trigger: { to: 'TriggerWithTooltip' },
       Indicator: {
         to: 'CopyIndicator',
-        ignoredChildren:
-          'v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon.',
+        ignoredChildren: {
+          rule: 'clipboard-indicator-children',
+          message:
+            'v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon.',
+        },
       },
     },
   },
@@ -369,6 +384,7 @@ export function rewriteV1Objects(
       if (origin === 'unknown') {
         context.flag(
           line,
+          'v1-object-unknown',
           `v1 ${from} is ${to} in v2, where ${from} is another component. Nothing in this file or package.json says whether it's v1 code: if it is, use ${to}.`,
           object.url,
         )
@@ -386,16 +402,20 @@ export function rewriteV1Objects(
                 v1Name(child.openingElement.name) as string,
               ),
           )
-        if (partChild && rewrite.partChildren) {
-          context.flag(line, rewrite.partChildren.message, object.url)
+        const flag =
+          (partChild && rewrite.partChildren) ||
+          (hasChildren(children) && rewrite.ignoredChildren)
+        if (flag) {
+          context.flag(line, flag.rule, flag.message, object.url)
           continue
         }
-        if (rewrite.ignoredChildren && hasChildren(children)) {
-          context.flag(line, rewrite.ignoredChildren, object.url)
-          continue
-        }
-      } else if (rewrite.valueMessage && use.context !== 'type') {
-        context.flag(line, rewrite.valueMessage, object.url)
+      } else if (rewrite.value && use.context !== 'type') {
+        context.flag(
+          line,
+          rewrite.value.rule,
+          rewrite.value.message,
+          object.url,
+        )
         continue
       }
 

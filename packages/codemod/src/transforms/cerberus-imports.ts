@@ -17,7 +17,7 @@ import {
   type Reference,
 } from './js'
 import { guide } from '../guide'
-import type { Target } from './v2/rename-table'
+import type { FlagTarget, Target } from './v2/rename-table'
 
 /** `@cerberus-design/react`, `@cerberus/react` and their deep paths. */
 export const CERBERUS_SOURCE =
@@ -27,7 +27,7 @@ export function isCerberusSource(value: unknown): value is string {
   return typeof value === 'string' && CERBERUS_SOURCE.test(value)
 }
 
-type MemberRename = string | { message: string; url: string }
+type MemberRename = string | FlagTarget
 
 export interface ImportRewrite {
   table: ReadonlyMap<string, Target>
@@ -252,7 +252,9 @@ export function rewriteCerberusImports(
       return
     }
     const { parts, flag } = memberPath(owner, access.member)
-    if (flag) context.flag(lineOf(access.path.node), flag.message, flag.url)
+    if (flag) {
+      context.flag(lineOf(access.path.node), flag.rule, flag.message, flag.url)
+    }
     access.path.replace(
       dotted(j, [...prefix, ...parts], ref.context as 'expression'),
     )
@@ -312,13 +314,20 @@ export function rewriteCerberusImports(
    * `aliased`: the namespace's alias (`CerberusTable`) was tried and is
    * taken too.
    */
-  const clash = (line: number, from: string, to: string, aliased = false) => {
+  const clash = (
+    line: number,
+    rule: 'namespace-clash' | 'rename-clash',
+    from: string,
+    to: string,
+    aliased = false,
+  ) => {
     const name = to.split('.')[0]
     const taken = aliased
       ? `${name} and ${aliasFor(name)} are already names`
       : `${name} is already a name`
     context.flag(
       line,
+      rule,
       `${from} is ${to} in v2, but ${taken} in this file. Rename one and update the import.`,
       CLASH_URL,
     )
@@ -340,7 +349,7 @@ export function rewriteCerberusImports(
       const typeOnly = decl.importKind === 'type' || s.importKind === 'type'
 
       if (target.kind === 'flag') {
-        context.flag(line, target.message, target.url)
+        context.flag(line, target.rule, target.message, target.url)
         next.push(s)
         continue
       }
@@ -348,7 +357,7 @@ export function rewriteCerberusImports(
       if (target.kind === 'rename') {
         if (local === imported) {
           if (bindings.has(target.name)) {
-            clash(line, imported, target.name)
+            clash(line, 'rename-clash', imported, target.name)
             next.push(s)
             continue
           }
@@ -375,6 +384,7 @@ export function rewriteCerberusImports(
         for (const ref of kept) {
           context.flag(
             lineOf(ref.path.node),
+            'menu-trigger-value',
             asChildFlag(imported, to),
             MENU_URL,
           )
@@ -389,7 +399,13 @@ export function rewriteCerberusImports(
         next.push(specifier)
       })
       if (nsLocal === null || !unshadowed(refs, nsLocal)) {
-        clash(line, imported, to, nsLocal === null && !namespaces.has(ns))
+        clash(
+          line,
+          'namespace-clash',
+          imported,
+          to,
+          nsLocal === null && !namespaces.has(ns),
+        )
         if (!next.includes(s)) next.push(s)
         continue
       }
@@ -419,7 +435,12 @@ export function rewriteCerberusImports(
       if (!access || members[imported][access.member] === undefined) continue
       const { parts, flag } = memberPath(imported, access.member)
       if (flag) {
-        context.flag(lineOf(access.path.node), flag.message, flag.url)
+        context.flag(
+          lineOf(access.path.node),
+          flag.rule,
+          flag.message,
+          flag.url,
+        )
         continue
       }
       context.edit(
@@ -458,7 +479,7 @@ export function rewriteCerberusImports(
       if (!next || members[name][next.member] === undefined) return false
       const { parts, flag } = memberPath(name, next.member)
       if (flag) {
-        context.flag(line, flag.message, flag.url)
+        context.flag(line, flag.rule, flag.message, flag.url)
         return false
       }
       context.edit(line, `${name}.${next.member}`, `${name}.${parts.join('.')}`)
@@ -469,7 +490,7 @@ export function rewriteCerberusImports(
     }
     switch (target.kind) {
       case 'flag':
-        context.flag(line, target.message, target.url)
+        context.flag(line, target.rule, target.message, target.url)
         return false
       case 'rename':
         context.edit(line, name, target.name)
@@ -481,6 +502,7 @@ export function rewriteCerberusImports(
         if (target.asChild && !asChildUse(ref, access.path)) {
           context.flag(
             line,
+            'menu-trigger-value',
             asChildFlag(name, `${target.namespace}.${target.member}`),
             MENU_URL,
           )
@@ -520,11 +542,12 @@ export function rewriteCerberusImports(
         if (!target) {
           next.push(s)
         } else if (target.kind === 'flag') {
-          context.flag(line, target.message, target.url)
+          context.flag(line, target.rule, target.message, target.url)
           next.push(s)
         } else if (target.kind === 'member' && target.asChild) {
           context.flag(
             line,
+            'menu-trigger-value',
             asChildFlag(local, `${target.namespace}.${target.member}`),
             MENU_URL,
           )
@@ -548,7 +571,13 @@ export function rewriteCerberusImports(
               ? `${target.namespace}.${target.member}`
               : target.namespace
           if (nsLocal === null) {
-            clash(line, local, to, !namespaces.has(target.namespace))
+            clash(
+              line,
+              'namespace-clash',
+              local,
+              to,
+              !namespaces.has(target.namespace),
+            )
             next.push(s)
             continue
           }

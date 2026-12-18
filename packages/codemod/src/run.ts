@@ -22,6 +22,7 @@ import {
   todoText,
 } from './todo'
 import { pandaConfigReader, type PandaConfig } from './panda-config'
+import { RULES, UNKNOWN_RULE } from './rules'
 import type { Edit, Flag, Transform } from './types'
 
 export interface FileResult {
@@ -247,13 +248,14 @@ function applyTransform(
       edit(line, from, to) {
         edits.push({ transform: transform.name, file, line, from, to })
       },
-      flag(line, message, url) {
+      flag(line, rule, message, url) {
         const text = oneLine(message)
         const key = `${line}\n${text}`
         if (seen.has(key)) return
         seen.add(key)
         flags.push({
           transform: transform.name,
+          rule,
           file,
           line,
           message: text,
@@ -272,9 +274,9 @@ function applyTransform(
 /**
  * Pair each flag with its TODO comment in the output, and report the TODO
  * comments no transform raised this time (left by an earlier run, whose code
- * the earlier run rewrote) under the transform that owns their guide section.
- * A second run then reports what the first did. Sorted by line, then by the
- * order of the comments.
+ * the earlier run rewrote) under the transform that owns their guide section,
+ * with the rule id the comment ends with. A second run then reports what the
+ * first did. Sorted by line, then by the order of the comments.
  */
 function reconcileTodos(
   output: string,
@@ -302,13 +304,21 @@ function reconcileTodos(
   const all = [...flags]
   for (const todo of found) {
     if (claimed.has(todo.commentLine)) continue
+    // By the rule's transform, or for a comment without a known rule, by
+    // the guide section its link points at
     const section = todo.url.split('#')[1]
+    const ruleOwner = todo.rule && ruleTransform(todo.rule)
     const owner = transforms.find(
-      (t) => t.accepts(file) && section && t.sections?.includes(section),
+      (t) =>
+        t.accepts(file) &&
+        (ruleOwner
+          ? t.name === ruleOwner
+          : section && t.sections?.includes(section)),
     )
     if (!owner) continue
     const flag: Flag = {
       transform: owner.name,
+      rule: todo.rule ?? UNKNOWN_RULE,
       file,
       line: todo.line,
       message: todo.message,
@@ -323,6 +333,12 @@ function reconcileTodos(
       a.line - b.line || (position.get(a) ?? 0) - (position.get(b) ?? 0),
   )
 }
+
+/** The transform that raises a rule, or `undefined` for an id it doesn't know. */
+const ruleTransform = (rule: string): string | undefined =>
+  Object.hasOwn(RULES, rule)
+    ? RULES[rule as keyof typeof RULES].transform
+    : undefined
 
 const relative = (cwd: string, absolute: string) =>
   path.relative(cwd, absolute).split(path.sep).join('/')

@@ -350,19 +350,22 @@ It flags:
 
 ## TODO comments
 
-Each flag is a comment above the line it's about, with what to do and a link
-to the guide section that explains it:
+Each flag is a comment above the line it's about, with what to do, a link to
+the guide section that explains it, and the [rule id](#rule-ids) of the kind
+of flag it is:
 
 ```tsx
-// TODO(cerberus-v2): useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces
+// TODO(cerberus-v2): useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces [avatar-context-removed]
 import { useAvatarContext } from '@cerberus-design/react'
 ```
 
 Between JSX children it writes `{/* TODO(cerberus-v2): … */}`, in CSS and
-SCSS `/* … */`, and in HTML `<!-- … -->`. Find them all with:
+SCSS `/* … */`, and in HTML `<!-- … -->`. Find them all, or one kind at a
+time:
 
 ```sh
 git grep -n "TODO(cerberus-v2)"
+git grep -n "\[tag-palette-dynamic\]"
 ```
 
 Fix the code, then delete the comment.
@@ -370,8 +373,11 @@ Fix the code, then delete the comment.
 ## Running it again
 
 It's safe to run again. On code it already migrated it changes nothing and
-doesn't add a TODO twice. It reports the TODOs still in your code, so the
-summary and the report list what's left until you delete them.
+doesn't add a TODO twice. It reports the TODOs still in your code, with the
+rule id each comment ends with, so the summary and the report list what's
+left until you delete them. A TODO written by a `2.1.0-next` codemod, before
+comments had rule ids, gets its id when a transform flags the same code again,
+and is reported as `unknown` when none does.
 
 ## Interactive mode and plain mode
 
@@ -433,9 +439,10 @@ npx @cerberus-design/codemod@2 v2 ./src --plain --yes --report cerberus-v2-repor
 1. Check `status`. `errors` means a file couldn't be transformed or written
    (see `errors`); fix that first.
 2. Run each `nextSteps` entry in order: its `command`, or add its `snippet`.
-3. For each entry in `flags`, open `file` at `line`, do what `message` says
-   (the guide section at `url` explains it), then delete the comment, whose
-   exact text is in `comment`.
+3. Group `flags` by `rule` and work through one rule at a time: flags with
+   the same rule need the same kind of fix. For each, open `file` at `line`,
+   do what `message` says (the guide section at `url` explains it), then
+   delete the comment, whose exact text is in `comment`.
 4. Migrate the MDX files in `unscanned` by hand.
 5. Run `tsc --noEmit`, then run the codemod again. When nothing is left, it
    reports `status: clean`.
@@ -485,11 +492,12 @@ An abridged report:
   "flags": [
     {
       "transform": "v2/config",
+      "rule": "preset-options",
       "file": "src/panda.config.ts",
       "line": 5,
       "message": "createCerberusPreset options were dropped: v2 has no preset options. Set the fonts with the --font-body and --font-mono variables.",
       "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#fonts",
-      "comment": "// TODO(cerberus-v2): createCerberusPreset options were dropped: …"
+      "comment": "// TODO(cerberus-v2): createCerberusPreset options were dropped: … [preset-options]"
     }
   ],
   "edits": [
@@ -517,9 +525,10 @@ An abridged report:
 - `status` is `errors` when a file couldn't be transformed (exit code `1`),
   `flags` when TODO comments need a person, else `clean`.
 - `flags` lists every TODO in the scanned files that the transforms run
-  own, including ones an earlier run left. `line` is the flagged code, under
-  its comment, and `comment` is the comment's exact text, so a tool can find
-  and remove it.
+  own, including ones an earlier run left. `rule` is the kind of flag, from
+  the [rule ids](#rule-ids). `line` is the flagged code, under its comment,
+  and `comment` is the comment's exact text, so a tool can find and remove
+  it.
 - `written` is `false` in a dry run, and when a changed file couldn't be
   written. Then nothing was written, and `errors` says why.
 - `edits` lines are in the files as they were before the run.
@@ -534,6 +543,59 @@ An abridged report:
 
 `reportVersion` changes only when a field is removed or changes meaning. New
 fields can appear in version `1`.
+
+### Rule ids
+
+Every flag has a `rule`: a kebab-case id for the kind of flag, the same on
+every run and in every version. It ends the TODO comment and is in the
+report, so a person or an agent can fix one kind at a time. A new kind of
+flag gets a new id; an id is never renamed or reused.
+
+| Rule                               | Transform    | What it flags                                                                         |
+| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
+| `avatar-context-removed`           | `v2/imports` | `useAvatarContext`, which v2 removed                                                  |
+| `file-upload-content-removed`      | `v2/imports` | `FileUploadContent`, `FileUploadParts.Content` and its props type                     |
+| `pagination-trigger-props-removed` | `v2/imports` | The Pagination `TriggerProps` type, now one type per trigger                          |
+| `parts-value-type-removed`         | `v2/imports` | The `TablePartsValue` and `TabsPartsValue` types                                      |
+| `factory-type-removed`             | `v2/imports` | The v1 factory types (`CerberusPrimitiveProps`, `CerberusProps`…)                     |
+| `namespace-clash`                  | `v2/imports` | A v1 name that moves into a v2 namespace whose name (and alias) the file already uses |
+| `rename-clash`                     | `v2/imports` | A v1 name whose v2 name the file already uses                                         |
+| `menu-trigger-value`               | `v2/imports` | `MenuTrigger` used as a value, where `asChild` can't be added for it                  |
+| `menu-content-positioner`          | `v2/imports` | A `MenuPositioner` placed directly inside `MenuContent`                               |
+| `v1-object-unknown`                | `v2/imports` | A `Tabs`, `Table`, `Carousel` or `Clipboard` member that could be v1 or v2 code       |
+| `tabs-list-indicator`              | `v2/imports` | A v1 `Tabs.List` with its own `Tabs.Indicator` child                                  |
+| `table-root-part-child`            | `v2/imports` | A v1 `Table.Root` with a direct caption or table child                                |
+| `table-root-value`                 | `v2/imports` | A v1 `Table.Root` used as a value, not a JSX element                                  |
+| `clipboard-indicator-children`     | `v2/imports` | A v1 `Clipboard.Indicator` with children, which v1 ignored                            |
+| `preset-options`                   | `v2/config`  | `createCerberusPreset` options, which v2 dropped                                      |
+| `color-mode-selector`              | `v2/styling` | A CSS `[data-color-mode]` selector with no light, dark or system value                |
+| `color-mode-html`                  | `v2/styling` | `data-color-mode` in an HTML file                                                     |
+| `color-mode-class-name`            | `v2/styling` | A JSX `data-color-mode` next to a `className` that isn't a string                     |
+| `color-mode-string`                | `v2/styling` | A string that names `data-color-mode` (tests, constants)                              |
+| `factory-unconfirmed`              | `v2/styling` | `cerberus` from `styled-system`, with no Panda config the codemod can read            |
+| `factory-config-kept`              | `v2/styling` | `cerberus` from `styled-system`, whose Panda config sets another `jsxFactory`         |
+| `factory-clash`                    | `v2/styling` | `cerberus` from `styled-system`, where the file already uses `styled`                 |
+| `factory-reexport`                 | `v2/styling` | `export *` from `styled-system/jsx`, whose factory is `styled` in v2                  |
+| `panda-spec-file`                  | `v2/styling` | An import of a Panda v1 spec file                                                     |
+| `mjs-path-unconfirmed`             | `v2/styling` | A `styled-system` `.mjs` path, with no Panda config the codemod can read              |
+| `mjs-path-extension`               | `v2/styling` | A `styled-system` `.mjs` path, whose Panda config sets `outExtension`                 |
+| `variant-root-missing`             | `v2/props`   | A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX     |
+| `variant-root-conflict`            | `v2/props`   | A variant that moved to the root, where the root sets it too                          |
+| `admonition-icon`                  | `v2/props`   | The deprecated `Admonition` `icon` prop                                               |
+| `slider-thumbs-usage`              | `v2/props`   | `usage` on `Slider.Thumbs`, which only the root takes                                 |
+| `text-as-dynamic`                  | `v2/props`   | `<Text as>` with a value that isn't an element name literal                           |
+| `text-cerberus-clash`              | `v2/props`   | `<Text as>`, where the file already uses the name `cerberus`                          |
+| `circular-progress-bg-style`       | `v2/props`   | The removed `CircularProgress` `bgStyle` prop                                         |
+| `accordion-item-group-value`       | `v2/props`   | `Accordion.ItemGroup` without the `value` v2 requires                                 |
+| `tag-closable-shape`               | `v2/props`   | `shape` on a closable `Tag`                                                           |
+| `tag-closable-palette`             | `v2/props`   | A closable `Tag` palette v2 doesn't have                                              |
+| `tag-filled-secondary-action`      | `v2/props`   | A filled `Tag` with the `secondaryAction` palette                                     |
+| `tag-palette-dynamic`              | `v2/props`   | A `Tag` palette that isn't a literal and could be one v2 lacks                        |
+| `tag-gradient-usage`               | `v2/props`   | A gradient `Tag` without `usage="outlined"`                                           |
+| `file-status-variant`              | `v2/props`   | The `status` option of the `fileStatus` recipe                                        |
+
+`unknown` is the rule of a TODO comment from before rule ids that no
+transform flags again.
 
 ## What it doesn't do
 

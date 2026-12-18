@@ -19,26 +19,26 @@ export const Groups = () => (
 export const Mixed = () => (
   <Accordion.Root size="sm">
     <Accordion.ItemGroup heading="One" value="one" />
-    {/* TODO(cerberus-v2): size moved from <Accordion.ItemGroup> to <Accordion> in v2, and the Accordion already sets it: keep one. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes */}
+    {/* TODO(cerberus-v2): size moved from <Accordion.ItemGroup> to <Accordion> in v2, and the Accordion already sets it: keep one. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [variant-root-conflict] */}
     <Accordion.ItemGroup heading="Two" value="two" size="lg" />
   </Accordion.Root>
 )
 
 // No Accordion in this JSX: flagged
 export const Lone = () => (
-  // TODO(cerberus-v2): size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes
+  // TODO(cerberus-v2): size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [variant-root-missing]
   <Accordion.ItemGroup heading="Alone" value="alone" size="sm" />
 )
 
 export const Note = () => (
-  // TODO(cerberus-v2): Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes
+  // TODO(cerberus-v2): Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [admonition-icon]
   <Admonition heading="Careful" icon={<Warning />}>
     Content body
   </Admonition>
 )
 
-// TODO(cerberus-v2): The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes
+// TODO(cerberus-v2): The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [file-status-variant]
 export const styles = status({ status: 'done' })
-// TODO(cerberus-v2): The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes
+// TODO(cerberus-v2): The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [file-status-variant]
 export const raw = status.raw({ palette: 'danger', status: 'todo' })
 export const fine = status({ palette: 'danger' })

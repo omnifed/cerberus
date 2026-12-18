@@ -1,9 +1,17 @@
 import type { PandaConfig } from './panda-config'
+import type { RuleId } from './rules'
 
 /** A spot a transform left for a person to decide. */
 export interface Flag {
   /** The transform that raised it, e.g. `v2/imports`. */
   transform: string
+  /**
+   * What kind of flag it is (`menu-trigger-value`): a stable kebab-case id
+   * from `RULES`, also written at the end of its TODO comment. `unknown` for
+   * a TODO comment from a codemod older than rule ids that no transform
+   * raised again.
+   */
+  rule: string
   /** The file, relative to the working directory. */
   file: string
   /**
@@ -42,10 +50,10 @@ export interface TransformContext {
   edit(line: number, from: string, to: string): void
   /**
    * Leave a spot for a person, with the guide section that explains it.
-   * `line` is 1-based, in the source the transform got. The run writes a
-   * TODO comment above it.
+   * `line` is 1-based, in the source the transform got. `rule` names the
+   * kind of flag (see `RULES`). The run writes a TODO comment above it.
    */
-  flag(line: number, message: string, url: string): void
+  flag(line: number, rule: RuleId, message: string, url: string): void
   /**
    * The dependencies of the nearest `package.json` (all dependency fields
    * merged), or an empty object.

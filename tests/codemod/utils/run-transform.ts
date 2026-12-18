@@ -25,9 +25,10 @@ export function applyTransform(
       file,
       edit: (line, from, to) =>
         edits.push({ transform: transform.name, file, line, from, to }),
-      flag: (line, message, url) =>
+      flag: (line, rule, message, url) =>
         flags.push({
           transform: transform.name,
+          rule,
           file,
           line,
           message,

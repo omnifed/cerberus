@@ -6,10 +6,13 @@
 import {
   DEFAULT_REPORT,
   REPORT_VERSION,
+  RULES,
   SKIPPED_DIRECTORIES,
   TRANSFORMS,
+  TRANSFORM_GROUPS,
   buildReport,
   nextSteps,
+  transformSource,
   usage,
 } from '@cerberus-design/codemod'
 import { describe, expect, test } from 'bun:test'
@@ -61,6 +64,33 @@ describe('codemod docs page', () => {
     expect(Object.keys(sample.summary)).toEqual(Object.keys(real.summary))
     expect(Object.keys(sample.files[0]).sort()).toEqual(
       ['changed', 'edits', 'file', 'flags', 'transforms'].sort(),
+    )
+    // A real flag, from a run
+    const { flags } = transformSource(
+      "import { useAvatarContext } from '@cerberus-design/react'\n",
+      { file: 'src/a.tsx', transforms: TRANSFORM_GROUPS.v2 },
+    )
+    expect(Object.keys(sample.flags[0])).toEqual(Object.keys(flags[0]))
+    expect(Object.keys(RULES)).toContain(sample.flags[0].rule)
+    expect(sample.flags[0].comment).toEndWith(` [${sample.flags[0].rule}]`)
+  })
+
+  test('lists every rule id, as RULES has it', () => {
+    // Cells, since the formatter pads the columns
+    const rows = PAGE.split('\n')
+      .filter((line) => /^\| `[a-z][a-z0-9-]*` +\| `v2\//.test(line))
+      .map((line) =>
+        line
+          .slice(1, -1)
+          .split(/(?<!\\)\|/)
+          .map((cell) => cell.trim()),
+      )
+    expect(rows).toEqual(
+      Object.entries(RULES).map(([id, rule]) => [
+        `\`${id}\``,
+        `\`${rule.transform}\``,
+        rule.summary.replaceAll('|', '\\|'),
+      ]),
     )
   })
 

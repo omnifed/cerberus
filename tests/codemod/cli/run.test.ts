@@ -29,11 +29,13 @@ const bang: Transform = {
     context.edit(1, 'a', 'b')
     context.flag(
       1,
+      'preset-options',
       `deps: ${Object.keys(deps).join(',')}`,
       'https://example.com',
     )
     context.flag(
       1,
+      'preset-options',
       `deps: ${Object.keys(deps).join(',')}`,
       'https://example.com',
     )
@@ -76,7 +78,8 @@ describe('runTransforms', () => {
       onEdit: (e) => edits.push(e.file),
       onFlag: (f) => flags.push(`${f.file}: ${f.message}`),
     })
-    const todo = '// TODO(cerberus-v2): deps: a,b https://example.com'
+    const todo =
+      '// TODO(cerberus-v2): deps: a,b https://example.com [preset-options]'
     // The second bang finds the first one's TODO and adds no other
     expect(readFileSync(files[0], 'utf8')).toBe(`${todo}\nx!!`)
     expect(readFileSync(files[2], 'utf8')).toBe('z')
@@ -108,7 +111,7 @@ describe('runTransforms', () => {
     })
     expect(readFileSync(file, 'utf8')).toBe('x')
     expect(result.changed[0].after).toBe(
-      '// TODO(cerberus-v2): deps: https://example.com\nx!',
+      '// TODO(cerberus-v2): deps: https://example.com [preset-options]\nx!',
     )
   })
 
@@ -124,7 +127,7 @@ describe('runTransforms', () => {
       { file: 'x.ts', transform: 'test/broken', message: 'bad input' },
     ])
     expect(result.changed[0].after).toBe(
-      '// TODO(cerberus-v2): deps: https://example.com\nx!',
+      '// TODO(cerberus-v2): deps: https://example.com [preset-options]\nx!',
     )
   })
 
@@ -136,7 +139,12 @@ describe('runTransforms', () => {
       description: '',
       accepts: () => true,
       apply(source, context) {
-        context.flag(3, 'Third line', 'https://example.com/#a')
+        context.flag(
+          3,
+          'preset-options',
+          'Third line',
+          'https://example.com/#a',
+        )
         return `// header\n${source}`
       },
     }
@@ -149,7 +157,12 @@ describe('runTransforms', () => {
       apply(source, context) {
         const line = source.split('\n').indexOf('c') + 1
         context.edit(line, 'c', 'C')
-        context.flag(line, 'Seen by second', 'https://example.com/#b')
+        context.flag(
+          line,
+          'admonition-icon',
+          'Seen by second',
+          'https://example.com/#b',
+        )
         return undefined
       },
     }
@@ -165,8 +178,8 @@ describe('runTransforms', () => {
         '// header',
         'a',
         'b',
-        '// TODO(cerberus-v2): Third line https://example.com/#a',
-        '// TODO(cerberus-v2): Seen by second https://example.com/#b',
+        '// TODO(cerberus-v2): Third line https://example.com/#a [preset-options]',
+        '// TODO(cerberus-v2): Seen by second https://example.com/#b [admonition-icon]',
         'c',
         '',
       ].join('\n'),
@@ -206,6 +219,7 @@ describe('runTransforms', () => {
     expect(result.flags).toEqual([
       {
         transform: 'test/owner',
+        rule: 'unknown',
         file: 'x.ts',
         line: 3,
         message: 'Left behind',
@@ -214,5 +228,42 @@ describe('runTransforms', () => {
       },
     ])
     expect(result.counts['test/owner'].flags).toBe(1)
+  })
+
+  test("reports an earlier run's TODO under the transform of its rule id", () => {
+    const transform = (name: string, sections: string[]): Transform => ({
+      name,
+      title: name,
+      description: '',
+      sections,
+      accepts: () => true,
+      apply: () => undefined,
+    })
+    const comment =
+      '// TODO(cerberus-v2): Gone https://example.com/#moved [admonition-icon]'
+    const other =
+      '// TODO(cerberus-v2): Other https://example.com/#a [no-such-rule]'
+    const file = write('x.ts', `${comment}\n${other}\nx\n`)
+    const result = runTransforms({
+      files: [file],
+      // The section owner comes first: the rule id wins over the link
+      transforms: [
+        transform('test/owner', ['a', 'moved']),
+        transform('v2/props', []),
+      ],
+      cwd: dir,
+      write: false,
+    })
+    expect(
+      result.flags.map(({ transform, rule, message }) => [
+        transform,
+        rule,
+        message,
+      ]),
+    ).toEqual([
+      ['v2/props', 'admonition-icon', 'Gone'],
+      // An id this codemod doesn't know is kept, and the link decides
+      ['test/owner', 'no-such-rule', 'Other'],
+    ])
   })
 })

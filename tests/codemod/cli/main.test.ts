@@ -15,7 +15,7 @@ import path from 'node:path'
 
 const V1 = `import { Thead, FileUploadContent } from '@cerberus-design/react'\n\nexport const A = () => <Thead><FileUploadContent /></Thead>\n`
 const TODO =
-  '// TODO(cerberus-v2): FileUploadContent was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces'
+  '// TODO(cerberus-v2): FileUploadContent was removed. Use a div with className={fileUploader().label}. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#5-component-namespaces [file-upload-content-removed]'
 const V2 = `${TODO}\nimport { Table, FileUploadContent } from '@cerberus-design/react'\n\nexport const A = () => <Table.Header><FileUploadContent /></Table.Header>\n`
 
 let dir: string
@@ -206,6 +206,7 @@ describe('main', () => {
     ])
     expect(report.flags[0]).toEqual({
       transform: 'v2/imports',
+      rule: 'file-upload-content-removed',
       file: 'src/a.tsx',
       line: 2,
       message:

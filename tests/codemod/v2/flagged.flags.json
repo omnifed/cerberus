@@ -1,4 +1,4 @@
 [
-  "3: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
-  "11: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
+  "3 avatar-context-removed: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
+  "11 text-as-dynamic: Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…)."
 ]

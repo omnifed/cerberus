@@ -70,6 +70,7 @@ function flagPositionerChildren(
     if (!positioner) return
     context.flag(
       lineOf(path.node.openingElement),
+      'menu-content-positioner',
       "MenuContent is Menu.ContentGroup in v2, which renders its own Menu.Positioner and reads a direct Menu.Positioner child as props for it, dropping that child's children. Move the positioner props onto an empty <Menu.Positioner /> and its children into Menu.ContentGroup.",
       guide('menu'),
     )

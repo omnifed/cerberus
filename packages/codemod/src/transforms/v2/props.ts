@@ -216,6 +216,7 @@ export const props = jsTransform(
       if (!parent) {
         context.flag(
           line,
+          'variant-root-missing',
           `${key} moved from <${part}> to <${rootName}> in v2: move it to the ${rootName} around this ${part}.`,
           url,
         )
@@ -238,6 +239,7 @@ export const props = jsTransform(
       if (existing) {
         context.flag(
           line,
+          'variant-root-conflict',
           `${key} moved from <${part}> to <${rootName}> in v2, and the ${rootName} already sets it: keep one.`,
           url,
         )
@@ -281,6 +283,7 @@ export const props = jsTransform(
       if (name === 'Admonition' && attribute('icon')) {
         context.flag(
           line,
+          'admonition-icon',
           'Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead.',
           PROPS_URL,
         )
@@ -305,6 +308,7 @@ export const props = jsTransform(
       if (name === 'Slider.Thumbs' && attribute('usage')) {
         context.flag(
           line,
+          'slider-thumbs-usage',
           'Slider.Thumbs takes no usage in v2: set usage on the Slider root.',
           SLIDER_URL,
         )
@@ -331,6 +335,7 @@ export const props = jsTransform(
         if (!element || !HTML_ELEMENT.test(element)) {
           context.flag(
             line,
+            'text-as-dynamic',
             "Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
             TEXT_URL,
           )
@@ -343,6 +348,7 @@ export const props = jsTransform(
         if (factory[factory.length - 1] === null) {
           context.flag(
             line,
+            'text-cerberus-clash',
             'Text is deprecated: use cerberus.<element>, but cerberus is already a name in this file. Rename one and import cerberus from @cerberus-design/react.',
             TEXT_URL,
           )
@@ -369,6 +375,7 @@ export const props = jsTransform(
       if (name === 'CircularProgress' && attribute('bgStyle')) {
         context.flag(
           line,
+          'circular-progress-bg-style',
           'bgStyle was removed from CircularProgress: use usage="filled" or usage="transparent".',
           PROPS_URL,
         )
@@ -377,6 +384,7 @@ export const props = jsTransform(
       if (name === 'Accordion.ItemGroup' && !attribute('value') && !hasSpread) {
         context.flag(
           line,
+          'accordion-item-group-value',
           'Accordion.ItemGroup requires a value in v2.',
           PROPS_URL,
         )
@@ -393,6 +401,7 @@ export const props = jsTransform(
         if (closable && attribute('shape')) {
           context.flag(
             line,
+            'tag-closable-shape',
             'Closable tags (with onClick) have no shape in v2.',
             PROPS_URL,
           )
@@ -404,6 +413,7 @@ export const props = jsTransform(
         ) {
           context.flag(
             line,
+            'tag-closable-palette',
             `Closable tags take palette action, secondaryAction or danger in v2, not ${palette}.`,
             PROPS_URL,
           )
@@ -411,6 +421,7 @@ export const props = jsTransform(
         if (!closable && palette === 'secondaryAction' && usage === 'filled') {
           context.flag(
             line,
+            'tag-filled-secondary-action',
             'Filled tags have no secondaryAction palette in v2: use another palette or usage="outlined".',
             PROPS_URL,
           )
@@ -421,12 +432,14 @@ export const props = jsTransform(
           if (closable) {
             context.flag(
               line,
+              'tag-palette-dynamic',
               "Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
               PROPS_URL,
             )
           } else if (usage !== 'outlined') {
             context.flag(
               line,
+              'tag-palette-dynamic',
               "Tag palette isn't a literal: filled tags have no secondaryAction palette in v2, so check it can't be.",
               PROPS_URL,
             )
@@ -435,6 +448,7 @@ export const props = jsTransform(
         if (attribute('gradient') && usage !== 'outlined') {
           context.flag(
             line,
+            'tag-gradient-usage',
             typeof usage === 'string'
               ? 'Gradient tags take only usage="outlined" in v2.'
               : 'Gradient tags take only usage="outlined" in v2, and this usage isn\'t a literal: check it.',
@@ -480,6 +494,7 @@ export const props = jsTransform(
               if (!status) return
               context.flag(
                 lineOf(status),
+                'file-status-variant',
                 'The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead.',
                 PROPS_URL,
               )

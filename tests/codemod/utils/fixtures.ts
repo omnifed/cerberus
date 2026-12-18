@@ -2,8 +2,11 @@
  * Fixture pairs for a transform, or a group run in CLI order:
  * `<case>.input.<ext>` is rewritten, TODO comments included, and must equal
  * `<case>.output.<ext>` (no output file means "left unchanged"). An optional
- * `<case>.flags.json` lists the expected flags as `"<line>: <message>"`, with
- * lines in the output.
+ * `<case>.flags.json` lists the expected flags as
+ * `"<line> <rule>: <message>"`, with lines in the output. Every flag carries
+ * a rule id from `RULES`, written at the end of its TODO comment; only a
+ * `legacy-<case>` fixture may hold comments from before rule ids, whose flag
+ * the run reports as `unknown` when no transform raises it again.
  *
  * An optional `<case>.panda-config.ts` is the project's Panda config, as
  * `context.panda` returns it for every specifier. Without one, the fixtures
@@ -22,7 +25,9 @@
  *   CODEMOD_RECORD=1 pnpm --filter tests exec bun test codemod
  */
 import {
+  RULES,
   TODO_TAG,
+  UNKNOWN_RULE,
   readPandaSettings,
   transformSource,
   type PandaConfig,
@@ -109,7 +114,7 @@ export function describeFixtures(
           panda: () => panda,
         })
       const flagLines = (result: ReturnType<typeof run>) =>
-        result.flags.map((f) => `${f.line}: ${f.message}`)
+        result.flags.map((f) => `${f.line} ${f.rule}: ${f.message}`)
 
       if (RECORD) {
         const result = run(source)
@@ -138,6 +143,14 @@ export function describeFixtures(
         // Each flag's comment is in the output, at or above its line
         const lines = result.output.split('\n')
         for (const flag of result.flags) {
+          // Only a `legacy-` fixture holds comments from before rule ids
+          if (!(fixture.startsWith('legacy-') && flag.rule === UNKNOWN_RULE)) {
+            expect(Object.keys(RULES)).toContain(flag.rule)
+            expect(RULES[flag.rule as keyof typeof RULES].transform).toBe(
+              flag.transform as never,
+            )
+            expect(flag.comment).toContain(`[${flag.rule}]`)
+          }
           expect(flag.comment).not.toBeNull()
           const above = lines.slice(0, flag.line - 1)
           expect(

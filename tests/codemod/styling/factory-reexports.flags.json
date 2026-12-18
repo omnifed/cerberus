@@ -1,3 +1,3 @@
 [
-  "6: This re-exports @/styled-system/jsx, whose factory is styled in v2: files that import cerberus or the HTMLCerberusProps types from this file need styled and HTMLStyledProps."
+  "6 factory-reexport: This re-exports @/styled-system/jsx, whose factory is styled in v2: files that import cerberus or the HTMLCerberusProps types from this file need styled and HTMLStyledProps."
 ]

@@ -1,4 +1,5 @@
 [
-  "3: CerberusProps: The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.",
-  "3: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider."
+  "3 factory-type-removed: CerberusProps: The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.",
+  "3 avatar-context-removed: useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
+  "5 pagination-trigger-props-removed: TriggerProps is now PaginationPrevTriggerWithIconProps or PaginationNextTriggerWithIconProps."
 ]

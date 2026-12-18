@@ -8,14 +8,14 @@ export const Copier = () => (
     <Clipboard.TriggerWithTooltip aria-label="Copy">
       <Clipboard.CopyIndicator />
     </Clipboard.TriggerWithTooltip>
-    {/* TODO(cerberus-v2): v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#clipboard */}
+    {/* TODO(cerberus-v2): v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#clipboard [clipboard-indicator-children] */}
     <Clipboard.Indicator> </Clipboard.Indicator>
   </Clipboard.Root>
 )
 
 // v1 ignored these children and kept its icon: flagged
 export const CustomIcon = () => (
-  // TODO(cerberus-v2): v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#clipboard
+  // TODO(cerberus-v2): v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#clipboard [clipboard-indicator-children]
   <Clipboard.Indicator>
     <Copy />
   </Clipboard.Indicator>

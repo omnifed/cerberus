@@ -24,7 +24,7 @@ export const FlatTabs = () => (
 
 // v1 drew this indicator and its own: v2 ListGroup patches its own with it
 export const TwoIndicators = () => (
-  // TODO(cerberus-v2): v1 Tabs.List rendered this indicator and its own after it. Tabs.ListGroup reads a direct Tabs.Indicator child as props for its own indicator: keep one, or use Tabs.List with this indicator alone. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#tabs
+  // TODO(cerberus-v2): v1 Tabs.List rendered this indicator and its own after it. Tabs.ListGroup reads a direct Tabs.Indicator child as props for its own indicator: keep one, or use Tabs.List with this indicator alone. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#tabs [tabs-list-indicator]
   <Tabs.List>
     <>
       <Tabs.Indicator />
