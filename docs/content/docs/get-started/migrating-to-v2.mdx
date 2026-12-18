@@ -448,6 +448,9 @@ own backdrop or positioner, and a positioner's children are dropped. v1
 rendered it as a second one inside the content. Keep the part self-closing,
 for its props, and move its children into `<Dialog>`.
 
+`Dialog.CloseIconTrigger` shows its children instead of the close icon. v1
+`DialogCloseIconTrigger` always showed the icon and ignored them.
+
 ### DatePicker input
 
 v1 `DatePickerInput` rendered the control, the calendar trigger and the input.
@@ -498,6 +501,10 @@ In v2, `<Table>` renders the whole table and `Table.Root` is only the wrapping
 Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 `div`, which causes hydration errors. `caption` is now optional.
 
+`Table.Trigger` renders `type="button"`, so it no longer submits a form it
+sits in. v1 rendered a `<button>` with no type, which submits. Set
+`type="submit"` if you relied on that.
+
 ### Tabs
 
 - `Tabs.Tab` and `Tabs.Panel` are gone. They're `undefined` at runtime, so
@@ -521,6 +528,8 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
   own positioner and drops that child's children. v1 `MenuContent` rendered
   it as a second positioner inside the content. Move the props onto an empty
   `<Menu.Positioner />` and the children into `Menu.ContentGroup`.
+- `Menu.Indicator` has recipe styles: `inline-flex`, centered, and it doesn't
+  shrink. v1 `MenuIndicator` was unstyled, a block `div`.
 
 ### Clipboard
 
@@ -529,12 +538,22 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 - `Clipboard.Indicator` from the v1 object showed the copy and check icons. It
   now renders nothing by default. Use `Clipboard.CopyIndicator`. Its children
   replace the copy icon; v1 ignored them.
+- `Clipboard.CopyText` shows its children instead of "Copy". v1 ignored
+  them.
 - Flat `ClipboardTrigger` and `ClipboardIndicator` were already the raw parts.
 
 ### Field
 
 - `Field.StatusIndicator` is now a plain `span` with no icon. Use
   `Field.StatusIndicatorWithIcon` for v1's invalid icon and `fallback`.
+- `Field.StatusIndicatorWithIcon` differs from v1 `FieldStatusIndicator` in
+  three ways. Its children replace the invalid icon; v1 ignored them. Your
+  `aria-hidden` wins over its `aria-hidden="true"`; v1 always set `true`. It
+  must render inside a `Field`; v1 also rendered outside one.
+- `Field.ErrorText` renders an empty element while the field is invalid and
+  it has no children. v1 rendered nothing when its children were empty
+  (`undefined`, `''`). Render it only when there's a message:
+  `{error && <Field.ErrorText>{error}</Field.ErrorText>}`.
 - `Field.Label` no longer appends "(required)" and no longer accepts
   `hideLabel`. Use the `srOnly` style prop to hide it. The `<Field label>`
   abstraction still adds "(required)".
@@ -560,6 +579,56 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
   `Item` or `Ellipsis` child as props for its own part. v1 rendered it before
   the list as an extra element. An `Item` or `Ellipsis` child patches every
   item or ellipsis, without its `value`, `type` or `index`.
+
+### Tooltip
+
+- `<Tooltip>` puts the children of a direct `Tooltip.Trigger` child in its
+  own trigger, with `asChild`. v1 made the child itself the trigger, a
+  `<button>`. Now text children render no trigger, and an icon becomes the
+  trigger without a button or keyboard focus. Wrap them in an element:
+
+  ```tsx
+  // v1
+  <Tooltip content="Tip">
+    <TooltipTrigger>Hover me</TooltipTrigger>
+  </Tooltip>
+
+  // v2
+  <Tooltip content="Tip">
+    <Tooltip.Trigger asChild>
+      <button>Hover me</button>
+    </Tooltip.Trigger>
+  </Tooltip>
+  ```
+
+  A trigger child that sets `asChild`, around an element, renders as before.
+
+- `positioning` is merged into the default `{ placement: 'top' }`. v1 used
+  your object instead of the default, so a `positioning` without `placement`
+  opened at Ark's `bottom`. Add `placement: 'bottom'` to keep it there. Check
+  wrappers that pass `positioning` through a spread (`<Tooltip {...props}>`)
+  too.
+
+### Accordion
+
+`Accordion.ItemGroup` draws its default chevron at 16px at every size. v1
+`AccordionItemGroup` drew it at 24px. In v2 the icon is the indicator itself
+(`asChild`), so the size recipe's `[data-part=item-indicator] > svg` rule
+doesn't reach it. For a larger chevron, pass the icon as an
+`Accordion.ItemIndicator` child, which renders the indicator around it.
+
+### RadioGroup
+
+`RadioGroup.Root` defaults `orientation` to `horizontal`, which matches its
+layout. v1 left Ark's `vertical`, so a horizontal group had
+`data-orientation="vertical"` and `aria-orientation="vertical"`. Update CSS
+and tests that select on it.
+
+### Tag
+
+A closable `Tag` (with `onClick`) has an `xs` close button; v1's was `sm`. It
+sets `data-palette` only when you pass a `palette`. v1 always set it,
+`secondaryAction` by default.
 
 ### Carousel
 
@@ -657,6 +726,9 @@ The same JSX can render differently. Check these direct children:
   `Marquee.Edge` child as props for the edges that `edges` turns on, so it
   renders nothing without `edges`. A `Marquee.Viewport` child loses its
   children.
+- `CircularProgress` and `ProgressBar`: v1 ignored their children. v2
+  renders them, after the label or the bar, and reads a part child
+  (`CircularProgress.Label`, `ProgressBar.Bar`) as a patch.
 - `FileUploader`: v1 rendered its children only with `showPreview={false}`,
   after the dropzone. v2 always renders them, after the file list, and moves
   a `FileUpload.Label` child to the top and a `FileUpload.ClearTrigger`
@@ -675,7 +747,7 @@ The codemod flags each of these with a `*-part-child` or `*-children` rule.
 | `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                                |
 | `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                        |
 | `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                                    |
-| `Rating`                 | `children` is optional. The default renders star icons.                                                                                                                                      |
+| `Rating`                 | `children` is optional. The default renders star icons. It renders a hidden input, so a `name` posts the value with its form; v1 didn't.                                                     |
 | `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                        |
 | `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                            |
 

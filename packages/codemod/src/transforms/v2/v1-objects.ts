@@ -28,7 +28,11 @@ interface MemberFlag {
 
 /** What a v1 member becomes. */
 interface MemberRewrite {
-  /** The v2 member, or `''` for the namespace itself (`Table`). */
+  /**
+   * The v2 member, or `''` for the namespace itself (`Table`). The member's
+   * own name when only its children changed meaning: then it needs
+   * `ignoredChildren`.
+   */
   to: string
   /**
    * Direct children (v1 names) that v2 reads as a part of the new
@@ -177,6 +181,18 @@ export const V1_OBJECTS: Record<string, V1Object> = {
             'v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon.',
         },
       },
+      // v1 `CopyText` rendered "Copy" after spreading its props, so its
+      // children were dropped (`v1.9.0:clipboard/copy-text.tsx`). v2
+      // `Clipboard.CopyText` shows them instead (`clipboard/copy-text.tsx`).
+      // Same name: only a use with children is flagged.
+      CopyText: {
+        to: 'CopyText',
+        ignoredChildren: {
+          rule: 'clipboard-copy-text-children',
+          message:
+            'v1 Clipboard.CopyText always showed "Copy" and ignored these children. v2 Clipboard.CopyText shows them instead: remove them to keep "Copy".',
+        },
+      },
     },
   },
 }
@@ -313,7 +329,7 @@ function returnedJsx(fn: any): any[] {
 
 /**
  * Whether an element has children. JSX drops whitespace-only text with a
- * line break in it, but keeps `<X> </X>`.
+ * line break in it, and a JSX comment, but keeps `<X> </X>`.
  */
 const hasChildren = (children: any[]) =>
   children.some(
@@ -322,6 +338,10 @@ const hasChildren = (children: any[]) =>
         child.type === 'JSXText' &&
         child.value.trim() === '' &&
         child.value.includes('\n')
+      ) &&
+      !(
+        child.type === 'JSXExpressionContainer' &&
+        child.expression.type === 'JSXEmptyExpression'
       ),
   )
 
@@ -434,7 +454,15 @@ export function rewriteV1Objects(
         continue
       }
 
-      if (origin === 'unknown') {
+      // Same name in v2 (`Clipboard.CopyText`, with `ignoredChildren`): only
+      // children changed meaning, so a use without them is the same either
+      // way, and one with them gets the children flag whatever the origin
+      const sameName = rewrite.to === access.member
+      if (sameName && !(element && hasChildren(element.node.children ?? []))) {
+        continue
+      }
+
+      if (origin === 'unknown' && !sameName) {
         context.flag(
           line,
           'v1-object-unknown',

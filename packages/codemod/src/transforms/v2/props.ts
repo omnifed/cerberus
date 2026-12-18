@@ -11,11 +11,14 @@
  *   `Collapsible.Root`
  * - `Slider.Thumbs` and `Slider.Marks` lose the props v2 reads from the root
  *   (`value`, `direction`)
+ * - A literal Tooltip `positioning` object without `placement` gets
+ *   `placement: 'bottom'`, v1's
  *
- * Flags: `<Text as>` with any other value, `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, Tag
- * palette, shape and usage combinations v2 doesn't have (or can't rule out),
- * a moved variant with no root in the same JSX (or a root that already sets
- * it), and `Slider.Thumbs` `usage`.
+ * Flags: `<Text as>` with any other value, `CircularProgress` `bgStyle`,
+ * `Accordion.ItemGroup` without `value`, Tag palette, shape and usage
+ * combinations v2 doesn't have (or can't rule out), a moved variant with no
+ * root in the same JSX (or a root that already sets it), `Slider.Thumbs`
+ * `usage`, and a Tooltip `positioning` that may lack `placement`.
  *
  * The members of v1 objects that changed meaning (`Carousel.Root`,
  * `Table.Root`, `Tabs.List`, `Clipboard.Trigger`) are v2/imports' job: only
@@ -47,6 +50,7 @@ const PROPS_URL = guide('7-prop-and-variant-changes')
 const DIALOG_URL = guide('dialog')
 const PART_VARIANTS_URL = guide('variant-props-on-parts')
 const SLIDER_URL = guide('slider')
+const TOOLTIP_URL = guide('tooltip')
 /** Props v1 `Slider.Thumbs` and `Slider.Marks` took that v2 reads from the root. */
 const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
   'Slider.Thumbs': ['value', 'direction'],
@@ -92,9 +96,10 @@ export const props = jsTransform(
       'dialog',
       'variant-props-on-parts',
       'slider',
+      'tooltip',
     ],
     description:
-      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, flags changed props',
+      'shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Tooltip positioning keeps v1 placement, flags changed props',
   },
   ({ j, root, context }) => {
     let changed = rewriteCerberusImports(j, root, context, {
@@ -370,6 +375,53 @@ export const props = jsTransform(
         attributes.splice(attributes.indexOf(as), 1)
         context.edit(line, `<Text as="${element}">`, `<cerberus.${element}>`)
         changed = true
+      }
+
+      // v1 Tooltip set `positioning={{ placement: props.positioning || 'top' }}`
+      // and then spread its props, so a `positioning` object replaced it
+      // and Ark's `bottom` applied (`v1.9.0:tooltip/tooltip.tsx`). v2 merges
+      // it: `{ placement: 'top', ...positioning }` (`tooltip/tooltip.tsx`).
+      // A literal object without `placement` gets v1's `bottom`; one that
+      // could hold it (a spread) or isn't a literal is flagged.
+      if (name === 'Tooltip') {
+        const positioning = attribute('positioning')
+        const value = positioning?.value
+        const object =
+          value?.type === 'JSXExpressionContainer' &&
+          value.expression.type === 'ObjectExpression'
+            ? value.expression
+            : null
+        const hasPlacement = object?.properties.some(
+          (p: any) =>
+            (p.type === 'ObjectProperty' || p.type === 'Property') &&
+            !p.computed &&
+            (p.key.name ?? p.key.value) === 'placement',
+        )
+        const certain =
+          object &&
+          !object.properties.some((p: any) => p.type === 'SpreadElement')
+        // With a placement, it renders as v1 did
+        if (positioning && !hasPlacement && certain) {
+          object.properties.unshift(
+            j.objectProperty(
+              j.identifier('placement'),
+              j.stringLiteral('bottom'),
+            ),
+          )
+          context.edit(
+            line,
+            'positioning={{ … }}',
+            "positioning={{ placement: 'bottom', … }}",
+          )
+          changed = true
+        } else if (positioning && !hasPlacement) {
+          context.flag(
+            line,
+            'tooltip-positioning-placement',
+            "v1 Tooltip used positioning as given, so without a placement Ark's bottom applied. v2 Tooltip adds placement: 'top' unless positioning sets one, and this positioning isn't a literal object the codemod can check: set placement in it (bottom keeps the v1 position).",
+            TOOLTIP_URL,
+          )
+        }
       }
 
       if (name === 'CircularProgress' && attribute('bgStyle')) {

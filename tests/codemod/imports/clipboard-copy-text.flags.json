@@ -1,0 +1,4 @@
+[
+  "9 clipboard-copy-text-children: v1 Clipboard.CopyText always showed \"Copy\" and ignored these children. v2 Clipboard.CopyText shows them instead: remove them to keep \"Copy\".",
+  "11 clipboard-copy-text-children: v1 Clipboard.CopyText always showed \"Copy\" and ignored these children. v2 Clipboard.CopyText shows them instead: remove them to keep \"Copy\"."
+]

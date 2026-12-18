@@ -141,6 +141,37 @@ export const RULES = {
     summary:
       'A `FieldLabel`, `FieldRequiredIndicator`, `FieldHelperText` or `FieldErrorText` directly inside `Field`',
   },
+  'tooltip-part-child': {
+    transform: 'v2/imports',
+    summary:
+      "A `TooltipTrigger` (or other Tooltip part) directly inside `Tooltip`, where the codemod can't add the button",
+  },
+  'circular-progress-children': {
+    transform: 'v2/imports',
+    summary: 'Children of `CircularProgress`, which v1 ignored',
+  },
+  'progress-bar-children': {
+    transform: 'v2/imports',
+    summary: 'Children of `ProgressBar`, which v1 ignored',
+  },
+  'dialog-close-icon-trigger-children': {
+    transform: 'v2/imports',
+    summary: 'Children of `DialogCloseIconTrigger`, which v1 ignored',
+  },
+  'field-status-indicator-children': {
+    transform: 'v2/imports',
+    summary: 'Children of `FieldStatusIndicator`, which v1 ignored',
+  },
+  'field-label-hide-label': {
+    transform: 'v2/imports',
+    summary:
+      "`FieldLabel` `hideLabel` that isn't a literal, or next to a spread or `srOnly`",
+  },
+  'pagination-list-props': {
+    transform: 'v2/imports',
+    summary:
+      '`ItemList` or `CompactText` with props or children v1 ignored, now passed to the DOM',
+  },
   'v1-object-unknown': {
     transform: 'v2/imports',
     summary:
@@ -161,6 +192,10 @@ export const RULES = {
   'clipboard-indicator-children': {
     transform: 'v2/imports',
     summary: 'A v1 `Clipboard.Indicator` with children, which v1 ignored',
+  },
+  'clipboard-copy-text-children': {
+    transform: 'v2/imports',
+    summary: 'A v1 `Clipboard.CopyText` with children, which v1 ignored',
   },
 
   // v2/config
@@ -276,6 +311,11 @@ export const RULES = {
   'tag-gradient-usage': {
     transform: 'v2/props',
     summary: 'A gradient `Tag` without `usage="outlined"`',
+  },
+  'tooltip-positioning-placement': {
+    transform: 'v2/props',
+    summary:
+      "A `Tooltip` `positioning` that isn't a literal object, and may lack the `placement` v1 left to Ark",
   },
   'file-status-variant': {
     transform: 'v2/props',
