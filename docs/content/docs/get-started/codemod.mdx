@@ -49,9 +49,14 @@ git diff
   `panda.config.ts`, or run it from the app's root.
 - It covers `@cerberus-design/react` and the Panda config. `signals` and
   `data-grid` had no breaking API changes in v2.
+- It finds your Cerberus version from the nearest `package.json`: the spec
+  itself (an alias such as `npm:@cerberus-design/react@1.9.0` included),
+  then the pnpm, Yarn or Bun catalog a `catalog:` spec points at, then the
+  version installed in `node_modules`.
 
 After the run, the summary lists the next steps from the migration guide:
-upgrade the packages, run `panda codegen --clean`, add the `styled-system/*`
+upgrade the packages (with your package manager, under the names your app
+installs them as, or as the catalog entries to set), run `panda codegen --clean`, add the `styled-system/*`
 path alias, run `tsc`, and work through the TODOs and
 [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior).
 
@@ -191,8 +196,8 @@ It rewrites:
 
 On a second run, `Tabs.List` could be v1 code or the bare list it already
 wrote. The codemod reads it as v1 only on evidence: the file uses a member
-only the v1 object had (`Tabs.Tab`), still imports a v1 name, or its
-`package.json` asks for Cerberus 1. A member only v2 has (`Tabs.Trigger`,
+only the v1 object had (`Tabs.Tab`), still imports a v1 name, or the project
+has Cerberus 1 (its `package.json`, its catalog or `node_modules`). A member only v2 has (`Tabs.Trigger`,
 `Table.Table`) or `<Table>` itself means v2, and so does a `package.json` on
 Cerberus 2. Upgrade the packages before you run it again.
 
@@ -232,7 +237,7 @@ It flags:
   that render differently: an `AvatarFallback` with children followed by an
   `AvatarImage`, or an empty `<DatePickerPositioner />` patch, isn't flagged.
   `Slider.Control` and the other members v1 `Slider` and `Marquee` shared
-  with v2 count as v1 code unless `package.json` asks for Cerberus 2 and the
+  with v2 count as v1 code unless the project has Cerberus 2 and the
   file has no v1 import left.
 
 - `hideLabel` on `FieldLabel` that isn't a literal, or with a spread after
@@ -272,7 +277,8 @@ export default createCerberusConfig({
 
 - `designSystem` is the name your nearest `package.json` installs the package
   under: `@cerberus-design/data-grid` when the Data Grid is a dependency, else
-  React (a `@cerberus/react` alias stays `@cerberus/react`).
+  React. An alias stays an alias, through a catalog too: `@cerberus/data-grid`
+  from `catalog:cerberus` becomes `designSystem: '@cerberus/data-grid'`.
 - It removes the `panda.buildinfo.json` entry from `include` and
   `jsxFactory: 'cerberus'`. Theme presets stay in `presets`.
 - It flags `createCerberusPreset()` options: v2 has none. Set fonts with the
@@ -687,7 +693,9 @@ transform flags again.
   and behaves differently, such as `Menu.Content` without a positioner or
   `Field.StatusIndicator` without an icon. Check each item by hand.
 - **`package.json`.** It doesn't install or upgrade packages. The summary
-  prints the command.
+  prints the command for your package manager (from your lockfile) with every
+  Cerberus and Panda package you have. For packages from a catalog, it
+  prints the catalog entries to set instead.
 - **Path aliases.** It doesn't edit `tsconfig.json` or your bundler config.
   The summary prints the `styled-system/*` alias to add.
 - **MDX.** It lists the `.mdx` files that import Cerberus but doesn't change

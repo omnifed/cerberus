@@ -5,6 +5,7 @@
  */
 import { guideSection } from '../../guide'
 import { nextSteps, rewrittenPaths } from '../../next-steps'
+import type { RunResult } from '../../run'
 import type { Flag } from '../../types'
 import { mix } from '../color'
 import { row, seg, space, type Line } from '../line'
@@ -57,8 +58,11 @@ export function decisionGroups(flags: Flag[]): DecisionGroup[] {
 }
 
 /** The commands of the next steps, one per line, for the clipboard. */
-export function stepCommands(dryRun: boolean): string[] {
-  return nextSteps({ dryRun }).flatMap((step) => step.command ?? [])
+export function stepCommands(
+  dryRun: boolean,
+  project?: RunResult['project'],
+): string[] {
+  return nextSteps({ dryRun, project }).flatMap((step) => step.command ?? [])
 }
 
 interface Layout {
@@ -245,6 +249,7 @@ function stepsPanel(
     dryRun: model.dryRun,
     unscanned: model.result.unscanned?.length,
     paths: rewrittenPaths(model.result.edits),
+    project: model.result.project,
   })
   const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
   const rows = steps.flatMap((step, i) => {
@@ -261,7 +266,10 @@ function stepsPanel(
       ...(step.command
         ? [[space(4), seg('$ ', t.faint), seg(step.command, t.a20)]]
         : []),
-      ...(step.snippet ? [[space(4), seg(step.snippet, t.a30)]] : []),
+      ...(step.snippet?.split('\n') ?? []).map((line) => [
+        space(4),
+        seg(line, t.a30),
+      ]),
     ]
     const gap = stepGap && i < steps.length - 1 ? blank() : []
     return reveal(ms, N_AT + 250 + i * 100, [...lines, ...gap])

@@ -3,6 +3,13 @@
  * a person. The plain summary prints them and the report lists them.
  */
 import { guide } from './guide'
+import {
+  NPM_PACKAGES,
+  registryName,
+  type Dependency,
+  type PackageManager,
+  type Project,
+} from './packages'
 import type { Edit } from './types'
 
 export interface NextStep {
@@ -11,13 +18,167 @@ export interface NextStep {
   title: string
   /** A command to run, when there is one. */
   command?: string
-  /** A snippet to add, when there is one. */
+  /** A snippet to add, when there is one. It can span lines. */
   snippet?: string
   url: string
 }
 
+/** The install command when the codemod finds no project. */
 export const INSTALL_COMMAND =
   'npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2'
+
+const INSTALL_TITLE =
+  'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).'
+
+const ADD: Record<PackageManager, string> = {
+  npm: 'npm install',
+  pnpm: 'pnpm add',
+  yarn: 'yarn add',
+  bun: 'bun add',
+}
+
+const NOT_A_REGISTRY = /^(?:workspace|file|link|portal):/
+
+/** `npm:<package>@<range>` or `jsr:<package>@<range>` at a new range. */
+function atRange(spec: string | null, range: string): string | null {
+  const alias = /^(npm|jsr):((?:@[^/@]+\/)?[^@]+)@/.exec(spec ?? '')
+  if (alias) return `${alias[1]}:${alias[2]}@${range}`
+  if (spec?.startsWith('jsr:')) return `jsr:${range}`
+  return null
+}
+
+/**
+ * The v2 spec for a dependency, under the name the project installs it as:
+ * an alias stays an alias, a JSR package stays on JSR, and React, Data Grid
+ * and Signals move to npm (where v2 is) whatever v1 came from.
+ */
+export function upgradeSpec(dep: Dependency, range = '^2'): string {
+  const id = dep.cerberus
+  if (id && (NPM_PACKAGES as readonly string[]).includes(id)) {
+    const name = registryName(id)
+    return dep.name === name ? range : `npm:${name}@${range}`
+  }
+  return atRange(dep.resolved, range) ?? range
+}
+
+/** What the install step upgrades: Cerberus, and every Panda package. */
+function upgrades(project: Project): Dependency[] {
+  const list = project.dependencies.filter(
+    (dep) =>
+      (dep.cerberus || dep.name.startsWith('@pandacss/')) &&
+      !NOT_A_REGISTRY.test(dep.resolved ?? ''),
+  )
+  const has = (test: (dep: Dependency) => boolean) =>
+    project.dependencies.some(test)
+  const missing = (name: string, field: Dependency['field']): Dependency => ({
+    name,
+    field,
+    spec: '',
+    resolved: null,
+    package: name,
+    version: null,
+    major: null,
+    cerberus: name === '@cerberus-design/react' ? 'react' : null,
+  })
+  if (!has((dep) => dep.cerberus !== null)) {
+    list.unshift(missing('@cerberus-design/react', 'dependencies'))
+  }
+  if (!has((dep) => dep.name === '@pandacss/dev')) {
+    list.push(missing('@pandacss/dev', 'devDependencies'))
+  }
+  return list
+}
+
+const yamlKey = (name: string) => (/^[\w-]+$/.test(name) ? name : `'${name}'`)
+
+/** The catalog entries to set, as the catalog file writes them. */
+function catalogSnippet(
+  format: 'yaml' | 'json',
+  catalogs: Map<string, Dependency[]>,
+): string {
+  const entries = (deps: Dependency[]) =>
+    Object.fromEntries(deps.map((dep) => [dep.name, upgradeSpec(dep)]))
+  const named = [...catalogs].filter(([name]) => name !== 'default')
+  const fallback = catalogs.get('default')
+  if (format === 'json') {
+    return JSON.stringify(
+      {
+        ...(fallback ? { catalog: entries(fallback) } : {}),
+        ...(named.length
+          ? {
+              catalogs: Object.fromEntries(
+                named.map(([name, deps]) => [name, entries(deps)]),
+              ),
+            }
+          : {}),
+      },
+      null,
+      2,
+    )
+  }
+  const lines: string[] = []
+  const list = (deps: Dependency[], indent: string) => {
+    for (const dep of deps) {
+      lines.push(`${indent}${yamlKey(dep.name)}: ${upgradeSpec(dep)}`)
+    }
+  }
+  if (fallback) {
+    lines.push('catalog:')
+    list(fallback, '  ')
+  }
+  if (named.length) {
+    lines.push('catalogs:')
+    for (const [name, deps] of named) {
+      lines.push(`  ${yamlKey(name)}:`)
+      list(deps, '    ')
+    }
+  }
+  return lines.join('\n')
+}
+
+/**
+ * The install step for a project: its package manager, every Cerberus and
+ * Panda package it has under the name it installs it as, and the catalog
+ * entries to update for those that come from a catalog.
+ */
+export function installStep(
+  project?: Project | null,
+): Pick<NextStep, 'title' | 'command' | 'snippet'> {
+  if (!project) return { title: INSTALL_TITLE, command: INSTALL_COMMAND }
+  const manager = project.packageManager
+  const catalogs = new Map<string, Dependency[]>()
+  const direct = { prod: [] as string[], dev: [] as string[] }
+  for (const dep of upgrades(project)) {
+    if (dep.catalog !== undefined && project.catalogs) {
+      catalogs.set(dep.catalog, [...(catalogs.get(dep.catalog) ?? []), dep])
+    } else {
+      const list = dep.field === 'devDependencies' ? direct.dev : direct.prod
+      list.push(`${dep.name}@${upgradeSpec(dep)}`)
+    }
+  }
+  const commands = [
+    ...(direct.prod.length ? [`${ADD[manager]} ${direct.prod.join(' ')}`] : []),
+    ...(direct.dev.length
+      ? [`${ADD[manager]} -D ${direct.dev.join(' ')}`]
+      : []),
+  ]
+  if (!catalogs.size || !project.catalogs) {
+    return { title: INSTALL_TITLE, command: commands.join(' && ') }
+  }
+  const names = [...catalogs.keys()].map((name) =>
+    name === 'default' ? 'the default catalog' : `the ${name} catalog`,
+  )
+  const file = project.catalogs.file
+  const where =
+    names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+  return {
+    title: `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install.`,
+    command: commands.length ? commands.join(' && ') : `${manager} install`,
+    snippet: catalogSnippet(project.catalogs.format, catalogs),
+  }
+}
 
 export const ALIAS_SNIPPET =
   '"paths": { "styled-system/*": ["./styled-system/*"] }'
@@ -38,6 +199,11 @@ export function nextSteps(options: {
    * They resolve only once codegen has written the `.js` files.
    */
   paths?: number
+  /**
+   * The project at the working directory (`RunResult.project`): the install
+   * step names its package manager, packages and catalogs.
+   */
+  project?: Project | null
 }): NextStep[] {
   const mdx = options.unscanned ?? 0
   const paths = options.paths ?? 0
@@ -56,8 +222,7 @@ export function nextSteps(options: {
         },
     {
       id: 'install',
-      title: 'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).',
-      command: INSTALL_COMMAND,
+      ...installStep(options.project),
       url: guide('1-upgrade-the-packages'),
     },
     {

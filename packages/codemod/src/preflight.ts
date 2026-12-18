@@ -2,8 +2,8 @@
  * What the interactive mode checks before a run: which Cerberus the project
  * has, and which files import it.
  */
-import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { installedPackage, projectIn } from './packages'
 import { isCerberusSource } from './transforms/cerberus-imports'
 
 export const CERBERUS_PACKAGES = ['@cerberus-design/react', '@cerberus/react']
@@ -17,21 +17,6 @@ export interface CerberusPackage {
   status: 'supported' | 'older' | 'v2' | 'unknown'
 }
 
-const readJson = (file: string): Record<string, any> | null => {
-  try {
-    return JSON.parse(readFileSync(file, 'utf8'))
-  } catch {
-    return null
-  }
-}
-
-const DEPENDENCY_FIELDS = [
-  'dependencies',
-  'devDependencies',
-  'peerDependencies',
-  'optionalDependencies',
-]
-
 function status(version: string): CerberusPackage['status'] {
   const match = /(\d+)\.(\d+)/.exec(version) ?? /(\d+)/.exec(version)
   if (!match) return 'unknown'
@@ -42,22 +27,21 @@ function status(version: string): CerberusPackage['status'] {
 
 /**
  * The Cerberus React package of the nearest `package.json` that lists one,
- * from `cwd` up, with the version installed in `node_modules` when there is
- * one. `null` when no `package.json` lists it.
+ * from `cwd` up, under the name it installs it as (an alias such as
+ * `@cerberus/react` included). The version is the one installed in
+ * `node_modules` when there is one, else the version the spec resolves to
+ * through its catalog, else the spec. `null` when no `package.json` lists it.
  */
 export function cerberusPackage(cwd: string): CerberusPackage | null {
   const dir = path.resolve(cwd)
-  const pkg = readJson(path.join(dir, 'package.json'))
-  const deps = Object.assign(
-    {},
-    ...DEPENDENCY_FIELDS.map((field) => pkg?.[field] ?? {}),
-  ) as Record<string, string>
-  const name = CERBERUS_PACKAGES.find((n) => typeof deps[n] === 'string')
-  if (name) {
-    const installed = installedVersion(dir, name)
-    const version = installed ?? deps[name]
+  const react = projectIn(dir)?.dependencies.find(
+    (dep) => dep.cerberus === 'react',
+  )
+  if (react) {
+    const installed = installedPackage(dir, react.name)?.version
+    const version = installed ?? react.version ?? react.spec
     return {
-      name,
+      name: react.name,
       version,
       installed: Boolean(installed),
       status: status(version),
@@ -65,18 +49,6 @@ export function cerberusPackage(cwd: string): CerberusPackage | null {
   }
   const parent = path.dirname(dir)
   return parent === dir ? null : cerberusPackage(parent)
-}
-
-/** The version in `node_modules/<name>`, looking up from `dir` as Node does. */
-function installedVersion(dir: string, name: string): string | null {
-  for (let at = dir; ; at = path.dirname(at)) {
-    const file = path.join(at, 'node_modules', name, 'package.json')
-    if (existsSync(file)) {
-      const version = readJson(file)?.version
-      return typeof version === 'string' ? version : null
-    }
-    if (path.dirname(at) === at) return null
-  }
 }
 
 // `\s*(?:\(\s*)?` rather than `\s*\(?\s*`: two optional runs of spaces in a

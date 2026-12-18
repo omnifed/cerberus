@@ -21,6 +21,7 @@ function rewrite(source: string) {
       edit: () => {},
       flag: (line, rule, message) => flags.push(`${line} ${rule}: ${message}`),
       dependencies: () => ({}),
+      cerberus: () => [],
       panda: () => null,
     },
     {

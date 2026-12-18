@@ -14,6 +14,7 @@
  */
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
+import { cerberusMajorOf } from '../../packages'
 import type { RuleId } from '../../rules'
 import type { TransformContext } from '../../types'
 import { isCerberusSource } from '../cerberus-imports'
@@ -209,12 +210,12 @@ const BARE_PARTS: Record<string, string[]> = {
 
 type Origin = 'v1' | 'v2' | 'unknown'
 
-/** The major version of Cerberus React that `package.json` asks for. */
+/**
+ * The major version of Cerberus React the project has: its `package.json`
+ * spec, the catalog entry it points at, or the version in `node_modules`.
+ */
 export function cerberusMajor(context: TransformContext): number | null {
-  const deps = context.dependencies()
-  const range = deps['@cerberus-design/react'] ?? deps['@cerberus/react']
-  const match = typeof range === 'string' && /(\d+)(?:\.\d+)*/.exec(range)
-  return match && !range.startsWith('workspace:') ? Number(match[1]) : null
+  return cerberusMajorOf(context.cerberus())
 }
 
 /** A JSX element name as dotted parts: `C.Tabs.List` → `['C', 'Tabs', 'List']`. */

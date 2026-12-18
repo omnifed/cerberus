@@ -85,10 +85,13 @@ export function formatSummary(
     dryRun: options.dryRun,
     unscanned: result.unscanned?.length,
     paths: rewrittenPaths(result.edits),
+    project: result.project,
   })) {
     lines.push(`  ${step.title}`)
     if (step.command) lines.push(`    ${step.command}`)
-    if (step.snippet) lines.push(`    ${step.snippet}`)
+    for (const line of step.snippet?.split('\n') ?? []) {
+      lines.push(`    ${line}`)
+    }
   }
   lines.push('', `Guide: ${GUIDE_URL}`)
   return lines.join('\n')
