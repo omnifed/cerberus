@@ -5,7 +5,6 @@
 import {
   accessSync,
   constants,
-  existsSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -22,6 +21,13 @@ import {
   todoText,
 } from './todo'
 import { pandaConfigReader, type PandaConfig } from './panda-config'
+import {
+  cerberusDependencies,
+  projectReader,
+  readProject,
+  type Dependency,
+  type Project,
+} from './packages'
 import { RULES, UNKNOWN_RULE } from './rules'
 import type { Edit, Flag, Transform } from './types'
 
@@ -66,6 +72,11 @@ export interface RunResult {
    * codemod doesn't read MDX, so a person migrates them.
    */
   unscanned?: string[]
+  /**
+   * The project at the working directory: its package manager and its
+   * dependencies, resolved. The next steps build the install step from it.
+   */
+  project?: Project | null
 }
 
 export interface RunOptions {
@@ -81,40 +92,9 @@ export interface RunOptions {
   onFlag?: (flag: Flag) => void
 }
 
-const DEPENDENCY_FIELDS = [
-  'dependencies',
-  'devDependencies',
-  'peerDependencies',
-  'optionalDependencies',
-]
-
-/** Reads the nearest `package.json` above a file, once per folder. */
-function dependencyReader() {
-  const cache = new Map<string, Record<string, string>>()
-  const read = (dir: string): Record<string, string> => {
-    const cached = cache.get(dir)
-    if (cached) return cached
-    const file = path.join(dir, 'package.json')
-    let result: Record<string, string>
-    if (existsSync(file)) {
-      try {
-        const pkg = JSON.parse(readFileSync(file, 'utf8'))
-        result = Object.assign(
-          {},
-          ...DEPENDENCY_FIELDS.map((field) => pkg[field] ?? {}),
-        )
-      } catch {
-        result = {}
-      }
-    } else {
-      const parent = path.dirname(dir)
-      result = parent === dir ? {} : read(parent)
-    }
-    cache.set(dir, result)
-    return result
-  }
-  return (file: string) => read(path.dirname(file))
-}
+/** The specs of a project's dependencies, as `package.json` merges them. */
+const specsOf = (project: Project | null): Record<string, string> =>
+  Object.fromEntries(project?.dependencies.map((d) => [d.name, d.spec]) ?? [])
 
 export interface SourceError {
   transform: string
@@ -137,6 +117,11 @@ export interface SourceOptions {
   file: string
   transforms: Transform[]
   dependencies?: () => Record<string, string>
+  /**
+   * The Cerberus packages: `TransformContext.cerberus`. Without it, read
+   * from `dependencies` alone (no catalogs or `node_modules`).
+   */
+  cerberus?: () => Dependency[]
   /** The Panda config for a `styled-system` specifier: `TransformContext.panda`. */
   panda?: (specifier?: string) => PandaConfig | null
   /** Called after each transform with its edits, in source lines. */
@@ -242,6 +227,7 @@ function applyTransform(
   const edits: Edit[] = []
   const flags: Array<Omit<Flag, 'comment'>> = []
   const seen = new Set<string>()
+  const dependencies = options.dependencies ?? (() => ({}))
   try {
     const output = transform.apply(input, {
       file,
@@ -262,7 +248,9 @@ function applyTransform(
           url,
         })
       },
-      dependencies: options.dependencies ?? (() => ({})),
+      dependencies,
+      cerberus:
+        options.cerberus ?? (() => cerberusDependencies(dependencies())),
       panda: options.panda ?? (() => null),
     })
     return { output, edits, flags }
@@ -355,6 +343,7 @@ function emptyResult(options: RunOptions): RunResult {
     ),
   }
   if (options.unscanned?.length) result.unscanned = [...options.unscanned]
+  result.project = readProject(options.cwd)
   return result
 }
 
@@ -460,12 +449,17 @@ export function writeChanges(
 }
 
 /**
- * The context readers a run shares across files: `package.json`
- * dependencies, and Panda configs as the run leaves them (a config the run
+ * The context readers a run shares across files: the project of the nearest
+ * `package.json` (its dependencies, and its Cerberus packages resolved
+ * through catalogs and `node_modules`), and Panda configs as the run leaves them (a config the run
  * changes is read after the same transforms).
  */
 function contextReaders(options: RunOptions) {
-  const dependencies = dependencyReader()
+  const project = projectReader()
+  const context = (absolute: string) => ({
+    dependencies: () => specsOf(project(absolute)),
+    cerberus: () => cerberusDependencies(project(absolute)?.dependencies ?? []),
+  })
   const files = new Set(options.files)
   const panda = pandaConfigReader({
     cwd: options.cwd,
@@ -474,13 +468,13 @@ function contextReaders(options: RunOptions) {
       return transformSource(source, {
         file: relative(options.cwd, absolute),
         transforms: options.transforms,
-        dependencies: () => dependencies(absolute),
+        ...context(absolute),
         panda: (specifier) => panda(absolute, specifier),
       }).output
     },
   })
   return (absolute: string) => ({
-    dependencies: () => dependencies(absolute),
+    ...context(absolute),
     panda: (specifier?: string) => panda(absolute, specifier),
   })
 }

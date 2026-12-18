@@ -329,7 +329,8 @@ describe('the interactive mode', () => {
 
   test('ctrl+c stops a run before anything is written', async () => {
     const app = start(['v2', '--transforms', 'imports,styling'])
-    await app.waitFor('MIGRATING', 20)
+    // CI machines scan far slower than a laptop
+    await app.waitFor('MIGRATING', 20, 30_000)
     app.stdin.press(KEYS.ctrlC)
     await app.waitFor('Stopping after this file', 5)
     // A second ctrl+c changes nothing
@@ -338,7 +339,7 @@ describe('the interactive mode', () => {
     expect(await app.exited()).toBe(130)
     expect(read('src/a.tsx')).toBe(V1)
     expect(existsSync(path.join(dir, DEFAULT_REPORT))).toBe(false)
-  })
+  }, 60_000)
 
   test('nothing to select, no clipboard and an unwritable report', async () => {
     mkdirSync(path.join(dir, DEFAULT_REPORT))

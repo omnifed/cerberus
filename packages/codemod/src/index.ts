@@ -34,6 +34,25 @@ export {
   importsCerberus,
   type CerberusPackage,
 } from './preflight'
+export {
+  cerberusDependencies,
+  cerberusId,
+  cerberusMajorOf,
+  designSystemName,
+  detectPackageManager,
+  findCatalogs,
+  installedPackage,
+  parseSpec,
+  parseYamlCatalogs,
+  readProject,
+  resolveDependencies,
+  resolveDependency,
+  type Catalogs,
+  type CerberusId,
+  type Dependency,
+  type PackageManager,
+  type Project,
+} from './packages'
 export { parseCliArgs, usage, type CliOptions, type ParsedArgs } from './args'
 export {
   SKIPPED_DIRECTORIES,
@@ -94,7 +113,9 @@ export {
 export {
   ALIAS_SNIPPET,
   INSTALL_COMMAND,
+  installStep,
   nextSteps,
+  upgradeSpec,
   rewrittenPaths,
   type NextStep,
 } from './next-steps'

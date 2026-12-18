@@ -1,3 +1,4 @@
+import type { Dependency } from './packages'
 import type { PandaConfig } from './panda-config'
 import type { RuleId } from './rules'
 
@@ -59,6 +60,12 @@ export interface TransformContext {
    * merged), or an empty object.
    */
   dependencies(): Record<string, string>
+  /**
+   * The Cerberus packages of the nearest `package.json`, resolved through
+   * package-manager catalogs and `node_modules`: their installed names and
+   * major versions.
+   */
+  cerberus(): Dependency[]
   /**
    * The Panda config that generates the `styled-system` a specifier points at
    * (`styled-system/jsx`, `../styled-system/css/index.mjs`), as this run

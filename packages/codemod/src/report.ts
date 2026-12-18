@@ -127,6 +127,7 @@ export function buildReport(
       dryRun: options.dryRun,
       unscanned: result.unscanned?.length,
       paths: rewrittenPaths(result.edits),
+      project: result.project,
     }),
   }
 }

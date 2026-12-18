@@ -1,8 +1,9 @@
-import type {
-  Edit,
-  Flag,
-  PandaConfig,
-  Transform,
+import {
+  cerberusDependencies,
+  type Edit,
+  type Flag,
+  type PandaConfig,
+  type Transform,
 } from '@cerberus-design/codemod'
 import { DEFAULT_PANDA } from './fixtures'
 
@@ -36,6 +37,7 @@ export function applyTransform(
           comment: null,
         }),
       dependencies: () => dependencies,
+      cerberus: () => cerberusDependencies(dependencies),
       panda: () => panda,
     }) ?? source
   return { output, flags, edits }

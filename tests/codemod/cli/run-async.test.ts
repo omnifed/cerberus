@@ -126,7 +126,8 @@ describe('runTransformsAsync', () => {
     )
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(asyncFlags).toEqual(syncFlags)
-  })
+    // Two runs over every fixture: 3–5s on CI, past bun's 5s default
+  }, 30_000)
 
   test('without write, leaves the files alone', async () => {
     const root = fixtureApp('dry')

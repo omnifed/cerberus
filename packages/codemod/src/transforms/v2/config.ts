@@ -7,11 +7,17 @@
  * - `jsxFactory: 'cerberus'` is removed (`createCerberusConfig` sets `styled`)
  *
  * `designSystem` is the name the app installs the package under, read from
- * the nearest `package.json`: the Data Grid when it's a dependency (it
- * includes React), else React, keeping a `@cerberus/react` npm alias.
+ * the nearest `package.json` through its catalog and `node_modules`: the
+ * Data Grid when it's a dependency (it includes React), else React, keeping
+ * an alias such as `@cerberus/data-grid`.
  */
 import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
+import {
+  cerberusDependencies,
+  designSystemName,
+  type Dependency,
+} from '../../packages'
 import { findReferences, jsTransform, lineOf, removeStatement } from '../js'
 
 const PRESET_SOURCES = new Set([
@@ -21,18 +27,15 @@ const PRESET_SOURCES = new Set([
 const CONFIG_FACTORIES = new Set(['createCerberusConfig', 'defineConfig'])
 const BUILD_INFO = /panda\.buildinfo\.json$/
 
-/** The installed name of a package: itself, or an npm alias of it. */
-function installedName(deps: Record<string, string>, pkg: string) {
-  if (deps[pkg] !== undefined) return pkg
-  return Object.keys(deps).find((name) => deps[name].startsWith(`npm:${pkg}@`))
-}
-
-export function designSystemFor(deps: Record<string, string>): string {
-  return (
-    installedName(deps, '@cerberus-design/data-grid') ??
-    installedName(deps, '@cerberus-design/react') ??
-    '@cerberus-design/react'
-  )
+/**
+ * The `designSystem` for a project's dependencies (a `package.json`
+ * dependency record, or the resolved list a run reads): the Data Grid when
+ * it has it, else React, under the name it installs it as.
+ */
+export function designSystemFor(
+  deps: Record<string, string> | readonly Dependency[],
+): string {
+  return designSystemName(cerberusDependencies(deps))
 }
 
 const keyName = (property: any): string | undefined =>
@@ -127,7 +130,7 @@ export const config = jsTransform(
               )
             }
           }
-          const designSystem = designSystemFor(context.dependencies())
+          const designSystem = designSystemFor(context.cerberus())
           const replacement = j.objectProperty(
             j.identifier('designSystem'),
             j.stringLiteral(designSystem),
