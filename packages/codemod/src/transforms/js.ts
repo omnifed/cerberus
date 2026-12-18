@@ -97,6 +97,31 @@ export function matchSemicolons(
 }
 
 /**
+ * When recast reprints the program (a statement was added to it), it prints
+ * each directive's own text and then `;\n`: `'use client';` becomes
+ * `'use client';;`, and the blank line after it is lost. Put the file's own
+ * text back, up to the first statement.
+ */
+export function matchDirectives(
+  source: string,
+  directives: Array<{ start: number; end: number }>,
+  output: string,
+) {
+  if (!directives.length) return output
+  const first = directives[0]
+  const last = directives[directives.length - 1]
+  const reprinted = directives
+    .map((d) => `${source.slice(d.start, d.end)};\n`)
+    .join('')
+  const at = output.indexOf(reprinted)
+  if (at === -1 || output.slice(0, at) !== source.slice(0, first.start)) {
+    return output
+  }
+  const gap = /^\s*/.exec(source.slice(last.end))?.[0] ?? ''
+  return source.slice(0, last.end) + gap + output.slice(at + reprinted.length)
+}
+
+/**
  * A string literal printed with the given quote. recast prints a Babel
  * `StringLiteral` from its value with the file's quote option, but keeps the
  * raw text of a `Literal`.
@@ -139,7 +164,12 @@ export function jsTransform(
         quote: quoteStyle(source),
         trailingComma: usesTrailingCommas(source),
       })
-      const output = matchSemicolons(j, source, printed)
+      const directives = root.find(j.Program).get().node.directives ?? []
+      const output = matchSemicolons(
+        j,
+        source,
+        matchDirectives(source, directives, printed),
+      )
       return output === source ? undefined : output
     },
   }

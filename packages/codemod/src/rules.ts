@@ -217,7 +217,12 @@ export const RULES = {
   'color-mode-class-name': {
     transform: 'v2/styling',
     summary:
-      "A JSX `data-color-mode` next to a `className` that isn't a string",
+      "A JSX `data-color-mode` the codemod can't add to `className`: a spread can set `className` too, the mode has no value, or no `styled-system/css` is found for `cx`",
+  },
+  'color-mode-dataset': {
+    transform: 'v2/styling',
+    summary:
+      '`dataset.colorMode` (the `data-color-mode` attribute) set, read or deleted from JS',
   },
   'color-mode-string': {
     transform: 'v2/styling',

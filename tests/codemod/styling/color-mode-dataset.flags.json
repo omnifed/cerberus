@@ -1,0 +1,5 @@
+[
+  "5 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "10 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "14 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList)."
+]

@@ -1,0 +1,5 @@
+[
+  "29 color-mode-class-name: data-color-mode is a class in v2, and a spread on this element can set className too. Add the mode (light, dark or system) to the className that renders.",
+  "31 color-mode-class-name: data-color-mode is a class in v2, and a spread on this element can set className too. Add the mode (light, dark or system) to the className that renders.",
+  "34 color-mode-class-name: data-color-mode is a class in v2. Add the mode (light, dark or system) to className."
+]

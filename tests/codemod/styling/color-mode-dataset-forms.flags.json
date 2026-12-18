@@ -1,0 +1,14 @@
+[
+  "4 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "6 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "8 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "10 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "12 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "14 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "16 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "19 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "22 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "24 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "27 color-mode-dataset: dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+  "41 color-mode-string: This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class."
+]
