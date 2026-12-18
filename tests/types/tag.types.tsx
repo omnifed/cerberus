@@ -16,6 +16,7 @@ import {
 declare const flag: boolean
 declare const palette: 'page' | 'danger'
 declare const rootPalette: TagRootProps['palette']
+declare const tagPalette: TagProps['palette']
 declare const rootProps: TagRootProps
 declare const filledProps: FilledTagProps
 declare const gradientProps: GradientTagProps
@@ -42,6 +43,10 @@ export const filled = [
     Tag
   </Tag>,
   <Tag key="root-palette" palette={rootPalette}>
+    Tag
+  </Tag>,
+  // A `TagProps['palette']` value, as in the data grid demos
+  <Tag key="tag-palette" palette={tagPalette}>
     Tag
   </Tag>,
   <Tag key="spread" {...rootProps}>

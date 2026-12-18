@@ -19,13 +19,21 @@ export type FilledTagProps = TagRootProps & {
 }
 
 /**
- * The props of a gradient `<Tag>`: `Tag.Gradient`'s props with a required
- * `gradient`, and no `palette` or `onClick`.
+ * The props of a gradient `<Tag>`: `Tag.Gradient`'s props, without `palette`
+ * or `onClick`.
  */
 export type GradientTagProps = TagGradientProps & {
-  gradient: NonNullable<TagGradientProps['gradient']>
   palette?: never
   onClick?: never
+}
+
+/**
+ * The gradient overload of `<Tag>`: it matches only when `gradient` is set.
+ * `GradientTagProps` keeps `gradient` optional, so a `TagProps['palette']`
+ * value still type-checks against the `TagProps` union.
+ */
+type GradientTagElProps = GradientTagProps & {
+  gradient: NonNullable<GradientTagProps['gradient']>
 }
 
 /**
@@ -38,6 +46,16 @@ type ClosableTagElProps = ClosableTagProps & {
 }
 
 export type TagProps = FilledTagProps | GradientTagProps | ClosableTagProps
+
+/**
+ * A tag whose `palette` is typed `TagProps['palette']`, which includes the
+ * closable palettes. With `strictNullChecks`, TypeScript checks such a value
+ * against the `TagProps` union one palette at a time; this overload gives the
+ * same result without it.
+ */
+type TagPaletteProps = Omit<FilledTagProps, 'palette'> & {
+  palette?: TagProps['palette']
+}
 
 /**
  * The Tag component is used to display a meta descriptions. It renders
@@ -53,10 +71,11 @@ export type TagProps = FilledTagProps | GradientTagProps | ClosableTagProps
  * ```
  */
 export function TagEl(props: ClosableTagElProps): JSX.Element
-export function TagEl(props: GradientTagProps): JSX.Element
+export function TagEl(props: GradientTagElProps): JSX.Element
 export function TagEl(props: FilledTagProps): JSX.Element
+export function TagEl(props: TagPaletteProps): JSX.Element
 export function TagEl(props: TagProps): JSX.Element
-export function TagEl(props: TagProps): JSX.Element {
+export function TagEl(props: TagProps | TagPaletteProps): JSX.Element {
   if (isClosableTag(props)) {
     return <TagClosable {...props} />
   }
@@ -69,6 +88,8 @@ export function TagEl(props: TagProps): JSX.Element {
   return <TagRoot data-palette={filled.palette ?? 'page'} {...filled} />
 }
 
-function isClosableTag(props: TagProps): props is ClosableTagProps {
+function isClosableTag(
+  props: TagProps | TagPaletteProps,
+): props is ClosableTagProps {
   return 'onClick' in props && typeof props.onClick !== 'undefined'
 }

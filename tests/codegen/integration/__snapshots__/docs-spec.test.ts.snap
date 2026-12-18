@@ -2842,9 +2842,9 @@ exports[`every part resolves to the same prop names as last time 1`] = `
       ],
       "Tag.El": [
         "onClick",
-        "gradient",
         "palette",
         "pending",
+        "gradient",
       ],
       "Tag.Gradient": [
         "gradient",

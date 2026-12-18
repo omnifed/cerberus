@@ -34,12 +34,6 @@
           "description": "Called when the close button is clicked."
         },
         {
-          "name": "gradient",
-          "type": "NonNullable<TagGradientProps['gradient']>",
-          "required": false,
-          "description": ""
-        },
-        {
           "name": "palette",
           "type": "never",
           "required": false,
@@ -50,6 +44,12 @@
           "type": "boolean",
           "required": false,
           "description": "When true, disables the close button and marks the content as busy."
+        },
+        {
+          "name": "gradient",
+          "type": "never",
+          "required": false,
+          "description": ""
         }
       ]
     },
