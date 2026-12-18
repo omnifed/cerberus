@@ -1,6 +1,7 @@
 import { accordionAnatomy } from '@ark-ui/react'
 import { defineSlotRecipe } from '@pandacss/dev'
 import type { SlotRecipeConfig } from '@pandacss/types'
+import { partIcon } from '../shared/selectors'
 import { focusStates } from '../shared/states'
 
 /**
@@ -94,7 +95,7 @@ export const accordion: Partial<SlotRecipeConfig> = defineSlotRecipe({
           '--accordion-item-trigger-radii': '{radii.lg}',
           '& :is([data-part=item-trigger])': { textStyle: 'heading-xs' },
           '& :is([data-part=item-content])': { textStyle: 'body-sm' },
-          '& :is([data-part=item-indicator] > svg)': { h: '16px', w: '16px' },
+          [partIcon('item-indicator')]: { h: '4', w: '4' },
         },
       },
       lg: {
@@ -104,10 +105,7 @@ export const accordion: Partial<SlotRecipeConfig> = defineSlotRecipe({
           '--accordion-item-trigger-radii': '{radii.md}',
           '& :is([data-part=item-trigger])': { textStyle: 'heading-sm' },
           '& :is([data-part=item-content])': { textStyle: 'body-md' },
-          '& :is([data-part=item-indicator] > svg)': {
-            h: '24px',
-            w: '24px',
-          },
+          [partIcon('item-indicator')]: { h: '6', w: '6' },
         },
       },
     },

@@ -611,11 +611,20 @@ sits in. v1 rendered a `<button>` with no type, which submits. Set
 
 ### Accordion
 
-`Accordion.ItemGroup` draws its default chevron at 16px at every size. v1
-`AccordionItemGroup` drew it at 24px. In v2 the icon is the indicator itself
-(`asChild`), so the size recipe's `[data-part=item-indicator] > svg` rule
-doesn't reach it. For a larger chevron, pass the icon as an
-`Accordion.ItemIndicator` child, which renders the indicator around it.
+The `Accordion` `size` sets the chevron size: 24px at `lg` (the default) and
+16px at `sm`. v1 `AccordionItemGroup` drew it at 24px at every size, so a
+`size="sm"` accordion now has a smaller chevron. To keep 24px at `sm`, set
+`h` and `w` on an `Accordion.ItemIndicator` child. It patches the default
+indicator, which is the icon itself:
+
+```tsx
+<Accordion size="sm">
+  <Accordion.ItemGroup value="one" heading="Heading">
+    <Accordion.ItemIndicator h="6" w="6" />
+    Content
+  </Accordion.ItemGroup>
+</Accordion>
+```
 
 ### RadioGroup
 
