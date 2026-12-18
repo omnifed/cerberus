@@ -4,7 +4,8 @@
   "private": true,
   "description": "The tests for the repository.",
   "scripts": {
-    "lint:ts": "tsc --noEmit",
+    "lint:ts": "tsc --noEmit && pnpm lint:types",
+    "lint:types": "tsc -p types/tsconfig.strict.json && tsc -p types/tsconfig.loose.json",
     "test": "bun test",
     "test:ci": "bun test --coverage",
     "test:codegen": "bun test codegen"

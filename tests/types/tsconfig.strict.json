@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "composite": false,
+    "incremental": false
+  },
+  "include": ["./**/*.tsx", "../matchers.d.ts"],
+  "exclude": []
+}

@@ -28,16 +28,16 @@
       "inherits": ["Tag.Root", "Tag.Gradient", "Tag.ClosableRoot"],
       "props": [
         {
-          "name": "gradient",
-          "type": "never",
-          "required": false,
-          "description": ""
-        },
-        {
           "name": "onClick",
           "type": "IconButtonProps['onClick']",
           "required": false,
           "description": "Called when the close button is clicked."
+        },
+        {
+          "name": "gradient",
+          "type": "NonNullable<TagGradientProps['gradient']>",
+          "required": false,
+          "description": ""
         },
         {
           "name": "palette",

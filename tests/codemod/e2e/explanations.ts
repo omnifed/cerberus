@@ -25,6 +25,13 @@ export interface FlagExplanation {
 const near = (error: TypeError, flag: Flag, lines = 0) =>
   error.line >= flag.line && error.line <= flag.line + lines
 
+/**
+ * A prop error on `<Tag>`: TS2769 ("No overload matches this call") since
+ * `<Tag>` has an overload per kind of tag, with the prop in the message.
+ */
+const isTagPropError = (error: TypeError) =>
+  error.code === 'TS2322' || error.code === 'TS2769'
+
 export const FLAG_EXPLANATIONS: FlagExplanation[] = [
   {
     flag: "Panda v2 doesn't write styled-system/specs/",
@@ -57,13 +64,13 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
   {
     flag: 'Closable tags take palette action, secondaryAction or danger',
     why: 'The palette is one closable tags no longer have',
-    explains: (error, flag) => error.code === 'TS2322' && near(error, flag),
+    explains: (error, flag) => isTagPropError(error) && near(error, flag),
   },
   {
     flag: "Tag palette isn't a literal",
     why: 'The palette could be one the tag kind no longer has',
     explains: (error, flag) =>
-      error.code === 'TS2322' &&
+      isTagPropError(error) &&
       near(error, flag) &&
       error.message.includes('palette'),
   },
@@ -71,7 +78,7 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
     flag: 'Gradient tags take only usage="outlined"',
     why: 'The usage could be filled, which gradient tags no longer take',
     explains: (error, flag) =>
-      error.code === 'TS2322' &&
+      isTagPropError(error) &&
       near(error, flag) &&
       error.message.includes("'usage'"),
   },
@@ -94,9 +101,14 @@ export interface KnownError {
     | 'Popover'
 }
 
-const responsive = (file: string, count: number): KnownError => ({
+const responsive = (
+  file: string,
+  count: number,
+  // `<Tag>` has an overload per kind of tag, so its errors are TS2769
+  code = 'TS2322',
+): KnownError => ({
   file: `examples/components/${file}`,
-  code: 'TS2322',
+  code,
   includes: 'ConditionalValue',
   count,
   row: 'responsive variants',
@@ -113,10 +125,19 @@ export const KNOWN_ERRORS: KnownError[] = [
   responsive('slider/usage.demo.tsx', 1),
   responsive('table/decoration.demo.tsx', 2),
   responsive('table/size.demo.tsx', 3),
-  responsive('tag/usage.demo.tsx', 2),
+  responsive('tag/usage.demo.tsx', 2, 'TS2769'),
   {
     // `{palette}` as a child: the overload error names ConditionalValue
     file: 'examples/components/tag/palette.demo.tsx',
+    code: 'TS2769',
+    includes: 'ReactNode',
+    count: 1,
+    row: 'responsive variants',
+  },
+  {
+    // `{gradient}` as a child: `TagProps['gradient']` includes the Panda
+    // `gradient` style prop's ConditionalValue
+    file: 'examples/components/tag/gradient.demo.tsx',
     code: 'TS2769',
     includes: 'ReactNode',
     count: 1,
