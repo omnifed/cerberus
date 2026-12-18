@@ -196,6 +196,12 @@ onlyBuiltDependencies:
       pandacss: { '@pandacss/dev': '1.12.1' },
     })
     expect(parseYamlCatalogs('packages:\n  - a\n')).toEqual({})
+    // Names that would reach Object.prototype are skipped
+    const unsafe = parseYamlCatalogs(
+      "catalog:\n  __proto__: x\ncatalogs:\n  __proto__:\n    polluted: yes\n  ok:\n    constructor: y\n    a: '1'\n",
+    )
+    expect({ ...unsafe }).toEqual({ ok: { a: '1' } })
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
   })
 
   test('finds the nearest file that defines catalogs: pnpm, Yarn, Bun', () => {
@@ -214,9 +220,11 @@ onlyBuiltDependencies:
       workspaces: {
         packages: ['web'],
         catalog: { b: '2' },
-        catalogs: { ui: { c: '3' }, bad: 'x' },
+        catalogs: { ui: { c: '3', n: 4 }, bad: 'x' },
       },
-      catalogs: { ui: { d: '4' } },
+      catalogs: JSON.parse(
+        '{"ui": {"d": "4", "__proto__": "x"}, "__proto__": {"polluted": "yes"}}',
+      ),
     })
     expect(findCatalogs(at('apps/web'))).toEqual({
       file: at('apps/package.json'),

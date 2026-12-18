@@ -318,6 +318,12 @@ function yamlPair(text: string): [string, string] | null {
   return match ? [unquote(match[1]), unquote(match[2] ?? '')] : null
 }
 
+/** Names a parsed file can't set: they'd reach `Object.prototype`. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** A record with no prototype, for names read from a file. */
+const record = <T>(): Record<string, T> => Object.create(null)
+
 /**
  * The `catalog:` and `catalogs:` mappings of a pnpm or Yarn YAML file. Reads
  * only block mappings, which is how both document them.
@@ -325,7 +331,7 @@ function yamlPair(text: string): [string, string] | null {
 export function parseYamlCatalogs(
   source: string,
 ): Record<string, Record<string, string>> {
-  const entries: Record<string, Record<string, string>> = {}
+  const entries = record<Record<string, string>>()
   let section: 'catalog' | 'catalogs' | null = null
   let named: string | null = null
   let namedIndent = -1
@@ -343,15 +349,17 @@ export function parseYamlCatalogs(
     }
     if (!section || !pair) continue
     const [key, value] = pair
+    const safe = !UNSAFE_KEYS.has(key)
     if (section === 'catalog') {
-      if (value) (entries.default ??= {})[key] = value
+      if (value && safe) (entries.default ??= record())[key] = value
       continue
     }
     if (namedIndent === -1 || indent <= namedIndent) {
+      // A catalog name: an unsafe one skips its entries
       namedIndent = indent
-      named = key
-      entries[named] ??= {}
-    } else if (named && value) {
+      named = safe ? key : null
+      if (named) entries[named] ??= record()
+    } else if (named && value && safe) {
       entries[named][key] = value
     }
   }
@@ -362,17 +370,22 @@ export function parseYamlCatalogs(
 function jsonCatalogs(
   pkg: Record<string, any>,
 ): Record<string, Record<string, string>> | null {
-  const entries: Record<string, Record<string, string>> = {}
+  const entries = record<Record<string, string>>()
+  const add = (name: string, catalog: unknown) => {
+    if (UNSAFE_KEYS.has(name) || !catalog || typeof catalog !== 'object') {
+      return
+    }
+    const into = (entries[name] ??= record())
+    for (const [key, spec] of Object.entries(catalog)) {
+      if (!UNSAFE_KEYS.has(key) && typeof spec === 'string') into[key] = spec
+    }
+  }
   for (const from of [pkg, pkg.workspaces]) {
     if (!from || typeof from !== 'object' || Array.isArray(from)) continue
-    if (from.catalog && typeof from.catalog === 'object') {
-      entries.default = { ...entries.default, ...from.catalog }
-    }
+    add('default', from.catalog)
     if (from.catalogs && typeof from.catalogs === 'object') {
       for (const [name, catalog] of Object.entries(from.catalogs)) {
-        if (catalog && typeof catalog === 'object') {
-          entries[name] = { ...entries[name], ...(catalog as object) }
-        }
+        add(name, catalog)
       }
     }
   }
