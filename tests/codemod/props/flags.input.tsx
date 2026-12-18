@@ -17,8 +17,10 @@ export function Page(props: Record<string, string>) {
       <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
       <Tag onClick={close} shape="square" palette="info">Closable</Tag>
       <Tag onClick={close} palette="danger">Closable ok</Tag>
-      <Tag gradient="charon-light">Gradient</Tag>
+      <Tag gradient="charon-light">Gradient, usage left out</Tag>
       <Tag gradient="charon-light" usage="outlined">Gradient ok</Tag>
+      <Tag gradient="charon-light" usage="filled">Gradient filled</Tag>
+      <Tag gradient="charon-light" {...props}>Gradient spread</Tag>
       <Tag palette="secondaryAction" {...props}>Unknown</Tag>
     </>
   )

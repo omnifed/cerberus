@@ -27,7 +27,8 @@ export const Icon = () => (
 export const Mixed = () => (
   <Tooltip content="Tip">
     <Tooltip.Trigger asChild>
-      <button>More <Information /></button>
+      <button>
+        More <Information /></button>
     </Tooltip.Trigger>
   </Tooltip>
 )
@@ -106,4 +107,11 @@ export const NearMiss = () => (
       <Tooltip.Trigger>Hover me</Tooltip.Trigger>
     </Tooltip.Root>
   </>
+)
+
+// The space after an element inside the trigger is kept in the button
+export const Spaces = () => (
+  <Tooltip content="Tip">
+    <Tooltip.Trigger asChild><button>Hover <b>here</b>{' '}now</button></Tooltip.Trigger>
+  </Tooltip>
 )

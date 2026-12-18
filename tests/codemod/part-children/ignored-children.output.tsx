@@ -1,24 +1,14 @@
-import { Close, Warning } from '@carbon/icons-react'
 import { Dialog, Field } from '@cerberus-design/react'
 import * as C from '@cerberus-design/react'
 
-// v1 always showed its own icon; v2 shows these children instead
+// v1 always showed its own icon; v2 shows these children instead, so they
+// are dropped, with the icon import only they used
 export const Children = () => (
   <>
-    {/* TODO(cerberus-v2): v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog [dialog-close-icon-trigger-children] */}
-    <Dialog.CloseIconTrigger>
-      <Close />
-    </Dialog.CloseIconTrigger>
-    {/* TODO(cerberus-v2): v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog [dialog-close-icon-trigger-children] */}
-    <Dialog.CloseIconTrigger>Close</Dialog.CloseIconTrigger>
-    {/* TODO(cerberus-v2): v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#field [field-status-indicator-children] */}
-    <Field.StatusIndicatorWithIcon>
-      <Warning />
-    </Field.StatusIndicatorWithIcon>
-    {/* TODO(cerberus-v2): v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#field [field-status-indicator-children] */}
-    <C.Field.StatusIndicatorWithIcon fallback={<span />}>
-      <>!</>
-    </C.Field.StatusIndicatorWithIcon>
+    <Dialog.CloseIconTrigger />
+    <Dialog.CloseIconTrigger />
+    <Field.StatusIndicatorWithIcon />
+    <C.Field.StatusIndicatorWithIcon fallback={<span />} />
   </>
 )
 

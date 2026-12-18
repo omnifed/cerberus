@@ -38,7 +38,7 @@ export const EmptyLabel = () => (
   </C.OptionGroup>
 )
 
-// v1 Option ignored its children and showed item.label
+// v1 Option ignored its children and showed item.label: they are dropped
 export const OptionChildren = () => (
   <>
     <Option item={item}>Apple</Option>

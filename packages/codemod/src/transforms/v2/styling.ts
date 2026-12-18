@@ -43,6 +43,7 @@ import type { RuleId } from '../../rules'
 import type { Transform, TransformContext } from '../../types'
 import {
   findReferences,
+  inClosingTag,
   jsTransform,
   lineOf,
   moduleBindings,
@@ -596,7 +597,9 @@ const scripts = jsTransform(
           `${local}.${next}`,
         )
         if (blocked) {
-          context.flag(line, blocked.rule, blocked.message, FACTORY_URL)
+          if (!inClosingTag(ref.path)) {
+            context.flag(line, blocked.rule, blocked.message, FACTORY_URL)
+          }
           continue
         }
         property.name = next

@@ -41,15 +41,16 @@ What the codemod does for each step:
   `<MenuTrigger>` to `<Menu.Trigger asChild>`, v1 `Table.Root`, the
   Clipboard trigger and indicator, `DialogProvider`, the Dialog `size` and
   Collapsible `effect` that moved to the root, `Carousel.El` and the dropped
-  Slider props, and from step 7 the `Accordion.ItemGroup` `size` that moved
-  to `<Accordion>`.
+  Slider props, the Table part `decoration` and `size` that move to
+  `<Table>`, children v1 ignored, and from step 7 the `Accordion.ItemGroup`
+  `size` that moved to `<Accordion>` and the `Admonition` `icon`.
 - **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
   APIs, `MenuTrigger` used as a value, `MenuContent` with a positioner child,
   part children v2 reads differently, Panda spec file imports, a `styled` factory or
   `.mjs` path your Panda config can't confirm,
   `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
-  `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` and
-  `fileStatus` recipe `status` changes.
+  `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` it
+  can't move and `fileStatus` recipe `status` changes.
 - **It leaves to you** step 1 (`package.json`), `panda codegen --clean`, step
   3 (path aliases), the rest of steps 6 and 7 (such as the `FileStatus`
   progress bar `id`), and the
@@ -116,6 +117,8 @@ export default createCerberusConfig({
   your app imports, including one in another workspace package: as long as it
   sets `jsxFactory: 'cerberus'`, its `styled-system/jsx` exports `cerberus`,
   and the codemod leaves your `cerberus` imports alone and flags them.
+- Remove `clean`: Panda v2 has no such config key. Run
+  `panda codegen --clean` instead (see below).
 - Theme presets still go in `presets`, for example
   `presets: [presetAcheronTheme]`.
 
@@ -718,7 +721,10 @@ box. Move variants to the root:
 ```
 
 The same applies to Collapsible `effect`, which moves from
-`Collapsible.Content` to `Collapsible.Root`.
+`Collapsible.Content` to `Collapsible.Root`, and to the Table `decoration`
+and `size`, which go on `<Table>`. On a v1 Table part, such as
+`<Table.Body decoration="zebra">`, they did nothing: both style only the
+table's root. Moved to `<Table>`, they apply.
 
 ### Parts need their root
 

@@ -42,7 +42,7 @@ export const imports = jsTransform(
     // Before the part-children check, which reads a rewritten Tooltip
     // trigger as v1's
     const props = rewriteV1Props(j, root, context)
-    flagPartChildren(j, root, context)
+    const children = flagPartChildren(j, root, context)
     // Before the members below lose where they came from
     const objects = rewriteV1Objects(j, root, context)
     const names = rewriteCerberusImports(j, root, context, {
@@ -51,6 +51,6 @@ export const imports = jsTransform(
       deepPaths: DEEP_PATH_RENAMES,
       deepMoves: DEEP_PATH_MOVES,
     })
-    return props || objects || names
+    return props || children || objects || names
   },
 )

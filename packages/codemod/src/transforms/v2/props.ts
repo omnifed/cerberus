@@ -37,10 +37,12 @@ import {
   jsTransform,
   lineOf,
   moduleBindings,
+  printableChildren,
   quotedString,
   removeStatement,
 } from '../js'
 import { PROP_MEMBER_RENAMES, RENAME_TABLE, type Target } from './rename-table'
+import { directChildren } from './v1-objects'
 
 const PROPS_TABLE: ReadonlyMap<string, Target> = new Map([
   ['DialogProvider', RENAME_TABLE.get('DialogProvider') as Target],
@@ -58,6 +60,54 @@ const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
 }
 const TEXT_URL = guide('text-is-deprecated')
 const CLOSABLE_PALETTES = new Set(['action', 'secondaryAction', 'danger'])
+/** The v2 Table parts, which v1 had with their own (ignored) variants. */
+const TABLE_PARTS = new Set(
+  [
+    'Table',
+    'Caption',
+    'Header',
+    'HeaderCol',
+    'Body',
+    'Row',
+    'Cell',
+    'Footer',
+    'Trigger',
+  ].map((part) => `Table.${part}`),
+)
+
+/**
+ * Whether an expression is always truthy or always nullish, so v1's truthy
+ * check and v2's nullish one read it the same way: JSX, a non-empty string,
+ * a non-zero number, `null`, `undefined`, and choices between those.
+ */
+function truthyOrNullish(node: any): boolean {
+  switch (node.type) {
+    case 'JSXElement':
+    case 'JSXFragment':
+    case 'NullLiteral':
+      return true
+    case 'StringLiteral':
+    case 'NumericLiteral':
+      return Boolean(node.value)
+    case 'Identifier':
+      return node.name === 'undefined'
+    case 'TSAsExpression':
+    case 'TSNonNullExpression':
+    case 'TSSatisfiesExpression':
+      return truthyOrNullish(node.expression)
+    case 'ConditionalExpression':
+      return truthyOrNullish(node.consequent) && truthyOrNullish(node.alternate)
+    case 'LogicalExpression':
+      // `a || b` is `a` when truthy, else `b`; `a ?? b` can be either
+      return node.operator === '||'
+        ? truthyOrNullish(node.right)
+        : node.operator === '??' &&
+            truthyOrNullish(node.left) &&
+            truthyOrNullish(node.right)
+    default:
+      return false
+  }
+}
 const HTML_ELEMENT = /^[a-z][a-z0-9]*$/
 /** `styled-system/recipes` or one of its files, from any folder. */
 const RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
@@ -257,6 +307,95 @@ export const props = jsTransform(
       changed = true
     }
 
+    /**
+     * `icon` is deprecated on v2 `Admonition`: `icon={X}` becomes an
+     * `<Admonition.Indicator>{X}</Admonition.Indicator>` child. v1 rendered
+     * its indicator with the icon when it was truthy and the palette avatar
+     * otherwise (`v1.9.0:admonition/admonition.tsx`). v2 reads a direct
+     * Indicator child's children first, then `icon`, and shows the avatar
+     * when both are nullish, wherever the child sits (`admonition/admonition.tsx`).
+     * So an icon that's always truthy, or nullish, renders the same either
+     * way. Flagged: an icon that can be `false`, `0` or `''` (an empty
+     * indicator in v2), an Indicator child already there (it wins), a
+     * spread (it can set `icon` or `children`) or a `children` prop (the new
+     * child would replace it).
+     */
+    const rewriteAdmonitionIcon = (
+      path: ASTPath<any>,
+      icon: any,
+      line: number,
+    ) => {
+      const element = path.node
+      const opening = element.openingElement
+      const value = icon.value
+      const expression =
+        value === null
+          ? null
+          : value.type === 'JSXExpressionContainer'
+            ? value.expression
+            : value
+      const indicatorChild = directChildren(element.children ?? []).some(
+        (child: any) =>
+          child.type === 'JSXElement' &&
+          nameOf({ node: child } as ASTPath<any>) === 'Admonition.Indicator',
+      )
+      const blocked =
+        indicatorChild ||
+        !expression ||
+        !truthyOrNullish(expression) ||
+        opening.attributes.some(
+          (a: any) =>
+            a.type === 'JSXSpreadAttribute' ||
+            (a.type === 'JSXAttribute' && a.name.name === 'children'),
+        )
+      if (blocked) {
+        context.flag(
+          line,
+          'admonition-icon',
+          indicatorChild
+            ? 'Admonition icon is deprecated in v2, and this Admonition already has an <Admonition.Indicator> child, whose children v2 shows instead of the icon: move the icon into that child.'
+            : "Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon.",
+          PROPS_URL,
+        )
+        return
+      }
+      const indicatorName = dotted(
+        j,
+        [...(jsxName(opening.name) as string[]), 'Indicator'],
+        'jsx',
+      )
+      const child =
+        expression.type === 'JSXElement' || expression.type === 'JSXFragment'
+          ? expression
+          : j.jsxExpressionContainer(expression)
+      // An icon over several lines gets lines of its own in the child
+      const multiline =
+        expression.loc && expression.loc.start.line !== expression.loc.end.line
+      const indicator = j.jsxElement(
+        j.jsxOpeningElement(indicatorName, []),
+        j.jsxClosingElement(indicatorName),
+        multiline ? [j.jsxText('\n'), child, j.jsxText('\n')] : [child],
+      )
+      opening.attributes.splice(opening.attributes.indexOf(icon), 1)
+      // First, on its own line when the children are on their own lines
+      const first = element.children?.[0]
+      const lineBreak =
+        first?.type === 'JSXText' && /^\s*\n/.test(first.value)
+          ? (first.value.match(/^\s*\n[ \t]*/) as RegExpMatchArray)[0]
+          : null
+      if (opening.selfClosing) {
+        opening.selfClosing = false
+        element.closingElement = j.jsxClosingElement(opening.name)
+      }
+      const children = printableChildren(j, element.children ?? [])
+      element.children = lineBreak
+        ? [j.jsxText(lineBreak), indicator, ...children]
+        : [indicator, ...children]
+      const label = (jsxName(opening.name) as string[]).join('.')
+      context.edit(line, `<${label} icon>`, `<${label}.Indicator>`)
+      changed = true
+    }
+
     root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
       const opening = path.node.openingElement
       const parts = jsxName(opening.name)
@@ -270,6 +409,20 @@ export const props = jsTransform(
 
       if (name === 'Dialog') {
         moveToRoot(path, 'size', 'Dialog', 'Dialog.Root', DIALOG_URL)
+      }
+
+      // v1 Table parts split off `decoration` and `size`, which style only
+      // the root slot, so they did nothing there
+      // (`v1.9.0:panda-preset/…/slots/table.ts`). v2 parts don't take
+      // `decoration`, and read `size` as Panda's width and height: both move
+      // to the Table, where the part's author meant them.
+      if (TABLE_PARTS.has(name)) {
+        for (const key of ['decoration', 'size']) {
+          moveToRoot(path, key, name, 'Table', PART_VARIANTS_URL, {
+            roots: ['Table', 'Table.Root'],
+            sameIsFine: true,
+          })
+        }
       }
 
       if (name === 'Accordion.ItemGroup') {
@@ -286,12 +439,7 @@ export const props = jsTransform(
         )
       }
       if (name === 'Admonition' && attribute('icon')) {
-        context.flag(
-          line,
-          'admonition-icon',
-          'Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead.',
-          PROPS_URL,
-        )
+        rewriteAdmonitionIcon(path, attribute('icon'), line)
       }
       if (name === 'Collapsible.Content') {
         moveToRoot(
@@ -497,13 +645,21 @@ export const props = jsTransform(
             )
           }
         }
-        if (attribute('gradient') && usage !== 'outlined') {
+        // `usage` is optional on a gradient tag: only one that's set, or a
+        // spread that could set it, can be something other than outlined
+        if (
+          attribute('gradient') &&
+          (attribute('usage') || hasSpread) &&
+          usage !== 'outlined'
+        ) {
           context.flag(
             line,
             'tag-gradient-usage',
             typeof usage === 'string'
               ? 'Gradient tags take only usage="outlined" in v2.'
-              : 'Gradient tags take only usage="outlined" in v2, and this usage isn\'t a literal: check it.',
+              : attribute('usage')
+                ? 'Gradient tags take only usage="outlined" in v2, and this usage isn\'t a literal: check it.'
+                : 'Gradient tags take only usage="outlined" in v2, and the spread here can set usage: check it.',
             PROPS_URL,
           )
         }

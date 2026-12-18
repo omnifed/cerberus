@@ -1,0 +1,4 @@
+[
+  "7 factory-config-kept: panda.config.ts sets jsxFactory: 'cerberus', so styled-system/jsx keeps exporting cerberus. v2 uses styled: remove jsxFactory from the config, then rename jsx.cerberus to jsx.styled.",
+  "9 factory-config-kept: panda.config.ts sets jsxFactory: 'cerberus', so styled-system/jsx keeps exporting cerberus. v2 uses styled: remove jsxFactory from the config, then rename jsx.cerberus to jsx.styled."
+]

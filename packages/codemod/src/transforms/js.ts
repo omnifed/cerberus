@@ -278,6 +278,23 @@ export function findReferences(
 }
 
 /**
+ * Whether a JSX element name, or a member access inside one
+ * (`C.FileUploadParts` in `</C.FileUploadParts.Content>`), is in a closing
+ * tag. A closing tag repeats its opening tag, so a flag or a check belongs
+ * to the opening tag alone.
+ */
+export function inClosingTag(path: ASTPath<any>): boolean {
+  let name = path
+  while (
+    name.parent?.node?.type === 'JSXMemberExpression' &&
+    name.name === 'object'
+  ) {
+    name = name.parent
+  }
+  return name.parent?.node?.type === 'JSXClosingElement'
+}
+
+/**
  * Build a dotted name (`['Table', 'Header']`) as the node that fits the
  * reference's position: `Table.Header` as an expression, a JSX member
  * expression or a qualified type name.
@@ -331,6 +348,77 @@ export function moduleBindings(j: JSCodeshift, root: Collection) {
     ...Object.keys(scope.getBindings()),
     ...Object.keys(scope.getTypes?.() ?? {}),
   ])
+}
+
+/**
+ * JSX children made safe for recast to print as a new list. When a children
+ * list changes, recast strips the leading whitespace of every text child
+ * with words in it, which drops a space after an element (`<b>a</b> b` →
+ * `<b>a</b>b`), and prints a text's line breaks as they are, so a trailing
+ * one indents the closing tag. React keeps a space with no line break and
+ * drops edge whitespace with one. So a leading space becomes `{' '}`, an
+ * edge with a line break its own whitespace node (recast prints it as a
+ * line break), and lines inside a text lose the indentation recast adds
+ * back; JSX joins them with one space either way.
+ */
+export function printableChildren(j: JSCodeshift, children: any[]): any[] {
+  return children.flatMap((child) => {
+    if (child.type !== 'JSXText' || !/\S/.test(child.value)) return [child]
+    const [, lead, words, trail] = /^(\s*)([\s\S]*?\S)(\s*)$/.exec(
+      child.value,
+    ) as RegExpExecArray
+    const breaks = (space: string) => space.includes('\n')
+    return [
+      ...(!lead
+        ? []
+        : breaks(lead)
+          ? [j.jsxText(lead)]
+          : [j.jsxExpressionContainer(j.stringLiteral(lead))]),
+      j.jsxText(
+        words.replace(/\n[ \t]*/g, '\n') + (breaks(trail) ? '' : trail),
+      ),
+      ...(breaks(trail) ? [j.jsxText(trail)] : []),
+    ]
+  })
+}
+
+/** The names a removed piece of code referred to: identifiers and JSX names. */
+export function namesIn(j: JSCodeshift, nodes: any[]): Set<string> {
+  const names = new Set<string>()
+  for (const node of nodes) {
+    j(node)
+      .find(j.Identifier)
+      .forEach((p: ASTPath<any>) => names.add(p.node.name))
+    j(node)
+      .find(j.JSXIdentifier)
+      .forEach((p: ASTPath<any>) => names.add(p.node.name))
+  }
+  return names
+}
+
+/**
+ * Drop the import specifiers of these names that nothing refers to any
+ * more, and imports left empty, after removing the code that used them.
+ * Side-effect imports and `react` stay.
+ */
+export function pruneUnusedImports(
+  j: JSCodeshift,
+  root: Collection,
+  names: Set<string>,
+) {
+  root.find(j.ImportDeclaration).forEach((path: ASTPath<any>) => {
+    const specifiers: any[] = path.node.specifiers ?? []
+    // The classic JSX runtime needs React in scope with no reference to it
+    if (specifiers.length === 0 || path.node.source.value === 'react') return
+    const kept = specifiers.filter(
+      (s) =>
+        !names.has(s.local?.name) ||
+        findReferences(j, root, s.local.name).length > 0,
+    )
+    if (kept.length === specifiers.length) return
+    path.node.specifiers = kept
+    if (kept.length === 0) removeStatement(path)
+  })
 }
 
 /** Move a statement's comments to the next one before removing it. */

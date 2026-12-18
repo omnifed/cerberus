@@ -1,0 +1,4 @@
+[
+  "32 variant-root-conflict: size moved from <Table.Row> to <Table> in v2, and the Table already sets it: keep one.",
+  "41 variant-root-missing: decoration moved from <Table.Body> to <Table> in v2: move it to the Table around this Table.Body."
+]

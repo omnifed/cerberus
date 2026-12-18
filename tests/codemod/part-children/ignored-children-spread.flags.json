@@ -1,0 +1,5 @@
+[
+  "12 circular-progress-children: v1 CircularProgress ignored its children. v2 CircularProgress renders them after the label, and reads a Circle, CircleTrack, CircleRange, InfoGroup, ValueText or Label child as that part. Remove them to keep the v1 render, or use the label prop.",
+  "16 dialog-close-icon-trigger-children: v1 DialogCloseIconTrigger always showed the close icon and ignored its children. v2 Dialog.CloseIconTrigger shows children instead of the icon, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon.",
+  "18 field-status-indicator-children: v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored its children. v2 Field.StatusIndicatorWithIcon shows children instead of the icon while the field is invalid, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon."
+]

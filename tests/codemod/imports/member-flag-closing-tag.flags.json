@@ -1,0 +1,4 @@
+[
+  "11 file-upload-content-removed: FileUploadParts.Content was removed. Use a div with className={fileUploader().label}.",
+  "20 file-upload-content-removed: FileUploadParts.Content was removed. Use a div with className={fileUploader().label}."
+]

@@ -8,7 +8,7 @@
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
 import type { TransformContext } from '../../types'
-import { lineOf } from '../js'
+import { lineOf, printableChildren } from '../js'
 import { meaningful, TOOLTIP_TRIGGERS } from './part-children'
 import { v1JsxNames } from './v1-objects'
 
@@ -108,13 +108,7 @@ export function rewriteV1Props(
       const multiline = trigger.children.some(
         (child: any) => child.type === 'JSXText' && child.value.includes('\n'),
       )
-      const buttonChildren = multiline
-        ? trigger.children.map((child: any) =>
-            child.type === 'JSXText'
-              ? j.jsxText(child.value.replaceAll('\n', '\n  '))
-              : child,
-          )
-        : trigger.children
+      const buttonChildren = printableChildren(j, trigger.children)
       const button = j.jsxElement(
         j.jsxOpeningElement(
           j.jsxIdentifier('button'),
