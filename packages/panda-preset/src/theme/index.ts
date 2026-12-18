@@ -26,7 +26,7 @@ export const baseTheme = defineTheme({
     include: [
       'page.*',
       'action.*',
-      'secondary-action.*',
+      'secondaryAction.*',
       'info.*',
       'success.*',
       'warning.*',

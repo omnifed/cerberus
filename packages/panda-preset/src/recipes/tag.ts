@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev'
 import type { RecipeConfig, RecipeVariantRecord } from '@pandacss/types'
-import { nonActionPalettes } from './shared/palettes'
+import { nonActionPalettes, secondaryAction } from './shared/palettes'
 import { base, outlined, shapeVariants } from './shared/tag.base'
 
 /**
@@ -20,12 +20,18 @@ export const tag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
   base,
 
   variants: {
-    palette: { ...nonActionPalettes },
+    palette: { ...nonActionPalettes, secondaryAction },
 
     usage: {
       filled: {
         bgColor: 'colorPalette.surface.200',
         color: 'colorPalette.text.200',
+        // secondaryAction has no surface tokens: text.100 on bg.initial is
+        // the pairing that passes contrast in light and dark mode
+        _secondaryActionPalette: {
+          bgColor: 'secondaryAction.bg.initial',
+          color: 'secondaryAction.text.100',
+        },
       },
       outlined,
     },

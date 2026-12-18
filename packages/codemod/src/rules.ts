@@ -9,6 +9,12 @@
  * of flag gets a new id, named for the case it flags (not for its message),
  * in kebab-case. `tests/codemod/todo/rules.test.ts` checks the ids, that every
  * one is used, and that a fixture shows each.
+ *
+ * A rule that's no longer needed is removed, and its id is retired: never
+ * give it to another case. A TODO left by an earlier run keeps its id, and a
+ * later run still reports it under that id. Retired ids:
+ * - `tag-filled-secondary-action`: filled tags have `secondaryAction` again
+ *   (#2921).
  */
 
 export interface RuleInfo {
@@ -312,13 +318,10 @@ export const RULES = {
     transform: 'v2/props',
     summary: "A closable `Tag` palette v2 doesn't have",
   },
-  'tag-filled-secondary-action': {
-    transform: 'v2/props',
-    summary: 'A filled `Tag` with the `secondaryAction` palette',
-  },
   'tag-palette-dynamic': {
     transform: 'v2/props',
-    summary: "A `Tag` palette that isn't a literal and could be one v2 lacks",
+    summary:
+      "A closable `Tag` palette that isn't a literal and could be one v2 lacks",
   },
   'tag-gradient-usage': {
     transform: 'v2/props',

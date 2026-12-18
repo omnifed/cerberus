@@ -618,32 +618,16 @@ export const props = jsTransform(
             PROPS_URL,
           )
         }
-        if (!closable && palette === 'secondaryAction' && usage === 'filled') {
+        // A closable palette that isn't a literal can't be checked: flag it,
+        // since it could be one v2 doesn't have. Filled and outlined tags
+        // take every palette v1 had.
+        if (closable && palette === undefined && attribute('palette')) {
           context.flag(
             line,
-            'tag-filled-secondary-action',
-            'Filled tags have no secondaryAction palette in v2: use another palette or usage="outlined".',
+            'tag-palette-dynamic',
+            "Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
             PROPS_URL,
           )
-        }
-        // A palette or usage that isn't a literal can't be checked: flag it
-        // when it could be one v2 doesn't have
-        if (palette === undefined && attribute('palette')) {
-          if (closable) {
-            context.flag(
-              line,
-              'tag-palette-dynamic',
-              "Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
-              PROPS_URL,
-            )
-          } else if (usage !== 'outlined') {
-            context.flag(
-              line,
-              'tag-palette-dynamic',
-              "Tag palette isn't a literal: filled tags have no secondaryAction palette in v2, so check it can't be.",
-              PROPS_URL,
-            )
-          }
         }
         // `usage` is optional on a gradient tag: only one that's set, or a
         // spread that could set it, can be something other than outlined

@@ -18,6 +18,7 @@ import {
 import * as CerberusReact from '@cerberus-design/react'
 import { Tag as TagSubpath } from '@cerberus-design/react/tag'
 import { makeConfig, user } from '@/utils'
+import { tag as tagRecipe } from 'styled-system/recipes'
 
 describe('Tag', () => {
   afterEach(cleanup)
@@ -60,6 +61,32 @@ describe('Tag', () => {
       const tag = renderTag({ palette: 'danger' })
       expect(tag).toHaveClass('cerberus-tag--palette_danger')
       expect(tag).toHaveAttribute('data-palette', 'danger')
+    })
+
+    // #2921: filled and outlined tags have the secondaryAction palette again.
+    // The recipe prints a class for any value, so check the packaged design
+    // system has the variant (and so its CSS) too.
+    test('the packaged tag recipe has the secondaryAction palette', () => {
+      expect(tagRecipe.variantMap.palette).toContain('secondaryAction')
+    })
+
+    test('renders a filled secondaryAction palette', () => {
+      const tag = renderTag({ palette: 'secondaryAction' })
+      expect(tag).toHaveAttribute('data-palette', 'secondaryAction')
+      expect(tag.className).toBe(
+        'cerberus-tag cerberus-tag--palette_secondaryAction cerberus-tag--shape_pill cerberus-tag--usage_filled',
+      )
+    })
+
+    test('renders an outlined secondaryAction palette', () => {
+      const tag = renderTag({ palette: 'secondaryAction', usage: 'outlined' })
+      expect(tag).toHaveAttribute('data-palette', 'secondaryAction')
+      expect(tag).toHaveClass(
+        'cerberus-tag',
+        'cerberus-tag--palette_secondaryAction',
+        'cerberus-tag--usage_outlined',
+      )
+      expect(tag).not.toHaveClass('cerberus-closable-tag')
     })
 
     test('lets an explicit data-palette win over the palette', () => {

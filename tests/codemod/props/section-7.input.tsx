@@ -1,4 +1,4 @@
-import { Accordion, Admonition } from '@cerberus-design/react'
+import { Accordion, Admonition, Tag, type TagProps } from '@cerberus-design/react'
 import { fileStatus as status } from 'styled-system/recipes'
 import { Warning } from '@carbon/icons-react'
 
@@ -37,3 +37,15 @@ export const Note = () => (
 export const styles = status({ status: 'done' })
 export const raw = status.raw({ palette: 'danger', status: 'todo' })
 export const fine = status({ palette: 'danger' })
+
+// Filled and outlined tags take every v1 palette, secondaryAction included
+// (#2921): only a closable palette that isn't a literal is flagged
+export const Tags = ({ palette }: { palette: TagProps['palette'] }) => (
+  <>
+    <Tag palette="secondaryAction">Filled</Tag>
+    <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
+    <Tag palette={palette}>Filled variable</Tag>
+    <Tag palette={palette} usage="outlined">Outlined variable</Tag>
+    <Tag palette={palette} onClick={() => {}}>Closable variable</Tag>
+  </>
+)

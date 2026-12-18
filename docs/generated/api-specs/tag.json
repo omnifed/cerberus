@@ -5,7 +5,14 @@
   "variants": [
     {
       "name": "palette",
-      "values": ["page", "info", "success", "warning", "danger"],
+      "values": [
+        "page",
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "secondaryAction"
+      ],
       "defaultValue": "'page'"
     },
     {
@@ -90,7 +97,7 @@
       "props": [
         {
           "name": "palette",
-          "type": "'page' | 'info' | 'success' | 'warning' | 'danger'",
+          "type": "'page' | 'info' | 'success' | 'warning' | 'danger' | 'secondaryAction'",
           "required": false,
           "defaultValue": "'page'",
           "description": "PandaCSS recipe variant for palette."

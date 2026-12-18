@@ -18,7 +18,7 @@ Set on `Tag` or `Tag.Root`; they cascade to every part.
 
 | Variant | Values | Default |
 | --- | --- | --- |
-| `palette` | `'page'` \| `'info'` \| `'success'` \| `'warning'` \| `'danger'` | `'page'` |
+| `palette` | `'page'` \| `'info'` \| `'success'` \| `'warning'` \| `'danger'` \| `'secondaryAction'` | `'page'` |
 | `usage` | `'filled'` \| `'outlined'` | `'filled'` |
 | `shape` | `'pill'` \| `'square'` | `'pill'` |
 
@@ -57,7 +57,7 @@ Selector: `[data-scope="tag"][data-part="root"]`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `palette` | `'page' \| 'info' \| 'success' \| 'warning' \| 'danger'` | No | `'page'` | PandaCSS recipe variant for palette. |
+| `palette` | `'page' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'secondaryAction'` | No | `'page'` | PandaCSS recipe variant for palette. |
 | `usage` | `'filled' \| 'outlined'` | No | `'filled'` | PandaCSS recipe variant for usage. |
 | `shape` | `'pill' \| 'square'` | No | `'pill'` | PandaCSS recipe variant for shape. |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |

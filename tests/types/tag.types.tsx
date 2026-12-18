@@ -15,6 +15,8 @@ import {
 
 declare const flag: boolean
 declare const palette: 'page' | 'danger'
+declare const actionPalette: 'secondaryAction' | 'info'
+declare const usage: FilledTagProps['usage']
 declare const rootPalette: TagRootProps['palette']
 declare const tagPalette: TagProps['palette']
 declare const rootProps: TagRootProps
@@ -61,6 +63,38 @@ export const filled = [
   <Tag key="filled-props" {...filledProps} />,
   <Tag key="no-props">Tag</Tag>,
 ]
+
+// #2921: filled and outlined tags have the `secondaryAction` palette, so the
+// filled overload takes it without the closable member of `TagProps`
+export const secondaryAction = [
+  <Tag key="filled" palette="secondaryAction">
+    Tag
+  </Tag>,
+  <Tag key="outlined" palette="secondaryAction" usage="outlined">
+    Tag
+  </Tag>,
+  <Tag key="square" palette="secondaryAction" shape="square" usage="filled">
+    Tag
+  </Tag>,
+  <Tag key="variable" palette={actionPalette} usage={usage}>
+    Tag
+  </Tag>,
+  <Tag key="conditional" palette={flag ? 'secondaryAction' : 'page'}>
+    Tag
+  </Tag>,
+  <Tag key="closable" palette="secondaryAction" onClick={onClose}>
+    Tag
+  </Tag>,
+]
+export const filledSecondaryAction: FilledTagProps = {
+  palette: 'secondaryAction',
+}
+export const outlinedSecondaryAction: TagRootProps = {
+  palette: 'secondaryAction',
+  usage: 'outlined',
+}
+export const secondaryActionPalette: NonNullable<TagRootProps['palette']> =
+  'secondaryAction'
 
 export const gradient = [
   <Tag key="literal" gradient="charon-light">

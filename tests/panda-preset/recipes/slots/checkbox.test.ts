@@ -132,8 +132,9 @@ describe('checkbox recipe', () => {
           justifyContent: 'space-between',
           textStyle: 'label-md',
           w: 'full',
+          // The md label spreads field's label: the same disabled text as sm
           _disabled: {
-            color: 'page.text.200',
+            color: 'page.text.100',
           },
           '& > [data-part=required-indicator]': {
             display: 'inline-block',

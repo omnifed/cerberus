@@ -2,5 +2,6 @@
   "23 variant-root-conflict: size moved from <Accordion.ItemGroup> to <Accordion> in v2, and the Accordion already sets it: keep one.",
   "30 variant-root-missing: size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup.",
   "41 file-status-variant: The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead.",
-  "43 file-status-variant: The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead."
+  "43 file-status-variant: The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead.",
+  "55 tag-palette-dynamic: Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2."
 ]
