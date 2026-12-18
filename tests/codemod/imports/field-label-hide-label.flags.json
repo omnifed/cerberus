@@ -1,0 +1,5 @@
+[
+  "22 field-label-hide-label: v1 FieldLabel hid itself with hideLabel. v2 Field.Label passes hideLabel to the DOM and stays visible: use the srOnly style prop, as a literal (Panda can't read a variable), or render both labels and pick one.",
+  "24 field-label-hide-label: v1 FieldLabel hid itself with hideLabel. v2 Field.Label passes hideLabel to the DOM and stays visible: use the srOnly style prop, as a literal (Panda can't read a variable), or render both labels and pick one.",
+  "28 field-label-hide-label: v1 FieldLabel hid itself with hideLabel. v2 Field.Label passes hideLabel to the DOM and stays visible: use the srOnly style prop, as a literal (Panda can't read a variable), or render both labels and pick one."
+]

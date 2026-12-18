@@ -106,7 +106,7 @@ const isEmpty = (element: any) =>
  * Children React renders: not the whitespace JSX drops (text with a line
  * break), nor a JSX comment, which is an empty expression.
  */
-function meaningful(children: any[]): any[] {
+export function meaningful(children: any[]): any[] {
   return directChildren(children).filter(
     (child) =>
       !(
@@ -139,6 +139,30 @@ const AVATAR_FALLBACKS = v1Parts('Avatar', ['Fallback'])
 const AVATAR_IMAGES = v1Parts('Avatar', ['Image'])
 const DATE_PICKER_POSITIONERS = v1Parts('DatePicker', ['Positioner'])
 const SELECT_ITEM_PARTS = v1Parts('Select', ['ItemText', 'ItemIndicator'])
+
+export const TOOLTIP_TRIGGERS = v1Parts('Tooltip', ['Trigger'])
+
+/**
+ * `asChild` with no value or `{true}`, and no spread after it that could
+ * turn it off.
+ */
+function setsAsChild(element: any): boolean {
+  const attributes: any[] = element.openingElement.attributes
+  const index = attributes.findIndex(
+    (a) => a.type === 'JSXAttribute' && a.name.name === 'asChild',
+  )
+  if (index === -1) return false
+  const value = attributes[index].value
+  const literal =
+    value === null ||
+    (value.type === 'JSXExpressionContainer' &&
+      value.expression.type === 'BooleanLiteral' &&
+      value.expression.value === true)
+  return (
+    literal &&
+    !attributes.slice(index + 1).some((a) => a.type === 'JSXSpreadAttribute')
+  )
+}
 
 /** `showPreview={false}`: the only value that made v1 render children. */
 function hidesPreview(element: any) {
@@ -471,6 +495,95 @@ export const PART_CHILDREN: PartChildRow[] = [
     rule: 'field-part-child',
     message:
       'v1 Field rendered its children in place, between its label and its helper text. v2 Field reads a direct FieldLabel, FieldRequiredIndicator, FieldHelperText or FieldErrorText child as that part: it moves into the label or the helper row, a second label (or one next to the label prop) is dropped, and the helper text hides while invalid. Use the label, helperText and errorText props, or put one label first.',
+    anchor: 'field',
+  },
+  // v1 `Tooltip` wrapped its children in its own trigger with `asChild`
+  // (`v1.9.0:tooltip/tooltip.tsx`), so a `TooltipTrigger` child became that
+  // trigger: one `<button>` with both sets of props. v2 reads it as a patch
+  // for its trigger and renders the patch's children with `asChild`
+  // (`tooltip/tooltip.tsx`): text children render no trigger, and an icon
+  // child becomes the trigger itself, without the button. v2/imports
+  // rewrites the certain cases first (`rewriteTooltipTriggers`), and a
+  // trigger child that already had `asChild` renders as v1 did: v1 passed
+  // both sets of props down to its child, as v2 does. The other parts
+  // were inside the trigger in v1, which only took one child.
+  {
+    parents: ['Tooltip'],
+    parts: v1Parts('Tooltip', [
+      'Trigger',
+      'Positioner',
+      'Content',
+      'Arrow',
+      'ArrowTip',
+    ]),
+    same: (children) =>
+      children.length === 1 &&
+      TOOLTIP_TRIGGERS.includes(children[0].name as string) &&
+      setsAsChild(children[0].node),
+    rule: 'tooltip-part-child',
+    message:
+      "v1 Tooltip made a direct TooltipTrigger child its trigger: one button with both sets of props. v2 Tooltip reads it as props for its own trigger and renders that child's children as the trigger, with asChild: text renders no trigger, and an icon becomes the trigger without a button. Put the content in an element (<Tooltip.Trigger asChild><button>…</button></Tooltip.Trigger>), or pass it to Tooltip directly.",
+    anchor: 'tooltip',
+  },
+  // v1 `CircularProgress` dropped its children: its own JSX children
+  // replaced the ones in the props it spread on the root
+  // (`v1.9.0:circular-progress/circular-progress.tsx`). v2 renders them in
+  // the info group and reads parts as patches
+  // (`circular-progress/circular-progress.tsx`). An empty patch changes
+  // nothing.
+  {
+    parents: ['CircularProgress'],
+    parts: [],
+    ignoredChildren: [
+      'CircularProgressCircle',
+      'CircularProgressCircleTrack',
+      'CircularProgressCircleRange',
+      'CircularProgressInfoGroup',
+      'CircularProgressValueText',
+      'CircularProgressLabel',
+    ],
+    rule: 'circular-progress-children',
+    message:
+      'v1 CircularProgress ignored its children. v2 CircularProgress renders them after the label, and reads a Circle, CircleTrack, CircleRange, InfoGroup, ValueText or Label child as that part. Remove them to keep the v1 render, or use the label prop.',
+    anchor: 'children-are-part-overrides',
+  },
+  // v1 `ProgressBar` dropped its children the same way
+  // (`v1.9.0:progress/progress-bar.tsx`). v2 renders them after the bar,
+  // and a `ProgressBar.Bar` child patches the bar (`progress/progress-bar.tsx`).
+  {
+    parents: ['ProgressBar'],
+    parts: [],
+    ignoredChildren: ['ProgressBarBar'],
+    rule: 'progress-bar-children',
+    message:
+      'v1 ProgressBar ignored its children. v2 ProgressBar renders them after the bar, and reads a ProgressBar.Bar child as props for its bar. Remove them to keep the v1 render.',
+    anchor: 'children-are-part-overrides',
+  },
+  // v1 `DialogCloseIconTrigger` rendered its own icon button with `asChild`,
+  // which replaced the children it spread on the trigger
+  // (`v1.9.0:dialog/close-icon-trigger.tsx`). v2 renders them in the button
+  // instead of the close icon (`dialog/close-icon-trigger.tsx`).
+  {
+    parents: ['DialogCloseIconTrigger'],
+    parts: [],
+    ignoredChildren: [],
+    rule: 'dialog-close-icon-trigger-children',
+    message:
+      'v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon.',
+    anchor: 'dialog',
+  },
+  // v1 `FieldStatusIndicator` rendered the invalid icon, or `fallback`,
+  // after spreading its props, so its children were dropped
+  // (`v1.9.0:field/status-indicator.tsx`). `Field.StatusIndicatorWithIcon`
+  // shows them instead of the icon while the field is invalid
+  // (`field/status-indicator-with-icon.tsx`).
+  {
+    parents: ['FieldStatusIndicator', 'FieldParts.StatusIndicator'],
+    parts: [],
+    ignoredChildren: [],
+    rule: 'field-status-indicator-children',
+    message:
+      'v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon.',
     anchor: 'field',
   },
 ]

@@ -1,0 +1,6 @@
+[
+  "9 dialog-close-icon-trigger-children: v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon.",
+  "13 dialog-close-icon-trigger-children: v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon.",
+  "15 field-status-indicator-children: v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon.",
+  "19 field-status-indicator-children: v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon."
+]

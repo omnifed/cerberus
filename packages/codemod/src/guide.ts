@@ -28,6 +28,7 @@ export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
   field: 6,
   pagination: 6,
   slider: 6,
+  tooltip: 6,
   'variant-props-on-parts': 6,
   'children-are-part-overrides': 6,
 }
