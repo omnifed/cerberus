@@ -13,12 +13,23 @@ const defaultProps = { 'data-scope': 'tag', 'data-part': 'root' }
 
 // Root (filled) --------------------------------------------
 
-export type TagRootProps = ComponentProps<typeof TagRoot>
+/**
+ * `Tag.Root`'s props, without `onClick`: a filled tag is not interactive, and
+ * `<Tag>` renders a closable tag when `onClick` is set, so `TagRootProps`
+ * values spread into `<Tag>` as filled tags (as in v1).
+ */
+export type TagRootProps = Omit<ComponentProps<typeof TagRoot>, 'onClick'>
 export const TagRoot = cerberus('span', tag, { defaultProps })
 
 // Gradient -------------------------------------------------
 
-export type TagGradientProps = ComponentProps<typeof TagGradient>
+/**
+ * `Tag.Gradient`'s props, without `onClick`: a gradient tag is not closable.
+ */
+export type TagGradientProps = Omit<
+  ComponentProps<typeof TagGradient>,
+  'onClick'
+>
 export const TagGradient = cerberus('span', gradientTag, { defaultProps })
 
 // ClosableRoot ---------------------------------------------

@@ -9,6 +9,7 @@
   },
   "exclude": [
     "node_modules",
+    "types",
     "codegen/fixtures",
     "codemod/**/*.input.*",
     "codemod/**/*.output.*",

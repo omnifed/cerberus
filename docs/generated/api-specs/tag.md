@@ -32,10 +32,10 @@ Also accepts all props of `Tag.Root`, `Tag.Gradient`, `Tag.ClosableRoot`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `gradient` | `never` | No | — |  |
 | `onClick` | `IconButtonProps['onClick']` | No | — | Called when the close button is clicked. |
 | `palette` | `never` | No | — |  |
 | `pending` | `boolean` | No | — | When true, disables the close button and marks the content as busy. |
+| `gradient` | `never` | No | — |  |
 
 ### Tag.Closable (abstraction)
 

@@ -28,12 +28,6 @@
       "inherits": ["Tag.Root", "Tag.Gradient", "Tag.ClosableRoot"],
       "props": [
         {
-          "name": "gradient",
-          "type": "never",
-          "required": false,
-          "description": ""
-        },
-        {
           "name": "onClick",
           "type": "IconButtonProps['onClick']",
           "required": false,
@@ -50,6 +44,12 @@
           "type": "boolean",
           "required": false,
           "description": "When true, disables the close button and marks the content as busy."
+        },
+        {
+          "name": "gradient",
+          "type": "never",
+          "required": false,
+          "description": ""
         }
       ]
     },
