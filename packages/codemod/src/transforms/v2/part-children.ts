@@ -18,7 +18,7 @@ import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
 import type { RuleId } from '../../rules'
 import type { TransformContext } from '../../types'
-import { lineOf } from '../js'
+import { lineOf, namesIn, pruneUnusedImports } from '../js'
 import {
   cerberusMajor,
   directChildren,
@@ -55,6 +55,16 @@ interface PartChildRow {
   when?: (element: any) => boolean
   /** The layouts with part children that still render as v1 did. */
   same?: (children: Child[], element: any) => boolean
+  /**
+   * v1 ignored every child, so dropping them renders as v1 did: they're
+   * dropped instead of flagged. `'v1'`: v2 has a component of the same
+   * name, so only in v1 code (a v1 import in the file, or Cerberus 1 in
+   * package.json). A spread can pass children that would show once these
+   * are gone, so an element with one is still flagged.
+   */
+  drop?: 'always' | 'v1'
+  /** Only when the abstraction's props make the drop certain. */
+  dropWhen?: (element: any) => boolean
 }
 
 /**
@@ -97,6 +107,12 @@ const sets = (element: any, props: string[]) =>
 const hasContent = (element: any) =>
   meaningful(element.children).length > 0 || sets(element, ['children'])
 
+/** Whether an element sets a `children` prop by name. */
+const hasChildrenProp = (element: any) =>
+  element.openingElement.attributes.some(
+    (a: any) => a.type === 'JSXAttribute' && a.name.name === 'children',
+  )
+
 /** An element with no props and no children: a patch that changes nothing. */
 const isEmpty = (element: any) =>
   element.openingElement.attributes.length === 0 &&
@@ -119,6 +135,60 @@ export function meaningful(children: any[]): any[] {
         child.expression.type === 'JSXEmptyExpression'
       ),
   )
+}
+
+/**
+ * A value-preserving path, as a key two uses can be compared by: `item`,
+ * `props.item`, `items[0]`. `null` for anything that could compute another
+ * value each time (a call, an operator). Optional chains, non-null
+ * assertions and casts read the same value.
+ */
+function pathKey(node: any): string | null {
+  switch (node?.type) {
+    case 'Identifier':
+      return node.name
+    case 'TSNonNullExpression':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+      return pathKey(node.expression)
+    case 'MemberExpression':
+    case 'OptionalMemberExpression': {
+      const object = pathKey(node.object)
+      // `item.label` and `item['label']` read the same property
+      const property = node.computed
+        ? typeof node.property.value === 'string' ||
+          typeof node.property.value === 'number'
+          ? String(node.property.value)
+          : null
+        : node.property.name
+      return object === null || property === null
+        ? null
+        : `${object}[${JSON.stringify(property)}]`
+    }
+    default:
+      return null
+  }
+}
+
+/**
+ * Whether a child is `{item.label}` (or `{item?.label}`) of the `item` the
+ * element sets, with no spread after it that could set another.
+ */
+function isItemLabel(child: any, element: any): boolean {
+  if (child.type !== 'JSXExpressionContainer') return false
+  const attributes: any[] = element.openingElement.attributes
+  const index = attributes.findLastIndex(
+    (a) => a.type === 'JSXAttribute' && a.name.name === 'item',
+  )
+  const item = attributes[index]?.value
+  if (
+    item?.type !== 'JSXExpressionContainer' ||
+    attributes.slice(index + 1).some((a) => a.type === 'JSXSpreadAttribute')
+  ) {
+    return false
+  }
+  const key = pathKey(item.expression)
+  return key !== null && pathKey(child.expression) === `${key}["label"]`
 }
 
 /** Exactly one part child, and it's the child at `index` (`-1`: last). */
@@ -173,6 +243,19 @@ function hidesPreview(element: any) {
   return value?.type === 'BooleanLiteral' && value.value === false
 }
 
+/** `showPreview` left out (v1 defaulted it to true), bare or `{true}`. */
+function showsPreview(element: any) {
+  const attribute = element.openingElement.attributes.find(
+    (a: any) => a.type === 'JSXAttribute' && a.name.name === 'showPreview',
+  )
+  const value = attribute?.value?.expression
+  return (
+    !attribute ||
+    attribute.value === null ||
+    (value?.type === 'BooleanLiteral' && value.value === true)
+  )
+}
+
 export const PART_CHILDREN: PartChildRow[] = [
   // v1 `MenuContent` rendered `<MenuPositioner><MenuContentEl>{children}`;
   // `Menu.ContentGroup` patches its own positioner and drops the child's
@@ -204,6 +287,7 @@ export const PART_CHILDREN: PartChildRow[] = [
     parents: ['DatePickerCalendar'],
     parts: DATE_PICKER_POSITIONERS,
     ignoredChildren: DATE_PICKER_POSITIONERS,
+    drop: 'always',
     rule: 'date-picker-calendar-children',
     message:
       "v1 DatePickerCalendar ignored its children. v2 DatePicker.Calendar renders them after the day, month and year views, and reads a DatePicker.Positioner child as props for its positioner, without that child's children. Remove them to keep the v1 calendar.",
@@ -350,10 +434,15 @@ export const PART_CHILDREN: PartChildRow[] = [
   // v1 `Option` showed `item.label` and dropped its children. v2 `Option`
   // (`Select.ItemWithIndicator`) shows them instead of the label, and
   // patches a text or indicator child (`select/item-with-indicator.tsx`).
+  // A lone `{item.label}` child, of the element's own `item`, is the text v1
+  // rendered (`v1.9.0:select/option.tsx`), so it renders as v1 did.
   {
     parents: ['Option'],
     parts: SELECT_ITEM_PARTS,
     ignoredChildren: SELECT_ITEM_PARTS,
+    same: (children, element) =>
+      children.length === 1 && isItemLabel(children[0].node, element),
+    drop: 'v1',
     rule: 'select-option-children',
     message:
       "v1 Option ignored its children and showed the item's label. v2 Option shows its children instead of the label, and reads a SelectItemText or SelectItemIndicator child as that part. Remove them to keep the v1 label.",
@@ -470,6 +559,9 @@ export const PART_CHILDREN: PartChildRow[] = [
       'Description',
       'HiddenInput',
     ]),
+    // `showPreview={flag}` may be false, when v1 rendered them
+    drop: 'v1',
+    dropWhen: showsPreview,
     rule: 'file-uploader-children',
     message:
       'v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list.',
@@ -542,6 +634,7 @@ export const PART_CHILDREN: PartChildRow[] = [
       'CircularProgressValueText',
       'CircularProgressLabel',
     ],
+    drop: 'v1',
     rule: 'circular-progress-children',
     message:
       'v1 CircularProgress ignored its children. v2 CircularProgress renders them after the label, and reads a Circle, CircleTrack, CircleRange, InfoGroup, ValueText or Label child as that part. Remove them to keep the v1 render, or use the label prop.',
@@ -554,6 +647,7 @@ export const PART_CHILDREN: PartChildRow[] = [
     parents: ['ProgressBar'],
     parts: [],
     ignoredChildren: ['ProgressBarBar'],
+    drop: 'v1',
     rule: 'progress-bar-children',
     message:
       'v1 ProgressBar ignored its children. v2 ProgressBar renders them after the bar, and reads a ProgressBar.Bar child as props for its bar. Remove them to keep the v1 render.',
@@ -567,9 +661,10 @@ export const PART_CHILDREN: PartChildRow[] = [
     parents: ['DialogCloseIconTrigger'],
     parts: [],
     ignoredChildren: [],
+    drop: 'always',
     rule: 'dialog-close-icon-trigger-children',
     message:
-      'v1 DialogCloseIconTrigger always showed the close icon and ignored these children. v2 Dialog.CloseIconTrigger shows them instead of the icon: remove them to keep the icon.',
+      'v1 DialogCloseIconTrigger always showed the close icon and ignored its children. v2 Dialog.CloseIconTrigger shows children instead of the icon, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon.',
     anchor: 'dialog',
   },
   // v1 `FieldStatusIndicator` rendered the invalid icon, or `fallback`,
@@ -581,9 +676,10 @@ export const PART_CHILDREN: PartChildRow[] = [
     parents: ['FieldStatusIndicator', 'FieldParts.StatusIndicator'],
     parts: [],
     ignoredChildren: [],
+    drop: 'always',
     rule: 'field-status-indicator-children',
     message:
-      'v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored these children. v2 Field.StatusIndicatorWithIcon shows them instead of the icon while the field is invalid: remove them to keep the icon.',
+      'v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored its children. v2 Field.StatusIndicatorWithIcon shows children instead of the icon while the field is invalid, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon.',
     anchor: 'field',
   },
 ]
@@ -600,7 +696,10 @@ export function flagPartChildren(
   j: JSCodeshift,
   root: Collection,
   context: TransformContext,
-) {
+): boolean {
+  let changed = false
+  /** Names in dropped children, whose imports may be unused now. */
+  const dropped = new Set<string>()
   const v1Name = v1JsxNames(j, root)
   const rows = new Map<string, PartChildRow[]>()
   for (const row of PART_CHILDREN) {
@@ -618,6 +717,15 @@ export function flagPartChildren(
       v2Code = major !== null && major >= 2 && !importsV1Names(j, root)
     }
     return v2Code
+  }
+  // A v1 import in the file, or Cerberus 1 in package.json: v1 code
+  let v1Code: boolean | undefined
+  const isV1 = () => {
+    if (v1Code === undefined) {
+      const major = cerberusMajor(context)
+      v1Code = importsV1Names(j, root) || (major !== null && major < 2)
+    }
+    return v1Code
   }
 
   root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
@@ -637,13 +745,26 @@ export function flagPartChildren(
         return { node, name, part }
       })
       const noOps = row.ignoredChildren?.flatMap((name) => [name, v2Name(name)])
-      const differs = noOps
-        ? children.some(
-            (child) =>
-              !(noOps.includes(child.name as string) && isEmpty(child.node)),
-          )
-        : children.some((child) => child.part) && !row.same?.(children, element)
+      // A `children` prop is ignored as v1 ignored JSX children
+      const differs =
+        (noOps
+          ? children.some(
+              (child) =>
+                !(noOps.includes(child.name as string) && isEmpty(child.node)),
+            ) || hasChildrenProp(element)
+          : children.some((child) => child.part)) &&
+        !row.same?.(children, element)
       if (!differs) continue
+      const attributes: any[] = element.openingElement.attributes
+      if (
+        row.drop &&
+        (row.drop === 'always' || isV1()) &&
+        (!row.dropWhen || row.dropWhen(element)) &&
+        !attributes.some((a) => a.type === 'JSXSpreadAttribute')
+      ) {
+        dropChildren(element, parent as string)
+        continue
+      }
       context.flag(
         lineOf(element.openingElement),
         row.rule,
@@ -652,4 +773,27 @@ export function flagPartChildren(
       )
     }
   })
+  // An icon only the dropped children used
+  if (dropped.size) pruneUnusedImports(j, root, dropped)
+  return changed
+
+  /** Drop JSX children and a `children` prop, which v1 ignored. */
+  function dropChildren(element: any, name: string) {
+    const opening = element.openingElement
+    const childrenProp = opening.attributes.find(
+      (a: any) => a.type === 'JSXAttribute' && a.name.name === 'children',
+    )
+    const removed = childrenProp
+      ? [...element.children, childrenProp]
+      : element.children
+    for (const used of namesIn(j, removed)) dropped.add(used)
+    if (childrenProp) {
+      opening.attributes.splice(opening.attributes.indexOf(childrenProp), 1)
+    }
+    element.children = []
+    element.closingElement = null
+    opening.selfClosing = true
+    context.edit(lineOf(opening), `<${name}>…</${name}>`, `<${name} />`)
+    changed = true
+  }
 }

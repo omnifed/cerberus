@@ -7,7 +7,8 @@ import {
 } from '@cerberus-design/react'
 import * as C from '@cerberus-design/react'
 
-// v1 always showed its own icon; v2 shows these children instead
+// v1 always showed its own icon; v2 shows these children instead, so they
+// are dropped, with the icon import only they used
 export const Children = () => (
   <>
     <DialogCloseIconTrigger>

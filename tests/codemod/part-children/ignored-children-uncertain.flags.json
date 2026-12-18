@@ -1,0 +1,5 @@
+[
+  "12 circular-progress-children: v1 CircularProgress ignored its children. v2 CircularProgress renders them after the label, and reads a Circle, CircleTrack, CircleRange, InfoGroup, ValueText or Label child as that part. Remove them to keep the v1 render, or use the label prop.",
+  "14 progress-bar-children: v1 ProgressBar ignored its children. v2 ProgressBar renders them after the bar, and reads a ProgressBar.Bar child as props for its bar. Remove them to keep the v1 render.",
+  "16 select-option-children: v1 Option ignored its children and showed the item's label. v2 Option shows its children instead of the label, and reads a SelectItemText or SelectItemIndicator child as that part. Remove them to keep the v1 label."
+]

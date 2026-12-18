@@ -1,0 +1,7 @@
+[
+  "33 admonition-icon: Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon.",
+  "35 admonition-icon: Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon.",
+  "37 admonition-icon: Admonition icon is deprecated in v2, and this Admonition already has an <Admonition.Indicator> child, whose children v2 shows instead of the icon: move the icon into that child.",
+  "42 admonition-icon: Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon.",
+  "44 admonition-icon: Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon."
+]

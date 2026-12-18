@@ -7,7 +7,7 @@ import {
 } from '@cerberus-design/react'
 import * as C from '@cerberus-design/react'
 
-// v1 ignored these children; v2 renders them
+// v1 ignored these children; v2 renders them, so they are dropped
 export const Children = () => (
   <>
     <CircularProgress now={50}>Uploading</CircularProgress>
@@ -17,7 +17,7 @@ export const Children = () => (
   </>
 )
 
-// A part with props or children patches it: flagged
+// A part with props or children patches it in v2; v1 ignored it: dropped
 export const Patches = () => (
   <>
     <CircularProgress now={50}>

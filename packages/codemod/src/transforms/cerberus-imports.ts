@@ -9,6 +9,7 @@ import type { TransformContext } from '../types'
 import {
   dotted,
   findReferences,
+  inClosingTag,
   lineOf,
   moduleBindings,
   removeStatement,
@@ -252,7 +253,8 @@ export function rewriteCerberusImports(
       return
     }
     const { parts, flag } = memberPath(owner, access.member)
-    if (flag) {
+    // The opening tag carries the flag: a closing tag would report it twice
+    if (flag && !inClosingTag(access.path)) {
       context.flag(lineOf(access.path.node), flag.rule, flag.message, flag.url)
     }
     access.path.replace(
@@ -435,6 +437,7 @@ export function rewriteCerberusImports(
       if (!access || members[imported][access.member] === undefined) continue
       const { parts, flag } = memberPath(imported, access.member)
       if (flag) {
+        if (inClosingTag(access.path)) continue
         context.flag(
           lineOf(access.path.node),
           flag.rule,
@@ -479,7 +482,9 @@ export function rewriteCerberusImports(
       if (!next || members[name][next.member] === undefined) return false
       const { parts, flag } = memberPath(name, next.member)
       if (flag) {
-        context.flag(line, flag.rule, flag.message, flag.url)
+        if (!inClosingTag(next.path)) {
+          context.flag(line, flag.rule, flag.message, flag.url)
+        }
         return false
       }
       context.edit(line, `${name}.${next.member}`, `${name}.${parts.join('.')}`)
@@ -490,7 +495,9 @@ export function rewriteCerberusImports(
     }
     switch (target.kind) {
       case 'flag':
-        context.flag(line, target.rule, target.message, target.url)
+        if (!inClosingTag(access.path)) {
+          context.flag(line, target.rule, target.message, target.url)
+        }
         return false
       case 'rename':
         context.edit(line, name, target.name)

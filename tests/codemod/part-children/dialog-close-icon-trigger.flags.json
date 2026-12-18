@@ -1,0 +1,3 @@
+[
+  "24 dialog-close-icon-trigger-children: v1 DialogCloseIconTrigger always showed the close icon and ignored its children. v2 Dialog.CloseIconTrigger shows children instead of the icon, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon."
+]

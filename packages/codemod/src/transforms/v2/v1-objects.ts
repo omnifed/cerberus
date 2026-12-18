@@ -18,7 +18,7 @@ import { cerberusMajorOf } from '../../packages'
 import type { RuleId } from '../../rules'
 import type { TransformContext } from '../../types'
 import { isCerberusSource } from '../cerberus-imports'
-import { findReferences, lineOf, type Reference } from '../js'
+import { findReferences, inClosingTag, lineOf, type Reference } from '../js'
 import { RENAME_TABLE } from './rename-table'
 
 /** A flag a member rewrite can raise: its rule id and message. */
@@ -446,7 +446,7 @@ export function rewriteV1Objects(
     for (const { use, access } of accesses) {
       const rewrite = access && object.rewrites[access.member]
       // A closing tag follows its opening tag
-      if (!access || !rewrite || isClosingName(access.path)) continue
+      if (!access || !rewrite || inClosingTag(access.path)) continue
       const from = `${name}.${access.member}`
       const to = rewrite.to ? `${name}.${rewrite.to}` : name
       const line = lineOf(access.path.node)
@@ -554,9 +554,6 @@ const setsAny = (element: ASTPath<any>, props: string[]) =>
       a.type === 'JSXSpreadAttribute' ||
       (a.type === 'JSXAttribute' && props.includes(a.name.name)),
   )
-
-const isClosingName = (access: ASTPath<any>) =>
-  access.parent?.node?.type === 'JSXClosingElement'
 
 /** The JSX element whose opening name is this member access, if any. */
 function jsxElementOf(access: ASTPath<any>): ASTPath<any> | null {

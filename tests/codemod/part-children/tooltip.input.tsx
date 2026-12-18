@@ -106,3 +106,10 @@ export const NearMiss = () => (
     </TooltipParts.Root>
   </>
 )
+
+// The space after an element inside the trigger is kept in the button
+export const Spaces = () => (
+  <Tooltip content="Tip">
+    <TooltipTrigger>Hover <b>here</b> now</TooltipTrigger>
+  </Tooltip>
+)

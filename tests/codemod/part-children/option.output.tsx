@@ -40,15 +40,11 @@ export const EmptyLabel = () => (
   </C.OptionGroup>
 )
 
-// v1 Option ignored its children and showed item.label
+// v1 Option ignored its children and showed item.label: they are dropped
 export const OptionChildren = () => (
   <>
-    {/* TODO(cerberus-v2): v1 Option ignored its children and showed the item's label. v2 Option shows its children instead of the label, and reads a SelectItemText or SelectItemIndicator child as that part. Remove them to keep the v1 label. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#children-are-part-overrides [select-option-children] */}
-    <Option item={item}>Apple</Option>
-    {/* TODO(cerberus-v2): v1 Option ignored its children and showed the item's label. v2 Option shows its children instead of the label, and reads a SelectItemText or SelectItemIndicator child as that part. Remove them to keep the v1 label. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#children-are-part-overrides [select-option-children] */}
-    <C.Option item={item}>
-      <Select.ItemText className="bold" />
-    </C.Option>
+    <Option item={item} />
+    <C.Option item={item} />
   </>
 )
 

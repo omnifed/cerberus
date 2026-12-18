@@ -23,9 +23,12 @@ export function Page(props: Record<string, string>) {
       {/* TODO(cerberus-v2): Closable tags take palette action, secondaryAction or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}
       <Tag onClick={close} shape="square" palette="info">Closable</Tag>
       <Tag onClick={close} palette="danger">Closable ok</Tag>
-      {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
-      <Tag gradient="charon-light">Gradient</Tag>
+      <Tag gradient="charon-light">Gradient, usage left out</Tag>
       <Tag gradient="charon-light" usage="outlined">Gradient ok</Tag>
+      {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
+      <Tag gradient="charon-light" usage="filled">Gradient filled</Tag>
+      {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2, and the spread here can set usage: check it. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
+      <Tag gradient="charon-light" {...props}>Gradient spread</Tag>
       <Tag palette="secondaryAction" {...props}>Unknown</Tag>
     </>
   )

@@ -22,18 +22,13 @@ export const ClearFirst = () => (
   </C.FileUploader>
 )
 
-// v1 dropped children while it showed the preview: by default, with
-// showPreview, with a value it can't read, or one a spread might set
+// v1 dropped children while it showed the preview: by default or with
+// showPreview, they're dropped. With a value it can't read, or one a spread
+// might set, they're flagged
 export const Dropped = ({ preview, ...props }: any) => (
   <>
-    {/* TODO(cerberus-v2): v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#children-are-part-overrides [file-uploader-children] */}
-    <FileUploader accept="image/*">
-      <p>Max 5 MB</p>
-    </FileUploader>
-    {/* TODO(cerberus-v2): v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#children-are-part-overrides [file-uploader-children] */}
-    <Uploader accept="image/*" showPreview>
-      <FileUpload.Label>Photos</FileUpload.Label>
-    </Uploader>
+    <FileUploader accept="image/*" />
+    <Uploader accept="image/*" showPreview />
     {/* TODO(cerberus-v2): v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#children-are-part-overrides [file-uploader-children] */}
     <FileUploader accept="image/*" showPreview={preview}>
       <p>Max 5 MB</p>

@@ -26,8 +26,9 @@ export const ClearFirst = () => (
   </C.FileUploader>
 )
 
-// v1 dropped children while it showed the preview: by default, with
-// showPreview, with a value it can't read, or one a spread might set
+// v1 dropped children while it showed the preview: by default or with
+// showPreview, they're dropped. With a value it can't read, or one a spread
+// might set, they're flagged
 export const Dropped = ({ preview, ...props }: any) => (
   <>
     <FileUploader accept="image/*">

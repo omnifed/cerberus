@@ -31,8 +31,8 @@ export const Lone = () => (
 )
 
 export const Note = () => (
-  // TODO(cerberus-v2): Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [admonition-icon]
-  <Admonition heading="Careful" icon={<Warning />}>
+  <Admonition heading="Careful">
+    <Admonition.Indicator><Warning /></Admonition.Indicator>
     Content body
   </Admonition>
 )

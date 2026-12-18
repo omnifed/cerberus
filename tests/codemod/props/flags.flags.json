@@ -5,5 +5,6 @@
   "20 tag-filled-secondary-action: Filled tags have no secondaryAction palette in v2: use another palette or usage=\"outlined\".",
   "24 tag-closable-shape: Closable tags (with onClick) have no shape in v2.",
   "24 tag-closable-palette: Closable tags take palette action, secondaryAction or danger in v2, not info.",
-  "27 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2."
+  "29 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2.",
+  "31 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it."
 ]

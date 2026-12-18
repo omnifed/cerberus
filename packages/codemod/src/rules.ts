@@ -67,7 +67,8 @@ export const RULES = {
   },
   'date-picker-calendar-children': {
     transform: 'v2/imports',
-    summary: 'Children of `DatePickerCalendar`, which v1 ignored',
+    summary:
+      'Children of `DatePickerCalendar`, which v1 ignored, next to a spread',
   },
   'pagination-part-child': {
     transform: 'v2/imports',
@@ -109,7 +110,8 @@ export const RULES = {
   },
   'select-option-children': {
     transform: 'v2/imports',
-    summary: 'Children of a Select `Option`, which v1 ignored',
+    summary:
+      "Children of a Select `Option` other than its `item.label`, which v1 ignored, that the codemod can't drop",
   },
   'option-group-label-child': {
     transform: 'v2/imports',
@@ -134,7 +136,7 @@ export const RULES = {
   'file-uploader-children': {
     transform: 'v2/imports',
     summary:
-      'Children of a `FileUploader` that shows the preview, which v1 dropped',
+      "Children of a `FileUploader` that may show the preview, which v1 dropped, that the codemod can't drop",
   },
   'field-part-child': {
     transform: 'v2/imports',
@@ -148,19 +150,23 @@ export const RULES = {
   },
   'circular-progress-children': {
     transform: 'v2/imports',
-    summary: 'Children of `CircularProgress`, which v1 ignored',
+    summary:
+      "Children of `CircularProgress`, which v1 ignored, that the codemod can't drop",
   },
   'progress-bar-children': {
     transform: 'v2/imports',
-    summary: 'Children of `ProgressBar`, which v1 ignored',
+    summary:
+      "Children of `ProgressBar`, which v1 ignored, that the codemod can't drop",
   },
   'dialog-close-icon-trigger-children': {
     transform: 'v2/imports',
-    summary: 'Children of `DialogCloseIconTrigger`, which v1 ignored',
+    summary:
+      'Children of `DialogCloseIconTrigger`, which v1 ignored, next to a spread',
   },
   'field-status-indicator-children': {
     transform: 'v2/imports',
-    summary: 'Children of `FieldStatusIndicator`, which v1 ignored',
+    summary:
+      'Children of `FieldStatusIndicator`, which v1 ignored, next to a spread',
   },
   'field-label-hide-label': {
     transform: 'v2/imports',
@@ -275,7 +281,8 @@ export const RULES = {
   },
   'admonition-icon': {
     transform: 'v2/props',
-    summary: 'The deprecated `Admonition` `icon` prop',
+    summary:
+      "A deprecated `Admonition` `icon` the codemod can't move into an `Admonition.Indicator` child",
   },
   'slider-thumbs-usage': {
     transform: 'v2/props',
@@ -315,7 +322,8 @@ export const RULES = {
   },
   'tag-gradient-usage': {
     transform: 'v2/props',
-    summary: 'A gradient `Tag` without `usage="outlined"`',
+    summary:
+      'A gradient `Tag` whose `usage`, set or from a spread, may not be `"outlined"`',
   },
   'tooltip-positioning-placement': {
     transform: 'v2/props',

@@ -15,7 +15,7 @@
     "scanned": 8,
     "changed": 8,
     "edits": 34,
-    "flags": 17,
+    "flags": 18,
     "errors": 0
   },
   "counts": {
@@ -37,7 +37,7 @@
     "v2/props": {
       "files": 3,
       "edits": 2,
-      "flags": 8
+      "flags": 9
     }
   },
   "files": [
@@ -88,7 +88,7 @@
       "changed": true,
       "transforms": ["v2/imports", "v2/props"],
       "edits": 1,
-      "flags": 7
+      "flags": 8
     },
     {
       "file": "src/v1-objects.tsx",
@@ -247,10 +247,19 @@
       "transform": "v2/props",
       "rule": "tag-gradient-usage",
       "file": "src/tags.tsx",
-      "line": 22,
+      "line": 24,
       "message": "Gradient tags take only usage=\"outlined\" in v2.",
       "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes",
       "comment": "{/* TODO(cerberus-v2): Gradient tags take only usage=\"outlined\" in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}"
+    },
+    {
+      "transform": "v2/props",
+      "rule": "tag-gradient-usage",
+      "file": "src/tags.tsx",
+      "line": 26,
+      "message": "Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it.",
+      "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes",
+      "comment": "{/* TODO(cerberus-v2): Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}"
     }
   ],
   "edits": [

@@ -5,6 +5,7 @@
  * - `presets: [createCerberusPreset()]` → `designSystem: '<package>'`
  * - the `panda.buildinfo.json` entry leaves `include`
  * - `jsxFactory: 'cerberus'` is removed (`createCerberusConfig` sets `styled`)
+ * - `clean` is removed: Panda v2 dropped it for `panda codegen --clean`
  *
  * `designSystem` is the name the app installs the package under, read from
  * the nearest `package.json` through its catalog and `node_modules`: the
@@ -51,7 +52,7 @@ export const config = jsTransform(
     summary: 'createCerberusPreset() → designSystem',
     sections: ['fonts'],
     description:
-      "presets: [createCerberusPreset()] → designSystem, drops the buildinfo include and jsxFactory: 'cerberus'",
+      "presets: [createCerberusPreset()] → designSystem, drops the buildinfo include, jsxFactory: 'cerberus' and clean",
   },
   ({ j, root, context }) => {
     let changed = false
@@ -164,6 +165,14 @@ export const config = jsTransform(
             value.elements = kept
             changed = true
           }
+        }
+
+        // Panda v2 has no `clean` key (a type error): `panda codegen
+        // --clean` does it, and the next steps run that
+        if (name === 'clean') {
+          properties.splice(properties.indexOf(property), 1)
+          context.edit(lineOf(property), 'clean', '')
+          changed = true
         }
 
         if (
