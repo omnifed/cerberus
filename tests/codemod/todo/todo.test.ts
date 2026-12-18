@@ -27,6 +27,15 @@ describe('todoComment', () => {
     )
   })
 
+  test('ends with the rule id, after the link', () => {
+    expect(todoComment('jsx', 'Do', URL, 'admonition-icon')).toBe(
+      `{/* TODO(cerberus-v2): Do ${URL} [admonition-icon] */}`,
+    )
+    expect(todoText('Do', URL, 'admonition-icon')).toBe(
+      `TODO(cerberus-v2): Do ${URL} [admonition-icon]`,
+    )
+  })
+
   test('keeps the text on one line and inside the comment', () => {
     expect(todoText('a */ b --> c\n  d', URL)).toBe(
       `TODO(cerberus-v2): a * / b -- > c d ${URL}`,
@@ -122,6 +131,42 @@ describe('insertTodos', () => {
     expect(todo(source, 3, 'a.ts')).toMatchObject({ source, added: 0 })
   })
 
+  test('keeps a TODO with a rule id, whatever the id', () => {
+    const source = lines(
+      `// TODO(cerberus-v2): Fix it ${URL} [old-rule]`,
+      'x()',
+    )
+    const result = insertTodos(source, 'a.ts', [
+      { line: 2, message: 'Fix it', url: URL, rule: 'admonition-icon' },
+    ])
+    expect(result).toMatchObject({ source, added: 0 })
+  })
+
+  test('adds the rule id to a TODO from before rule ids, in place', () => {
+    const source = lines(
+      'const a = (',
+      '  <div>',
+      `    {/* TODO(cerberus-v2): Fix it https://example.com/#moved */}`,
+      '    <X />',
+      '  </div>',
+      ')',
+    )
+    const result = insertTodos(source, 'a.tsx', [
+      { line: 4, message: 'Fix it', url: URL, rule: 'admonition-icon' },
+    ])
+    expect(result.added).toBe(0)
+    expect(result.map.forward(4)).toBe(4)
+    expect(result.comments).toEqual([
+      `{/* TODO(cerberus-v2): Fix it ${URL} [admonition-icon] */}`,
+    ])
+    expect(result.source).toBe(
+      source.replace(
+        '{/* TODO(cerberus-v2): Fix it https://example.com/#moved */}',
+        `{/* TODO(cerberus-v2): Fix it ${URL} [admonition-icon] */}`,
+      ),
+    )
+  })
+
   test('adds one comment for the same message twice', () => {
     const result = insertTodos('x()\n', 'a.ts', [
       { line: 1, message: 'Fix it', url: URL },
@@ -164,8 +209,8 @@ describe('findTodos', () => {
 
   test('reads each comment syntax back', () => {
     const source = lines(
-      `// TODO(cerberus-v2): One ${URL}`,
-      `  {/* TODO(cerberus-v2): Two ${URL} */}`,
+      `// TODO(cerberus-v2): One ${URL} [one-rule]`,
+      `  {/* TODO(cerberus-v2): Two ${URL} [two] */}`,
       'code()',
       '/* TODO(cerberus-v2): Three, no link */',
       `<!-- TODO(cerberus-v2): Four ${URL} -->`,
@@ -175,16 +220,18 @@ describe('findTodos', () => {
       {
         commentLine: 1,
         line: 3,
-        comment: `// TODO(cerberus-v2): One ${URL}`,
+        comment: `// TODO(cerberus-v2): One ${URL} [one-rule]`,
         message: 'One',
         url: URL,
+        rule: 'one-rule',
       },
       {
         commentLine: 2,
         line: 3,
-        comment: `{/* TODO(cerberus-v2): Two ${URL} */}`,
+        comment: `{/* TODO(cerberus-v2): Two ${URL} [two] */}`,
         message: 'Two',
         url: URL,
+        rule: 'two',
       },
       {
         commentLine: 4,
@@ -192,6 +239,7 @@ describe('findTodos', () => {
         comment: '/* TODO(cerberus-v2): Three, no link */',
         message: 'Three, no link',
         url: '',
+        rule: null,
       },
       {
         commentLine: 5,
@@ -199,8 +247,32 @@ describe('findTodos', () => {
         comment: `<!-- TODO(cerberus-v2): Four ${URL} -->`,
         message: 'Four',
         url: URL,
+        rule: null,
       },
     ])
+  })
+
+  test('reads a rule id only in kebab-case brackets at the end', () => {
+    const found = findTodos(
+      lines(
+        '// TODO(cerberus-v2): No link [no-link]',
+        `// TODO(cerberus-v2): Spaced ${URL}   [spaced]   `,
+        `// TODO(cerberus-v2): Glued ${URL}[glued]`,
+        `// TODO(cerberus-v2): Not kebab ${URL} [Not-Kebab]`,
+        '// TODO(cerberus-v2): Mid [mid-rule] text',
+        'x()',
+      ),
+    )
+    expect(found.map(({ message, url, rule }) => [message, url, rule])).toEqual(
+      [
+        ['No link', '', 'no-link'],
+        ['Spaced', URL, 'spaced'],
+        ['Glued', `${URL}[glued]`, null],
+        // Not an id, so the link isn't the last word either
+        [`Not kebab ${URL} [Not-Kebab]`, '', null],
+        ['Mid [mid-rule] text', '', null],
+      ],
+    )
   })
 })
 

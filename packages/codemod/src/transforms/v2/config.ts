@@ -121,6 +121,7 @@ export const config = jsTransform(
             ) {
               context.flag(
                 lineOf(preset),
+                'preset-options',
                 'createCerberusPreset options were dropped: v2 has no preset options. Set the fonts with the --font-body and --font-mono variables.',
                 guide('fonts'),
               )

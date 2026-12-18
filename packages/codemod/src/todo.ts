@@ -1,8 +1,10 @@
 /**
- * TODO comments for flags: `// TODO(cerberus-v2): <what to do> <guide link>`
- * above the flagged line, in the comment syntax of the file and of the spot
+ * TODO comments for flags:
+ * `// TODO(cerberus-v2): <what to do> <guide link> [<rule id>]` above the
+ * flagged line, in the comment syntax of the file and of the spot
  * (`{/* … *\/}` between JSX children). A comment that is already there is
- * kept, so a second run adds nothing.
+ * kept, so a second run adds nothing; one from a codemod older than rule ids
+ * gets its id.
  */
 import { diffArrays } from 'diff'
 import jscodeshift from 'jscodeshift'
@@ -25,9 +27,12 @@ export function oneLine(message: string): string {
   return message.replace(/\s+/g, ' ').trim()
 }
 
-/** The comment body, made safe to sit on one line inside any comment. */
-export function todoText(message: string, url: string): string {
-  return `${TODO_TAG} ${oneLine(message)} ${url}`
+/**
+ * The comment body, made safe to sit on one line inside any comment. The
+ * rule id goes last, in brackets, so the message reads first.
+ */
+export function todoText(message: string, url: string, rule?: string): string {
+  return `${TODO_TAG} ${oneLine(message)} ${url}${rule ? ` [${rule}]` : ''}`
     .replaceAll('*/', '* /')
     .replaceAll('-->', '-- >')
 }
@@ -36,8 +41,9 @@ export function todoComment(
   syntax: CommentSyntax,
   message: string,
   url: string,
+  rule?: string,
 ): string {
-  const text = todoText(message, url)
+  const text = todoText(message, url, rule)
   switch (syntax) {
     case 'js':
       return `// ${text}`
@@ -133,6 +139,8 @@ export interface TodoRequest {
   line: number
   message: string
   url: string
+  /** The flag's rule id, written at the end of the comment. */
+  rule?: string
 }
 
 export interface TodoResult {
@@ -277,17 +285,18 @@ function htmlPlacement(lines: Lines, line: number) {
 }
 
 /**
- * Whether the run of TODO comments right above `line` already holds this
- * message. The link isn't compared, so a moved guide section adds nothing.
+ * The 0-based index of the comment in the run of TODO comments right above
+ * `line` that already holds this message, or `-1`. The link and the rule id
+ * aren't compared, so a moved guide section adds nothing.
  */
-function hasTodo(lineTexts: string[], line: number, message: string) {
+function existingTodo(lineTexts: string[], line: number, message: string) {
   const prefix = todoText(message, '')
   // The line itself too, in case a flag points at a TODO comment
   const start = lineTexts[line - 1].includes(TODO_TAG) ? line - 1 : line - 2
   for (let i = start; i >= 0 && lineTexts[i].includes(TODO_TAG); i--) {
-    if (lineTexts[i].includes(prefix)) return true
+    if (lineTexts[i].includes(prefix)) return i
   }
-  return false
+  return -1
 }
 
 /** A TODO comment already in a file. */
@@ -301,6 +310,8 @@ export interface FoundTodo {
   message: string
   /** The guide link, or `''` when the comment has none. */
   url: string
+  /** The rule id at the end, or `null` when the comment has none. */
+  rule: string | null
 }
 
 // Comment ends and the guide link are cut off with string methods, not a
@@ -317,6 +328,14 @@ function withoutCommentEnd(text: string): string {
     if (rest.endsWith(end)) return rest.slice(0, -end.length)
   }
   return rest
+}
+
+/** A TODO's body without the `[rule-id]` that ends it, and that id. */
+function splitRule(body: string): { body: string; rule: string | null } {
+  const match = / \[([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\]$/.exec(body)
+  return match
+    ? { body: body.slice(0, match.index).trimEnd(), rule: match[1] }
+    : { body, rule: null }
 }
 
 /** A TODO's message and the guide link that ends it, if any. */
@@ -341,18 +360,25 @@ export function findTodos(source: string): FoundTodo[] {
     if (at === -1) return
     let line = index + 1
     while (line - 1 < lines.length && lines[line - 1].includes(TODO_TAG)) line++
-    const body = withoutCommentEnd(text.slice(at + TODO_TAG.length)).trim()
+    const { body, rule } = splitRule(
+      withoutCommentEnd(text.slice(at + TODO_TAG.length)).trim(),
+    )
     found.push({
       commentLine: index + 1,
       line,
       comment: text.trim(),
       ...splitUrl(body),
+      rule,
     })
   })
   return found
 }
 
-/** Add a TODO comment above each requested line, unless it is already there. */
+/**
+ * Add a TODO comment above each requested line, unless it is already there.
+ * One that is there without a rule id (from an older codemod) is rewritten
+ * with it, on the same line.
+ */
 export function insertTodos(
   source: string,
   file: string,
@@ -376,19 +402,31 @@ export function insertTodos(
 
   // Comments to add, by the line they go above
   const additions = new Map<number, string[]>()
+  // Comments without a rule id to rewrite, by 0-based line
+  const upgrades = new Map<number, string>()
   const comments = requests.map((request) => {
     let line = Math.min(Math.max(request.line, 1), lineTexts.length)
     let kind = syntax
     if (ast) ({ line, syntax: kind } = jsPlacement(lines, ast, line))
     else if (syntax === 'html') line = htmlPlacement(lines, line)
-    const comment = todoComment(kind, request.message, request.url)
+    const comment = todoComment(
+      kind,
+      request.message,
+      request.url,
+      request.rule,
+    )
     const pending = additions.get(line) ?? []
-    if (
-      !hasTodo(lineTexts, line, request.message) &&
-      !pending.includes(comment)
+    const existing = existingTodo(lineTexts, line, request.message)
+    if (existing === -1) {
+      if (!pending.includes(comment)) {
+        pending.push(comment)
+        additions.set(line, pending)
+      }
+    } else if (
+      request.rule &&
+      findTodos(lineTexts[existing])[0].rule === null
     ) {
-      pending.push(comment)
-      additions.set(line, pending)
+      upgrades.set(existing, comment)
     }
     return comment
   })
@@ -406,7 +444,8 @@ export function insertTodos(
     }
     forward[index] = output.length
     backward.push(index)
-    output.push(text)
+    const upgrade = upgrades.get(index)
+    output.push(upgrade === undefined ? text : `${indent}${upgrade}`)
   })
   return {
     source: output.join('\n'),

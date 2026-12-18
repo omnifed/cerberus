@@ -4,6 +4,7 @@ import {
   MenuTrigger,
   useAvatarContext,
 } from '@cerberus-design/react'
+import type { TriggerProps } from '@cerberus-design/react'
 
 export function Actions(props: CerberusProps) {
   const avatar = useAvatarContext()
@@ -13,3 +14,5 @@ export function Actions(props: CerberusProps) {
     </Menu>
   )
 }
+
+export type PagerTriggerProps = TriggerProps

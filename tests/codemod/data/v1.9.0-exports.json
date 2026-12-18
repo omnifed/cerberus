@@ -1970,5 +1970,320 @@
       "TooltipTrigger",
       "TooltipTriggerProps"
     ]
+  },
+  "parts": {
+    "AccordionParts": {
+      "folder": "accordion",
+      "members": {
+        "Item": "AccordionItem",
+        "ItemContent": "AccordionItemContent",
+        "ItemIndicator": "AccordionItemIndicator",
+        "ItemTrigger": "AccordionItemTrigger",
+        "Root": "AccordionRoot"
+      }
+    },
+    "AdmonitionParts": {
+      "folder": "admonition",
+      "members": {
+        "Content": "AdmonitionContent",
+        "Description": "AdmonitionDescription",
+        "Heading": "AdmonitionHeading",
+        "Indicator": "AdmonitionIndicator",
+        "Root": "AdmonitionRoot"
+      }
+    },
+    "AvatarParts": {
+      "folder": "avatar",
+      "members": {
+        "Fallback": "AvatarFallback",
+        "Image": "AvatarImage",
+        "Root": "AvatarRoot"
+      }
+    },
+    "ButtonParts": {
+      "folder": "button",
+      "members": {
+        "Icon": "ButtonIcon",
+        "Root": "Button"
+      }
+    },
+    "CarouselParts": {
+      "folder": "carousel",
+      "members": {
+        "Control": "CarouselControl",
+        "Indicator": "CarouselIndicator",
+        "IndicatorGroup": "CarouselIndicatorGroup",
+        "Item": "CarouselItem",
+        "ItemGroup": "CarouselItemGroup",
+        "NextTrigger": "CarouselNextTrigger",
+        "PrevTrigger": "CarouselPrevTrigger",
+        "Root": "CarouselRoot"
+      }
+    },
+    "CheckboxParts": {
+      "folder": "checkbox",
+      "members": {
+        "Control": "CheckboxControl",
+        "Group": "CheckboxGroup",
+        "HiddenInput": "CheckboxHiddenInput",
+        "Indicator": "CheckboxIndicator",
+        "Label": "CheckboxLabel",
+        "Root": "CheckboxRoot"
+      }
+    },
+    "Clipboard": {
+      "folder": "clipboard",
+      "members": {
+        "Context": "ClipboardContext",
+        "Control": "ClipboardControl",
+        "CopyText": "CopyText",
+        "Indicator": "CopyIndicator",
+        "Input": "ClipboardInput",
+        "Label": "ClipboardLabel",
+        "Root": "ClipboardRoot",
+        "Trigger": "TriggerWithTooltip"
+      }
+    },
+    "Collapsible": {
+      "folder": "collapsible",
+      "members": {
+        "Content": "CollapsibleContent",
+        "Indicator": "CollapsibleIndicator",
+        "Root": "CollapsibleRoot",
+        "RootProvider": "CollapsibleRootProvider",
+        "Trigger": "CollapsibleTrigger"
+      }
+    },
+    "ComboboxParts": {
+      "folder": "combobox",
+      "members": {
+        "ClearTrigger": "ComboboxClearTrigger",
+        "Content": "ComboboxContent",
+        "Context": "ComboboxContext",
+        "Control": "ComboboxControl",
+        "Input": "ComboboxInput",
+        "Item": "ComboboxItem",
+        "ItemGroup": "ComboboxItemGroup",
+        "ItemGroupLabel": "ComboboxItemGroupLabel",
+        "ItemIndicator": "ComboboxItemIndicator",
+        "ItemText": "ComboboxItemText",
+        "Label": "ComboboxLabel",
+        "Positioner": "ComboboxPositioner",
+        "Root": "ComboboxRoot",
+        "Trigger": "ComboboxTrigger"
+      }
+    },
+    "DatePickerParts": {
+      "folder": "date-picker",
+      "members": {
+        "ClearTrigger": "DatePickerClearTrigger",
+        "Content": "DatePickerContent",
+        "Context": "DatePickerContext",
+        "Control": "DatePickerControl",
+        "Input": "DatePickerInputEl",
+        "Label": "DatePickerLabel",
+        "MonthSelect": "DatePickerMonthSelect",
+        "NextTrigger": "DatePickerNextTrigger",
+        "Positioner": "DatePickerPositioner",
+        "PrevTrigger": "DatePickerPrevTrigger",
+        "RangeText": "DatePickerRangeText",
+        "Root": "DatePickerRoot",
+        "Table": "DatePickerTable",
+        "TableBody": "DatePickerTableBody",
+        "TableCell": "DatePickerTableCell",
+        "TableCellTrigger": "DatePickerTableCellTrigger",
+        "TableHead": "DatePickerTableHead",
+        "TableHeader": "DatePickerTableHeader",
+        "TableRow": "DatePickerTableRow",
+        "Trigger": "DatePickerTrigger",
+        "View": "DatePickerView",
+        "ViewControl": "DatePickerViewControl",
+        "ViewTrigger": "DatePickerViewTrigger",
+        "YearSelect": "DatePickerYearSelect"
+      }
+    },
+    "DialogParts": {
+      "folder": "dialog",
+      "members": {
+        "Backdrop": "DialogBackdrop",
+        "CloseTrigger": "DialogCloseTrigger",
+        "Content": "DialogContent",
+        "Description": "DialogDescription",
+        "Heading": "DialogHeading",
+        "Positioner": "DialogPositioner",
+        "Root": "DialogRoot",
+        "Trigger": "DialogTrigger"
+      }
+    },
+    "FieldParts": {
+      "folder": "field",
+      "members": {
+        "ErrorText": "FieldErrorText",
+        "HelperText": "FieldHelperText",
+        "Input": "FieldInput",
+        "Label": "FieldLabel",
+        "RequiredIndicator": "FieldRequiredIndicator",
+        "Root": "FieldRoot",
+        "StartIndicator": "FieldStartIndicator",
+        "StatusIndicator": "FieldStatusIndicator",
+        "Textarea": "FieldTextarea"
+      }
+    },
+    "FieldsetParts": {
+      "folder": "fieldset",
+      "members": {
+        "ErrorText": "FieldsetErrorText",
+        "HelperText": "FieldsetHelperText",
+        "Legend": "FieldsetLegend",
+        "Root": "FieldsetRoot"
+      }
+    },
+    "NotificationParts": {
+      "folder": "notifications",
+      "members": {
+        "ActionTrigger": "NotificationActionTrigger",
+        "CloseTrigger": "NotificationCloseTrigger",
+        "Description": "NotificationDescription",
+        "Heading": "NotificationHeading",
+        "Root": "NotificationRoot"
+      }
+    },
+    "NumberInputParts": {
+      "folder": "number-input",
+      "members": {
+        "Control": "NumberInputControl",
+        "DecrementTrigger": "NumberInputDecrementTrigger",
+        "IncrementTrigger": "NumberInputIncrementTrigger",
+        "Input": "NumberInputInput",
+        "Label": "NumberInputLabel",
+        "Root": "NumberInputRoot",
+        "Scrubber": "NumberInputScrubber"
+      }
+    },
+    "PaginationParts": {
+      "folder": "pagination",
+      "members": {
+        "Context": "PaginationContext",
+        "Ellipsis": "PaginationEllipsis",
+        "Item": "PaginationItem",
+        "NextTrigger": "PaginationNextTrigger",
+        "PrevTrigger": "PaginationPrevTrigger",
+        "Root": "PaginationRoot",
+        "RootProvider": "PaginationRootProvider"
+      }
+    },
+    "PinInputParts": {
+      "folder": "pin-input",
+      "members": {
+        "Control": "PinInputControl",
+        "HiddenInput": "PinInputHiddenInput",
+        "Input": "PinInputInput",
+        "Label": "PinInputLabel",
+        "Root": "PinInputRoot"
+      }
+    },
+    "PopoverParts": {
+      "folder": "popover",
+      "members": {
+        "Anchor": "PopoverAnchor",
+        "Arrow": "PopoverArrow",
+        "ArrowTip": "PopoverArrowTip",
+        "Body": "PopoverBody",
+        "CloseTrigger": "PopoverCloseTrigger",
+        "Content": "PopoverContent",
+        "Description": "PopoverDescription",
+        "Footer": "PopoverFooter",
+        "Header": "PopoverHeader",
+        "Positioner": "PopoverPositioner",
+        "Root": "PopoverRoot",
+        "Title": "PopoverTitle",
+        "Trigger": "PopoverTrigger"
+      }
+    },
+    "RadioParts": {
+      "folder": "radio",
+      "members": {
+        "Indicator": "RadioGroupIndicator",
+        "Item": "RadioGroupItem",
+        "ItemControl": "RadioGroupItemControl",
+        "ItemHiddenInput": "RadioGroupItemHiddenInput",
+        "ItemText": "RadioGroupItemText",
+        "Label": "RadioGroupLabel",
+        "Root": "RadioGroupRoot"
+      }
+    },
+    "SelectParts": {
+      "folder": "select",
+      "members": {
+        "ClearTrigger": "SelectClearTrigger",
+        "Content": "SelectContent",
+        "Control": "SelectControl",
+        "HiddenSelect": "SelectHiddenSelect",
+        "Indicator": "SelectIndicator",
+        "Item": "SelectItem",
+        "ItemGroup": "SelectItemGroup",
+        "ItemGroupLabel": "SelectItemGroupLabel",
+        "ItemIndicator": "SelectItemIndicator",
+        "ItemText": "SelectItemText",
+        "Label": "SelectLabel",
+        "Positioner": "SelectPositioner",
+        "Root": "SelectRoot",
+        "Trigger": "SelectTrigger",
+        "ValueText": "SelectValueText"
+      }
+    },
+    "SwitchParts": {
+      "folder": "switch",
+      "members": {
+        "Control": "SwitchControl",
+        "HiddenInput": "SwitchHiddenInput",
+        "Label": "SwitchLabel",
+        "Root": "SwitchRoot",
+        "Thumb": "SwitchThumb"
+      }
+    },
+    "TableParts": {
+      "folder": "table",
+      "members": {
+        "Body": "Tbody",
+        "Caption": "Caption",
+        "Cell": "Td",
+        "Footer": "Tfoot",
+        "Header": "Thead",
+        "HeaderCol": "Th",
+        "Root": "TableRoot",
+        "Row": "Tr",
+        "Table": "TableEl",
+        "Trigger": "TableTrigger"
+      }
+    },
+    "TabsParts": {
+      "folder": "tabs",
+      "members": {
+        "Content": "TabsContent",
+        "Indicator": "TabsIndicator",
+        "List": "TabsList",
+        "Root": "TabsRoot",
+        "Trigger": "TabsTrigger"
+      }
+    },
+    "ToggleParts": {
+      "folder": "toggle",
+      "members": {
+        "Indicator": "ToggleIndicator",
+        "Root": "ToggleRoot"
+      }
+    },
+    "TooltipParts": {
+      "folder": "tooltip",
+      "members": {
+        "Arrow": "TooltipArrow",
+        "ArrowTip": "TooltipArrowTip",
+        "Content": "TooltipContent",
+        "Positioner": "TooltipPositioner",
+        "Root": "TooltipRoot",
+        "Trigger": "TooltipTrigger"
+      }
+    }
   }
 }

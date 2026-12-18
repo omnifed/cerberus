@@ -32,12 +32,12 @@ export const Nested = () => (
 )
 
 // No root here, or a root that already sets it: flagged
-// TODO(cerberus-v2): size moved from <Dialog> to <Dialog.Root> in v2: move it to the Dialog.Root around this Dialog. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog
+// TODO(cerberus-v2): size moved from <Dialog> to <Dialog.Root> in v2: move it to the Dialog.Root around this Dialog. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog [variant-root-missing]
 export const NoRoot = () => <Dialog size="md">Body</Dialog>
 
 export const Both = () => (
   <Dialog.Root size="sm">
-    {/* TODO(cerberus-v2): size moved from <Dialog> to <Dialog.Root> in v2, and the Dialog.Root already sets it: keep one. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog */}
+    {/* TODO(cerberus-v2): size moved from <Dialog> to <Dialog.Root> in v2, and the Dialog.Root already sets it: keep one. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#dialog [variant-root-conflict] */}
     <Dialog size="lg">Body</Dialog>
   </Dialog.Root>
 )

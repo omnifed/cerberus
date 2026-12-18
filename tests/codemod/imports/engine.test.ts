@@ -19,7 +19,7 @@ function rewrite(source: string) {
     {
       file: 'x.tsx',
       edit: () => {},
-      flag: (line, message) => flags.push(`${line}: ${message}`),
+      flag: (line, rule, message) => flags.push(`${line} ${rule}: ${message}`),
       dependencies: () => ({}),
       panda: () => null,
     },
@@ -29,6 +29,7 @@ function rewrite(source: string) {
         Widget: {
           Old: 'New',
           Gone: {
+            rule: 'avatar-context-removed',
             message: 'Widget.Gone was removed.',
             url: 'https://example.com',
           },
@@ -47,7 +48,9 @@ describe('rewriteCerberusImports', () => {
     expect(changed).toBe(true)
     expect(output).toContain('<Widget.New />')
     expect(output).toContain('<Widget.Gone />')
-    expect(flags).toEqual(['2: Widget.Gone was removed.'])
+    expect(flags).toEqual([
+      '2 avatar-context-removed: Widget.Gone was removed.',
+    ])
   })
 
   test('does the same through a namespace import', () => {
@@ -57,7 +60,9 @@ describe('rewriteCerberusImports', () => {
     expect(output).toContain('<C.Widget.New />')
     expect(output).toContain('<C.Widget.Gone />')
     expect(output).toContain('<C.Widget.Kept />')
-    expect(flags).toEqual(['2: Widget.Gone was removed.'])
+    expect(flags).toEqual([
+      '2 avatar-context-removed: Widget.Gone was removed.',
+    ])
   })
 
   test('leaves files without Cerberus imports alone', () => {

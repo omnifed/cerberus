@@ -34,6 +34,7 @@ import type { ASTPath } from 'jscodeshift'
 import { guide } from '../../guide'
 import type { PandaConfig } from '../../panda-config'
 import { TODO_TAG } from '../../todo'
+import type { RuleId } from '../../rules'
 import type { Transform, TransformContext } from '../../types'
 import {
   findReferences,
@@ -124,6 +125,7 @@ function stylesheet(source: string, context: TransformContext) {
       if (!mode || !COLOR_MODES.has(mode)) {
         context.flag(
           line,
+          'color-mode-selector',
           `${match} targets data-color-mode, which v2 doesn't set. Use the light, dark or system class.`,
           COLOR_MODE_URL,
         )
@@ -142,6 +144,7 @@ function html(source: string, context: TransformContext) {
     if (text.includes('data-color-mode') && !text.includes(TODO_TAG)) {
       context.flag(
         index + 1,
+        'color-mode-html',
         'data-color-mode is a class in v2: write class="light", "dark" or "system".',
         COLOR_MODE_URL,
       )
@@ -252,6 +255,7 @@ const scripts = jsTransform(
       } else {
         context.flag(
           line,
+          'color-mode-class-name',
           'data-color-mode is a class in v2. Add the mode (light, dark or system) to className.',
           COLOR_MODE_URL,
         )
@@ -264,20 +268,26 @@ const scripts = jsTransform(
     // `styled` after this run: one that keeps jsxFactory: 'cerberus' (in
     // another package, or not rewritten by v2/config) still exports cerberus.
     const bindings = moduleBindings(j, root)
-    /** A flag message when `name` can't be renamed for `source`, else `null`. */
+    /** The flag when `name` can't be renamed for `source`, else `null`. */
     const factoryBlocked = (
       source: string,
       name: string,
       next: string,
-    ): string | null => {
+    ): { rule: RuleId; message: string } | null => {
       const config = context.panda(source)
       const reason = unconfirmed(config, 'jsxFactory', source)
       if (reason) {
-        return `${name} from styled-system is ${next} in v2 once the Panda config sets jsxFactory: 'styled' (the default), but ${reason}. Check the config that generates ${source}: remove any jsxFactory: 'cerberus', then rename ${name} to ${next}.`
+        return {
+          rule: 'factory-unconfirmed',
+          message: `${name} from styled-system is ${next} in v2 once the Panda config sets jsxFactory: 'styled' (the default), but ${reason}. Check the config that generates ${source}: remove any jsxFactory: 'cerberus', then rename ${name} to ${next}.`,
+        }
       }
       const factory = (config as PandaConfig).jsxFactory as string
       if (factory === 'styled') return null
-      return `${(config as PandaConfig).file} sets jsxFactory: '${factory}', so ${source} keeps exporting ${factory}. v2 uses styled: remove jsxFactory from the config, then rename ${name} to ${next}.`
+      return {
+        rule: 'factory-config-kept',
+        message: `${(config as PandaConfig).file} sets jsxFactory: '${factory}', so ${source} keeps exporting ${factory}. v2 uses styled: remove jsxFactory from the config, then rename ${name} to ${next}.`,
+      }
     }
     const isStyledSystem = (p: ASTPath<any>) =>
       typeof p.node.source?.value === 'string' &&
@@ -304,7 +314,7 @@ const scripts = jsTransform(
           const line = lineOf(specifier)
           const blocked = factoryBlocked(source, imported, next)
           if (blocked) {
-            context.flag(line, blocked, FACTORY_URL)
+            context.flag(line, blocked.rule, blocked.message, FACTORY_URL)
             continue
           }
           const local: string = specifier.local.name
@@ -335,6 +345,7 @@ const scripts = jsTransform(
           } else if (bindings.has(next)) {
             context.flag(
               line,
+              'factory-clash',
               `${imported} from styled-system is ${next} in v2, but ${next} is already a name in this file. Rename one and update the import.`,
               FACTORY_URL,
             )
@@ -377,7 +388,7 @@ const scripts = jsTransform(
           `${local}.${next}`,
         )
         if (blocked) {
-          context.flag(line, blocked, FACTORY_URL)
+          context.flag(line, blocked.rule, blocked.message, FACTORY_URL)
           continue
         }
         property.name = next
@@ -402,7 +413,7 @@ const scripts = jsTransform(
           const line = lineOf(specifier)
           const blocked = factoryBlocked(source, name, next)
           if (blocked) {
-            context.flag(line, blocked, FACTORY_URL)
+            context.flag(line, blocked.rule, blocked.message, FACTORY_URL)
             return specifier
           }
           const exported: string =
@@ -429,6 +440,7 @@ const scripts = jsTransform(
       .forEach((p: ASTPath<any>) => {
         context.flag(
           lineOf(p.node),
+          'factory-reexport',
           `This re-exports ${p.node.source.value}, whose factory is styled in v2: files that import cerberus or the HTMLCerberusProps types from this file need styled and HTMLStyledProps.`,
           FACTORY_URL,
         )
@@ -448,6 +460,7 @@ const scripts = jsTransform(
       .forEach((p: ASTPath<any>) => {
         context.flag(
           lineOf(p.node),
+          'panda-spec-file',
           `Panda v2 doesn't write ${p.node.source.value.replace(/^.*?(styled-system\/)/, '$1')}: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there.`,
           SPEC_URL,
         )
@@ -464,6 +477,7 @@ const scripts = jsTransform(
         ) {
           context.flag(
             lineOf(node),
+            'color-mode-string',
             "This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
             COLOR_MODE_URL,
           )
@@ -480,6 +494,7 @@ const scripts = jsTransform(
           if (reason || (extension !== 'js' && extension !== 'mjs')) {
             context.flag(
               lineOf(node),
+              reason ? 'mjs-path-unconfirmed' : 'mjs-path-extension',
               reason
                 ? `Panda v2 writes styled-system files as .js unless its config sets outExtension: 'mjs', but ${reason}. Point this path at the extension that config writes (${js} by default), and run panda codegen --clean before you start the app.`
                 : `${(config as PandaConfig).file} sets outExtension: '${extension}': point this path at the .${extension} file Panda v2 writes, and run panda codegen --clean before you start the app.`,

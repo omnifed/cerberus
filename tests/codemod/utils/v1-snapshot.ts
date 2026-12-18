@@ -1,8 +1,10 @@
 /**
- * The public exports of `@cerberus-design/react@1.9.0`, read from the
+ * The public exports of `@cerberus-design/react@1.9.0`, and the members of
+ * each object its `components/*\/parts.ts` files export, read from the
  * `v1.9.0` git tag. The result is committed as
- * `tests/codemod/data/v1.9.0-exports.json`, and a test rebuilds it from the
- * tag to check it (CI fetches the tag in the tests job). Regenerate it with:
+ * `tests/codemod/data/v1.9.0-exports.json`, so CI needs no git tags, and a
+ * test rebuilds it from the tag when the tag is there, to check it.
+ * Regenerate it with:
  *
  *   bun tests/codemod/utils/v1-snapshot.ts
  */
@@ -35,6 +37,15 @@ export interface V1Snapshot {
   namespaces: Record<string, Record<string, string | null>>
   /** The exports of each deep path (`@cerberus-design/react/<folder>`). */
   deepPaths: Record<string, string[]>
+  /**
+   * Each object a `components/<folder>/parts.ts` exports (`TableParts`,
+   * `Clipboard`): its folder, and each member with the v1 identifier it
+   * points at (`Header` → `Thead`).
+   */
+  parts: Record<
+    string,
+    { folder: string; members: Record<string, string | null> }
+  >
 }
 
 function git(args: string[]) {
@@ -87,15 +98,31 @@ export function buildV1Snapshot(): V1Snapshot {
     .split('\n')
     .filter(Boolean)
   const deepPaths: Record<string, string[]> = {}
+  const parts: V1Snapshot['parts'] = {}
   for (const folder of folders) {
     const index = ['index.ts', 'index.tsx']
       .map((name) => `${SRC}/components/${folder}/${name}`)
       .find((file) => read(file) !== null)
-    if (!index) continue
-    deepPaths[folder] = [...collectExports(index, read).keys()].sort()
+    if (index)
+      deepPaths[folder] = [...collectExports(index, read).keys()].sort()
+
+    const file = `${SRC}/components/${folder}/parts.ts`
+    if (read(file) === null) continue
+    for (const [name, info] of collectExports(file, read)) {
+      const members = namespaceMembers(info, read)
+      if (Object.keys(members).length) parts[name] = { folder, members }
+    }
   }
 
-  return { tag: V1_TAG, exports, namespaces, deepPaths }
+  return {
+    tag: V1_TAG,
+    exports,
+    namespaces,
+    deepPaths,
+    parts: Object.fromEntries(
+      Object.entries(parts).sort(([a], [b]) => a.localeCompare(b)),
+    ),
+  }
 }
 
 if (import.meta.main) {

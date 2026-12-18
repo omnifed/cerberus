@@ -60,7 +60,7 @@ export function formatSummary(
     for (const flag of result.flags) {
       lines.push(
         `  ${flag.file}:${flag.line}  ${flag.message}`,
-        `    ${flag.url}`,
+        `    ${flag.url} [${flag.rule}]`,
       )
     }
   }

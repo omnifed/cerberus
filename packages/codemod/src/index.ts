@@ -4,6 +4,13 @@
  */
 export type { Edit, Flag, Transform, TransformContext } from './types'
 export {
+  RULES,
+  RULE_ID,
+  UNKNOWN_RULE,
+  type RuleId,
+  type RuleInfo,
+} from './rules'
+export {
   PANDA_CONFIG_FILES,
   pandaConfigReader,
   readPandaSettings,
@@ -101,6 +108,7 @@ export {
 } from './transforms/cerberus-imports'
 export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
+export { V1_OBJECTS } from './transforms/v2/v1-objects'
 export { props } from './transforms/v2/props'
 export {
   CONDITION_RENAMES,
@@ -114,5 +122,6 @@ export {
   MEMBER_RENAMES,
   PROP_MEMBER_RENAMES,
   RENAME_TABLE,
+  type FlagTarget,
   type Target,
 } from './transforms/v2/rename-table'

@@ -1,4 +1,4 @@
 [
-  "2: FileUploadContent was removed. Use a div with className={fileUploader().label}.",
-  "8: FileUploadContent was removed. Use a div with className={fileUploader().label}."
+  "2 file-upload-content-removed: FileUploadContent was removed. Use a div with className={fileUploader().label}.",
+  "8 file-upload-content-removed: FileUploadContent was removed. Use a div with className={fileUploader().label}."
 ]

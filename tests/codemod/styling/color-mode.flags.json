@@ -1,4 +1,4 @@
 [
-  "7: data-color-mode is a class in v2. Add the mode (light, dark or system) to className.",
-  "15: This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class."
+  "7 color-mode-class-name: data-color-mode is a class in v2. Add the mode (light, dark or system) to className.",
+  "15 color-mode-string: This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class."
 ]
