@@ -1,0 +1,6 @@
+[
+  "7 dialog-part-child: v1 Dialog rendered a direct DialogBackdrop or DialogPositioner child inside its content, next to its own. v2 Dialog reads it as props for its own backdrop or positioner, and drops a positioner's children. Move the children into Dialog and keep the part, self-closing, only for its props.",
+  "17 dialog-part-child: v1 Dialog rendered a direct DialogBackdrop or DialogPositioner child inside its content, next to its own. v2 Dialog reads it as props for its own backdrop or positioner, and drops a positioner's children. Move the children into Dialog and keep the part, self-closing, only for its props.",
+  "28 dialog-part-child: v1 Dialog rendered a direct DialogBackdrop or DialogPositioner child inside its content, next to its own. v2 Dialog reads it as props for its own backdrop or positioner, and drops a positioner's children. Move the children into Dialog and keep the part, self-closing, only for its props.",
+  "34 dialog-part-child: v1 Dialog rendered a direct DialogBackdrop or DialogPositioner child inside its content, next to its own. v2 Dialog reads it as props for its own backdrop or positioner, and drops a positioner's children. Move the children into Dialog and keep the part, self-closing, only for its props."
+]

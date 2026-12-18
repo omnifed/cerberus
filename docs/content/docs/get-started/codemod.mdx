@@ -186,8 +186,31 @@ It flags:
   children v2 reads differently: a `Tabs.Indicator` inside `Tabs.List`, a
   `Table.Caption` or `Table.Table` inside `Table.Root`, `Table.Root` used as
   a value, and children of `Clipboard.Indicator`, which v1 ignored.
-- `MenuContent` with a `MenuPositioner` as a direct child. `Menu.ContentGroup`
-  reads that child as props for its own positioner and drops its children.
+- Direct children that v2 reads as a part of their abstraction, which v1
+  rendered as content (or dropped), so the same JSX renders differently.
+  Each has its own rule id:
+  - `MenuContent` with a `MenuPositioner` child. `Menu.ContentGroup` reads it
+    as props for its own positioner and drops its children.
+  - A `DialogBackdrop` or `DialogPositioner` in `Dialog`, a Pagination
+    trigger, `Item` or `Ellipsis` in `Pagination`, and the parts of `Avatar`,
+    `Admonition`, `Popover`, `Select`, `Combobox`, `Slider` and `Marquee`.
+  - A `FieldLabel`, `FieldRequiredIndicator`, `FieldHelperText` or
+    `FieldErrorText` in `Field`, and an `OptionGroupLabel` in `OptionGroup`.
+    One label with children, first, renders as before and isn't flagged.
+  - A label in `ComboItemGroup` and an indicator in `ComboItemWithIndicator`,
+    which v1 rendered next to their own.
+  - Children of `DatePickerCalendar`, `Option`, and of a `FileUploader` that
+    shows the preview, which v1 ignored, and the parts of a `FileUploader`
+    with `showPreview={false}`.
+
+  A child counts through fragments, conditions (`{open && <X />}`), arrays
+  and `.map()` callbacks, as React passes them. It flags only the layouts
+  that render differently: an `AvatarFallback` with children followed by an
+  `AvatarImage`, or an empty `<DatePickerPositioner />` patch, isn't flagged.
+  `Slider.Control` and the other members v1 `Slider` and `Marquee` shared
+  with v2 count as v1 code unless `package.json` asks for Cerberus 2 and the
+  file has no v1 import left.
+
 - Removed APIs: `useAvatarContext`, `FileUploadContent` and
   `FileUploadParts.Content`, the factory types (`CerberusProps`,
   `CerberusPrimitiveProps`, …), `TriggerProps`, `TablePartsValue` and
@@ -551,48 +574,65 @@ every run and in every version. It ends the TODO comment and is in the
 report, so a person or an agent can fix one kind at a time. A new kind of
 flag gets a new id; an id is never renamed or reused.
 
-| Rule                               | Transform    | What it flags                                                                         |
-| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
-| `avatar-context-removed`           | `v2/imports` | `useAvatarContext`, which v2 removed                                                  |
-| `file-upload-content-removed`      | `v2/imports` | `FileUploadContent`, `FileUploadParts.Content` and its props type                     |
-| `pagination-trigger-props-removed` | `v2/imports` | The Pagination `TriggerProps` type, now one type per trigger                          |
-| `parts-value-type-removed`         | `v2/imports` | The `TablePartsValue` and `TabsPartsValue` types                                      |
-| `factory-type-removed`             | `v2/imports` | The v1 factory types (`CerberusPrimitiveProps`, `CerberusProps`…)                     |
-| `namespace-clash`                  | `v2/imports` | A v1 name that moves into a v2 namespace whose name (and alias) the file already uses |
-| `rename-clash`                     | `v2/imports` | A v1 name whose v2 name the file already uses                                         |
-| `menu-trigger-value`               | `v2/imports` | `MenuTrigger` used as a value, where `asChild` can't be added for it                  |
-| `menu-content-positioner`          | `v2/imports` | A `MenuPositioner` placed directly inside `MenuContent`                               |
-| `v1-object-unknown`                | `v2/imports` | A `Tabs`, `Table`, `Carousel` or `Clipboard` member that could be v1 or v2 code       |
-| `tabs-list-indicator`              | `v2/imports` | A v1 `Tabs.List` with its own `Tabs.Indicator` child                                  |
-| `table-root-part-child`            | `v2/imports` | A v1 `Table.Root` with a direct caption or table child                                |
-| `table-root-value`                 | `v2/imports` | A v1 `Table.Root` used as a value, not a JSX element                                  |
-| `clipboard-indicator-children`     | `v2/imports` | A v1 `Clipboard.Indicator` with children, which v1 ignored                            |
-| `preset-options`                   | `v2/config`  | `createCerberusPreset` options, which v2 dropped                                      |
-| `color-mode-selector`              | `v2/styling` | A CSS `[data-color-mode]` selector with no light, dark or system value                |
-| `color-mode-html`                  | `v2/styling` | `data-color-mode` in an HTML file                                                     |
-| `color-mode-class-name`            | `v2/styling` | A JSX `data-color-mode` next to a `className` that isn't a string                     |
-| `color-mode-string`                | `v2/styling` | A string that names `data-color-mode` (tests, constants)                              |
-| `factory-unconfirmed`              | `v2/styling` | `cerberus` from `styled-system`, with no Panda config the codemod can read            |
-| `factory-config-kept`              | `v2/styling` | `cerberus` from `styled-system`, whose Panda config sets another `jsxFactory`         |
-| `factory-clash`                    | `v2/styling` | `cerberus` from `styled-system`, where the file already uses `styled`                 |
-| `factory-reexport`                 | `v2/styling` | `export *` from `styled-system/jsx`, whose factory is `styled` in v2                  |
-| `panda-spec-file`                  | `v2/styling` | An import of a Panda v1 spec file                                                     |
-| `mjs-path-unconfirmed`             | `v2/styling` | A `styled-system` `.mjs` path, with no Panda config the codemod can read              |
-| `mjs-path-extension`               | `v2/styling` | A `styled-system` `.mjs` path, whose Panda config sets `outExtension`                 |
-| `variant-root-missing`             | `v2/props`   | A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX     |
-| `variant-root-conflict`            | `v2/props`   | A variant that moved to the root, where the root sets it too                          |
-| `admonition-icon`                  | `v2/props`   | The deprecated `Admonition` `icon` prop                                               |
-| `slider-thumbs-usage`              | `v2/props`   | `usage` on `Slider.Thumbs`, which only the root takes                                 |
-| `text-as-dynamic`                  | `v2/props`   | `<Text as>` with a value that isn't an element name literal                           |
-| `text-cerberus-clash`              | `v2/props`   | `<Text as>`, where the file already uses the name `cerberus`                          |
-| `circular-progress-bg-style`       | `v2/props`   | The removed `CircularProgress` `bgStyle` prop                                         |
-| `accordion-item-group-value`       | `v2/props`   | `Accordion.ItemGroup` without the `value` v2 requires                                 |
-| `tag-closable-shape`               | `v2/props`   | `shape` on a closable `Tag`                                                           |
-| `tag-closable-palette`             | `v2/props`   | A closable `Tag` palette v2 doesn't have                                              |
-| `tag-filled-secondary-action`      | `v2/props`   | A filled `Tag` with the `secondaryAction` palette                                     |
-| `tag-palette-dynamic`              | `v2/props`   | A `Tag` palette that isn't a literal and could be one v2 lacks                        |
-| `tag-gradient-usage`               | `v2/props`   | A gradient `Tag` without `usage="outlined"`                                           |
-| `file-status-variant`              | `v2/props`   | The `status` option of the `fileStatus` recipe                                        |
+| Rule                               | Transform    | What it flags                                                                                           |
+| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| `avatar-context-removed`           | `v2/imports` | `useAvatarContext`, which v2 removed                                                                    |
+| `file-upload-content-removed`      | `v2/imports` | `FileUploadContent`, `FileUploadParts.Content` and its props type                                       |
+| `pagination-trigger-props-removed` | `v2/imports` | The Pagination `TriggerProps` type, now one type per trigger                                            |
+| `parts-value-type-removed`         | `v2/imports` | The `TablePartsValue` and `TabsPartsValue` types                                                        |
+| `factory-type-removed`             | `v2/imports` | The v1 factory types (`CerberusPrimitiveProps`, `CerberusProps`…)                                       |
+| `namespace-clash`                  | `v2/imports` | A v1 name that moves into a v2 namespace whose name (and alias) the file already uses                   |
+| `rename-clash`                     | `v2/imports` | A v1 name whose v2 name the file already uses                                                           |
+| `menu-trigger-value`               | `v2/imports` | `MenuTrigger` used as a value, where `asChild` can't be added for it                                    |
+| `menu-content-positioner`          | `v2/imports` | A `MenuPositioner` placed directly inside `MenuContent`                                                 |
+| `dialog-part-child`                | `v2/imports` | A `DialogBackdrop` or `DialogPositioner` directly inside `Dialog`                                       |
+| `date-picker-calendar-children`    | `v2/imports` | Children of `DatePickerCalendar`, which v1 ignored                                                      |
+| `pagination-part-child`            | `v2/imports` | A Pagination trigger, `Item` or `Ellipsis` part directly inside `Pagination`                            |
+| `avatar-part-child`                | `v2/imports` | An `AvatarFallback` or `AvatarImage` directly inside `Avatar`                                           |
+| `admonition-part-child`            | `v2/imports` | An Admonition part (`AdmonitionHeading`…) directly inside `Admonition`                                  |
+| `popover-part-child`               | `v2/imports` | A Popover trigger, positioner, content or arrow directly inside `Popover`                               |
+| `select-part-child`                | `v2/imports` | A Select part other than an option (`SelectLabel`…) directly inside `Select`                            |
+| `combobox-part-child`              | `v2/imports` | A Combobox part other than an item (`ComboboxLabel`…) directly inside `Combobox`                        |
+| `combobox-item-group-label-child`  | `v2/imports` | A `ComboboxItemGroupLabel` directly inside `ComboItemGroup`                                             |
+| `combobox-item-indicator-child`    | `v2/imports` | A `ComboboxItemIndicator` directly inside `ComboItemWithIndicator`                                      |
+| `select-option-children`           | `v2/imports` | Children of a Select `Option`, which v1 ignored                                                         |
+| `option-group-label-child`         | `v2/imports` | An `OptionGroupLabel` that isn't the one first child of `OptionGroup`                                   |
+| `slider-part-child`                | `v2/imports` | A Slider part other than the label or value text directly inside `Slider`                               |
+| `marquee-part-child`               | `v2/imports` | A Marquee `Edge`, `Viewport` or `Content` directly inside `Marquee`                                     |
+| `file-uploader-part-child`         | `v2/imports` | A FileUpload part directly inside `FileUploader` with `showPreview={false}`                             |
+| `file-uploader-children`           | `v2/imports` | Children of a `FileUploader` that shows the preview, which v1 dropped                                   |
+| `field-part-child`                 | `v2/imports` | A `FieldLabel`, `FieldRequiredIndicator`, `FieldHelperText` or `FieldErrorText` directly inside `Field` |
+| `v1-object-unknown`                | `v2/imports` | A `Tabs`, `Table`, `Carousel` or `Clipboard` member that could be v1 or v2 code                         |
+| `tabs-list-indicator`              | `v2/imports` | A v1 `Tabs.List` with its own `Tabs.Indicator` child                                                    |
+| `table-root-part-child`            | `v2/imports` | A v1 `Table.Root` with a direct caption or table child                                                  |
+| `table-root-value`                 | `v2/imports` | A v1 `Table.Root` used as a value, not a JSX element                                                    |
+| `clipboard-indicator-children`     | `v2/imports` | A v1 `Clipboard.Indicator` with children, which v1 ignored                                              |
+| `preset-options`                   | `v2/config`  | `createCerberusPreset` options, which v2 dropped                                                        |
+| `color-mode-selector`              | `v2/styling` | A CSS `[data-color-mode]` selector with no light, dark or system value                                  |
+| `color-mode-html`                  | `v2/styling` | `data-color-mode` in an HTML file                                                                       |
+| `color-mode-class-name`            | `v2/styling` | A JSX `data-color-mode` next to a `className` that isn't a string                                       |
+| `color-mode-string`                | `v2/styling` | A string that names `data-color-mode` (tests, constants)                                                |
+| `factory-unconfirmed`              | `v2/styling` | `cerberus` from `styled-system`, with no Panda config the codemod can read                              |
+| `factory-config-kept`              | `v2/styling` | `cerberus` from `styled-system`, whose Panda config sets another `jsxFactory`                           |
+| `factory-clash`                    | `v2/styling` | `cerberus` from `styled-system`, where the file already uses `styled`                                   |
+| `factory-reexport`                 | `v2/styling` | `export *` from `styled-system/jsx`, whose factory is `styled` in v2                                    |
+| `panda-spec-file`                  | `v2/styling` | An import of a Panda v1 spec file                                                                       |
+| `mjs-path-unconfirmed`             | `v2/styling` | A `styled-system` `.mjs` path, with no Panda config the codemod can read                                |
+| `mjs-path-extension`               | `v2/styling` | A `styled-system` `.mjs` path, whose Panda config sets `outExtension`                                   |
+| `variant-root-missing`             | `v2/props`   | A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX                       |
+| `variant-root-conflict`            | `v2/props`   | A variant that moved to the root, where the root sets it too                                            |
+| `admonition-icon`                  | `v2/props`   | The deprecated `Admonition` `icon` prop                                                                 |
+| `slider-thumbs-usage`              | `v2/props`   | `usage` on `Slider.Thumbs`, which only the root takes                                                   |
+| `text-as-dynamic`                  | `v2/props`   | `<Text as>` with a value that isn't an element name literal                                             |
+| `text-cerberus-clash`              | `v2/props`   | `<Text as>`, where the file already uses the name `cerberus`                                            |
+| `circular-progress-bg-style`       | `v2/props`   | The removed `CircularProgress` `bgStyle` prop                                                           |
+| `accordion-item-group-value`       | `v2/props`   | `Accordion.ItemGroup` without the `value` v2 requires                                                   |
+| `tag-closable-shape`               | `v2/props`   | `shape` on a closable `Tag`                                                                             |
+| `tag-closable-palette`             | `v2/props`   | A closable `Tag` palette v2 doesn't have                                                                |
+| `tag-filled-secondary-action`      | `v2/props`   | A filled `Tag` with the `secondaryAction` palette                                                       |
+| `tag-palette-dynamic`              | `v2/props`   | A `Tag` palette that isn't a literal and could be one v2 lacks                                          |
+| `tag-gradient-usage`               | `v2/props`   | A gradient `Tag` without `usage="outlined"`                                                             |
+| `file-status-variant`              | `v2/props`   | The `status` option of the `fileStatus` recipe                                                          |
 
 `unknown` is the rule of a TODO comment from before rule ids that no
 transform flags again.

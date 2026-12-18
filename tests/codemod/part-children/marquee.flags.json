@@ -1,0 +1,5 @@
+[
+  "7 marquee-part-child: v1 Marquee rendered its children inside its scrolling content. v2 Marquee reads a direct Edge, Viewport or Content child as that part: an Edge child only styles the edges the edges prop turns on, and renders nothing without it, and a Viewport child's children are dropped. Set edges, or move the child into a Marquee.Item.",
+  "16 marquee-part-child: v1 Marquee rendered its children inside its scrolling content. v2 Marquee reads a direct Edge, Viewport or Content child as that part: an Edge child only styles the edges the edges prop turns on, and renders nothing without it, and a Viewport child's children are dropped. Set edges, or move the child into a Marquee.Item.",
+  "26 marquee-part-child: v1 Marquee rendered its children inside its scrolling content. v2 Marquee reads a direct Edge, Viewport or Content child as that part: an Edge child only styles the edges the edges prop turns on, and renders nothing without it, and a Viewport child's children are dropped. Set edges, or move the child into a Marquee.Item."
+]

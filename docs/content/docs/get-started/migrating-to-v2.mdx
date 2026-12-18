@@ -443,6 +443,11 @@ If `<Dialog>` is the outer wrapper, it throws:
 `Component "DialogBackdrop" (slot: "backdrop") cannot access createSlotRecipeContext("dialog") because it's missing its Provider.`
 `size` moves from `<Dialog>` to `<Dialog.Root>`.
 
+A direct `Dialog.Backdrop` or `Dialog.Positioner` child patches the dialog's
+own backdrop or positioner, and a positioner's children are dropped. v1
+rendered it as a second one inside the content. Keep the part self-closing,
+for its props, and move its children into `<Dialog>`.
+
 ### DatePicker input
 
 v1 `DatePickerInput` rendered the control, the calendar trigger and the input.
@@ -537,6 +542,11 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
   "(required)". Pass children to change it.
 - `Field.StartIndicator` always renders a `span`. v1 rendered nothing without
   children.
+- `<Field>` reads a direct `Field.Label`, `Field.RequiredIndicator`,
+  `Field.HelperText` or `Field.ErrorText` child as that part. v1 rendered it
+  in place. In v2 it moves into the label or the helper row, a second label
+  (or one next to the `label` prop) is dropped, and the helper text hides
+  while the field is invalid. One label, first, renders as before.
 
 ### Pagination
 
@@ -546,6 +556,10 @@ Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
 - `Pagination.ItemList` and `Pagination.CompactList` read the pagination state
   from context. Remove the spread state props, and render them inside
   `Pagination.Root` or `Pagination.RootProvider`.
+- `<Pagination>` reads a direct `Pagination.PrevTrigger`, `NextTrigger`,
+  `Item` or `Ellipsis` child as props for its own part. v1 rendered it before
+  the list as an extra element. An `Item` or `Ellipsis` child patches every
+  item or ellipsis, without its `value`, `type` or `index`.
 
 ### Carousel
 
@@ -567,6 +581,11 @@ v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
 - `Slider.Thumbs` reads the thumbs from context and no longer takes `value`,
   `direction` or `usage`. Set `usage` on the root.
 - `Slider.Marks` no longer takes `direction`. Set variants on the root.
+- `<Slider>` reads a direct `Slider.Control`, `Track`, `Range`, `Thumb`,
+  `Thumbs`, `Marks`, `MarkerGroup`, `Marker`, `MarkerIndicator`,
+  `DraggingIndicator` or `HiddenInput` child as that part, inside the control.
+  v1 rendered its children in the row above the control. `Slider.Label` and
+  `Slider.ValueText` still render in that row.
 
 ### Variant props on parts
 
@@ -606,6 +625,44 @@ Abstractions now read their direct children. A direct part child (for example
 instead of rendering as content. `NumberInput`, `PinInput` and `FileUploader`
 also render other children that v1 dropped. See
 [part overrides](/docs/components/composition#part-overrides).
+
+The same JSX can render differently. Check these direct children:
+
+- `DatePicker.Calendar`: v1 `DatePickerCalendar` ignored its children. v2
+  renders them after the views, and a `DatePicker.Positioner` child patches
+  the positioner.
+- `Avatar`: v1 rendered only its children. v2 patches its fallback and image
+  with `Avatar.Fallback` and `Avatar.Image` children, renders the other one
+  from the `fallback`, `src` and `alt` props, and drops both parts when there
+  are other children too.
+- `Admonition`: v1 rendered its children inside the description. v2 places
+  an `Admonition.Heading`, `Indicator`, `Content` or `Description` child as
+  that part, so a heading moves above the description.
+- `Popover`: v1 rendered its children inside the content. v2 places a
+  `Popover.Trigger`, `Positioner`, `Content`, `Arrow` or `ArrowTip` child as
+  that part: the trigger leaves the content, and a positioner's children are
+  dropped.
+- `Select` and `Combobox`: v1 rendered their children in the dropdown. v2
+  places a direct Label, Control, Trigger, Positioner, Content or
+  HiddenSelect child (and the Combobox `StartIcon` and `Input`) as that part,
+  out of the dropdown, and drops a positioner's children.
+- `Combobox.ItemGroupWithLabel` and `Combobox.ItemWithIndicator`: v1
+  `ComboItemGroup` and `ComboItemWithIndicator` rendered a label or
+  indicator child next to their own. v2 keeps one.
+- `Option`: v1 ignored its children and showed the item's label. v2 shows
+  the children instead.
+- `OptionGroup`: v1 was the bare item group. v2 reads `OptionGroupLabel`
+  children into one label, placed first, and skips an empty one.
+- `Marquee`: v1 rendered its children in the scrolling content. v2 reads a
+  `Marquee.Edge` child as props for the edges that `edges` turns on, so it
+  renders nothing without `edges`. A `Marquee.Viewport` child loses its
+  children.
+- `FileUploader`: v1 rendered its children only with `showPreview={false}`,
+  after the dropzone. v2 always renders them, after the file list, and moves
+  a `FileUpload.Label` child to the top and a `FileUpload.ClearTrigger`
+  child after the others.
+
+The codemod flags each of these with a `*-part-child` or `*-children` rule.
 
 ## 7. Prop and variant changes
 

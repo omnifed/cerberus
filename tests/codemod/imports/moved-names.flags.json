@@ -1,0 +1,3 @@
+[
+  "8 file-uploader-children: v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list."
+]

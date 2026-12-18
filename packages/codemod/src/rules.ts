@@ -60,6 +60,87 @@ export const RULES = {
     transform: 'v2/imports',
     summary: 'A `MenuPositioner` placed directly inside `MenuContent`',
   },
+  'dialog-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A `DialogBackdrop` or `DialogPositioner` directly inside `Dialog`',
+  },
+  'date-picker-calendar-children': {
+    transform: 'v2/imports',
+    summary: 'Children of `DatePickerCalendar`, which v1 ignored',
+  },
+  'pagination-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Pagination trigger, `Item` or `Ellipsis` part directly inside `Pagination`',
+  },
+  'avatar-part-child': {
+    transform: 'v2/imports',
+    summary: 'An `AvatarFallback` or `AvatarImage` directly inside `Avatar`',
+  },
+  'admonition-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'An Admonition part (`AdmonitionHeading`…) directly inside `Admonition`',
+  },
+  'popover-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Popover trigger, positioner, content or arrow directly inside `Popover`',
+  },
+  'select-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Select part other than an option (`SelectLabel`…) directly inside `Select`',
+  },
+  'combobox-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Combobox part other than an item (`ComboboxLabel`…) directly inside `Combobox`',
+  },
+  'combobox-item-group-label-child': {
+    transform: 'v2/imports',
+    summary: 'A `ComboboxItemGroupLabel` directly inside `ComboItemGroup`',
+  },
+  'combobox-item-indicator-child': {
+    transform: 'v2/imports',
+    summary:
+      'A `ComboboxItemIndicator` directly inside `ComboItemWithIndicator`',
+  },
+  'select-option-children': {
+    transform: 'v2/imports',
+    summary: 'Children of a Select `Option`, which v1 ignored',
+  },
+  'option-group-label-child': {
+    transform: 'v2/imports',
+    summary:
+      "An `OptionGroupLabel` that isn't the one first child of `OptionGroup`",
+  },
+  'slider-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Slider part other than the label or value text directly inside `Slider`',
+  },
+  'marquee-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A Marquee `Edge`, `Viewport` or `Content` directly inside `Marquee`',
+  },
+  'file-uploader-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A FileUpload part directly inside `FileUploader` with `showPreview={false}`',
+  },
+  'file-uploader-children': {
+    transform: 'v2/imports',
+    summary:
+      'Children of a `FileUploader` that shows the preview, which v1 dropped',
+  },
+  'field-part-child': {
+    transform: 'v2/imports',
+    summary:
+      'A `FieldLabel`, `FieldRequiredIndicator`, `FieldHelperText` or `FieldErrorText` directly inside `Field`',
+  },
   'v1-object-unknown': {
     transform: 'v2/imports',
     summary:
