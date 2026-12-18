@@ -105,7 +105,11 @@ describe('accordion recipe', () => {
             '--accordion-item-trigger-radii': '{radii.lg}',
             '& :is([data-part=item-trigger])': { textStyle: 'heading-xs' },
             '& :is([data-part=item-content])': { textStyle: 'body-sm' },
-            '& :is([data-part=item-indicator] > svg)': { h: '16px', w: '16px' },
+            '& :is(svg[data-part=item-indicator], [data-part=item-indicator] > svg)':
+              {
+                h: '4',
+                w: '4',
+              },
           },
         },
         lg: {
@@ -115,10 +119,11 @@ describe('accordion recipe', () => {
             '--accordion-item-trigger-radii': '{radii.md}',
             '& :is([data-part=item-trigger])': { textStyle: 'heading-sm' },
             '& :is([data-part=item-content])': { textStyle: 'body-md' },
-            '& :is([data-part=item-indicator] > svg)': {
-              h: '24px',
-              w: '24px',
-            },
+            '& :is(svg[data-part=item-indicator], [data-part=item-indicator] > svg)':
+              {
+                h: '6',
+                w: '6',
+              },
           },
         },
       },
