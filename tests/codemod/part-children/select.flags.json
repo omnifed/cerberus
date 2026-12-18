@@ -1,0 +1,5 @@
+[
+  "10 select-part-child: v1 Select rendered its children inside its dropdown, so this part was there too. v2 Select reads a direct Label, Control, Trigger, ValueText, Indicator, ClearTrigger, Positioner, Content or HiddenSelect child as that part, out of the dropdown, and drops a positioner's children. Keep only the options as children, and the part only for its props.",
+  "21 select-part-child: v1 Select rendered its children inside its dropdown, so this part was there too. v2 Select reads a direct Label, Control, Trigger, ValueText, Indicator, ClearTrigger, Positioner, Content or HiddenSelect child as that part, out of the dropdown, and drops a positioner's children. Keep only the options as children, and the part only for its props.",
+  "31 select-part-child: v1 Select rendered its children inside its dropdown, so this part was there too. v2 Select reads a direct Label, Control, Trigger, ValueText, Indicator, ClearTrigger, Positioner, Content or HiddenSelect child as that part, out of the dropdown, and drops a positioner's children. Keep only the options as children, and the part only for its props."
+]

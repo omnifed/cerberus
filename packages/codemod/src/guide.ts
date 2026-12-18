@@ -25,8 +25,11 @@ export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
   tabs: 6,
   clipboard: 6,
   carousel: 6,
+  field: 6,
+  pagination: 6,
   slider: 6,
   'variant-props-on-parts': 6,
+  'children-are-part-overrides': 6,
 }
 
 /** A short label for a guide link: `§5`, or the anchor (`checklist`). */

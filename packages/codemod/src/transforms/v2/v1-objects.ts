@@ -194,7 +194,7 @@ const BARE_PARTS: Record<string, string[]> = {
 type Origin = 'v1' | 'v2' | 'unknown'
 
 /** The major version of Cerberus React that `package.json` asks for. */
-function cerberusMajor(context: TransformContext): number | null {
+export function cerberusMajor(context: TransformContext): number | null {
   const deps = context.dependencies()
   const range = deps['@cerberus-design/react'] ?? deps['@cerberus/react']
   const match = typeof range === 'string' && /(\d+)(?:\.\d+)*/.exec(range)
@@ -243,15 +243,71 @@ export function v1JsxNames(j: JSCodeshift, root: Collection) {
   }
 }
 
-/** Direct children, through fragments, as `extractParts` sees them. */
+/**
+ * Direct children as `extractParts` sees them: through fragments, and
+ * through the JSX an expression child evaluates to (`{a && <X />}`,
+ * `{a ? <X /> : <Y />}`, `{list.map((i) => <X />)}`, `{[<X />]}`). React
+ * hands those elements to the abstraction as children too.
+ */
 export function directChildren(children: any[]): any[] {
-  return children.flatMap((child) =>
-    child.type === 'JSXFragment' ||
-    (child.type === 'JSXElement' &&
-      child.openingElement.name.type === 'JSXIdentifier' &&
-      child.openingElement.name.name === 'Fragment')
-      ? directChildren(child.children)
-      : [child],
+  return children.flatMap((child) => {
+    if (
+      child.type === 'JSXFragment' ||
+      (child.type === 'JSXElement' &&
+        child.openingElement.name.type === 'JSXIdentifier' &&
+        child.openingElement.name.name === 'Fragment')
+    ) {
+      return directChildren(child.children)
+    }
+    if (child.type === 'JSXExpressionContainer') {
+      const jsx = expressionJsx(child.expression)
+      if (jsx.length) return directChildren(jsx)
+    }
+    return [child]
+  })
+}
+
+/** The JSX elements and fragments an expression can evaluate to. */
+function expressionJsx(node: any): any[] {
+  switch (node.type) {
+    case 'JSXElement':
+    case 'JSXFragment':
+      return [node]
+    case 'LogicalExpression':
+      return [...expressionJsx(node.left), ...expressionJsx(node.right)]
+    case 'ConditionalExpression':
+      return [
+        ...expressionJsx(node.consequent),
+        ...expressionJsx(node.alternate),
+      ]
+    case 'ArrayExpression':
+      return node.elements.flatMap((e: any) => (e ? expressionJsx(e) : []))
+    case 'CallExpression': {
+      // `list.map((item) => <X />)`: the callback's JSX
+      const callback = node.arguments[0]
+      const isMap =
+        node.callee.type === 'MemberExpression' &&
+        node.callee.property.name === 'map'
+      return isMap && callback ? returnedJsx(callback) : []
+    }
+    default:
+      return []
+  }
+}
+
+/** The JSX a callback returns: its expression body, or its `return`s. */
+function returnedJsx(fn: any): any[] {
+  if (
+    fn.type !== 'ArrowFunctionExpression' &&
+    fn.type !== 'FunctionExpression'
+  ) {
+    return []
+  }
+  if (fn.body.type !== 'BlockStatement') return expressionJsx(fn.body)
+  return fn.body.body.flatMap((statement: any) =>
+    statement.type === 'ReturnStatement' && statement.argument
+      ? expressionJsx(statement.argument)
+      : [],
   )
 }
 
@@ -309,7 +365,6 @@ export function rewriteV1Objects(
   const uses = new Map<string, ObjectUse[]>()
   const add = (name: string, use: ObjectUse) =>
     uses.set(name, [...(uses.get(name) ?? []), use])
-  let v1Imports = false
   root
     .find(j.ImportDeclaration)
     .filter((p: ASTPath<any>) => isCerberusSource(p.node.source.value))
@@ -321,15 +376,12 @@ export function rewriteV1Objects(
             if (!access) continue
             if (V1_OBJECTS[access.member]) {
               add(access.member, { path: access.path, context: ref.context })
-            } else if (rewritable(access.member)) {
-              v1Imports = true
             }
           }
           continue
         }
         if (s.type !== 'ImportSpecifier') continue
         const imported: string = s.imported.name ?? s.imported.value
-        if (rewritable(imported)) v1Imports = true
         if (!V1_OBJECTS[imported]) continue
         for (const ref of findReferences(j, root, s.local.name)) {
           if (ref.context === 'export') continue
@@ -339,6 +391,7 @@ export function rewriteV1Objects(
     })
 
   const major = cerberusMajor(context)
+  const v1Imports = importsV1Names(j, root)
 
   for (const [name, objectUses] of uses) {
     const object = V1_OBJECTS[name]
@@ -430,6 +483,33 @@ export function rewriteV1Objects(
 
   if (dropBareProps(j, root, context, v1Name)) changed = true
   return changed
+}
+
+/**
+ * Whether the file still imports a v1 name that v2/imports rewrites, by name
+ * or as a member of a namespace import (`C.Thead`): evidence of v1 code.
+ */
+export function importsV1Names(j: JSCodeshift, root: Collection): boolean {
+  let found = false
+  root
+    .find(j.ImportDeclaration)
+    .filter((p: ASTPath<any>) => isCerberusSource(p.node.source.value))
+    .forEach((p: ASTPath<any>) => {
+      for (const s of p.node.specifiers ?? []) {
+        if (s.type === 'ImportNamespaceSpecifier') {
+          for (const ref of findReferences(j, root, s.local.name)) {
+            const access = memberAccess(ref.path)
+            if (access && rewritable(access.member)) found = true
+          }
+        } else if (
+          s.type === 'ImportSpecifier' &&
+          rewritable(s.imported.name ?? s.imported.value)
+        ) {
+          found = true
+        }
+      }
+    })
+  return found
 }
 
 /** Whether v2/imports rewrites an import of this v1 name. */
