@@ -208,6 +208,36 @@ The modes are `light`, `dark` and `system`. Move any CSS that targets
 `[data-color-mode=…]` to the classes. `<Theme mode="dark">` now adds the
 `dark` class instead of a `data-color-mode` attribute.
 
+Code that sets the mode from JS moves to the class too. `dataset.colorMode`
+and `setAttribute('data-color-mode', …)` still write the attribute, but
+nothing reads it, so the page stays light:
+
+```ts
+// v1
+document.documentElement.dataset.colorMode = mode
+document.documentElement.setAttribute('data-color-mode', mode)
+
+// v2
+const root = document.documentElement
+root.classList.remove('light', 'dark', 'system')
+root.classList.add(mode)
+```
+
+Read the mode back from the class (`root.classList.contains('dark')`), not
+from `dataset.colorMode`. In React, `useTheme().updateMode` sets the class on
+`<html>` for you.
+
+Next to a `className` on a JSX element, join the mode in with `cx` from
+`styled-system/css`:
+
+```tsx
+// v1
+<nav data-color-mode="dark" className={vstack({ gap: 2 })} />
+
+// v2
+<nav className={cx('dark', vstack({ gap: 2 }))} />
+```
+
 ### Theme conditions use the standard syntax
 
 ```ts

@@ -5,7 +5,12 @@
  * - condition keys: `_cerberusTheme` → `_themeCerberus` (and the Acheron,
  *   Elysium and Oceanus themes), `_lightMode`/`_darkMode`/`_systemMode` →
  *   `_light`/`_dark`/`_system`, as object keys and JSX style props
- * - `data-color-mode="dark"` → `className="dark"` on JSX elements
+ * - `data-color-mode="dark"` → `className="dark"` on JSX elements, or into
+ *   the className next to it: `className={cx('dark', css(…))}`, with `cx`
+ *   imported from the app's `styled-system/css` when the file lacks it. A
+ *   spread that can set className too is flagged
+ * - `el.dataset.colorMode` (set, read or deleted) is flagged: it's the
+ *   `data-color-mode` attribute, which v2 doesn't read
  * - `cerberus` from `styled-system/jsx` → `styled`, and the JSX types named
  *   after the factory (`HTMLCerberusProps` → `HTMLStyledProps`)
  * - `--font-poppins` → `--font-body`, `--font-recursive` → `--font-mono` in
@@ -42,6 +47,7 @@ import {
   lineOf,
   moduleBindings,
   quotedString,
+  resolvesToModule,
 } from '../js'
 
 export const CONDITION_RENAMES: Record<string, string> = {
@@ -66,6 +72,10 @@ const STYLED_SYSTEM = /(?:^|\/)styled-system\/(?:jsx|types)(?:\/[\w.-]+)?$/
 /** A whole string that is a path to a file in `styled-system/` ending in `.mjs`. */
 const STYLED_SYSTEM_MJS =
   /(?:^|\/)styled-system\/(?:[^\s'"`]+\/)?[^\s/'"`]+\.mjs$/
+/** An import of `styled-system/css`: the folder or its index file. */
+const STYLED_CSS = /(?:^|\/)styled-system\/css(?:\/index\.[cm]?[jt]s)?$/
+/** What comes before `styled-system/` in an import from it. */
+const STYLED_SYSTEM_PREFIX = /^((?:.*\/)?)styled-system\//
 /** A Panda v1 spec file in `styled-system/specs/` (v2 writes `design-system.json`). */
 const SPEC_FILE = /(?:^|\/)styled-system\/specs\/(?!design-system\.json$)/
 
@@ -178,6 +188,44 @@ const isString = (node: any) =>
   node?.type === 'StringLiteral' ||
   (node?.type === 'Literal' && typeof node.value === 'string')
 
+/** An expression without the TS and parenthesis wrappers around it. */
+const unwrap = (node: any): any =>
+  node &&
+  (node.type === 'TSAsExpression' ||
+    node.type === 'TSSatisfiesExpression' ||
+    node.type === 'TSNonNullExpression' ||
+    node.type === 'TSTypeAssertion' ||
+    node.type === 'ParenthesizedExpression')
+    ? unwrap(node.expression)
+    : node
+
+/** The text of a string, or of a template with no expressions. */
+const staticText = (node: any): string | undefined =>
+  isString(node)
+    ? node.value
+    : node?.type === 'TemplateLiteral' && node.expressions.length === 0
+      ? node.quasis[0].value.cooked
+      : undefined
+
+const isMember = (node: any) =>
+  node?.type === 'MemberExpression' || node?.type === 'OptionalMemberExpression'
+
+/** The name a member expression reads: `a.b`, `a['b']`, `a?.b`. */
+const memberName = (node: any): string | undefined =>
+  node.computed ? staticText(node.property) : node.property.name
+
+/** The key of an object property or pattern property, when it's static. */
+const propertyKey = (property: any): string | undefined =>
+  property.computed
+    ? staticText(property.key)
+    : (property.key?.name ?? staticText(property.key))
+
+/** A JSX attribute value, with `{'dark'}` read as `"dark"`. */
+const unquoted = (value: any) =>
+  value?.type === 'JSXExpressionContainer' && isString(value.expression)
+    ? value.expression
+    : value
+
 const scripts = jsTransform(
   { name: 'v2/styling', title: 'Styling', description: '' },
   ({ j, root, context }) => {
@@ -219,7 +267,135 @@ const scripts = jsTransform(
       }
     })
 
-    // data-color-mode="dark" → className="dark"
+    // data-color-mode="dark" → className="dark", or into the className next
+    // to it: className={cx('dark', css(…))}
+    /** A new string, quoted like the file's imports. */
+    const literal = (value: string) =>
+      quotedString(
+        j,
+        value,
+        (root.find(j.ImportDeclaration).nodes()[0]?.source as any)?.extra
+          ?.raw[0] ?? "'",
+      )
+    /** A JSX attribute value as an expression: `"dark"` → `'dark'`. */
+    const expressionOf = (value: any): any =>
+      isString(value)
+        ? literal(value.value)
+        : value?.type === 'JSXExpressionContainer' &&
+            value.expression.type !== 'JSXEmptyExpression'
+          ? value.expression
+          : null
+
+    let joiner: string | null | undefined
+    /** Every name in the file, so an added `cx` clashes with none of them. */
+    let names: Set<string> | undefined
+    /**
+     * The local name of Panda's `cx` at `site`: the file's own import when it
+     * reaches there, else one added from the app's `styled-system/css`.
+     * `null` when the codemod can't tell where that is.
+     */
+    const cxAt = (site: ASTPath<any>): string | null => {
+      const own = cxImports().find((local) =>
+        resolvesToModule(site, local, false),
+      )
+      if (own) return own
+      if (joiner !== undefined) return joiner
+      const source = cssSource()
+      if (!source) return (joiner = null)
+      names ??= new Set(
+        root
+          .find(j.Identifier)
+          .nodes()
+          .map((node: any) => node.name),
+      )
+      let name = 'cx'
+      for (let n = 1; names.has(name); n++) {
+        name = n === 1 ? 'pandaCx' : `pandaCx${n}`
+      }
+      addImport(name, source)
+      return (joiner = name)
+    }
+    /** Local names of `cx` imported (as a value) from `styled-system/css`. */
+    const cxImports = () =>
+      root
+        .find(j.ImportDeclaration)
+        .filter(
+          (p: ASTPath<any>) =>
+            p.node.importKind !== 'type' &&
+            STYLED_CSS.test(p.node.source.value),
+        )
+        .nodes()
+        .flatMap((node: any) => node.specifiers ?? [])
+        .filter(
+          (s: any) =>
+            s.type === 'ImportSpecifier' &&
+            s.importKind !== 'type' &&
+            (s.imported.name ?? s.imported.value) === 'cx',
+        )
+        .map((s: any) => s.local.name as string)
+    /**
+     * Where `cx` comes from: next to the file's own imports from
+     * `styled-system`, else the folder its Panda config writes.
+     */
+    const cssSource = (): string | null => {
+      const sources: string[] = root
+        .find(j.ImportDeclaration)
+        .nodes()
+        .map((node: any) => node.source.value)
+      const css = sources.find((s) => STYLED_CSS.test(s))
+      if (css) return css
+      for (const source of sources) {
+        const match = STYLED_SYSTEM_PREFIX.exec(source)
+        if (!match) continue
+        const extension = /\.[cm]?[jt]s$/.exec(source)?.[0]
+        return `${match[1]}styled-system/css${extension ? `/index${extension}` : ''}`
+      }
+      const config = context.panda()
+      const outdir = config?.outdir
+      if (!config || !outdir || path.posix.isAbsolute(outdir)) return null
+      const target = path.posix.join(
+        path.posix.dirname(config.file),
+        outdir,
+        'css',
+      )
+      const relative = path.posix.relative(
+        path.posix.dirname(context.file.split(path.sep).join('/')),
+        target,
+      )
+      return relative.startsWith('.') ? relative : `./${relative}`
+    }
+    const addImport = (name: string, source: string) => {
+      const specifier = j.importSpecifier(
+        j.identifier('cx'),
+        j.identifier(name),
+      )
+      const imports = root.find(j.ImportDeclaration)
+      const same = imports.filter(
+        (p: ASTPath<any>) =>
+          p.node.source.value === source &&
+          p.node.importKind !== 'type' &&
+          !(p.node.specifiers ?? []).some(
+            (s: any) => s.type === 'ImportNamespaceSpecifier',
+          ),
+      )
+      const text = `import { ${name === 'cx' ? 'cx' : `cx as ${name}`} } from '${source}'`
+      if (same.length) {
+        const declaration = same.get().node
+        declaration.specifiers = [...(declaration.specifiers ?? []), specifier]
+        context.edit(lineOf(declaration), '', text)
+        return
+      }
+      const declaration = j.importDeclaration([specifier], literal(source))
+      if (imports.length) {
+        const last = imports.paths()[imports.length - 1]
+        last.insertAfter(declaration)
+        context.edit(lineOf(last.node), '', text)
+      } else {
+        root.find(j.Program).get().node.body.unshift(declaration)
+        context.edit(1, '', text)
+      }
+    }
+
     root.find(j.JSXOpeningElement).forEach((path: ASTPath<any>) => {
       const attributes: any[] = path.node.attributes
       const mode = attributes.find(
@@ -227,39 +403,71 @@ const scripts = jsTransform(
       )
       if (!mode) return
       const line = lineOf(mode)
+      const keep = (message: string) =>
+        context.flag(line, 'color-mode-class-name', message, COLOR_MODE_URL)
       const className = attributes.find(
         (a) =>
           a.type === 'JSXAttribute' &&
           (a.name.name === 'className' || a.name.name === 'class'),
       )
-      const value =
-        mode.value?.type === 'JSXExpressionContainer' &&
-        isString(mode.value.expression)
-          ? mode.value.expression
-          : mode.value
+      // A spread can set className too: over the mode, or under it
+      const spread = attributes.some(
+        (a, i) =>
+          a.type === 'JSXSpreadAttribute' &&
+          (!className || i > attributes.indexOf(className)),
+      )
+      if (spread) {
+        keep(
+          'data-color-mode is a class in v2, and a spread on this element can set className too. Add the mode (light, dark or system) to the className that renders.',
+        )
+        return
+      }
+      const value = unquoted(mode.value)
       if (!className) {
         mode.name = j.jsxIdentifier('className')
         if (value && isString(value))
           mode.value = quotedString(j, value.value, '"')
         context.edit(line, 'data-color-mode', 'className')
         changed = true
-      } else if (isString(className.value) && value && isString(value)) {
+        return
+      }
+      const classValue = unquoted(className.value)
+      if (isString(classValue) && value && isString(value)) {
         className.value = quotedString(
           j,
-          `${className.value.value} ${value.value}`.trim(),
+          `${classValue.value} ${value.value}`.trim(),
           '"',
         )
-        attributes.splice(attributes.indexOf(mode), 1)
-        context.edit(line, 'data-color-mode', 'className')
-        changed = true
       } else {
-        context.flag(
-          line,
-          'color-mode-class-name',
-          'data-color-mode is a class in v2. Add the mode (light, dark or system) to className.',
-          COLOR_MODE_URL,
-        )
+        const modeExpression = expressionOf(value)
+        const classExpression = expressionOf(classValue)
+        const cx = modeExpression && classExpression && cxAt(path)
+        if (!cx) {
+          keep(
+            'data-color-mode is a class in v2. Add the mode (light, dark or system) to className.',
+          )
+          return
+        }
+        if (
+          classExpression.type === 'CallExpression' &&
+          classExpression.callee.type === 'Identifier' &&
+          classExpression.callee.name === cx
+        ) {
+          // className={cx(…)}: the mode joins its arguments
+          classExpression.arguments.unshift(modeExpression)
+          className.value = j.jsxExpressionContainer(classExpression)
+        } else {
+          className.value = j.jsxExpressionContainer(
+            j.callExpression(j.identifier(cx), [
+              modeExpression,
+              classExpression,
+            ]),
+          )
+        }
       }
+      attributes.splice(attributes.indexOf(mode), 1)
+      context.edit(line, 'data-color-mode', 'className')
+      changed = true
     })
 
     // cerberus from styled-system/jsx → styled, and the JSX types named
@@ -466,6 +674,95 @@ const scripts = jsTransform(
         )
       })
 
+    // The mode set from JS through the dataset: el.dataset.colorMode = mode
+    // is data-color-mode, though no string names it. A line flagged here
+    // isn't flagged again for a string on it.
+    const colorModeLines = new Set<number>()
+    /** The scopes that declare each name bound to a dataset. */
+    const datasets = new Map<string, Set<unknown>>()
+    const isDataset = (node: any, scope: any): boolean => {
+      node = unwrap(node)
+      if (isMember(node)) return memberName(node) === 'dataset'
+      return (
+        node?.type === 'Identifier' &&
+        Boolean(datasets.get(node.name)?.has(scope?.lookup(node.name)))
+      )
+    }
+    const bindDataset = (p: ASTPath<any>, id: any) => {
+      if (id?.type === 'AssignmentPattern') id = id.left
+      if (id?.type !== 'Identifier') return
+      const scope = p.scope?.lookup(id.name)
+      if (!datasets.has(id.name)) datasets.set(id.name, new Set())
+      datasets.get(id.name)?.add(scope)
+    }
+    // const ds = el.dataset, const { dataset } = el
+    root.find(j.VariableDeclarator).forEach((p: ASTPath<any>) => {
+      const { id, init } = p.node
+      if (id.type === 'Identifier' && isMember(unwrap(init))) {
+        if (memberName(unwrap(init)) === 'dataset') bindDataset(p, id)
+      } else if (id.type === 'ObjectPattern') {
+        for (const property of id.properties) {
+          if (propertyKey(property) === 'dataset')
+            bindDataset(p, property.value)
+        }
+      }
+    })
+    const namesColorMode = (node: any) =>
+      staticText(node) === 'colorMode' ||
+      (node?.type === 'ObjectExpression' &&
+        node.properties.some((p: any) => propertyKey(p) === 'colorMode'))
+    root.find(j.Node).forEach((p: ASTPath<any>) => {
+      const node = p.node
+      const parent = p.parent?.node
+      const scope = p.scope
+      const found =
+        // el.dataset.colorMode, el.dataset['colorMode'], ds?.colorMode
+        (isMember(node) &&
+          memberName(node) === 'colorMode' &&
+          isDataset(node.object, scope)) ||
+        // const { colorMode } = el.dataset, ({ dataset: { colorMode } } = el)
+        (node.type === 'ObjectPattern' &&
+          node.properties.some((q: any) => propertyKey(q) === 'colorMode') &&
+          ((parent?.type === 'VariableDeclarator' &&
+            p.name === 'id' &&
+            isDataset(parent.init, scope)) ||
+            (parent?.type === 'AssignmentExpression' &&
+              p.name === 'left' &&
+              isDataset(parent.right, scope)) ||
+            ((parent?.type === 'ObjectProperty' ||
+              parent?.type === 'Property') &&
+              p.name === 'value' &&
+              propertyKey(parent) === 'dataset'))) ||
+        // 'colorMode' in el.dataset
+        (node.type === 'BinaryExpression' &&
+          node.operator === 'in' &&
+          staticText(node.left) === 'colorMode' &&
+          isDataset(node.right, scope)) ||
+        // Object.assign(el.dataset, { colorMode }), Reflect.get(ds, 'colorMode')
+        ((node.type === 'CallExpression' ||
+          node.type === 'OptionalCallExpression') &&
+          node.arguments.some((a: any) => isDataset(a, scope)) &&
+          node.arguments.some(namesColorMode))
+      if (!found) return
+      colorModeLines.add(lineOf(node))
+      context.flag(
+        lineOf(node),
+        'color-mode-dataset',
+        "dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+        COLOR_MODE_URL,
+      )
+    })
+    const flagColorModeString = (node: any) => {
+      if (colorModeLines.has(lineOf(node))) return
+      colorModeLines.add(lineOf(node))
+      context.flag(
+        lineOf(node),
+        'color-mode-string',
+        "This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
+        COLOR_MODE_URL,
+      )
+    }
+
     // Font variables in strings and template chunks, and .mjs paths into
     // styled-system in strings
     root.find(j.Node).forEach((path: ASTPath<any>) => {
@@ -475,12 +772,7 @@ const scripts = jsTransform(
           node.value.includes('data-color-mode') &&
           path.parent?.node.type !== 'JSXAttribute'
         ) {
-          context.flag(
-            lineOf(node),
-            'color-mode-string',
-            "This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
-            COLOR_MODE_URL,
-          )
+          flagColorModeString(node)
         }
         let next = renameFonts(node.value, (_, from, to) =>
           context.edit(lineOf(node), from, to),
@@ -511,6 +803,9 @@ const scripts = jsTransform(
           changed = true
         }
       } else if (node.type === 'TemplateElement') {
+        // `[data-color-mode=${mode}] &`
+        if (node.value.raw.includes('data-color-mode'))
+          flagColorModeString(node)
         const raw = renameFonts(node.value.raw, (_, from, to) =>
           context.edit(lineOf(node), from, to),
         )
