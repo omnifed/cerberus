@@ -1,6 +1,6 @@
 {
   "name": "@cerberus-design/codemod",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Codemods that move a Cerberus v1 app to v2.",
   "keywords": [
     "cerberus",

@@ -1,5 +1,99 @@
 # @cerberus-design/react
 
+## 2.1.0
+
+### Minor Changes
+
+- 4b0d976: Add `Carousel.Context`, which passes the carousel state and API
+  (`page`, `isPlaying`, `pageSnapPoints`, `scrollToIndex()`, `play()`, `pause()`
+  and more) to a render function, as other components' `Context` parts do.
+- f6be16c: Move Notifications to the v2 component API. The parts are now one
+  `Notification` object (`Notification.Root`, `.Icon`, `.Title`, `.Description`,
+  `.ActionTrigger`, `.CloseTrigger`, `.Context`, `.Center`) built on
+  `createSlotRecipeContext`, so they take style props, `css` and `unstyled`.
+  `NotificationCenter` takes `unstyled`, which removes the `toast` recipe styles
+  from every toast, and direct `Notification` part children, whose props are
+  applied to that part in every toast.
+
+  The v1 names `NotificationParts`, `NotificationProvider`, `NotificationRoot`,
+  `NotificationHeading` (now `Notification.Title`), `NotificationDescription`,
+  `NotificationCloseTrigger` and `NotificationActionTrigger` still work, but are
+  deprecated. The `toast` recipe's `jsx` list includes the new names.
+- 4715eee: Add the `ScrollArea` component: a scroll container with overlay
+  scrollbars that take no layout space, show only on the axis that overflows and
+  fade in on hover or scroll. The Data Grid viewport now uses it, so wide grids
+  get a visible horizontal scrollbar. The `scrollable` pattern's `hideScrollbar`
+  now also hides the scrollbar in Firefox and no longer reserves a gutter.
+- b493d10: `SplitButton` now passes `unstyled` to every part. Before,
+  `<SplitButton unstyled>` removed the recipe styles from the action button
+  only, and the group and the menu trigger stayed styled.
+
+  The `SplitButton` menu now renders after the button group instead of inside
+  it. The group is a stacking context, so the menu was hidden behind positioned
+  elements that come after the button on the page. The menu is not portalled, so
+  inside a `Dialog` it still renders in the dialog's content.
+- 288ceef: `unstyled` on a compound component now removes the recipe styles from
+  every part, not only the root. `<PinInput unstyled />`, `<Tabs.Root unstyled>`
+  and `<Dialog.Root unstyled>` (portalled parts included) now render without any
+  Cerberus recipe classes. Pass `unstyled={false}` to a part to keep its styles,
+  or `unstyled` to a single part to remove only that part's styles, as before.
+  Other compound components rendered inside an unstyled tree keep their styles.
+
+### Patch Changes
+
+- 6d4eac0: Export `AvatarProps`, `AvatarWithImage` and `AvatarWithoutImage`
+  again. v2 dropped them by mistake, so v1 code that typed an avatar's props
+  stopped compiling.
+- d1b1cee: Fix missing CSS for style props passed to the `cerberus` factory.
+  Panda only extracts style props from its own `styled` factory, so
+  `<cerberus.h2 textStyle="heading-md">` rendered a class with no CSS behind it.
+  `createCerberusConfig` now adds `cerberusFactoryPlugin`, which lets Panda read
+  `cerberus` from `@cerberus-design/react` as `styled`. If you build your config
+  with Panda's `defineConfig`, add `cerberusFactoryPlugin()` to `plugins`.
+- Dependency updates since v2.0.0:
+
+  - Update `@ark-ui/react` from `^5.40.0` to `^5.40.3`.
+  - Update `@carbon/icons-react` from `^11.91.0` to `^11.93.0`.
+  - Update `@pandacss/preset-base` from `^2.6.0` to `^2.7.0`.
+  - Update `@pandacss/preset-panda` from `^2.6.0` to `^2.7.0`.
+- 8f0f31e: Fix the published `dist` so Server Components can import Cerberus
+  ([#2835](https://github.com/omnifed/cerberus/issues/2835)). A built module now
+  starts with `'use client'` only when its source does. Factories, types, stores
+  and constants no longer become client modules, and the directive is always the
+  first statement, so it takes effect. `dist` also uses `react/jsx-runtime`
+  instead of `react/jsx-dev-runtime`, so production builds no longer get an
+  undefined `jsxDEV`.
+- 76e0fa6: Use the published package name `@cerberus-design/react` in the README
+  and in the JSDoc `@example` imports, in place of the `@cerberus/react` npm
+  alias.
+- 9d5589b: Fix `<Tag>` types that rejected valid props in apps without
+  `strictNullChecks`. `<Tag palette="page">`, a variable or conditional palette
+  (including one typed `TagProps['palette']`), and a `TagRootProps` value spread
+  into `<Tag>` now compile with `strict: false` as well as `strict: true`.
+
+  `<Tag>` now has an overload per kind of tag instead of one `TagProps` union:
+  closable when `onClick` is set, gradient when `gradient` is set, and filled
+  otherwise. `TagProps` still works for a value of any kind. As in v1,
+  `TagRootProps` (and `TagGradientProps`) have no `onClick`, because `onClick`
+  makes `<Tag>` a closable tag.
+- 2004f39: Restore the `secondaryAction` palette on filled and outlined tags,
+  which v1 had. `<Tag palette="secondaryAction">` renders the `tag` recipe's
+  palette again, filled with `secondaryAction.bg.initial` and
+  `secondaryAction.text.100`, and `TagRootProps` and `FilledTagProps` accept it.
+
+  `secondaryAction` is now a Panda color palette. The theme's
+  `colorPalette.include` listed `secondary-action.*`, which never matched the
+  `secondaryAction` tokens, so every `secondaryAction` style built on
+  `colorPalette` (Button, IconButton, closable and outlined tags, Tabs) had no
+  colors. A filled closable tag with the `secondaryAction` palette, the default,
+  uses `secondaryAction.text.100`, as in v1, since the palette has no
+  `text.inverse`.
+- 9702038: fix: update ProgressBar and Spinner to use `extractParts` helper
+- b07c10c: `useTheme` (and `ThemeProvider`) now applies the color mode to the
+  page. `updateMode('dark')` replaces the `light`, `dark` or `system` class on
+  `<html>`, which is how v2 color modes are set. In 2.0.0 it only stored the
+  mode, so the page didn't change.
+
 ## 2.0.0
 
 ### Major Changes
