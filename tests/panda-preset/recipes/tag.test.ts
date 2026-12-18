@@ -52,6 +52,12 @@ describe('tag recipe', () => {
     })
   })
 
+  test('should have a secondaryAction palette variant', () => {
+    expect(tag.variants?.palette.secondaryAction).toMatchObject({
+      colorPalette: 'secondaryAction',
+    })
+  })
+
   test('should have an outlined usage variant', () => {
     expect(tag.variants?.usage.outlined).toMatchObject({
       bgColor: 'inherit',
@@ -70,6 +76,11 @@ describe('tag recipe', () => {
   test('should have a filled usage variant', () => {
     expect(tag.variants?.usage.filled).toMatchObject({
       bgColor: 'colorPalette.surface.200',
+      color: 'colorPalette.text.200',
+      _secondaryActionPalette: {
+        bgColor: 'secondaryAction.bg.initial',
+        color: 'secondaryAction.text.100',
+      },
     })
   })
 

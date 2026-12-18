@@ -40,6 +40,11 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       filled: {
         bgColor: 'colorPalette.bg.initial',
         color: 'colorPalette.text.inverse',
+        // secondaryAction has no text.inverse: v1's pairing, which passes
+        // contrast in light and dark mode
+        _secondaryActionPalette: {
+          color: 'secondaryAction.text.100',
+        },
       },
       outlined,
     },

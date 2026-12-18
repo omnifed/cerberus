@@ -68,7 +68,7 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
   },
   {
     flag: "Tag palette isn't a literal",
-    why: 'The palette could be one the tag kind no longer has',
+    why: 'The palette of a closable tag could be one closable tags no longer have',
     explains: (error, flag) =>
       isTagPropError(error) &&
       near(error, flag) &&

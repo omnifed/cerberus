@@ -2,9 +2,8 @@
   "12 circular-progress-bg-style: bgStyle was removed from CircularProgress: use usage=\"filled\" or usage=\"transparent\".",
   "14 accordion-item-group-value: Accordion.ItemGroup requires a value in v2.",
   "16 accordion-item-group-value: Accordion.ItemGroup requires a value in v2.",
-  "20 tag-filled-secondary-action: Filled tags have no secondaryAction palette in v2: use another palette or usage=\"outlined\".",
-  "24 tag-closable-shape: Closable tags (with onClick) have no shape in v2.",
-  "24 tag-closable-palette: Closable tags take palette action, secondaryAction or danger in v2, not info.",
-  "29 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2.",
-  "31 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it."
+  "23 tag-closable-shape: Closable tags (with onClick) have no shape in v2.",
+  "23 tag-closable-palette: Closable tags take palette action, secondaryAction or danger in v2, not info.",
+  "28 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2.",
+  "30 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it."
 ]

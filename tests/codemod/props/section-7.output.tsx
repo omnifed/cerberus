@@ -1,4 +1,4 @@
-import { Accordion, Admonition } from '@cerberus-design/react'
+import { Accordion, Admonition, Tag, type TagProps } from '@cerberus-design/react'
 import { fileStatus as status } from 'styled-system/recipes'
 import { Warning } from '@carbon/icons-react'
 
@@ -42,3 +42,16 @@ export const styles = status({ status: 'done' })
 // TODO(cerberus-v2): The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [file-status-variant]
 export const raw = status.raw({ palette: 'danger', status: 'todo' })
 export const fine = status({ palette: 'danger' })
+
+// Filled and outlined tags take every v1 palette, secondaryAction included
+// (#2921): only a closable palette that isn't a literal is flagged
+export const Tags = ({ palette }: { palette: TagProps['palette'] }) => (
+  <>
+    <Tag palette="secondaryAction">Filled</Tag>
+    <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
+    <Tag palette={palette}>Filled variable</Tag>
+    <Tag palette={palette} usage="outlined">Outlined variable</Tag>
+    {/* TODO(cerberus-v2): Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-palette-dynamic] */}
+    <Tag palette={palette} onClick={() => {}}>Closable variable</Tag>
+  </>
+)

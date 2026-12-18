@@ -56,6 +56,12 @@ describe('closableTag recipe', () => {
     })
   })
 
+  test('gives secondaryAction, which has no text.inverse, v1 text', () => {
+    expect(closableTag.variants?.usage.filled).toMatchObject({
+      _secondaryActionPalette: { color: 'secondaryAction.text.100' },
+    })
+  })
+
   test('should have default variants', () => {
     expect(closableTag.defaultVariants).toMatchObject({
       palette: 'secondaryAction',

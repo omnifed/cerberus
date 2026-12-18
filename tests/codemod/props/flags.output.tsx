@@ -16,7 +16,6 @@ export function Page(props: Record<string, string>) {
       <AccordionItemGroup heading="Two" />
       <Accordion.ItemGroup heading="Three" value="three" />
       <Accordion.ItemGroup heading="Four" {...props} />
-      {/* TODO(cerberus-v2): Filled tags have no secondaryAction palette in v2: use another palette or usage="outlined". https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-filled-secondary-action] */}
       <Tag palette="secondaryAction">Filled</Tag>
       <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
       {/* TODO(cerberus-v2): Closable tags (with onClick) have no shape in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-shape] */}

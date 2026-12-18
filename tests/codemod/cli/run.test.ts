@@ -1,4 +1,8 @@
-import { runTransforms, type Transform } from '@cerberus-design/codemod'
+import {
+  TRANSFORMS,
+  runTransforms,
+  type Transform,
+} from '@cerberus-design/codemod'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
   mkdirSync,
@@ -265,5 +269,36 @@ describe('runTransforms', () => {
       // An id this codemod doesn't know is kept, and the link decides
       ['test/owner', 'no-such-rule', 'Other'],
     ])
+  })
+
+  test('keeps reporting a retired rule id an earlier run wrote', () => {
+    // #2921 retired tag-filled-secondary-action: filled tags have the
+    // palette again, so v2/props no longer flags the tag. The TODO an
+    // earlier canary left is still reported, under its own id.
+    const todo =
+      '{/* TODO(cerberus-v2): Filled tags have no secondaryAction palette in v2: use another palette or usage="outlined". https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-filled-secondary-action] */}'
+    const source = [
+      "import { Tag } from '@cerberus-design/react'",
+      '',
+      'export const A = () => (',
+      '  <>',
+      `    ${todo}`,
+      '    <Tag palette="secondaryAction">Filled</Tag>',
+      '  </>',
+      ')',
+      '',
+    ].join('\n')
+    const file = write('tag.tsx', source)
+    const result = runTransforms({
+      files: [file],
+      transforms: [TRANSFORMS.get('v2/props') as Transform],
+      cwd: dir,
+      write: true,
+    })
+    expect(result.changed).toEqual([])
+    expect(
+      result.flags.map(({ transform, rule, line }) => [transform, rule, line]),
+    ).toEqual([['v2/props', 'tag-filled-secondary-action', 6]])
+    expect(readFileSync(file, 'utf8')).toBe(source)
   })
 })

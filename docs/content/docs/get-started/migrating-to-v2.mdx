@@ -783,18 +783,18 @@ The codemod flags each of these with a `*-part-child` or `*-children` rule.
 
 ## 7. Prop and variant changes
 
-| Component                | Change                                                                                                                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `SplitButton`  | `shape="default"` → `shape="squared"`. `shape="hard"` is new.                                                                                                                                |
-| `Tag`                    | `palette="secondaryAction"` is gone for filled tags. Closable tags (`onClick`) take `action`, `secondaryAction` or `danger` and have no `shape`. Gradient tags take only `usage="outlined"`. |
-| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`. `heading` is optional and takes a `ReactNode`.                                                                                           |
-| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`.                                                                                                                               |
-| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                                |
-| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                        |
-| `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                                    |
-| `Rating`                 | `children` is optional. The default renders star icons. It renders a hidden input, so a `name` posts the value with its form; v1 didn't.                                                     |
-| `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                        |
-| `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                            |
+| Component                | Change                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `SplitButton`  | `shape="default"` → `shape="squared"`. `shape="hard"` is new.                                                                                                                           |
+| `Tag`                    | Closable tags (`onClick`) take `action`, `secondaryAction` or `danger` and have no `shape`. Gradient tags take only `usage="outlined"`. Filled and outlined tags keep every v1 palette. |
+| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`. `heading` is optional and takes a `ReactNode`.                                                                                      |
+| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`.                                                                                                                          |
+| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                           |
+| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                   |
+| `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                               |
+| `Rating`                 | `children` is optional. The default renders star icons. It renders a hidden input, so a `name` posts the value with its form; v1 didn't.                                                |
+| `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                   |
+| `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                       |
 
 ## Known issues
 
