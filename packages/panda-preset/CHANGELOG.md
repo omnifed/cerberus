@@ -1,5 +1,78 @@
 # @cerberus/panda-preset
 
+## 2.1.0
+
+### Minor Changes
+
+- 4715eee: Add the `ScrollArea` component: a scroll container with overlay
+  scrollbars that take no layout space, show only on the axis that overflows and
+  fade in on hover or scroll. The Data Grid viewport now uses it, so wide grids
+  get a visible horizontal scrollbar. The `scrollable` pattern's `hideScrollbar`
+  now also hides the scrollbar in Firefox and no longer reserves a gutter.
+
+### Patch Changes
+
+- a7b0560: Size the `Accordion.ItemGroup` default chevron with the `Accordion`
+  `size`: 24px at `lg` and 16px at `sm`. The default indicator is the icon
+  itself (`asChild`), and the size rule only matched an icon inside the
+  indicator, so the chevron stayed at 16px at every size. The rule now matches
+  both forms.
+- d1b1cee: Fix missing CSS for style props passed to the `cerberus` factory.
+  Panda only extracts style props from its own `styled` factory, so
+  `<cerberus.h2 textStyle="heading-md">` rendered a class with no CSS behind it.
+  `createCerberusConfig` now adds `cerberusFactoryPlugin`, which lets Panda read
+  `cerberus` from `@cerberus-design/react` as `styled`. If you build your config
+  with Panda's `defineConfig`, add `cerberusFactoryPlugin()` to `plugins`.
+- b07c10c: Only position the DatePicker `input` slot absolutely when it sits
+  inside `DatePicker.Control`. A bare `DatePicker.Input` (for example, a v1
+  `DatePickerInput` renamed to `DatePicker.Input` instead of
+  `DatePicker.InputGroup`) used to stretch over its nearest positioned ancestor
+  and blank the page. It now stays in the normal flow.
+- Dependency updates since v2.0.0:
+
+  - Update `@ark-ui/react` from `^5.40.0` to `^5.40.3`.
+  - Update `@carbon/icons-react` from `^11.91.0` to `^11.93.0`.
+  - Update `@pandacss/preset-base` from `^2.6.0` to `^2.7.0`.
+  - Update `@pandacss/preset-panda` from `^2.6.0` to `^2.7.0`.
+- 2fd8463: Fix the `display` and `sans` font tokens so they fall back to the v2
+  `--font-body` variable before the v1 `--font-poppins` name. Apps that followed
+  the v2 migration and set `--font-body` now get their font instead of the
+  system `sans-serif`.
+- f6be16c: Move Notifications to the v2 component API. The parts are now one
+  `Notification` object (`Notification.Root`, `.Icon`, `.Title`, `.Description`,
+  `.ActionTrigger`, `.CloseTrigger`, `.Context`, `.Center`) built on
+  `createSlotRecipeContext`, so they take style props, `css` and `unstyled`.
+  `NotificationCenter` takes `unstyled`, which removes the `toast` recipe styles
+  from every toast, and direct `Notification` part children, whose props are
+  applied to that part in every toast.
+
+  The v1 names `NotificationParts`, `NotificationProvider`, `NotificationRoot`,
+  `NotificationHeading` (now `Notification.Title`), `NotificationDescription`,
+  `NotificationCloseTrigger` and `NotificationActionTrigger` still work, but are
+  deprecated. The `toast` recipe's `jsx` list includes the new names.
+- da72eb0: Fix `createCerberusConfig` so preset themes are merged. The merge
+  used an async `reduce`, so it always returned a Promise and no preset themes
+  reached the config. It now uses a plain loop. String and Promise presets are
+  skipped here, and Panda still resolves those itself.
+- 1f82ffc: Center Slider markers under the thumb at every value. The
+  `markerGroup` slot was inset from the control by `--slider-marker-inset`, but
+  Ark UI already places each marker with the same thumb-size correction as the
+  thumb, so every marker except the middle one sat a few pixels off the thumb
+  (up to 5px at the ends on the `lg` size). The group now spans the whole
+  control, and the unused `--slider-marker-inset` variable is removed.
+- 2004f39: Restore the `secondaryAction` palette on filled and outlined tags,
+  which v1 had. `<Tag palette="secondaryAction">` renders the `tag` recipe's
+  palette again, filled with `secondaryAction.bg.initial` and
+  `secondaryAction.text.100`, and `TagRootProps` and `FilledTagProps` accept it.
+
+  `secondaryAction` is now a Panda color palette. The theme's
+  `colorPalette.include` listed `secondary-action.*`, which never matched the
+  `secondaryAction` tokens, so every `secondaryAction` style built on
+  `colorPalette` (Button, IconButton, closable and outlined tags, Tabs) had no
+  colors. A filled closable tag with the `secondaryAction` palette, the default,
+  uses `secondaryAction.text.100`, as in v1, since the palette has no
+  `text.inverse`.
+
 ## 2.0.0
 
 ### Major Changes
