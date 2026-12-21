@@ -133,6 +133,22 @@ describe('DataGrid pagination options adapter', () => {
     expect(store.visibleRows()).toEqual([])
   })
 
+  const initialPageSizes: [GridOptions<Row>['pagination'], number][] = [
+    [{ pageSize: 50, customRange: [10, 25, 50, 100] }, 50],
+    [{ customRange: [10, 25, 50, 100] }, 10],
+    [{ pageSize: 50 }, 50],
+    [{ pageSize: 50, customRange: [] }, 50],
+    [{ customRange: [] }, 25],
+    [{}, 25],
+    [true, 25],
+  ]
+  test.each(initialPageSizes)('starts %j on page size %i', (initial, size) => {
+    expect(setup(initial).store.pageSize()).toBe(size)
+    expect(
+      createGridStore({ data, columns, pagination: initial }).pageSize(),
+    ).toBe(size)
+  })
+
   const initialOptions: GridOptions<Row>['pagination'][] = [
     undefined,
     false,

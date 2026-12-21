@@ -107,7 +107,7 @@ export type PaginationOptions = {
    * The default page size to start with. **Must be included in customRange if
    * using any value other than 25, 50, or 100**.
    *
-   * default: 0
+   * default: the first value in `customRange`, or 25
    */
   pageSize?: PaginationRootProps['pageSize']
   /**
