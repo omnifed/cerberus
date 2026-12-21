@@ -33,6 +33,13 @@
  *
  * Imports from `styled-system/specs/` are flagged (guide §2): Panda v2 writes
  * one `design-system.json` in another shape, so a person rewrites the reads.
+ *
+ * Panda v2's generated types (guide §2): the token types move from
+ * `styled-system/tokens` to `styled-system/types`, where v2 exports them
+ * under the same names, and `TagVariant['gradient']` from
+ * `styled-system/recipes` becomes `GradientTagVariant['gradient']`. The
+ * types v2 removed (`CssProperties`, `TokenCategory`, the `types/csstype`
+ * and `types/prop-type` files…) are flagged with the closest v2 type.
  */
 import path from 'node:path'
 import type { ASTPath } from 'jscodeshift'
@@ -48,6 +55,7 @@ import {
   lineOf,
   moduleBindings,
   quotedString,
+  removeStatement,
   resolvesToModule,
 } from '../js'
 
@@ -79,6 +87,82 @@ const STYLED_CSS = /(?:^|\/)styled-system\/css(?:\/index\.[cm]?[jt]s)?$/
 const STYLED_SYSTEM_PREFIX = /^((?:.*\/)?)styled-system\//
 /** A Panda v1 spec file in `styled-system/specs/` (v2 writes `design-system.json`). */
 const SPEC_FILE = /(?:^|\/)styled-system\/specs\/(?!design-system\.json$)/
+/** `styled-system/tokens`: the folder or its files. Group 1 is the prefix. */
+const STYLED_TOKENS =
+  /^((?:.*\/)?)styled-system\/tokens(?:\/(?:index|tokens)(?:\.d)?(?:\.[cm]?[jt]s)?)?$/
+/** `styled-system/types` or a file in it (group 2, no extension). */
+const STYLED_TYPES =
+  /^((?:.*\/)?)styled-system\/types(?:\/([\w-]+?)(?:\.d)?(?:\.[cm]?[jt]s)?)?$/
+/** `styled-system/recipes`: the folder or one of its files. */
+const STYLED_RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
+
+/**
+ * The types v1 `styled-system/tokens` exported that Panda v2 exports from
+ * `styled-system/types` instead, under the same names and with the same
+ * definitions (v2 `styled-system/types/tokens.d.ts`). v2 `styled-system/tokens`
+ * exports only `token`.
+ */
+export const MOVED_TOKEN_TYPES = new Set([
+  'Token',
+  'Tokens',
+  'ColorPalette',
+  'AnimationToken',
+  'AspectRatioToken',
+  'BlurToken',
+  'BorderToken',
+  'BreakpointToken',
+  'ColorToken',
+  'DurationToken',
+  'EasingToken',
+  'FontSizeToken',
+  'FontToken',
+  'FontWeightToken',
+  'LetterSpacingToken',
+  'LineHeightToken',
+  'RadiusToken',
+  'ShadowToken',
+  'SizeToken',
+  'SpacingToken',
+  'ZIndexToken',
+])
+/**
+ * The exports of v1 `styled-system/types` that Panda v2 doesn't generate,
+ * other than `CssProperties` (its own rule) and the names after the factory
+ * (`HTMLCerberusProps`, renamed). From Panda 1.x and 2.7 output, and checked
+ * against the 2.7 compiler, which has none of them.
+ */
+export const REMOVED_STYLED_TYPES = new Set([
+  'CompositionStyleObject',
+  'CssProperty',
+  'ExtendableGlobalFontface',
+  'ExtendableGlobalStyleObject',
+  'ModernCssProperties',
+  'Nested',
+  'NestedCssProperties',
+  'PatternDefaultValue',
+  'PatternDefaultValueFn',
+  'PatternProperties',
+  'PatternProperty',
+  'RecipeCompoundVariant',
+  'RecipeConfig',
+  'RecipeVariantFn',
+  'SlotRecipeCompoundVariant',
+  'SlotRecipeConfig',
+  'SlotRecipeVariantFn',
+])
+/** The files of v1 `styled-system/types/` that Panda v2 doesn't write. */
+const REMOVED_TYPE_FILES = new Set([
+  'composition',
+  'conditions',
+  'csstype',
+  'global',
+  'parts',
+  'prop-type',
+  'selectors',
+  'static-css',
+  'style-props',
+  'system-types',
+])
 
 /**
  * The v2 name of a `styled-system` export named after the v1 factory:
@@ -93,6 +177,7 @@ export function styledName(name: string): string | undefined {
 const COLOR_MODE_URL = guide('color-modes-use-class-names')
 const CODEGEN_URL = guide('regenerate-with---clean')
 const SPEC_URL = guide('panda-spec-files')
+const TYPES_URL = guide('styled-system-type-changes')
 const FACTORY_URL = guide(
   'the-panda-factory-is-styled-cerberus-comes-from-react',
 )
@@ -677,6 +762,268 @@ const scripts = jsTransform(
         )
       })
 
+    if (styledSystemTypes()) changed = true
+    if (gradientTagVariant()) changed = true
+
+    /**
+     * Panda v2's generated types: the token types move from
+     * `styled-system/tokens` to `styled-system/types` (same names and
+     * definitions), and the removed names and files are flagged.
+     */
+    function styledSystemTypes(): boolean {
+      let moved = false
+      /** `import type { … } from '<prefix>styled-system/types'`, made or found. */
+      const typesImports = new Map<string, any>()
+      const typesImport = (prefix: string, after: ASTPath<any>) => {
+        const source = `${prefix}styled-system/types`
+        let declaration = typesImports.get(source)
+        if (!declaration) {
+          declaration = root
+            .find(j.ImportDeclaration, {
+              source: { value: source },
+              importKind: 'type',
+            })
+            .paths()[0]?.node
+        }
+        if (!declaration) {
+          declaration = j.importDeclaration([], j.stringLiteral(source), 'type')
+          after.insertAfter(declaration)
+        }
+        typesImports.set(source, declaration)
+        return declaration
+      }
+
+      root
+        .find(j.Node)
+        .filter(
+          (p: ASTPath<any>) =>
+            (p.node.type === 'ImportDeclaration' ||
+              p.node.type === 'ExportNamedDeclaration') &&
+            typeof p.node.source?.value === 'string',
+        )
+        .forEach((p: ASTPath<any>) => {
+          const source: string = p.node.source.value
+          const isImport = p.node.type === 'ImportDeclaration'
+          const specifiers: any[] = p.node.specifiers ?? []
+          const tokens = STYLED_TOKENS.exec(source)
+          if (tokens) {
+            const keep: any[] = []
+            const move: any[] = []
+            for (const s of specifiers) {
+              const name: string | undefined = isImport
+                ? s.type === 'ImportSpecifier'
+                  ? (s.imported.name ?? s.imported.value)
+                  : undefined
+                : (s.local?.name ?? s.local?.value)
+              if (name && MOVED_TOKEN_TYPES.has(name)) move.push(s)
+              else {
+                if (name === 'TokenCategory') {
+                  context.flag(
+                    lineOf(s),
+                    'token-category-type-removed',
+                    "Panda v2 has no TokenCategory type. Write the token categories you need as a union ('colors' | 'spacing' | …), or use keyof Tokens from styled-system/types.",
+                    TYPES_URL,
+                  )
+                }
+                keep.push(s)
+              }
+              if (s.type === 'ImportNamespaceSpecifier')
+                flagNamespace(s.local.name, source)
+            }
+            if (!move.length) return
+            const types = `${tokens[1]}styled-system/types`
+            if (isImport) {
+              const target = typesImport(tokens[1], p)
+              for (const s of move) {
+                const imported: string = s.imported.name ?? s.imported.value
+                const local: string = s.local?.name ?? imported
+                if (
+                  !target.specifiers.some(
+                    (t: any) => (t.local?.name ?? t.imported.name) === local,
+                  )
+                ) {
+                  target.specifiers.push(
+                    j.importSpecifier(
+                      j.identifier(imported),
+                      local === imported ? null : j.identifier(local),
+                    ),
+                  )
+                }
+                context.edit(
+                  lineOf(s),
+                  `${imported} from ${source}`,
+                  `${imported} from ${types}`,
+                )
+              }
+              p.node.specifiers = keep
+              if (!keep.length) removeStatement(p)
+            } else {
+              // export type { Token } from 'styled-system/tokens'
+              const exported = j.exportNamedDeclaration(
+                null,
+                move,
+                j.stringLiteral(types),
+              )
+              ;(exported as any).exportKind = 'type'
+              for (const s of move) {
+                const name: string = s.local?.name ?? s.local?.value
+                context.edit(
+                  lineOf(s),
+                  `${name} from ${source}`,
+                  `${name} from ${types}`,
+                )
+              }
+              if (keep.length) {
+                p.node.specifiers = keep
+                p.insertAfter(exported)
+              } else {
+                p.replace(exported)
+              }
+            }
+            moved = true
+            return
+          }
+
+          const typesMatch = STYLED_TYPES.exec(source)
+          if (!typesMatch) return
+          const file = typesMatch[2]
+          if (file && REMOVED_TYPE_FILES.has(file)) {
+            const label = `styled-system/types/${file}`
+            const [rule, message]: [RuleId, string] =
+              file === 'csstype'
+                ? [
+                    'csstype-import-removed',
+                    `Panda v2 doesn't write ${label}. For a CSS property's values, use PropertyValueMap['<property>'] from styled-system/types (Property.TextAlign → PropertyValueMap['textAlign']).`,
+                  ]
+                : file === 'prop-type'
+                  ? [
+                      'prop-type-import-removed',
+                      `Panda v2 doesn't write ${label}. For the values a style prop takes, tokens included, use SystemProperties['<prop>'] from styled-system/types (UtilityValues['color'] | CssProperties['color'] → SystemProperties['color']).`,
+                    ]
+                  : [
+                      'styled-system-type-removed',
+                      `Panda v2 doesn't write ${label}. Import these types from styled-system/types, which exports most of them, and replace the ones it doesn't.`,
+                    ]
+            context.flag(lineOf(p.node), rule, message, TYPES_URL)
+            return
+          }
+          for (const s of specifiers) {
+            const name: string | undefined = isImport
+              ? s.type === 'ImportSpecifier'
+                ? (s.imported.name ?? s.imported.value)
+                : undefined
+              : (s.local?.name ?? s.local?.value)
+            if (name === 'CssProperties') {
+              context.flag(
+                lineOf(s),
+                'css-properties-type-removed',
+                "Panda v2's styled-system/types has no CssProperties. For a CSS property's values, use PropertyValueMap['<property>']; for the values a style prop takes, tokens included, use SystemProperties['<prop>'] or SystemStyleObject. All come from styled-system/types.",
+                TYPES_URL,
+              )
+            } else if (name && REMOVED_STYLED_TYPES.has(name)) {
+              context.flag(
+                lineOf(s),
+                'styled-system-type-removed',
+                `Panda v2's styled-system/types has no ${name}. Recipe and pattern config types come from @pandacss/dev; for style objects use SystemStyleObject.`,
+                TYPES_URL,
+              )
+            }
+          }
+        })
+      return moved
+    }
+
+    /** `tokens.ColorToken` through `import * as tokens from 'styled-system/tokens'`. */
+    function flagNamespace(local: string, source: string) {
+      for (const ref of findReferences(j, root, local)) {
+        const parent = ref.path.parent?.node
+        const name: string | undefined =
+          parent?.type === 'TSQualifiedName' && ref.path.name === 'left'
+            ? parent.right.name
+            : undefined
+        if (!name || !(MOVED_TOKEN_TYPES.has(name) || name === 'TokenCategory'))
+          continue
+        context.flag(
+          lineOf(parent),
+          'styled-system-type-removed',
+          `Panda v2's ${source} exports only token: import the ${name} type from styled-system/types.`,
+          TYPES_URL,
+        )
+      }
+    }
+
+    /**
+     * `TagVariant['gradient']` → `GradientTagVariant['gradient']`: v2 moved
+     * the gradients to the `gradientTag` recipe, with the same values
+     * (`styled-system/recipes/gradient-tag.d.ts`). The same for
+     * `TagVariantProps`.
+     */
+    function gradientTagVariant(): boolean {
+      let renamed = false
+      root
+        .find(j.ImportDeclaration)
+        .filter((p: ASTPath<any>) => STYLED_RECIPES.test(p.node.source.value))
+        .forEach((p: ASTPath<any>) => {
+          const specifiers: any[] = p.node.specifiers ?? []
+          for (const s of [...specifiers]) {
+            if (s.type !== 'ImportSpecifier') continue
+            const imported: string = s.imported.name ?? s.imported.value
+            if (imported !== 'TagVariant' && imported !== 'TagVariantProps')
+              continue
+            const next = `Gradient${imported}`
+            const local: string = s.local.name
+            const indexed = findReferences(j, root, local).filter((ref) => {
+              const reference = ref.path.parent?.node
+              const access = ref.path.parent?.parent?.node
+              const index = access?.indexType
+              return (
+                reference?.type === 'TSTypeReference' &&
+                access?.type === 'TSIndexedAccessType' &&
+                access.objectType === reference &&
+                index?.type === 'TSLiteralType' &&
+                index.literal.value === 'gradient'
+              )
+            })
+            if (!indexed.length) continue
+            const existing = specifiers.find(
+              (t: any) =>
+                t.type === 'ImportSpecifier' &&
+                (t.imported.name ?? t.imported.value) === next,
+            )
+            let nextLocal: string = existing?.local.name ?? next
+            if (!existing) {
+              if (moduleBindings(j, root).has(next)) continue
+              specifiers.splice(
+                specifiers.indexOf(s) + 1,
+                0,
+                j.importSpecifier(j.identifier(next)),
+              )
+              nextLocal = next
+            }
+            for (const ref of indexed) {
+              ref.path.node.name = nextLocal
+              context.edit(
+                lineOf(ref.path.node),
+                `${imported}['gradient']`,
+                `${next}['gradient']`,
+              )
+            }
+            renamed = true
+          }
+          if (renamed) {
+            p.node.specifiers = specifiers.filter(
+              (s: any) =>
+                s.type !== 'ImportSpecifier' ||
+                !['TagVariant', 'TagVariantProps'].includes(
+                  s.imported.name ?? s.imported.value,
+                ) ||
+                findReferences(j, root, s.local.name).length > 0,
+            )
+          }
+        })
+      return renamed
+    }
+
     // The mode set from JS through the dataset: el.dataset.colorMode = mode
     // is data-color-mode, though no string names it. A line flagged here
     // isn't flagged again for a string on it.
@@ -838,9 +1185,10 @@ export const styling: Transform = {
     'the-panda-factory-is-styled-cerberus-comes-from-react',
     'panda-spec-files',
     'regenerate-with---clean',
+    'styled-system-type-changes',
   ],
   description:
-    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js',
+    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types',
   accepts: (file) => scripts.accepts(file) || /\.(?:css|scss|html)$/.test(file),
   apply(source, context) {
     if (/\.(?:css|scss)$/.test(context.file)) return stylesheet(source, context)

@@ -4,11 +4,16 @@
  * Each was checked against `git show v1.9.0:packages/react/src/components/…`
  * and the v2 component; the comment above each step says why the render
  * differs. A rewrite keeps the v1 render exactly; anything else is flagged.
+ *
+ * Props v1 accepted only because its types took any prop, and provably
+ * ignored, are dropped (`ignoredByV1`): v2 rejects them, and they did
+ * nothing. Props v1 passed to the DOM or used are left to `tsc` and the
+ * guide's "Type errors that aren't migration changes".
  */
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import { guide } from '../../guide'
 import type { TransformContext } from '../../types'
-import { lineOf, printableChildren } from '../js'
+import { lineOf, printableChildren, pruneUnusedImports } from '../js'
 import { meaningful, TOOLTIP_TRIGGERS } from './part-children'
 import { v1JsxNames } from './v1-objects'
 
@@ -32,6 +37,24 @@ const ITEM_LIST_PARTS = [
 ]
 /** What v1 `ItemList` and `CompactText` read besides the pagination state. */
 const PAGINATION_LIST_PROPS = ['layout', 'key']
+/** The v1 Dialog roots: Ark's root, with no recipe (`withNoRecipe`). */
+const DIALOG_ROOTS = ['DialogProvider', 'DialogRoot', 'DialogParts.Root']
+/** The `size` values of the dialog recipe, in v1 and v2. */
+const DIALOG_SIZES = ['auto', 'xs', 'sm', 'md', 'lg', 'full']
+const DATE_PICKER_CONTENTS = ['DatePickerContent', 'DatePickerParts.Content']
+/** An import of `styled-system/recipes`: the folder or one of its files. */
+const STYLED_RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
+
+/** A string literal value: `x="a"` or `x={'a'}`. */
+function stringValue(attribute: any): string | undefined {
+  const value = attribute.value
+  const node =
+    value?.type === 'JSXExpressionContainer' ? value.expression : value
+  return node?.type === 'StringLiteral' ||
+    (node?.type === 'Literal' && typeof node.value === 'string')
+    ? node.value
+    : undefined
+}
 
 /** A JSX attribute by name. */
 const attributeOf = (opening: any, name: string) =>
@@ -67,12 +90,92 @@ export function rewriteV1Props(
 ): boolean {
   const v1Name = v1JsxNames(j, root)
   let changed = false
+  /** Local names of the `datePicker` slot recipe from `styled-system/recipes`. */
+  const datePickerRecipes = new Set<string>()
+  root
+    .find(j.ImportDeclaration)
+    .filter((p: ASTPath<any>) => STYLED_RECIPES.test(p.node.source.value))
+    .forEach((p: ASTPath<any>) => {
+      for (const s of p.node.specifiers ?? []) {
+        if (
+          s.type === 'ImportSpecifier' &&
+          (s.imported.name ?? s.imported.value) === 'datePicker'
+        ) {
+          datePickerRecipes.add(s.local.name)
+        }
+      }
+    })
 
+  /**
+   * Whether v1 provably ignored this prop of `name`: its type accepted any
+   * prop (`BaseCerberusProps` extended `Dict`, `v1.9.0:system/types.ts`), and
+   * the component never read it and rendered no element for it. v2 rejects
+   * each one, so dropping it keeps the v1 render and clears the `tsc` error.
+   * A spread can't change that: v1 ignored the prop from a spread too.
+   */
+  function ignoredByV1(name: string, attribute: any): boolean {
+    const prop: string = attribute.name.name
+    // Ark's Dialog root renders no element and reads only its own and the
+    // presence props (`lazyMount`, `unmountOnExit`), and `withNoRecipe` runs
+    // no recipe (`v1.9.0:dialog/primitives.tsx`, `system/primitive-factory.tsx`):
+    // `lazyLoad`, the misspelled `unMountOnExit` and a `size` the recipe
+    // doesn't have did nothing. v2 `Dialog.Root` takes the recipe's sizes.
+    if (DIALOG_ROOTS.includes(name)) {
+      if (prop === 'lazyLoad' || prop === 'unMountOnExit') return true
+      const size = prop === 'size' ? stringValue(attribute) : undefined
+      return size !== undefined && !DIALOG_SIZES.includes(size)
+    }
+    // v1 `Tooltip` passed the rest of its props to Ark's `Tooltip.Root`,
+    // which renders no element, and set its own `positioning`
+    // (`v1.9.0:tooltip/tooltip.tsx`): `asChild` and `placement` did nothing.
+    if (name === 'Tooltip') return prop === 'asChild' || prop === 'placement'
+    // `resize` is Panda's style prop, and `false` isn't a value it writes
+    if (name === 'Textarea') {
+      return (
+        prop === 'resize' &&
+        attribute.value?.type === 'JSXExpressionContainer' &&
+        attribute.value.expression.type === 'BooleanLiteral' &&
+        attribute.value.expression.value === false
+      )
+    }
+    // v1 slot parts kept `className` only when it was a string, and added
+    // the slot's class themselves (`v1.9.0:system/primitive-factory.tsx`):
+    // the `datePicker()` slot recipe returns an object of classes
+    if (DATE_PICKER_CONTENTS.includes(name)) {
+      const expression =
+        attribute.value?.type === 'JSXExpressionContainer'
+          ? attribute.value.expression
+          : undefined
+      return (
+        prop === 'className' &&
+        expression?.type === 'CallExpression' &&
+        expression.callee.type === 'Identifier' &&
+        datePickerRecipes.has(expression.callee.name)
+      )
+    }
+    return false
+  }
+
+  let droppedRecipeCall = false
   root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
     const element = path.node
     const opening = element.openingElement
     const name = v1Name(opening.name)
     const line = lineOf(opening)
+    if (!name) return
+
+    for (const attribute of [...opening.attributes]) {
+      if (attribute.type !== 'JSXAttribute') continue
+      if (!ignoredByV1(name, attribute)) continue
+      opening.attributes.splice(opening.attributes.indexOf(attribute), 1)
+      if (attribute.name.name === 'className') droppedRecipeCall = true
+      context.edit(
+        lineOf(attribute),
+        `<${name} ${attribute.name.name}>`,
+        `<${name}>`,
+      )
+      changed = true
+    }
 
     // v1 `Tooltip` rendered `<TooltipParts.Trigger asChild>{children}`, so
     // a lone `TooltipTrigger` child became its trigger: Ark's `<button>`,
@@ -230,6 +333,8 @@ export function rewriteV1Props(
       }
     }
   })
+  // A dropped `className={datePicker()}` can leave the recipe unused
+  if (droppedRecipeCall) pruneUnusedImports(j, root, datePickerRecipes)
   return changed
 
   /**

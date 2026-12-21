@@ -73,7 +73,7 @@ Transforms:
   v2          Run every v2 transform in order
   v2/imports  Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports, MenuTrigger → Menu.Trigger asChild, v1 object members that changed, v1 props and children that v2 reads another way
   v2/config   presets: [createCerberusPreset()] → designSystem, drops the buildinfo include, jsxFactory: 'cerberus' and clean
-  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js
+  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types
   v2/props    shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Tooltip positioning keeps v1 placement, flags changed props
 
 Options:
@@ -193,6 +193,14 @@ It rewrites:
     context, and the spread would reach the DOM.
   - `aria-hidden` on `FieldStatusIndicator` that isn't `true`: v1 always set
     `aria-hidden="true"`, and in v2 yours wins.
+  - Props v1 accepted only because its types took any prop, and ignored:
+    `lazyLoad` and `unMountOnExit` on the Dialog root (Ark's are `lazyMount`
+    and `unmountOnExit`), a `DialogProvider` `size` the recipe doesn't have
+    (`"30%"`; v1's root ran no recipe), `asChild` and `placement` on `Tooltip`, `resize={false}` on
+    `Textarea` and `className={datePicker()}` on the DatePicker content. v2
+    rejects each one, and none did anything. Props v1 passed to the DOM or
+    used are left to `tsc`: see
+    [type errors that aren't migration changes](/docs/get-started/migrating-to-v2#type-errors-that-arent-migration-changes).
   - Children v1 ignored, and a `children` prop, are dropped: v2 renders them,
     or shows them instead of its icon. That's `DialogCloseIconTrigger`,
     `FieldStatusIndicator` and `DatePickerCalendar`, and in v1 code (a v1
@@ -343,6 +351,13 @@ It rewrites:
   Panda v2 writes `.js`, and `panda codegen --clean` removes the `.mjs` files.
   A rewritten path resolves only after you run `panda codegen --clean`, which
   the summary's next steps say.
+- The token types from `styled-system/tokens` (`Token`, `ColorToken`,
+  `Tokens`, `ColorPalette` and every other `*Token`) → `styled-system/types`,
+  where Panda v2 exports them under the same names. `styled-system/tokens`
+  keeps only `token`.
+- `TagVariant['gradient']` from `styled-system/recipes` →
+  `GradientTagVariant['gradient']` (and `TagVariantProps`): the gradients
+  moved to the `gradientTag` recipe, with the same values.
 
 The factory and the `.mjs` paths depend on your Panda config, so the codemod
 reads it first. It finds the `panda.config.*` above the file (or above the
@@ -377,6 +392,13 @@ mode`, `delete el.dataset['colorMode']`, `const { colorMode } = el.dataset`,
   (`@acme/ui/styled-system/jsx`) counts as having no config.
 - `export * from 'styled-system/jsx'`: files that import `cerberus` from yours
   need `styled`.
+- The `styled-system` types Panda v2 removed: `CssProperties`,
+  `TokenCategory`, the `styled-system/types/csstype` and
+  `styled-system/types/prop-type` imports, the other removed `styled-system/types`
+  exports and files (`RecipeConfig`, `types/conditions`…), and a token type
+  through a namespace import (`tokens.ColorToken`). Each TODO names the
+  closest v2 type. See
+  [`styled-system` type changes](/docs/get-started/migrating-to-v2#styled-system-type-changes).
 
 ### `v2/props`
 
@@ -699,6 +721,11 @@ flag gets a new id; an id is never renamed or reused.
 | `panda-spec-file`                    | `v2/styling` | An import of a Panda v1 spec file                                                                                                                                  |
 | `mjs-path-unconfirmed`               | `v2/styling` | A `styled-system` `.mjs` path, with no Panda config the codemod can read                                                                                           |
 | `mjs-path-extension`                 | `v2/styling` | A `styled-system` `.mjs` path, whose Panda config sets `outExtension`                                                                                              |
+| `css-properties-type-removed`        | `v2/styling` | The `CssProperties` type from `styled-system/types`                                                                                                                |
+| `csstype-import-removed`             | `v2/styling` | An import of `styled-system/types/csstype` (`Property`…)                                                                                                           |
+| `prop-type-import-removed`           | `v2/styling` | An import of `styled-system/types/prop-type` (`UtilityValues`…)                                                                                                    |
+| `token-category-type-removed`        | `v2/styling` | The `TokenCategory` type from `styled-system/tokens`                                                                                                               |
+| `styled-system-type-removed`         | `v2/styling` | Another `styled-system/types` export or file Panda v2 removed (`RecipeConfig`, `types/conditions`…), or a token type through a namespace import                    |
 | `variant-root-missing`               | `v2/props`   | A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX                                                                                  |
 | `variant-root-conflict`              | `v2/props`   | A variant that moved to the root, where the root sets it too                                                                                                       |
 | `admonition-icon`                    | `v2/props`   | A deprecated `Admonition` `icon` the codemod can't move into an `Admonition.Indicator` child                                                                       |
@@ -733,5 +760,7 @@ transform flags again.
   them.
 - **Formatting.** Run your formatter after it.
 - **Stricter types.** Some v1 code is a
-  [type error in v2](/docs/get-started/migrating-to-v2#stricter-types). Run
-  `tsc` after the codemod: it finds them.
+  [type error in v2](/docs/get-started/migrating-to-v2#stricter-types), and
+  v1's loose types hid props that never worked, such as `<Input label>`
+  ([type errors that aren't migration changes](/docs/get-started/migrating-to-v2#type-errors-that-arent-migration-changes)).
+  Run `tsc` after the codemod: it finds them.

@@ -274,6 +274,27 @@ export const RULES = {
     summary:
       'A `styled-system` `.mjs` path, whose Panda config sets `outExtension`',
   },
+  'css-properties-type-removed': {
+    transform: 'v2/styling',
+    summary: 'The `CssProperties` type from `styled-system/types`',
+  },
+  'csstype-import-removed': {
+    transform: 'v2/styling',
+    summary: 'An import of `styled-system/types/csstype` (`Property`…)',
+  },
+  'prop-type-import-removed': {
+    transform: 'v2/styling',
+    summary: 'An import of `styled-system/types/prop-type` (`UtilityValues`…)',
+  },
+  'token-category-type-removed': {
+    transform: 'v2/styling',
+    summary: 'The `TokenCategory` type from `styled-system/tokens`',
+  },
+  'styled-system-type-removed': {
+    transform: 'v2/styling',
+    summary:
+      'Another `styled-system/types` export or file Panda v2 removed (`RecipeConfig`, `types/conditions`…), or a token type through a namespace import',
+  },
 
   // v2/props
   'variant-root-missing': {
