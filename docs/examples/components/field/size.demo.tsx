@@ -6,8 +6,9 @@ import { Grid } from 'styled-system/jsx'
 import data from 'styled-system/specs/design-system.json'
 
 const sizes = sortSizeVariants(
-  data.slotRecipes.field.variants.size.values as NonNullable<
-    FieldVariantProps['size']
+  data.slotRecipes.field.variants.size.values as Extract<
+    FieldVariantProps['size'],
+    string
   >[],
 )
 
