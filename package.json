@@ -21,6 +21,7 @@
     "generate:docs": "pnpm --filter codegen run generate:docs",
     "generate:check": "pnpm --filter codegen run generate:check",
     "test:codegen": "pnpm --filter tests run test:codegen",
+    "test:packed": "bun scripts/src/packed-codegen/index.mjs",
     "start:docs": "pnpm --filter docs run dev",
     "watch:react": "pnpm --filter @cerberus-design/react run -w watch",
     "watch:data-grid": "pnpm --filter @cerberus-design/data-grid run -w watch",

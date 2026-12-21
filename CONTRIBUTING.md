@@ -278,6 +278,7 @@ pnpm test                                            # everything
 pnpm --filter tests exec bun test react/components/tag   # one file or folder
 pnpm --filter tests run test:ci                     # with coverage, like CI
 pnpm test:codegen                                   # the generator
+pnpm test:packed                                    # packs react + data-grid, runs panda codegen in new npm and pnpm apps
 ```
 
 Tests use Bun's `expect`, extended with the Testing Library

@@ -55,18 +55,19 @@ Keep it current when you rename or remove a public API.
 
 ## Commands
 
-| Task                           | Command                                                  |
-| ------------------------------ | -------------------------------------------------------- |
-| Install                        | `pnpm install`                                           |
-| Docs site / sandbox            | `pnpm start:docs`                                        |
-| Rebuild packages while working | `pnpm watch:react`, `pnpm watch:data-grid`               |
-| Regenerate every styled-system | `pnpm codegen:panda`                                     |
-| All tests                      | `pnpm test`                                              |
-| One test file or folder        | `pnpm --filter tests exec bun test react/components/tag` |
-| Generator tests                | `pnpm test:codegen`                                      |
-| Lint                           | `pnpm lint:ox`                                           |
-| Type-check                     | `pnpm lint`                                              |
-| Generated files are in sync    | `pnpm generate:check`                                    |
+| Task                            | Command                                                  |
+| ------------------------------- | -------------------------------------------------------- |
+| Install                         | `pnpm install`                                           |
+| Docs site / sandbox             | `pnpm start:docs`                                        |
+| Rebuild packages while working  | `pnpm watch:react`, `pnpm watch:data-grid`               |
+| Regenerate every styled-system  | `pnpm codegen:panda`                                     |
+| All tests                       | `pnpm test`                                              |
+| One test file or folder         | `pnpm --filter tests exec bun test react/components/tag` |
+| Generator tests                 | `pnpm test:codegen`                                      |
+| A new app installs and codegens | `pnpm test:packed` (packs, installs from npm; slow)      |
+| Lint                            | `pnpm lint:ox`                                           |
+| Type-check                      | `pnpm lint`                                              |
+| Generated files are in sync     | `pnpm generate:check`                                    |
 
 Before you say work is done, run what CI runs: `pnpm lint:ox`, `pnpm lint`,
 `pnpm test` and `pnpm generate:check`. Formatting is automatic (Oxfmt runs in
