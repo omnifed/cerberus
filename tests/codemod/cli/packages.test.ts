@@ -5,7 +5,10 @@
  */
 import {
   INSTALL_COMMAND,
+  RELEASE_AGE_SNIPPET,
   TRANSFORM_GROUPS,
+  buildReport,
+  cerberusRange,
   cerberusId,
   cerberusMajorOf,
   cerberusPackage,
@@ -13,8 +16,10 @@ import {
   detectPackageManager,
   findCatalogs,
   formatSummary,
+  installCommand,
   installStep,
   installedPackage,
+  isPrerelease,
   nextSteps,
   parseSpec,
   parseYamlCatalogs,
@@ -492,5 +497,177 @@ catalogs:
     ).toContain(
       "    pnpm install\n    catalog:\n      '@cerberus/react': npm:@cerberus-design/react@^2\n",
     )
+  })
+})
+
+// #2936: a canary codemod is run to try a canary. A prerelease never matches
+// `^2`, and pnpm holds back packages published in the last day.
+describe('the install step from a canary codemod', () => {
+  const CANARY = '2.1.0-next.1797870361697.2fdc1d9'
+  const ADMIN = {
+    'pnpm-lock.yaml': '',
+    'pnpm-workspace.yaml': `catalog:
+  '@pandacss/preset-base': 1.12.1
+catalogs:
+  cerberus:
+    '@cerberus/data-grid': npm:@cerberus-design/data-grid@1.9.0
+    '@cerberus/panda-preset': jsr:1.9.0
+    '@cerberus/preset-acheron-theme': jsr:@cerberus/preset-acheron-theme@1.9.0
+    '@cerberus/react': npm:@cerberus-design/react@1.9.0
+  pandacss:
+    '@pandacss/dev': 1.12.1
+minimumReleaseAgeExclude:
+  - '@next/env@16.2.11'
+`,
+    'apps/admin/package.json': {
+      dependencies: {
+        '@cerberus/data-grid': 'catalog:cerberus',
+        '@cerberus/panda-preset': 'catalog:cerberus',
+        '@cerberus/preset-acheron-theme': 'catalog:cerberus',
+        '@cerberus/react': 'catalog:cerberus',
+      },
+      devDependencies: {
+        '@pandacss/dev': 'catalog:pandacss',
+        '@pandacss/preset-base': 'catalog:',
+      },
+    },
+  }
+
+  test('only a prerelease is pinned', () => {
+    expect(isPrerelease(CANARY)).toBe(true)
+    expect(isPrerelease('2.1.0')).toBe(false)
+    expect(cerberusRange(CANARY)).toBe(CANARY)
+    expect(cerberusRange('2.1.0')).toBe('^2')
+    expect(cerberusRange('2.0.0-rc.1')).toBe('2.0.0-rc.1')
+  })
+
+  test('pnpm catalogs: npm and JSR entries pinned, Panda at ^2, and minimumReleaseAgeExclude', () => {
+    const step = installStep(project(ADMIN, 'apps/admin'), CANARY)
+    expect(step).toEqual({
+      title: `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in the cerberus catalog, the pandacss catalog and the default catalog in ../../pnpm-workspace.yaml, then install. ${CANARY} is a canary, and pnpm holds back packages published in the last day (minimumReleaseAge): add the minimumReleaseAgeExclude entries too, merged into any list the file already has.`,
+      command: 'pnpm install',
+      snippet: `catalog:
+  '@pandacss/preset-base': ^2
+catalogs:
+  cerberus:
+    '@cerberus/data-grid': npm:@cerberus-design/data-grid@${CANARY}
+    '@cerberus/panda-preset': jsr:${CANARY}
+    '@cerberus/preset-acheron-theme': jsr:@cerberus/preset-acheron-theme@${CANARY}
+    '@cerberus/react': npm:@cerberus-design/react@${CANARY}
+  pandacss:
+    '@pandacss/dev': ^2
+${RELEASE_AGE_SNIPPET}`,
+    })
+    expect(RELEASE_AGE_SNIPPET).toBe(
+      "minimumReleaseAgeExclude:\n  - '@cerberus-design/*'\n  - '@jsr/cerberus__*'",
+    )
+  })
+
+  test('pnpm without catalogs: exact versions in the command, and the exclude list to add', () => {
+    const step = installStep(
+      project({
+        'pnpm-lock.yaml': '',
+        'package.json': {
+          dependencies: {
+            '@cerberus-design/react': '^1.9.0',
+            '@cerberus/panda-preset': 'jsr:^1.9.0',
+          },
+          devDependencies: { '@pandacss/dev': '^1.12.1' },
+        },
+      }),
+      CANARY,
+    )
+    expect(step).toEqual({
+      title: `Upgrade the packages (Panda CSS v2 needs Node 22 or newer). ${CANARY} is a canary, and pnpm holds back packages published in the last day (minimumReleaseAge): first add these entries to pnpm-workspace.yaml at your workspace root, merged into any list it already has.`,
+      command: `pnpm add @cerberus-design/react@${CANARY} @cerberus/panda-preset@jsr:${CANARY} && pnpm add -D @pandacss/dev@^2`,
+      snippet: RELEASE_AGE_SNIPPET,
+    })
+  })
+
+  test('npm and aliases: pinned, with no pnpm setting', () => {
+    const step = installStep(
+      project({
+        'package-lock.json': '{}',
+        'package.json': {
+          dependencies: {
+            '@cerberus/react': 'npm:@cerberus-design/react@^1.9.0',
+            '@cerberus/panda-preset': 'npm:@jsr/cerberus__panda-preset@^1.9.0',
+          },
+          devDependencies: { '@pandacss/dev': '^1.12.1' },
+        },
+      }),
+      CANARY,
+    )
+    expect(step).toEqual({
+      title: 'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).',
+      command: `npm install @cerberus/react@npm:@cerberus-design/react@${CANARY} @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@${CANARY} && npm install -D @pandacss/dev@^2`,
+    })
+  })
+
+  test('Bun catalogs: pinned JSON entries', () => {
+    const step = installStep(
+      project({
+        'bun.lock': '',
+        'package.json': {
+          workspaces: {
+            packages: ['apps/*'],
+            catalog: { '@cerberus-design/react': '^1.9.0' },
+          },
+          dependencies: { '@cerberus-design/react': 'catalog:' },
+          devDependencies: { '@pandacss/dev': '^1.12.1' },
+        },
+      }),
+      CANARY,
+    )
+    expect(step.snippet).toBe(
+      JSON.stringify(
+        { catalog: { '@cerberus-design/react': CANARY } },
+        null,
+        2,
+      ),
+    )
+    expect(step.command).toBe('bun add -D @pandacss/dev@^2')
+  })
+
+  test('no project: the default command, pinned', () => {
+    expect(installStep(null, CANARY).command).toBe(
+      `npm install @cerberus-design/react@${CANARY} && npm install -D @pandacss/dev@^2`,
+    )
+    expect(installCommand()).toBe(INSTALL_COMMAND)
+  })
+
+  test('a stable codemod keeps ^2 and adds nothing for pnpm', () => {
+    const step = installStep(project(ADMIN, 'apps/admin'), '2.1.0')
+    expect(step.snippet).not.toContain('minimumReleaseAgeExclude')
+    expect(step.snippet).toContain(
+      "'@cerberus/react': npm:@cerberus-design/react@^2",
+    )
+  })
+
+  test('the report pins it to the version it was built with', () => {
+    write('pnpm-lock.yaml', '')
+    write('package.json', {
+      dependencies: { '@cerberus-design/react': '^1.9.0' },
+    })
+    const file = write('src/a.ts', 'export {}\n')
+    const result = runTransforms({
+      files: [file],
+      transforms: TRANSFORM_GROUPS.v2,
+      cwd: dir,
+      write: false,
+    })
+    const report = buildReport(
+      result,
+      { target: 'v2', transforms: [], dryRun: true, paths: ['.'] },
+      CANARY,
+    )
+    const install = report.nextSteps.find((step) => step.id === 'install')
+    expect(install?.command).toBe(
+      `pnpm add @cerberus-design/react@${CANARY} && pnpm add -D @pandacss/dev@^2`,
+    )
+    expect(install?.snippet).toBe(RELEASE_AGE_SNIPPET)
+    expect(
+      nextSteps({ dryRun: true, project: result.project, version: CANARY }),
+    ).toEqual(report.nextSteps)
   })
 })

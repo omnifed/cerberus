@@ -60,6 +60,22 @@ installs them as, or as the catalog entries to set), run `panda codegen --clean`
 path alias, run `tsc`, and work through the TODOs and
 [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior).
 
+### Try a canary
+
+The `next` dist-tag has the codemod from the latest merge to `main`:
+
+```sh
+npx @cerberus-design/codemod@next v2 ./src --dry-run
+```
+
+A canary codemod upgrades to its own version, so its install step pins the
+exact version (`2.1.0-next.…`) for every Cerberus package, npm and JSR
+specs and catalog entries alike: a prerelease never matches `^2`. Panda stays
+at `^2`. With pnpm, the step also lists the `minimumReleaseAgeExclude` entries
+to add to `pnpm-workspace.yaml`, since pnpm holds back packages published in
+the last day. See
+[Try a canary](/docs/get-started/migrating-to-v2#try-a-canary).
+
 ## Options
 
 This is the codemod's `--help`:

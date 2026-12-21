@@ -11,6 +11,7 @@ import {
   type Project,
 } from './packages'
 import type { Edit } from './types'
+import { packageVersion } from './version'
 
 export interface NextStep {
   /** Stable, for tools that read the report: `install`, `aliases`… */
@@ -23,9 +24,40 @@ export interface NextStep {
   url: string
 }
 
+/** A prerelease version: `2.1.0-next.1797870361697.2fdc1d9`. */
+export function isPrerelease(version: string): boolean {
+  return /^\d+\.\d+\.\d+-/.test(version)
+}
+
+/**
+ * The range the install step sets for Cerberus packages: `^2`, or the
+ * codemod's own version when it is a canary. A prerelease never matches `^2`,
+ * and a canary publishes every Cerberus package, npm and JSR, at one version
+ * (scripts/src/bump-versions.mjs), so the codemod's version names them all.
+ */
+export function cerberusRange(version: string = packageVersion()): string {
+  return isPrerelease(version) ? version : '^2'
+}
+
 /** The install command when the codemod finds no project. */
-export const INSTALL_COMMAND =
-  'npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2'
+export function installCommand(range = '^2'): string {
+  return `npm install @cerberus-design/react@${range} && npm install -D @pandacss/dev@^2`
+}
+
+/** The install command for a stable codemod that finds no project. */
+export const INSTALL_COMMAND = installCommand()
+
+/**
+ * pnpm 10+ holds back packages published less than `minimumReleaseAge` ago
+ * (one day by default from pnpm 11), and a canary is always newer than that.
+ * These let every Cerberus package past it: npm, and JSR as pnpm installs it.
+ */
+export const RELEASE_AGE_SNIPPET = `minimumReleaseAgeExclude:
+  - '@cerberus-design/*'
+  - '@jsr/cerberus__*'`
+
+const releaseAgeNote = (version: string) =>
+  `${version} is a canary, and pnpm holds back packages published in the last day (minimumReleaseAge)`
 
 const INSTALL_TITLE =
   'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).'
@@ -95,9 +127,10 @@ const yamlKey = (name: string) => (/^[\w-]+$/.test(name) ? name : `'${name}'`)
 function catalogSnippet(
   format: 'yaml' | 'json',
   catalogs: Map<string, Dependency[]>,
+  specOf: (dep: Dependency) => string,
 ): string {
   const entries = (deps: Dependency[]) =>
-    Object.fromEntries(deps.map((dep) => [dep.name, upgradeSpec(dep)]))
+    Object.fromEntries(deps.map((dep) => [dep.name, specOf(dep)]))
   const named = [...catalogs].filter(([name]) => name !== 'default')
   const fallback = catalogs.get('default')
   if (format === 'json') {
@@ -119,7 +152,7 @@ function catalogSnippet(
   const lines: string[] = []
   const list = (deps: Dependency[], indent: string) => {
     for (const dep of deps) {
-      lines.push(`${indent}${yamlKey(dep.name)}: ${upgradeSpec(dep)}`)
+      lines.push(`${indent}${yamlKey(dep.name)}: ${specOf(dep)}`)
     }
   }
   if (fallback) {
@@ -139,13 +172,20 @@ function catalogSnippet(
 /**
  * The install step for a project: its package manager, every Cerberus and
  * Panda package it has under the name it installs it as, and the catalog
- * entries to update for those that come from a catalog.
+ * entries to update for those that come from a catalog. A canary codemod
+ * (`version` is a prerelease) pins Cerberus to its own version, and on pnpm
+ * adds the `minimumReleaseAgeExclude` entries that let the canary install.
  */
 export function installStep(
   project?: Project | null,
+  version: string = packageVersion(),
 ): Pick<NextStep, 'title' | 'command' | 'snippet'> {
-  if (!project) return { title: INSTALL_TITLE, command: INSTALL_COMMAND }
+  const range = cerberusRange(version)
+  if (!project) return { title: INSTALL_TITLE, command: installCommand(range) }
+  const specOf = (dep: Dependency) =>
+    upgradeSpec(dep, dep.cerberus ? range : '^2')
   const manager = project.packageManager
+  const releaseAge = manager === 'pnpm' && isPrerelease(version)
   const catalogs = new Map<string, Dependency[]>()
   const direct = { prod: [] as string[], dev: [] as string[] }
   for (const dep of upgrades(project)) {
@@ -153,7 +193,7 @@ export function installStep(
       catalogs.set(dep.catalog, [...(catalogs.get(dep.catalog) ?? []), dep])
     } else {
       const list = dep.field === 'devDependencies' ? direct.dev : direct.prod
-      list.push(`${dep.name}@${upgradeSpec(dep)}`)
+      list.push(`${dep.name}@${specOf(dep)}`)
     }
   }
   const commands = [
@@ -163,7 +203,13 @@ export function installStep(
       : []),
   ]
   if (!catalogs.size || !project.catalogs) {
-    return { title: INSTALL_TITLE, command: commands.join(' && ') }
+    return releaseAge
+      ? {
+          title: `${INSTALL_TITLE} ${releaseAgeNote(version)}: first add these entries to pnpm-workspace.yaml at your workspace root, merged into any list it already has.`,
+          command: commands.join(' && '),
+          snippet: RELEASE_AGE_SNIPPET,
+        }
+      : { title: INSTALL_TITLE, command: commands.join(' && ') }
   }
   const names = [...catalogs.keys()].map((name) =>
     name === 'default' ? 'the default catalog' : `the ${name} catalog`,
@@ -173,10 +219,13 @@ export function installStep(
     names.length === 1
       ? names[0]
       : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+  const snippet = catalogSnippet(project.catalogs.format, catalogs, specOf)
   return {
-    title: `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install.`,
+    title: releaseAge
+      ? `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install. ${releaseAgeNote(version)}: add the minimumReleaseAgeExclude entries too, merged into any list the file already has.`
+      : `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install.`,
     command: commands.length ? commands.join(' && ') : `${manager} install`,
-    snippet: catalogSnippet(project.catalogs.format, catalogs),
+    snippet: releaseAge ? `${snippet}\n${RELEASE_AGE_SNIPPET}` : snippet,
   }
 }
 
@@ -204,6 +253,11 @@ export function nextSteps(options: {
    * step names its package manager, packages and catalogs.
    */
   project?: Project | null
+  /**
+   * The codemod's version (default: this package's). A prerelease pins the
+   * install step to it.
+   */
+  version?: string
 }): NextStep[] {
   const mdx = options.unscanned ?? 0
   const paths = options.paths ?? 0
@@ -222,7 +276,7 @@ export function nextSteps(options: {
         },
     {
       id: 'install',
-      ...installStep(options.project),
+      ...installStep(options.project, options.version),
       url: guide('1-upgrade-the-packages'),
     },
     {

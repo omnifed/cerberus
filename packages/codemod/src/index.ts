@@ -113,7 +113,11 @@ export {
 export {
   ALIAS_SNIPPET,
   INSTALL_COMMAND,
+  RELEASE_AGE_SNIPPET,
+  cerberusRange,
+  installCommand,
   installStep,
+  isPrerelease,
   nextSteps,
   upgradeSpec,
   rewrittenPaths,
