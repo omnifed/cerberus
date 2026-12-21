@@ -365,3 +365,82 @@ describe('usePlainOutput', () => {
     )
   })
 })
+
+// #2945: a second run, after the migration and the upgrade, made no edits and
+// had printed the install and path alias steps again
+describe('a second run', () => {
+  const commit = (message: string) => {
+    git('add', '-A')
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.com',
+      'commit',
+      '-qm',
+      message,
+    )
+  }
+  const installed = (name: string, version: string) =>
+    write(
+      `node_modules/${name}/package.json`,
+      JSON.stringify({ name, version }),
+    )
+  const steps = (report: { nextSteps: Array<{ id: string }> }) =>
+    report.nextSteps.map((step) => step.id)
+
+  beforeEach(() => {
+    write('.gitignore', 'node_modules\n')
+    write('package-lock.json', '{}')
+    write(
+      'package.json',
+      JSON.stringify({
+        dependencies: { '@cerberus-design/react': '^1.9.0' },
+        devDependencies: { '@pandacss/dev': '^1.12.3' },
+      }),
+    )
+    installed('@cerberus-design/react', '1.9.0')
+    installed('@pandacss/dev', '1.12.3')
+    commit('v1 app')
+  })
+
+  test('after the upgrade: no install or alias step', async () => {
+    const first = await cli(['v2', '--report', 'r1.json'])
+    expect(first.code).toBe(0)
+    expect(steps(JSON.parse(read('r1.json')))).toContain('install')
+    // The person follows the install step
+    write(
+      'package.json',
+      JSON.stringify({
+        dependencies: { '@cerberus-design/react': '^2' },
+        devDependencies: { '@pandacss/dev': '^2' },
+      }),
+    )
+    installed('@cerberus-design/react', '2.0.0')
+    installed('@pandacss/dev', '2.8.0')
+    commit('migrated')
+
+    const second = await cli(['v2', '--report', 'r2.json'])
+    expect(second.code).toBe(0)
+    expect(second.stdout).toContain('changed 0 files')
+    expect(second.stdout).not.toContain('Upgrade the packages')
+    expect(second.stdout).not.toContain('Point styled-system/*')
+    expect(steps(JSON.parse(read('r2.json')))).toEqual([
+      'format',
+      'codegen',
+      'decisions',
+      'changed-behavior',
+    ])
+  })
+
+  test('before the upgrade: the install step is still there', async () => {
+    await cli(['v2'])
+    commit('migrated')
+    const second = await cli(['v2', '--report', 'r2.json'])
+    expect(second.stdout).toContain('changed 0 files')
+    expect(second.stdout).toContain(
+      'npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2',
+    )
+    expect(steps(JSON.parse(read('r2.json')))).toContain('aliases')
+  })
+})

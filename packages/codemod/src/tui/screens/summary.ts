@@ -61,8 +61,11 @@ export function decisionGroups(flags: Flag[]): DecisionGroup[] {
 export function stepCommands(
   dryRun: boolean,
   project?: RunResult['project'],
+  edits?: number,
 ): string[] {
-  return nextSteps({ dryRun, project }).flatMap((step) => step.command ?? [])
+  return nextSteps({ dryRun, project, edits }).flatMap(
+    (step) => step.command ?? [],
+  )
 }
 
 interface Layout {
@@ -250,6 +253,7 @@ function stepsPanel(
     unscanned: model.result.unscanned?.length,
     paths: rewrittenPaths(model.result.edits),
     project: model.result.project,
+    edits: model.result.edits.length,
   })
   const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
   const rows = steps.flatMap((step, i) => {
@@ -263,13 +267,14 @@ function stepsPanel(
           align: 'right',
         },
       ]),
-      ...(step.command
-        ? [[space(4), seg('$ ', t.faint), seg(step.command, t.a20)]]
-        : []),
+      // The snippet first: it's what to add before the command runs
       ...(step.snippet?.split('\n') ?? []).map((line) => [
         space(4),
         seg(line, t.a30),
       ]),
+      ...(step.command
+        ? [[space(4), seg('$ ', t.faint), seg(step.command, t.a20)]]
+        : []),
     ]
     const gap = stepGap && i < steps.length - 1 ? blank() : []
     return reveal(ms, N_AT + 250 + i * 100, [...lines, ...gap])

@@ -129,6 +129,7 @@ export function buildReport(
       paths: rewrittenPaths(result.edits),
       project: result.project,
       version,
+      edits: result.edits.length,
     }),
   }
 }

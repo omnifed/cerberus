@@ -66,6 +66,17 @@ What the codemod does for each step:
 Panda CSS v2 is required. It's ESM only and needs Node 22 or newer. Upgrade
 every `@pandacss/*` package together: never mix v1 and v2 Panda packages.
 
+With pnpm, first allow the build script of `@parcel/watcher`, which Panda v2
+depends on. pnpm 11 and newer stop the install until it's allowed, even when
+your `allowBuilds` already lists your other packages (pnpm 10 skips it with a
+warning). Add it to `pnpm-workspace.yaml` at your workspace root, in the same
+map as any packages you already allow:
+
+```yaml title="pnpm-workspace.yaml"
+allowBuilds:
+  '@parcel/watcher': true
+```
+
 <BashTabs code="npm install -D @pandacss/dev@^2" />
 
 Then upgrade the Cerberus packages you use. React, Data Grid and Signals are
@@ -96,10 +107,18 @@ minimumReleaseAgeExclude:
   - '@jsr/cerberus__*'
 ```
 
-The second entry covers the JSR packages, which pnpm installs as
-`@jsr/cerberus__<name>`. A canary codemod
-(`npx @cerberus-design/codemod@next`) prints its install step with the exact
-version and, on pnpm, these entries.
+The second entry covers the JSR packages under their npm names,
+`@jsr/cerberus__<name>`. pnpm 10 applies no exclude to a `jsr:` spec (not even
+`'*'`), so with pnpm install a JSR canary under that name, which works on
+every pnpm version:
+
+```sh
+pnpm add @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@2.1.0-next.1797870361697.2fdc1d9
+```
+
+A canary codemod (`npx @cerberus-design/codemod@next`) prints its install step
+this way: the exact version and, on pnpm, these entries, the `allowBuilds`
+entry above, and the JSR packages under their npm names.
 
 ## 2. Update your Panda config
 

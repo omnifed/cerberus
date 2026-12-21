@@ -78,7 +78,10 @@ export interface Dependency {
   package: string
   /** The version range the resolved spec asks for, else the installed version. */
   version: string | null
-  /** The version in `node_modules`, when it was read. */
+  /**
+   * The version in `node_modules` (`null`: not installed), when it was read:
+   * always for the Cerberus and Panda packages of a `readProject` project.
+   */
   installed?: string | null
   /** The major version of `version`. */
   major: number | null
@@ -484,14 +487,26 @@ function projectOf(dir: string, pkg: Record<string, any> | null): Project {
     ...found,
     file: path.relative(dir, found.file).split(path.sep).join('/'),
   }
+  const dependencies = resolveDependencies(pkg, {
+    catalogs: found,
+    installed: (name) => installedPackage(dir, name),
+  })
+  // The next steps compare what is installed with what the specs ask for
+  for (const dep of dependencies) {
+    if (dep.installed === undefined && upgradable(dep)) {
+      dep.installed = installedPackage(dir, dep.name)?.version ?? null
+    }
+  }
   return {
     packageManager: detectPackageManager(dir),
     catalogs,
-    dependencies: resolveDependencies(pkg, {
-      catalogs: found,
-      installed: (name) => installedPackage(dir, name),
-    }),
+    dependencies,
   }
+}
+
+/** A Cerberus or Panda package: what the codemod's install step upgrades. */
+export function upgradable(dep: Dependency): boolean {
+  return Boolean(dep.cerberus) || dep.name.startsWith('@pandacss/')
 }
 
 /**

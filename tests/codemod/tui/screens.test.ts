@@ -19,6 +19,7 @@ import {
   selectFrame,
   shownPaths,
   splashKind,
+  stepCommands,
   summaryFrame,
   type Preflight,
   type RunModel,
@@ -348,6 +349,46 @@ describe('the summary', () => {
     // Always at least one kind, never only "and N more"
     expect(text(tiny)).toContain('Decision kind 0')
     expect(text(tiny)).toContain('and 11 more kinds')
+  })
+
+  // #2945: the settings to add come before the command that needs them
+  test('a step prints its snippet above its command', () => {
+    const react = (major: number) => ({
+      name: '@cerberus-design/react',
+      field: 'dependencies' as const,
+      spec: `^${major}`,
+      resolved: `^${major}`,
+      package: '@cerberus-design/react',
+      version: `^${major}`,
+      installed: `${major}.0.0`,
+      major,
+      cerberus: 'react' as const,
+    })
+    const panda = (major: number) => ({
+      ...react(major),
+      name: '@pandacss/dev',
+      field: 'devDependencies' as const,
+      package: '@pandacss/dev',
+      cerberus: null,
+    })
+    const project = (major: number) => ({
+      packageManager: 'pnpm' as const,
+      catalogs: null,
+      dependencies: [react(major), panda(major)],
+    })
+    const m = summary()
+    m.result = { ...m.result, flags: [], errors: [], project: project(1) }
+    const shown = text(frame(m, 120))
+    const snippet = shown.indexOf("'@parcel/watcher': true")
+    const command = shown.indexOf('$ pnpm add @cerberus-design/react@^2')
+    expect(snippet).toBeGreaterThan(-1)
+    expect(command).toBeGreaterThan(snippet)
+    // The copied commands: a second run on v2 has no install command left
+    expect(stepCommands(false, project(1), 0)[0]).toStartWith('pnpm add')
+    expect(stepCommands(false, project(2), 0)).toEqual([
+      'npx panda codegen --clean',
+      'npx tsc --noEmit',
+    ])
   })
 
   test('a run with no decisions says so', () => {

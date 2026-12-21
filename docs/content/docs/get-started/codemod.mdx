@@ -60,6 +60,13 @@ installs them as, or as the catalog entries to set), run `panda codegen --clean`
 path alias, run `tsc`, and work through the TODOs and
 [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior).
 
+With pnpm, the install step starts with the `pnpm-workspace.yaml` entries to
+add before you run its command: `allowBuilds` for `@parcel/watcher`, which
+Panda v2 depends on and pnpm 11 and newer won't install until it's allowed.
+Run the codemod again once you've upgraded, and a run that changes nothing
+leaves out the install and path alias steps: it reads the versions in
+`package.json` and `node_modules`.
+
 ### Try a canary
 
 The `next` dist-tag has the codemod from the latest merge to `main`:
@@ -73,7 +80,9 @@ exact version (`2.1.0-next.…`) for every Cerberus package, npm and JSR
 specs and catalog entries alike: a prerelease never matches `^2`. Panda stays
 at `^2`. With pnpm, the step also lists the `minimumReleaseAgeExclude` entries
 to add to `pnpm-workspace.yaml`, since pnpm holds back packages published in
-the last day. See
+the last day, and it names the JSR packages by their npm names
+(`npm:@jsr/cerberus__…`), since pnpm 10 ignores those entries for `jsr:`
+specs. See
 [Try a canary](/docs/get-started/migrating-to-v2#try-a-canary).
 
 ## Options
