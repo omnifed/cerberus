@@ -128,7 +128,7 @@ export const Stars = () => (
 // v1 rendered an md root (the default) and md content: the content's size
 // moves to the root, where it's the same
 export const Picker = ({ collection }: { collection: any }) => (
-  <Select.Root collection={collection} size={'md'}>
+  <Select.Root collection={collection} size="md">
     <Select.Content>Options</Select.Content>
   </Select.Root>
 )

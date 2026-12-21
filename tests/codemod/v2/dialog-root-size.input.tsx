@@ -35,6 +35,14 @@ export const ContentOnly = () => (
   </DialogProvider>
 )
 
+// v1 rendered lg: a string in braces moves to the root written plainly,
+// `size="lg"`
+export const Braced = () => (
+  <DialogProvider>
+    <Dialog size={`lg`}>Body</Dialog>
+  </DialogProvider>
+)
+
 // v1 rendered md whatever the expression was: dropped
 export const Dynamic = ({ compact }: { compact: boolean }) => (
   <DialogProvider size={compact ? 'sm' : 'lg'}>

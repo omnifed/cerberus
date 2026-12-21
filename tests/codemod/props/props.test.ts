@@ -29,4 +29,20 @@ describe('v2/props', () => {
       ),
     )
   })
+
+  test('writes a moved string plainly, unless JSX would read it differently', () => {
+    const move = (size: string) =>
+      applyTransform(
+        props,
+        `import { Dialog } from '@cerberus-design/react'\nexport const A = () => <Dialog.Root><Dialog size=${size}>Body</Dialog></Dialog.Root>\n`,
+      ).output.match(/<Dialog\.Root( size=[^>]*)?>/)?.[1]
+    expect(move(`{'sm'}`)).toBe(' size="sm"')
+    expect(move('{`sm`}')).toBe(' size="sm"')
+    expect(move(`{'say "hi"'}`)).toBe(` size='say "hi"'`)
+    // A JSX string has no escapes and decodes entities
+    expect(move(`{'a&amp;b'}`)).toBe(` size={'a&amp;b'}`)
+    expect(move(`{'a\\nb'}`)).toBe(` size={'a\\nb'}`)
+    expect(move(`{'it\\'s "x"'}`)).toBe(` size={'it\\'s "x"'}`)
+    expect(move('{size}')).toBe(' size={size}')
+  })
 })

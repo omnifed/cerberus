@@ -18,3 +18,8 @@ the element that rendered it, and v2 applies the root's to every part, so:
   and `Rating.Item`. Parts styled with different values are flagged
   `variant-root-conflict`, and a part with no root in the same JSX
   `variant-root-missing`.
+
+A string in braces that the codemod moves is written plainly: `size={'md'}`
+and ``size={`md`}`` become `size="md"`. A value that a JSX string would read
+differently (a backslash, a line break, an `&` or both quotes) keeps its
+braces.

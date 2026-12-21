@@ -39,6 +39,7 @@ import {
   jsTransform,
   lineOf,
   moduleBindings,
+  plainAttribute,
   printableChildren,
   quotedString,
   removeStatement,
@@ -307,7 +308,7 @@ export const props = jsTransform(
       }
       const attributes: any[] = path.node.openingElement.attributes
       attributes.splice(attributes.indexOf(attribute), 1)
-      parent.node.openingElement.attributes.push(attribute)
+      parent.node.openingElement.attributes.push(plainAttribute(j, attribute))
       context.edit(line, `<${part} ${key}>`, `<${nameOf(parent)} ${key}>`)
       changed = true
     }

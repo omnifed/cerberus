@@ -28,6 +28,14 @@ export const ContentOnly = () => (
   </Dialog.Root>
 )
 
+// v1 rendered lg: a string in braces moves to the root written plainly,
+// `size="lg"`
+export const Braced = () => (
+  <Dialog.Root size="lg">
+    <Dialog>Body</Dialog>
+  </Dialog.Root>
+)
+
 // v1 rendered md whatever the expression was: dropped
 export const Dynamic = ({ compact }: { compact: boolean }) => (
   <Dialog.Root>

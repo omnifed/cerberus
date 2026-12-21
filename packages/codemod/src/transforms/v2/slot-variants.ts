@@ -29,7 +29,7 @@
  */
 import type { ASTPath, Collection, JSCodeshift } from 'jscodeshift'
 import type { TransformContext } from '../../types'
-import { lineOf } from '../js'
+import { lineOf, plainAttribute } from '../js'
 
 export interface SlotVariant {
   /** The recipe slots the variant styles (the same in v1.9.0 and v2). */
@@ -565,7 +565,9 @@ export function resolveSlotVariants(
         const attribute = attributeOf(part.node, key)
         attributes.splice(attributes.indexOf(attribute), 1)
         if (part === first && !rootAttribute) {
-          rootPath.node.openingElement.attributes.push(attribute)
+          rootPath.node.openingElement.attributes.push(
+            plainAttribute(j, attribute),
+          )
         }
         context.edit(
           lineOf(part.node.openingElement),
