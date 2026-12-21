@@ -61,6 +61,23 @@ jobs:
       - run: pnpm run generate:check
         working-directory: ./tools/codegen
 
+  packed-codegen:
+    runs-on: ubuntu-latest
+    name: A new app runs panda codegen on the packed packages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: 'pnpm'
+          node-version: '22'
+
+      - run: pnpm install
+      # Packs react, signals and data-grid, then installs them with only
+      # @pandacss/dev (npm and pnpm layouts) and runs panda codegen (#2935)
+      - run: pnpm test:packed
+
   react-build:
     runs-on: ubuntu-latest
     name: React successfully builds
