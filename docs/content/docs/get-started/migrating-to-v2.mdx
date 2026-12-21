@@ -43,18 +43,23 @@ What the codemod does for each step:
   Collapsible `effect` that moved to the root, `Carousel.El` and the dropped
   Slider props, the Table part `decoration` and `size` that move to
   `<Table>`, children v1 ignored, and from step 7 the `Accordion.ItemGroup`
-  `size` that moved to `<Accordion>` and the `Admonition` `icon`.
+  `size` that moved to `<Accordion>` and the `Admonition` `icon`. It moves
+  the token types to `styled-system/types`, and drops
+  [props v1 ignored](#type-errors-that-arent-migration-changes), such as
+  `lazyLoad`.
 - **It flags** what needs you with a `TODO(cerberus-v2)` comment: removed
   APIs, `MenuTrigger` used as a value, `MenuContent` with a positioner child,
   part children v2 reads differently, Panda spec file imports, a `styled` factory or
   `.mjs` path your Panda config can't confirm,
   `data-color-mode` in HTML, name clashes, and from step 7 the Tag,
   `CircularProgress`, `Accordion.ItemGroup` `value`, `Admonition` `icon` it
-  can't move and `fileStatus` recipe `status` changes.
+  can't move and `fileStatus` recipe `status` changes, and the
+  [`styled-system` types](#styled-system-type-changes) Panda v2 removed.
 - **It leaves to you** step 1 (`package.json`), `panda codegen --clean`, step
   3 (path aliases), the rest of steps 6 and 7 (such as the `FileStatus`
-  progress bar `id`), and the
-  [stricter types](#stricter-types) `tsc` finds. Its summary lists them.
+  progress bar `id`), the [stricter types](#stricter-types) `tsc` finds,
+  and the [type errors that aren't migration changes](#type-errors-that-arent-migration-changes).
+  Its summary lists them.
 
 ## 1. Upgrade the packages
 
@@ -118,7 +123,7 @@ export default createCerberusConfig({
   sets `jsxFactory: 'cerberus'`, its `styled-system/jsx` exports `cerberus`,
   and the codemod leaves your `cerberus` imports alone and flags them.
 - Remove `clean`: Panda v2 has no such config key. Run
-  `panda codegen --clean` instead (see below).
+  `panda codegen --clean` instead (see below). The codemod removes it.
 - Theme presets still go in `presets`, for example
   `presets: [presetAcheronTheme]`.
 
@@ -138,6 +143,40 @@ not in `tsconfig.json`. A rewritten bundler alias (`resolveAlias`,
 `resolve.alias`) points at a file that only exists after this codegen, so run
 it before you start the app. If your config sets `outExtension: 'mjs'`, Panda
 v2 keeps writing `.mjs` and the codemod keeps your paths.
+
+### `styled-system` type changes
+
+Panda v2 generates fewer type files and moves the token types. `tsc` finds
+each of these. The codemod moves the token types and rewrites
+`TagVariant['gradient']`, and flags the rest with the v2 type to use.
+
+| v1                                                                                             | v2                                                                                                 |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `Token`, `ColorToken`, `Tokens`, `ColorPalette` and every `*Token` from `styled-system/tokens` | The same names from `styled-system/types`. `styled-system/tokens` exports only `token`.            |
+| `TokenCategory` from `styled-system/tokens`                                                    | Removed. Use `keyof Tokens` from `styled-system/types`.                                            |
+| `CssProperties['color']` from `styled-system/types`                                            | `PropertyValueMap['color']` from `styled-system/types`: the property's CSS values.                 |
+| `Property.TextAlign` from `styled-system/types/csstype`                                        | `PropertyValueMap['textAlign']` from `styled-system/types`.                                        |
+| `UtilityValues['gap']` from `styled-system/types/prop-type`                                    | `TokenValue<'spacing'>`, or `SystemProperties['gap']` for the style prop's whole type (see below). |
+| `RecipeConfig`, `SlotRecipeConfig`, `PatternProperties` and the other config types             | `RecipeConfig`, `SlotRecipeConfig` and `PatternConfig` from `@pandacss/dev`.                       |
+| Other files in `styled-system/types/` (`conditions`, `system-types`…)                          | Import from `styled-system/types`.                                                                 |
+| `TagVariant['gradient']` from `styled-system/recipes`                                          | `GradientTagVariant['gradient']`: gradient tags have their own recipe, with the same values.       |
+
+`SystemProperties['<prop>']` is what the style prop accepts: tokens, CSS
+values, CSS variables and conditions. It replaces a hand-built union:
+
+```ts
+// v1
+import type { AnyString, CssProperties, CssVars } from 'styled-system/types'
+import type { UtilityValues } from 'styled-system/types/prop-type'
+type Gap = UtilityValues['gap'] | CssVars | CssProperties['gap'] | AnyString
+
+// v2
+import type { SystemProperties } from 'styled-system/types'
+type Gap = SystemProperties['gap']
+```
+
+Fixing a token type's import also fixes the `TokenPath` errors that follow
+from it, such as ``token(`colors.${color}`)`` with a `ColorToken`.
 
 ### Panda spec files
 
@@ -331,6 +370,10 @@ Use the `cerberus` element factory instead.
 This applies to `SplitButton` too. `Button.Group` was not renamed: its shapes
 are still `default`, `sharp` and `rounded`.
 
+The codemod rewrites the `shape="default"` it can see. A `'default'` in a
+type or a variable you pass to `shape` (`shape: 'default' | 'rounded'`) is a
+type error: change it to `'squared'`.
+
 ## 5. Component namespaces
 
 v1 exported every part as a flat name (`DialogTrigger`, `Thead`) and as a
@@ -417,7 +460,12 @@ Prop types follow the new names, for example `DialogHeadingProps` →
 
 The factory types (`CerberusProps`, `CerberusPrimitiveProps`,
 `CerberusFactory`, `CerberusRecipe`, `CerberusSlotRecipe` and the rest of
-`system/types`) are no longer exported.
+`system/types`) are no longer exported. `CerberusPrimitiveProps<P>` was `P`
+plus `children`, every style prop and any other prop. Replace it with what
+you used: `PropsWithChildren<P>` from React for `children`, and
+`JsxStyleProps` from `styled-system/types` for the style props. A type built
+on it loses `children` until you add them back. For a component you build
+with the factory, infer its props with `ComponentProps<typeof Component>`.
 
 ### Stricter types
 
@@ -437,7 +485,90 @@ Some v1 code that compiled is a type error in v2. `tsc` points at each one:
   `FilledTagProps['shape']`.
 - Abstractions such as `Popover` only accept their own props and the variant
   values their recipe has. Unknown props (v1 accepted a misspelled
-  `lazyMounted`) and variants typed as `string` are errors.
+  `lazyMounted`) and variants typed as `string` are errors. See
+  [type errors that aren't migration changes](#type-errors-that-arent-migration-changes).
+- `style` is React's `CSSProperties`, which has no CSS custom properties. v1
+  also accepted any string record, for variables such as
+  `--dialog-content-min-h`. Set them with the `css` prop instead:
+  `<Dialog css={{ '--dialog-content-min-h': 'auto' }}>`.
+
+### Type errors that aren't migration changes
+
+v1 typed most props loosely. Its primitive props extended `Dict`, an index
+signature, so any prop name compiled. `Omit` over that signature also turned
+many declared props into `unknown`, so a wrong value, or a callback
+parameter with no type, compiled too. v2 types every prop, so `tsc` now finds
+props that never worked as written.
+
+You can recognize one: the error names a prop or value on a Cerberus
+component that isn't in the renames above, the
+[changed behavior](#6-changed-behavior) or the
+[prop changes](#7-prop-and-variant-changes). These aren't migration
+changes. Delete the prop, or use the real prop or value. Check what v1 did
+with it first: deleting it keeps that.
+
+**v1 ignored it.** The prop went to an element that doesn't render, or to
+nothing. The codemod drops the ones marked †.
+
+```tsx
+// v1: compiled, and did nothing
+<DialogProvider lazyLoad unMountOnExit>
+
+// v2: Ark's props, if you want what they say
+<Dialog.Root lazyMount unmountOnExit>
+```
+
+- `lazyLoad`† and `unMountOnExit`† on the Dialog root. Ark's props are
+  `lazyMount` and `unmountOnExit`.
+- A `size` on `DialogProvider` that the recipe doesn't have†, such as
+  `"30%"`: v1's root ran no recipe. v2 `Dialog.Root` does, and takes `auto`,
+  `xs`, `sm`, `md`, `lg` and `full`.
+- `asChild`† and `placement`† on `Tooltip`. For the placement, use
+  `positioning={{ placement: 'bottom' }}`.
+- `css` on `Popover`: v1 put the class on Ark's root, which renders no
+  element. To style the content, pass a self-closing
+  `<Popover.Content maxW="sm" />` child: its props go on the content.
+- `resize={false}`† on `Textarea`. Use `resize="none"`.
+- `className={datePicker()}`† on `DatePicker.Content`. The part already has
+  its class, and v1 dropped a `className` that wasn't a string.
+
+**v1 passed it to the DOM.** It rendered as an attribute that did nothing:
+
+- `htmlFor`, `name` and `autoComplete` on `Field`, which renders a `div`.
+  Put `name` and `autoComplete` on the input. `Field` links its label and
+  input itself.
+- `label` on `Input` and `Select`: no label rendered. Wrap the input in
+  `<Field label="Email">`, and give `Select` a `<Select.Label>` child.
+- `type` on `NumberInput`, `kind` and `buttonType` on `Switch`.
+- `disabled` on `Combobox.ItemText`. Disable the item in its collection,
+  with `isItemDisabled`.
+- `disabled` on a closable `Tag`: the close button stayed enabled. Leave out
+  `onClick` for a tag that can't be closed.
+
+**v1 used it, typed as anything.** These worked, or failed quietly:
+
+- A `<Dialog size>` the recipe doesn't have, such as `"30%"`, which the
+  codemod moves to `Dialog.Root`. It replaced the default `md` with a size
+  that has no styles, so the dialog took its content's width and height.
+  `size="auto"` renders the same. For a 30% wide dialog, set `w="30%"` on
+  `<Dialog>`.
+- `indicatorPlacement="before"` on `Tabs.Root`. The values are `start` and
+  `end`. `before` replaced the default `end` and matched no styles, so the
+  indicator's position variables were never set.
+- `defaultValue="All"` on `Select`: Ark takes an array,
+  `defaultValue={['All']}`.
+- `tabIndex="-1"` → `tabIndex={-1}`. A `Rating` `value` must be a number, and
+  an `Input` `value` a string, not `unknown`.
+- Callback parameters. v1 typed them as `any`, so
+  `onValueChange={(details) => setStatus(details.value[0])}` passed a
+  `string` to a narrower setter, and `onChange={(e) => setCount(e.target.value)}`
+  a `string` to a `number`. Convert or check the value.
+- `onChange` on `RadioGroup.Root` that reads `event.currentTarget.value`.
+  The target is the group's `div`, in v1 too, so the value was always
+  `undefined`. Use `onValueChange={(details) => details.value}`.
+- `<Collapsible.Root value={collapsible}>` with `useCollapsible()`. `value`
+  went to the `div`, and the hook wasn't connected. Use
+  `<Collapsible.RootProvider value={collapsible}>`.
 
 ## 6. Changed behavior
 
@@ -474,7 +605,10 @@ root is `Dialog.Root`, which replaces `DialogProvider`.
 
 If `<Dialog>` is the outer wrapper, it throws:
 `Component "DialogBackdrop" (slot: "backdrop") cannot access createSlotRecipeContext("dialog") because it's missing its Provider.`
-`size` moves from `<Dialog>` to `<Dialog.Root>`.
+`size` moves from `<Dialog>` to `<Dialog.Root>`. When the two are in
+different components, as in a modal that renders `<Dialog size="lg">` inside
+a root its caller provides, the codemod flags the `size`: move it to the
+`Dialog.Root`, or pass it to the component that renders the root.
 
 A direct `Dialog.Backdrop` or `Dialog.Positioner` child patches the dialog's
 own backdrop or positioner, and a positioner's children are dropped. v1
@@ -697,6 +831,15 @@ v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
   `DraggingIndicator` or `HiddenInput` child as that part, inside the control.
   v1 rendered its children in the row above the control. `Slider.Label` and
   `Slider.ValueText` still render in that row.
+
+### The `secondaryAction` palette
+
+`Button`, `IconButton` and `Tabs` with `palette="secondaryAction"`, and
+closable `Tag`s, whose default palette it is, now render the
+`secondaryAction` colors. v1 and `2.0.0` never generated that palette: the
+theme's `colorPalette` setting didn't match its tokens, so its CSS variables
+were never defined and these components rendered without its colors. Expect
+them to change when you upgrade, and check them in your theme.
 
 ### Variant props on parts
 

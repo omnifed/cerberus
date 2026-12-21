@@ -1,0 +1,7 @@
+[
+  "3 css-properties-type-removed: Panda v2's styled-system/types has no CssProperties. For a CSS property's values, use PropertyValueMap['<property>']; for the values a style prop takes, tokens included, use SystemProperties['<prop>'] or SystemStyleObject. All come from styled-system/types.",
+  "3 styled-system-type-removed: Panda v2's styled-system/types has no RecipeConfig. Recipe and pattern config types come from @pandacss/dev; for style objects use SystemStyleObject.",
+  "5 prop-type-import-removed: Panda v2 doesn't write styled-system/types/prop-type. For the values a style prop takes, tokens included, use SystemProperties['<prop>'] from styled-system/types (UtilityValues['color'] | CssProperties['color'] → SystemProperties['color']).",
+  "7 csstype-import-removed: Panda v2 doesn't write styled-system/types/csstype. For a CSS property's values, use PropertyValueMap['<property>'] from styled-system/types (Property.TextAlign → PropertyValueMap['textAlign']).",
+  "9 styled-system-type-removed: Panda v2 doesn't write styled-system/types/system-types. Import these types from styled-system/types, which exports most of them, and replace the ones it doesn't."
+]

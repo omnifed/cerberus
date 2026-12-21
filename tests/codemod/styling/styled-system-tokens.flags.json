@@ -1,0 +1,4 @@
+[
+  "5 token-category-type-removed: Panda v2 has no TokenCategory type. Write the token categories you need as a union ('colors' | 'spacing' | …), or use keyof Tokens from styled-system/types.",
+  "14 styled-system-type-removed: Panda v2's styled-system/tokens exports only token: import the RadiusToken type from styled-system/types."
+]
