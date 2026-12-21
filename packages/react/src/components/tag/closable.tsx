@@ -46,14 +46,24 @@ export function TagClosable(props: ClosableTagProps) {
         ariaLabel="Close tag"
         disabled={pending}
         onClick={onClick}
-        palette={palette as IconButtonProps['palette']}
-        usage="filled"
-        size="xs"
+        palette={closeButtonPalette(palette)}
+        usage="ghost"
+        size="sm"
       >
         <Close />
       </IconButton>
     </TagClosableRoot>
   )
+}
+
+/**
+ * The close button's palette, as in the Figma: `action` on `secondaryAction`
+ * and `page` tags, `danger` on `danger` tags.
+ */
+function closeButtonPalette(
+  palette: ClosableTagProps['palette'],
+): IconButtonProps['palette'] {
+  return palette === 'danger' ? 'danger' : 'action'
 }
 
 /**

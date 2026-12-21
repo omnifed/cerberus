@@ -837,9 +837,24 @@ codemod drops it. A `Radio` with its own `size` keeps it.
 
 ### Tag
 
-A closable `Tag` (with `onClick`) has an `xs` close button; v1's was `sm`. It
-sets `data-palette` only when you pass a `palette`. v1 always set it,
+A closable `Tag` (with `onClick`) has its own style, from the closable Tag
+design: it is `2rem` tall with a `1px` border, and its close button is a ghost
+`sm` `IconButton` (`action`, or `danger` on a `danger` tag). It sets
+`data-palette` only when you pass a `palette`. v1 always set it,
 `secondaryAction` by default.
+
+Closable tags take `secondaryAction` (the default), `page` or `danger`, each
+`filled` or `outlined`:
+
+- `page` is new: a neutral closable tag. v1 rendered a closable
+  `palette="page"` as `secondaryAction`, so the codemod rewrites it to
+  `palette="secondaryAction"` in v1 code, and flags it
+  (`tag-closable-palette`) when it can't tell.
+- No `Tag` takes `action`, as in v1. `<Tag palette="action">` is a type error
+  with or without `onClick` (it compiled in `2.0.0`, as an unstyled filled tag
+  or an `action` closable tag): use `secondaryAction`.
+- A filled `danger` closable tag is light (`danger.surface.100`) with
+  `danger.text.100`, which passes contrast in every theme. `2.0.0`'s didn't.
 
 ### Carousel
 
@@ -970,18 +985,18 @@ The codemod flags each of these with a `*-part-child` or `*-children` rule.
 
 ## 7. Prop and variant changes
 
-| Component                | Change                                                                                                                                                                                  |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `SplitButton`  | `shape="default"` → `shape="squared"`. `shape="hard"` is new.                                                                                                                           |
-| `Tag`                    | Closable tags (`onClick`) take `action`, `secondaryAction` or `danger` and have no `shape`. Gradient tags take only `usage="outlined"`. Filled and outlined tags keep every v1 palette. |
-| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`. `heading` is optional and takes a `ReactNode`.                                                                                      |
-| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`.                                                                                                                          |
-| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                           |
-| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                   |
-| `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                               |
-| `Rating`                 | `children` is optional. The default renders star icons. It renders a hidden input, so a `name` posts the value with its form; v1 didn't.                                                |
-| `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                   |
-| `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                       |
+| Component                | Change                                                                                                                                                                                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `SplitButton`  | `shape="default"` → `shape="squared"`. `shape="hard"` is new.                                                                                                                                                                                                                      |
+| `Tag`                    | Closable tags (`onClick`) take `secondaryAction`, `page` or `danger` and have no `shape`; v1 rendered a closable `page` as `secondaryAction` (see [Tag](#tag)). No tag takes `action`. Gradient tags take only `usage="outlined"`. Filled and outlined tags keep every v1 palette. |
+| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`. `heading` is optional and takes a `ReactNode`.                                                                                                                                                                                 |
+| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`.                                                                                                                                                                                                                     |
+| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.                                                                                                                                                                                                                      |
+| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status` instead.                                                                                                                                                                                                              |
+| `FileStatus`             | The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`.                                                                                                                                                                                                          |
+| `Rating`                 | `children` is optional. The default renders star icons. It renders a hidden input, so a `name` posts the value with its form; v1 didn't.                                                                                                                                           |
+| `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                                                                                                              |
+| `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                                                                                                                  |
 
 ## Known issues
 

@@ -62,7 +62,7 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
       error.message.includes('caption'),
   })),
   {
-    flag: 'Closable tags take palette action, secondaryAction or danger',
+    flag: 'Closable tags take palette secondaryAction, page or danger',
     why: 'The palette is one closable tags no longer have',
     explains: (error, flag) => isTagPropError(error) && near(error, flag),
   },

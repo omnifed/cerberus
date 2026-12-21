@@ -338,12 +338,13 @@ export const RULES = {
   },
   'tag-closable-palette': {
     transform: 'v2/props',
-    summary: "A closable `Tag` palette v2 doesn't have",
+    summary:
+      "A closable `Tag` palette v2 doesn't have, or a `page` one v1 rendered as `secondaryAction`",
   },
   'tag-palette-dynamic': {
     transform: 'v2/props',
     summary:
-      "A closable `Tag` palette that isn't a literal and could be one v2 lacks",
+      "A closable `Tag` palette that isn't a literal and could be one v2 lacks, or `page`",
   },
   'tag-gradient-usage': {
     transform: 'v2/props',

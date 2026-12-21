@@ -58,7 +58,7 @@ const TAG_ROOT = valuesOf<RootPalette>()(FILLED_TAG, true)
 
 type ClosablePalette = Values<ClosableTagProps['palette']>
 const CLOSABLE_TAG = valuesOf<ClosablePalette>()(
-  ['action', 'secondaryAction', 'danger'],
+  ['secondaryAction', 'page', 'danger'],
   true,
 )
 
@@ -85,14 +85,10 @@ const GRADIENT_TAG = valuesOf<Gradient>()(
 
 /**
  * `<Tag>` takes a `TagProps['palette']` value without `onClick` and renders
- * it as a filled tag. The closable-only `action` is the one value the `tag`
- * recipe lacks: #2929 decides it.
+ * it as a filled tag, so every one must be a `tag` palette. Until #2929 the
+ * closable-only `action` wasn't.
  */
-const FILLED_TAG_GAPS = ['action'] as const
-type TagPalette = Exclude<
-  Values<TagProps['palette']>,
-  (typeof FILLED_TAG_GAPS)[number]
->
+type TagPalette = Values<TagProps['palette']>
 const TAG_PROPS = valuesOf<TagPalette>()(
   ['page', 'info', 'success', 'warning', 'danger', 'secondaryAction'],
   true,
@@ -205,8 +201,8 @@ const CASES: [string, readonly string[], string[]][] = [
   ['TabsRootProps palette → tabs', TABS, options(slotRecipes.tabs, 'palette')],
   // Components that pass their palette on to an IconButton
   [
-    'a closable tag’s palette → its close IconButton',
-    CLOSABLE_TAG,
+    'a closable tag’s palette (page, secondaryAction → action) → its close IconButton',
+    CLOSABLE_TAG.map((palette) => (palette === 'danger' ? palette : 'action')),
     options(recipes.iconButton, 'palette'),
   ],
   [
@@ -237,16 +233,27 @@ describe('palette coverage', () => {
     },
   )
 
-  test("the tag recipe has every TagProps['palette'] but the known gaps", () => {
-    const all: Values<TagProps['palette']>[] = [
-      ...TAG_PROPS,
-      ...FILLED_TAG_GAPS,
-    ]
-    const missing = all.filter(
-      (palette) => !options(recipes.tag, 'palette').includes(palette),
+  // #2929: no Tag has `action`, as in v1
+  test('no Tag recipe or Tag type has the action palette', () => {
+    const all: string[] = [...TAG_PROPS, ...CLOSABLE_TAG, ...FILLED_TAG]
+    expect(all).not.toContain('action')
+    expect(options(recipes.tag, 'palette')).not.toContain('action')
+    expect(options(recipes.closableTag, 'palette')).not.toContain('action')
+  })
+
+  // Every closable palette pairs its own tokens in each usage (#2929)
+  test.each(
+    CLOSABLE_TAG.flatMap((palette) =>
+      ['filled', 'outlined'].map((usage) => [palette, usage]),
+    ),
+  )('the closable tag styles %s %s', (palette, usage) => {
+    const styled = recipes.closableTag.compoundVariants?.find(
+      (variant: any) => variant.palette === palette && variant.usage === usage,
     )
-    // Fails once #2929 is fixed: drop the palette from FILLED_TAG_GAPS
-    expect(missing).toEqual([...FILLED_TAG_GAPS])
+    expect(styled?.css).toMatchObject({
+      borderColor: expect.any(String),
+      color: expect.any(String),
+    })
   })
 
   test('the filled tag style has a secondaryAction pairing', () => {

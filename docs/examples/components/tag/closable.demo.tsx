@@ -1,11 +1,18 @@
 'use client'
 
-import { HStack } from '@/styled-system/jsx'
-import { ClosableTagProps, For, Tag } from '@cerberus-design/react'
-import data from 'styled-system/specs/design-system.json'
+import {
+  cerberus,
+  For,
+  Tag,
+  type ClosableTagProps,
+} from '@cerberus-design/react'
 
-const variants = data.recipes.closableTag.variants.palette
-  .values as ClosableTagProps['palette'][]
+const palettes: NonNullable<ClosableTagProps['palette']>[] = [
+  'secondaryAction',
+  'page',
+  'danger',
+]
+const usages: NonNullable<ClosableTagProps['usage']>[] = ['filled', 'outlined']
 
 export function ClosableDemo() {
   const handleClick = () => {
@@ -13,18 +20,31 @@ export function ClosableDemo() {
   }
 
   return (
-    <HStack gap="md">
-      <Tag pending onClick={handleClick}>
-        Closable
-      </Tag>
-
-      <For each={variants}>
-        {(palette) => (
-          <Tag key={String(palette)} palette={palette} onClick={handleClick}>
-            {String(palette)}
-          </Tag>
+    <cerberus.div display="flex" flexDirection="column" gap="md">
+      <For each={usages}>
+        {(usage) => (
+          <cerberus.div key={usage} display="flex" gap="md">
+            <For each={palettes}>
+              {(palette) => (
+                <Tag
+                  key={palette}
+                  palette={palette}
+                  usage={usage}
+                  onClick={handleClick}
+                >
+                  {palette}
+                </Tag>
+              )}
+            </For>
+          </cerberus.div>
         )}
       </For>
-    </HStack>
+
+      <cerberus.div display="flex" gap="md">
+        <Tag pending onClick={handleClick}>
+          Pending
+        </Tag>
+      </cerberus.div>
+    </cerberus.div>
   )
 }

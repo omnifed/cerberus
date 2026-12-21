@@ -87,7 +87,7 @@ Selector: `[data-scope="tag"][data-part="root"]`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `palette` | `'action' \| 'secondaryAction' \| 'danger'` | No | `'secondaryAction'` | PandaCSS recipe variant for palette. |
+| `palette` | `'secondaryAction' \| 'page' \| 'danger'` | No | `'secondaryAction'` | PandaCSS recipe variant for palette. |
 | `usage` | `'filled' \| 'outlined'` | No | `'filled'` | PandaCSS recipe variant for usage. |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
 | `unstyled` | `boolean` | No | `false` | Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes. |
