@@ -300,11 +300,12 @@ export const RULES = {
   'variant-root-missing': {
     transform: 'v2/props',
     summary:
-      'A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX',
+      'A variant that moved to the root (`Dialog` `size`, `Select.Content` `size`…), with no root in the same JSX',
   },
   'variant-root-conflict': {
     transform: 'v2/props',
-    summary: 'A variant that moved to the root, where the root sets it too',
+    summary:
+      'A variant that moved to the root, where the root sets it too or the parts set different ones',
   },
   'admonition-icon': {
     transform: 'v2/props',

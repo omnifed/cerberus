@@ -134,6 +134,11 @@ export {
 export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
 export { V1_OBJECTS } from './transforms/v2/v1-objects'
+export {
+  SLOT_FAMILIES,
+  type SlotFamily,
+  type SlotVariant,
+} from './transforms/v2/slot-variants'
 export { props } from './transforms/v2/props'
 export {
   CONDITION_RENAMES,

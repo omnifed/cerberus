@@ -1,0 +1,6 @@
+[
+  "65 variant-root-conflict: usage moved from <Fieldset.Legend> to <Fieldset.Root> in v2, which gives every part one usage: v1 styled these parts with different ones (or a spread may set it), so pick one.",
+  "75 variant-root-conflict: usage moved from <Fieldset.Legend> to <Fieldset.Root> in v2, which gives every part one usage: v1 styled these parts with different ones (or a spread may set it), so pick one.",
+  "92 variant-root-conflict: size moved from <PinInput.Input> to <PinInput.Root> in v2, which gives every part one size: v1 styled these parts with different ones (or a spread may set it), so pick one.",
+  "140 variant-root-conflict: size moved from <Select.Content> to <Select.Root> in v2, which gives every part one size: v1 styled these parts with different ones (or a spread may set it), so pick one."
+]

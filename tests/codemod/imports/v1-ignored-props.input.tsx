@@ -24,7 +24,8 @@ export function Example(props: { open: boolean }) {
   )
 }
 
-// Kept: a recipe size, and lazyMount (Ark's prop)
+// Kept: lazyMount (Ark's prop). Dropped: a recipe size too, which v1 ignored
+// on the provider as it did any other value
 export const kept = (
   <DialogProvider lazyMount size="sm">
     <Dialog>Text</Dialog>

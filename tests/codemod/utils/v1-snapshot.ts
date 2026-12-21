@@ -8,6 +8,7 @@
  *
  *   bun tests/codemod/utils/v1-snapshot.ts
  */
+import { SLOT_FAMILIES } from '@cerberus-design/codemod'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -17,6 +18,12 @@ import {
   type ExportKind,
   type ReadSource,
 } from './collect-exports'
+import {
+  readPrimitives,
+  readSlotRecipes,
+  type V1Primitive,
+  type V1RecipeVariant,
+} from './v1-recipes'
 
 export const V1_TAG = 'v1.9.0'
 const REPO = path.resolve(import.meta.dir, '../../..')
@@ -46,6 +53,16 @@ export interface V1Snapshot {
     string,
     { folder: string; members: Record<string, string | null> }
   >
+  /**
+   * Each primitive in a `components/<folder>/primitives.tsx`: its recipe and
+   * the slot it styled with its own variants (`null`: `withNoRecipe`).
+   */
+  primitives: Record<string, V1Primitive>
+  /**
+   * The slot recipes of `panda-preset/src/recipes/slots` that the codemod's
+   * `SLOT_FAMILIES` names: the slots each variant styles, and its default.
+   */
+  slotRecipes: Record<string, Record<string, V1RecipeVariant>>
 }
 
 function git(args: string[]) {
@@ -99,7 +116,15 @@ export function buildV1Snapshot(): V1Snapshot {
     .filter(Boolean)
   const deepPaths: Record<string, string[]> = {}
   const parts: V1Snapshot['parts'] = {}
+  const primitives: V1Snapshot['primitives'] = {}
   for (const folder of folders) {
+    const primitivesFile = ['primitives.tsx', 'primitives.ts']
+      .map((name) => `${SRC}/components/${folder}/${name}`)
+      .find((file) => read(file) !== null)
+    if (primitivesFile) {
+      Object.assign(primitives, readPrimitives(read(primitivesFile) as string))
+    }
+
     const index = ['index.ts', 'index.tsx']
       .map((name) => `${SRC}/components/${folder}/${name}`)
       .find((file) => read(file) !== null)
@@ -114,14 +139,35 @@ export function buildV1Snapshot(): V1Snapshot {
     }
   }
 
+  // The recipes the codemod's slot table relies on, each read in full (a
+  // variant built by code fails the read rather than being skipped)
+  const wanted = new Set(Object.values(SLOT_FAMILIES).map((f) => f.recipe))
+  const slotRecipes: V1Snapshot['slotRecipes'] = {}
+  const SLOTS = 'packages/panda-preset/src/recipes/slots'
+  for (const file of git(['ls-tree', '--name-only', `${V1_TAG}:${SLOTS}`])
+    .split('\n')
+    .filter((f) => f.endsWith('.ts'))) {
+    const source = read(`${SLOTS}/${file}`) as string
+    if (![...wanted].some((name) => source.includes(`const ${name}:`))) continue
+    for (const [name, recipe] of Object.entries(
+      readSlotRecipes(source, file),
+    )) {
+      if (wanted.has(name)) slotRecipes[name] = recipe
+    }
+  }
+  const sorted = <T>(record: Record<string, T>) =>
+    Object.fromEntries(
+      Object.entries(record).sort(([a], [b]) => a.localeCompare(b)),
+    )
+
   return {
     tag: V1_TAG,
     exports,
     namespaces,
     deepPaths,
-    parts: Object.fromEntries(
-      Object.entries(parts).sort(([a], [b]) => a.localeCompare(b)),
-    ),
+    parts: sorted(parts),
+    primitives: sorted(primitives),
+    slotRecipes: sorted(slotRecipes),
   }
 }
 

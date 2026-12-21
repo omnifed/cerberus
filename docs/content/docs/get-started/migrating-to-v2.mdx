@@ -634,6 +634,10 @@ different components, as in a modal that renders `<Dialog size="lg">` inside
 a root its caller provides, the codemod flags the `size`: move it to the
 `Dialog.Root`, or pass it to the component that renders the root.
 
+A `size` on v1 `DialogProvider` (or `DialogRoot`, `DialogParts.Root`) did
+nothing, and `Dialog.Root`'s now applies: the codemod drops it, so the dialog
+keeps v1's size (`md`, or the content's).
+
 A direct `Dialog.Backdrop` or `Dialog.Positioner` child patches the dialog's
 own backdrop or positioner, and a positioner's children are dropped. v1
 rendered it as a second one inside the content. Keep the part self-closing,
@@ -752,6 +756,9 @@ sits in. v1 rendered a `<button>` with no type, which submits. Set
   "(required)". Pass children to change it.
 - `Field.StartIndicator` always renders a `span`. v1 rendered nothing without
   children.
+- A `size` on v1 `Field` (or `FieldRoot`) did nothing, since it styles only
+  the input, and `Field`'s now sizes every input in it: the codemod drops it.
+  An `Input` with its own `size` keeps it.
 - `<Field>` reads a direct `Field.Label`, `Field.RequiredIndicator`,
   `Field.HelperText` or `Field.ErrorText` child as that part. v1 rendered it
   in place. In v2 it moves into the label or the helper row, a second label
@@ -824,6 +831,10 @@ layout. v1 left Ark's `vertical`, so a horizontal group had
 `data-orientation="vertical"` and `aria-orientation="vertical"`. Update CSS
 and tests that select on it.
 
+A `size` on v1 `RadioGroupRoot` did nothing, since it styles only the radio
+controls and labels, and `RadioGroup.Root`'s now sizes every radio: the
+codemod drops it. A `Radio` with its own `size` keeps it.
+
 ### Tag
 
 A closable `Tag` (with `onClick`) has an `xs` close button; v1's was `sm`. It
@@ -888,7 +899,16 @@ box. Move variants to the root:
 ```
 
 The same applies to Collapsible `effect`, which moves from
-`Collapsible.Content` to `Collapsible.Root`, and to the Table `decoration`
+`Collapsible.Content` to `Collapsible.Root`. An `effect` on v1
+`CollapsibleRoot` did nothing, and `Collapsible.Root`'s now applies: the
+codemod drops it, as it drops a `palette` on v1 `RatingRoot` (it styles only
+the stars) and any variant on a v1 `*RootProvider`, which ran no recipe.
+
+v1 could style two parts of one component differently, such as an `lg`
+`SelectContent` in a `SelectRoot` at the default `md`. v2 has one value for
+the whole component, so the codemod moves a part's variant only when every
+part it styles had the same one, and flags the rest. The same applies to
+the Table `decoration`
 and `size`, which go on `<Table>`. On a v1 Table part, such as
 `<Table.Body decoration="zebra">`, they did nothing: both style only the
 table's root. Moved to `<Table>`, they apply.

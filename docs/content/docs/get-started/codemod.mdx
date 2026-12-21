@@ -211,12 +211,21 @@ It rewrites:
     `aria-hidden="true"`, and in v2 yours wins.
   - Props v1 accepted only because its types took any prop, and ignored:
     `lazyLoad` and `unMountOnExit` on the Dialog root (Ark's are `lazyMount`
-    and `unmountOnExit`), a `DialogProvider` `size` the recipe doesn't have
-    (`"30%"`; v1's root ran no recipe), `asChild` and `placement` on `Tooltip`, `resize={false}` on
+    and `unmountOnExit`), `asChild` and `placement` on `Tooltip`, `resize={false}` on
     `Textarea` and `className={datePicker()}` on the DatePicker content. v2
     rejects each one, and none did anything. Props v1 passed to the DOM or
     used are left to `tsc`: see
     [type errors that aren't migration changes](/docs/get-started/migrating-to-v2#type-errors-that-arent-migration-changes).
+  - Recipe variants v1 ignored, whatever their value: v1 styled each slot
+    with the variant of the element that rendered it, and v2 applies the
+    root's to every slot. So a `size` on `DialogProvider`, `DialogRoot` or
+    `DialogParts.Root` (no recipe ran there), an `effect` on
+    `CollapsibleRoot`, a `size` on `Field`, `FieldRoot` or `RadioGroupRoot`
+    (it styles only the input or the radio items), a `palette` on
+    `RatingRoot`, any variant on a `*RootProvider` (Ark's, with no recipe),
+    and a variant on a part whose slot it doesn't style. A name v2 spells the
+    same way (`Field`, `Collapsible.Root`) is only read as v1 while the file
+    imports a v1 name the codemod renames.
   - Children v1 ignored, and a `children` prop, are dropped: v2 renders them,
     or shows them instead of its icon. That's `DialogCloseIconTrigger`,
     `FieldStatusIndicator` and `DatePickerCalendar`, and in v1 code (a v1
@@ -443,9 +452,15 @@ It rewrites:
 - `DialogProvider` → `Dialog.Root`.
 - `<Text as="h1">` → `<cerberus.h1>` when `as` is an element name in a
   string, importing `cerberus` from the package the file imports `Text` from.
-- Variants that moved to the root: `size` from `<Dialog>` to the enclosing
-  `Dialog.Root` (or `Dialog.RootProvider`), `effect` from
-  `Collapsible.Content` to `Collapsible.Root`, and `size` from
+- Variants that moved to the root: `size` from `<Dialog>` or
+  `Dialog.Content` to the enclosing `Dialog.Root` (or `Dialog.RootProvider`),
+  `effect` from `Collapsible.Content` to `Collapsible.Root`, and the variants
+  of `Field.Input`, `Fieldset.Legend` and `.HelperText`, `PinInput.Input`,
+  `RadioGroup.ItemControl` and `.ItemText`, `Rating.Item` and
+  `Select.Content`. v2 ignores a variant on these parts (`size` becomes
+  Panda's width and height), so it moves when every slot the variant styles
+  needs the same value: the root's, each part's, or the default for one that
+  sets none. Also `size` from
   `Accordion.ItemGroup` to the enclosing `Accordion` (groups that set the
   same size just drop it), and `decoration` and `size` from a Table part
   (`Table.Body`, `Table.Cell`…) to the enclosing `Table`. v1 Table parts
@@ -465,7 +480,9 @@ It flags:
 - `<Text as>` when `as` isn't an element name in a string, or when
   `cerberus` is already a name in the file.
 - A moved variant with no root in the same JSX, or a root that already sets
-  it, such as two `Accordion.ItemGroup`s with different sizes. `usage` on
+  it, such as two `Accordion.ItemGroup`s with different sizes, or slots v1
+  styled with different values (`<SelectParts.Content size="lg">` in a root
+  at the default `md`). `usage` on
   `Slider.Thumbs`.
 - `CircularProgress` `bgStyle`, `Accordion.ItemGroup` without `value`, and
   an `Admonition` `icon` it can't move: one that can be `false`, `0` or `''`
@@ -742,8 +759,8 @@ flag gets a new id; an id is never renamed or reused.
 | `prop-type-import-removed`           | `v2/styling` | An import of `styled-system/types/prop-type` (`UtilityValues`…)                                                                                                    |
 | `token-category-type-removed`        | `v2/styling` | The `TokenCategory` type from `styled-system/tokens`                                                                                                               |
 | `styled-system-type-removed`         | `v2/styling` | Another `styled-system/types` export or file Panda v2 removed (`RecipeConfig`, `types/conditions`…), or a token type through a namespace import                    |
-| `variant-root-missing`               | `v2/props`   | A variant that moved to the root (`Dialog` `size`…), with no root in the same JSX                                                                                  |
-| `variant-root-conflict`              | `v2/props`   | A variant that moved to the root, where the root sets it too                                                                                                       |
+| `variant-root-missing`               | `v2/props`   | A variant that moved to the root (`Dialog` `size`, `Select.Content` `size`…), with no root in the same JSX                                                         |
+| `variant-root-conflict`              | `v2/props`   | A variant that moved to the root, where the root sets it too or the parts set different ones                                                                       |
 | `admonition-icon`                    | `v2/props`   | A deprecated `Admonition` `icon` the codemod can't move into an `Admonition.Indicator` child                                                                       |
 | `slider-thumbs-usage`                | `v2/props`   | `usage` on `Slider.Thumbs`, which only the root takes                                                                                                              |
 | `text-as-dynamic`                    | `v2/props`   | `<Text as>` with a value that isn't an element name literal                                                                                                        |

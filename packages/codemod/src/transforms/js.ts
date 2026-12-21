@@ -133,6 +133,32 @@ export function quotedString(j: JSCodeshift, value: string, quote: string) {
   return node
 }
 
+/**
+ * A JSX attribute the codemod moves, with a string in braces written plainly:
+ * `size={'md'}` and ``size={`md`}`` → `size="md"`. A JSX attribute string
+ * has no escapes and decodes `&…;` entities, so a value with a backslash, a
+ * line break, an `&` or both quotes keeps its braces.
+ */
+export function plainAttribute(j: JSCodeshift, attribute: any) {
+  const value = attribute.value
+  if (value?.type !== 'JSXExpressionContainer') return attribute
+  const node = value.expression
+  const text =
+    (node.type === 'StringLiteral' || node.type === 'Literal') &&
+    typeof node.value === 'string'
+      ? node.value
+      : node.type === 'TemplateLiteral' && node.expressions.length === 0
+        ? (node.quasis[0].value.cooked as string)
+        : undefined
+  if (text === undefined || /[\\\n\r&]/.test(text)) return attribute
+  const quote = !text.includes('"') ? '"' : !text.includes("'") ? "'" : null
+  if (!quote) return attribute
+  const literal: any = j.literal(text)
+  literal.extra = { raw: `${quote}${text}${quote}`, rawValue: text }
+  attribute.value = literal
+  return attribute
+}
+
 /** The 1-based line a node started on in the original source (0 if new). */
 export function lineOf(node: { loc?: { start: { line: number } } | null }) {
   return node.loc?.start.line ?? 0
