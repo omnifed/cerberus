@@ -6,6 +6,10 @@
  * tsc (`tsconfig.build.json` in the package) and mirrors them to `.d.cts`.
  *
  * Each package has a small `build.ts` that calls `buildLibrary()`.
+ *
+ * `styled-system` is not shipped: the app generates its own, and the JS keeps
+ * it as a bare external. The declarations must name it the same way, so tsc
+ * sees `styled-system/` as its own package (see `markStyledSystemPackage`).
  */
 import { $, Glob, type BunPlugin } from 'bun'
 import { existsSync, statSync } from 'node:fs'
@@ -93,6 +97,66 @@ export function findOutputProblems(
     )
   }
   return problems
+}
+
+/** Specifiers in a declaration file: `from 'x'`, `import('x')`, `import 'x'`. */
+const DECLARATION_SPECIFIER_RE =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"]+)\1/g
+
+/**
+ * Problems in an emitted declaration file that would break consumers: a
+ * relative specifier that leaves `dist` (`../../../styled-system/jsx`) names a
+ * file that isn't published, so the type it imports is `any` in an app.
+ * Empty when it's fine.
+ */
+export function findDeclarationProblems(
+  source: string,
+  file: string,
+  outDir: string,
+): string[] {
+  const problems = new Set<string>()
+  for (const [, , specifier] of source.matchAll(DECLARATION_SPECIFIER_RE)) {
+    if (!specifier.startsWith('.')) continue
+    const target = path.relative(
+      outDir,
+      path.resolve(path.dirname(file), specifier),
+    )
+    if (target.startsWith('..') || path.isAbsolute(target)) {
+      const bare = /(?:^|\/)(styled-system\/.*)$/.exec(specifier)?.[1]
+      problems.add(
+        bare
+          ? `imports '${specifier}', which isn't published: it must be the bare '${bare}'`
+          : `imports '${specifier}', which is outside dist`,
+      )
+    }
+  }
+  return [...problems]
+}
+
+/**
+ * Give the package's generated `styled-system/` its own `package.json`.
+ *
+ * When tsc writes an inferred type that comes from `styled-system` (the
+ * `api.ts` objects), it picks a relative path for a file inside the same
+ * package and a `paths` specifier for a file in another package. The marker
+ * puts `styled-system/` in another package, so the declarations import the
+ * bare `styled-system/*`, which resolves to the app's own styled-system.
+ * Panda's `codegen --clean` removes it, so the build writes it every time.
+ * `"type": "module"` keeps Node and Bun reading the generated `.js` as ESM.
+ */
+export async function markStyledSystemPackage(root: string) {
+  const dir = path.join(root, 'styled-system')
+  if (!existsSync(dir)) return false
+  const marker = {
+    name: 'styled-system',
+    private: true,
+    type: 'module',
+  }
+  await writeFile(
+    path.join(dir, 'package.json'),
+    `${JSON.stringify(marker, null, 2)}\n`,
+  )
+  return true
 }
 
 /** Resolve a relative specifier to the source file it points at. */
@@ -269,10 +333,25 @@ export async function buildLibrary(options: BuildLibraryOptions) {
   }
 
   async function buildTypes() {
+    await markStyledSystemPackage(root)
     await $`tsc --project tsconfig.build.json`.cwd(root)
     const decls = Array.from(
       new Glob('**/*.d.ts').scanSync({ cwd: OUT, absolute: true }),
     )
+    const problems: string[] = []
+    await Promise.all(
+      decls.map(async (file) => {
+        const source = await readFile(file, 'utf8')
+        for (const problem of findDeclarationProblems(source, file, OUT)) {
+          problems.push(`${path.relative(root, file)}: ${problem}`)
+        }
+      }),
+    )
+    if (problems.length) {
+      throw new Error(
+        `Library declarations are invalid:\n${problems.sort().join('\n')}`,
+      )
+    }
     await Promise.all(
       decls.map(async (file) => {
         const cts = file.replace(/\.d\.ts$/, '.d.cts')
