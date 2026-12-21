@@ -77,6 +77,30 @@ on npm. The Panda preset and the theme presets are on JSR.
 
 <NoteAdmonition description="Only install the packages you use. The theme presets are acheron, elysium and oceanus." />
 
+### Try a canary
+
+Every merge to `main` publishes a canary to npm's `next` dist-tag and to JSR,
+with one version for every package, such as `2.1.0-next.1797870361697.2fdc1d9`.
+Find the latest with `npm view @cerberus-design/react@next version`.
+
+- Install that exact version. A prerelease never matches `^2`. Use the same
+  version for the npm packages and the JSR ones.
+- pnpm 10 and newer hold back packages published less than a day ago
+  (`minimumReleaseAge`, on by default from pnpm 11), and a canary is always
+  newer than that. Let Cerberus past it in `pnpm-workspace.yaml`, in the same
+  list as any packages you already exclude:
+
+```yaml title="pnpm-workspace.yaml"
+minimumReleaseAgeExclude:
+  - '@cerberus-design/*'
+  - '@jsr/cerberus__*'
+```
+
+The second entry covers the JSR packages, which pnpm installs as
+`@jsr/cerberus__<name>`. A canary codemod
+(`npx @cerberus-design/codemod@next`) prints its install step with the exact
+version and, on pnpm, these entries.
+
 ## 2. Update your Panda config
 
 ### Use `designSystem` instead of `createCerberusPreset`

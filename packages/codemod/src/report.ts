@@ -128,6 +128,7 @@ export function buildReport(
       unscanned: result.unscanned?.length,
       paths: rewrittenPaths(result.edits),
       project: result.project,
+      version,
     }),
   }
 }
