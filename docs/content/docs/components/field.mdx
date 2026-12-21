@@ -27,6 +27,12 @@ For accessibility compliance, use the `hideLabel` prop to visually hide labels w
 
 <Example path="components/field" demo="hiddenLabel" />
 
+## Sizes
+
+Set `size` on the `Field` to size the `Input` inside it. An `Input` with its own `size` keeps it. The `sm` and `md` heights apply from the `md` breakpoint up; smaller screens use the default height.
+
+<Example path="components/field" demo="size" />
+
 ## Composition
 
 `<Field>` renders the label (with a required indicator), your control, and the helper and error text. Pass `Field.Label`, `Field.RequiredIndicator`, `Field.HelperText` or `Field.ErrorText` as direct children to override those parts, or compose `Field.Root` with the parts yourself. `Field.InputGroup` (also exported as `Input`) adds start and end icons and the Cerberus invalid icon around `Field.Input`; `Textarea` is `Field.Textarea`. On their own, outside a `Field`, `Input` and `Textarea` wrap themselves in a `Field.Root`.
