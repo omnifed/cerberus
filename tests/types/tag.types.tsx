@@ -217,12 +217,7 @@ export const noAction = [
   // @ts-expect-error: no Tag has the action palette (closable)
   <Tag key="closable" palette="action" onClick={onClose} />,
   // @ts-expect-error: no Tag has the action palette (closable, outlined)
-  <Tag
-    key="closable-outlined"
-    palette="action"
-    usage="outlined"
-    onClick={onClose}
-  />,
+  <Tag key="c-o" palette="action" usage="outlined" onClick={onClose} />,
   // @ts-expect-error: no Tag has the action palette (gradient)
   <Tag key="gradient" palette="action" gradient="charon-light" />,
   // @ts-expect-error: no Tag has the action palette (Tag.Root)
