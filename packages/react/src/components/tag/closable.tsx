@@ -8,7 +8,8 @@ import { TagClosableRoot, type TagClosableRootProps } from './primitives'
 
 export type ClosableTagProps = Omit<TagClosableRootProps, 'onClick'> & {
   /**
-   * When true, disables the close button and marks the content as busy.
+   * When true, shows the tag's skeleton: a busy placeholder bar in place of
+   * the label, and no close button.
    */
   pending?: boolean
   gradient?: never
@@ -20,7 +21,7 @@ export type ClosableTagProps = Omit<TagClosableRootProps, 'onClick'> & {
 
 /**
  * A `Tag.ClosableRoot` with a close `IconButton` (labelled "Close tag") that
- * calls `onClick`. `pending` disables the button.
+ * calls `onClick`. `pending` shows the skeleton instead.
  * @example
  * ```tsx
  * <Tag.Closable onClick={handleClose}>Tag</Tag.Closable>
@@ -33,25 +34,48 @@ export function TagClosable(props: ClosableTagProps) {
   const { close: Close } = icons
 
   return (
-    <TagClosableRoot data-palette={palette} palette={palette} {...tagProps}>
-      <Show when={pending} fallback={children}>
+    <TagClosableRoot
+      data-palette={palette}
+      data-pending={pending || undefined}
+      palette={palette}
+      {...tagProps}
+    >
+      <Show
+        when={pending}
+        fallback={
+          <>
+            {children}
+            {/* Fills the tag's inner height, so it stays inside the border */}
+            <IconButton
+              ariaLabel="Close tag"
+              onClick={onClick}
+              palette={closeButtonPalette(palette)}
+              usage="ghost"
+              size="sm"
+              aspectRatio="square"
+              h="full"
+              w="auto"
+            >
+              <Close />
+            </IconButton>
+          </>
+        }
+      >
         {() => (
-          <Box aria-busy bgColor="secondaryAction.bg.hover" rounded="xs">
+          // The global `aria-busy` skeleton: it pulses and hides the label
+          <Box
+            aria-busy
+            data-part="skeleton"
+            bgColor="page.surface.300"
+            h="4"
+            overflow="hidden"
+            rounded="xs"
+            w="12"
+          >
             {children}
           </Box>
         )}
       </Show>
-
-      <IconButton
-        ariaLabel="Close tag"
-        disabled={pending}
-        onClick={onClick}
-        palette={closeButtonPalette(palette)}
-        usage="ghost"
-        size="sm"
-      >
-        <Close />
-      </IconButton>
     </TagClosableRoot>
   )
 }

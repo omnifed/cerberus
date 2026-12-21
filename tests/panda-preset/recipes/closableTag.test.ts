@@ -92,7 +92,28 @@ describe('closableTag recipe', () => {
       { borderColor: 'danger.border.initial', color: 'danger.text.100' },
     ],
   ])('styles %s %s', (palette, usage, css) => {
-    expect(closableTag.compoundVariants).toContainEqual({ palette, usage, css })
+    const found = closableTag.compoundVariants?.find(
+      (variant: any) => variant.palette === palette && variant.usage === usage,
+    )
+    expect(found?.css).toMatchObject(css)
+  })
+
+  // The Figma skeleton, shown while `pending` (`data-pending`): in every
+  // palette's compound variant, since Panda emits no CSS for a usage-only one
+  test.each(
+    ['secondaryAction', 'page', 'danger'].flatMap((palette) => [
+      [
+        palette,
+        'filled',
+        { bgColor: 'page.bg.100', borderColor: 'transparent', pe: 'md' },
+      ],
+      [palette, 'outlined', { borderColor: 'page.border.initial', pe: 'md' }],
+    ]),
+  )('a pending %s %s tag is a skeleton', (palette, usage, styles) => {
+    const found = closableTag.compoundVariants?.find(
+      (variant: any) => variant.palette === palette && variant.usage === usage,
+    )
+    expect(found?.css).toMatchObject({ '&[data-pending]': styles })
   })
 
   test('should have default variants', () => {

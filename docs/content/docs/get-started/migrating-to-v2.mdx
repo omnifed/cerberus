@@ -839,7 +839,7 @@ codemod drops it. A `Radio` with its own `size` keeps it.
 
 A closable `Tag` (with `onClick`) has its own style, from the closable Tag
 design: it is `2rem` tall with a `1px` border, and its close button is a ghost
-`sm` `IconButton` (`action`, or `danger` on a `danger` tag). It sets
+`IconButton` that fits inside the border (`action`, or `danger` on a `danger` tag). While `pending`, it shows a skeleton bar in place of the label and no close button; `2.0.0` kept a disabled close button. It sets
 `data-palette` only when you pass a `palette`. v1 always set it,
 `secondaryAction` by default.
 

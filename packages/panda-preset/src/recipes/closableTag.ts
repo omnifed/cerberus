@@ -15,6 +15,28 @@ import { base } from './shared/tag.base'
 const closableTagPalettes = { secondaryAction, page, danger }
 
 /**
+ * Figma "skeleton": a `pending` tag (`data-pending`) is neutral, whatever its
+ * palette, and shows a placeholder bar instead of its label and close button.
+ * Each palette's compound variant carries it: Panda emits no CSS for a
+ * compound variant that sets only `usage`.
+ */
+const pending = {
+  filled: {
+    '&[data-pending]': {
+      bgColor: 'page.bg.100',
+      borderColor: 'transparent',
+      pe: 'md',
+    },
+  },
+  outlined: {
+    '&[data-pending]': {
+      borderColor: 'page.border.initial',
+      pe: 'md',
+    },
+  },
+}
+
+/**
  * Styles for the ClosableTag component, from the closable Tag Figma (node
  * 8609-31704). Each palette pairs its own tokens: every text color passes
  * WCAG AA, and AAA where noted, in each theme, light and dark.
@@ -59,6 +81,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'secondaryAction',
       usage: 'filled',
       css: {
+        ...pending.filled,
         bgColor: 'secondaryAction.bg.initial',
         borderColor: 'secondaryAction.border.initial',
         color: 'action.text.inverse',
@@ -69,6 +92,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'secondaryAction',
       usage: 'outlined',
       css: {
+        ...pending.outlined,
         borderColor: 'action.border.initial',
         color: 'action.text.inverse',
       },
@@ -78,6 +102,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'page',
       usage: 'filled',
       css: {
+        ...pending.filled,
         bgColor: 'page.bg.100',
         borderColor: 'page.border.200',
         color: 'action.text.inverse',
@@ -88,6 +113,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'page',
       usage: 'outlined',
       css: {
+        ...pending.outlined,
         borderColor: 'page.border.200',
         color: 'action.text.inverse',
       },
@@ -98,6 +124,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'danger',
       usage: 'filled',
       css: {
+        ...pending.filled,
         bgColor: 'danger.surface.100',
         borderColor: 'danger.border.initial',
         color: 'danger.text.100',
@@ -108,6 +135,7 @@ export const closableTag: RecipeConfig<RecipeVariantRecord> = defineRecipe({
       palette: 'danger',
       usage: 'outlined',
       css: {
+        ...pending.outlined,
         borderColor: 'danger.border.initial',
         color: 'danger.text.100',
       },

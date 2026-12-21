@@ -34,18 +34,18 @@ Also accepts all props of `Tag.Root`, `Tag.Gradient`, `Tag.ClosableRoot`.
 | --- | --- | --- | --- | --- |
 | `onClick` | `IconButtonProps['onClick']` | No | — | Called when the close button is clicked. |
 | `palette` | `never` | No | — |  |
-| `pending` | `boolean` | No | — | When true, disables the close button and marks the content as busy. |
+| `pending` | `boolean` | No | — | When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button. |
 | `gradient` | `never` | No | — |  |
 
 ### Tag.Closable (abstraction)
 
-A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` disables it
+A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` shows a skeleton instead
 
 Also accepts all props of `Tag.ClosableRoot`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `pending` | `boolean` | No | — | When true, disables the close button and marks the content as busy. |
+| `pending` | `boolean` | No | — | When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button. |
 | `gradient` | `never` | No | — |  |
 | `onClick` | `IconButtonProps['onClick']` | No | — | Called when the close button is clicked. |
 

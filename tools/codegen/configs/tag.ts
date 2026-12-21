@@ -49,7 +49,7 @@ closable label.
       name: 'Closable',
       file: 'closable',
       description:
-        'A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` disables it',
+        'A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` shows a skeleton instead',
       types: ['ClosableTagProps'],
     },
   ],

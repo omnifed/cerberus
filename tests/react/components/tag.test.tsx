@@ -204,14 +204,32 @@ describe('Tag', () => {
       )
     })
 
-    test('pending disables the close button and marks the content busy', async () => {
-      const onClick = jest.fn()
-      renderTag({ onClick, pending: true })
-      const close = screen.getByRole('button', { name: 'Close tag' })
-      expect(close).toBeDisabled()
-      await user.click(close)
-      expect(onClick).not.toHaveBeenCalled()
-      expect(screen.getByText('it works')).toHaveAttribute('aria-busy', 'true')
+    // The Figma skeleton: the global aria-busy skeleton bar in place of the
+    // label, and no close button (#2929)
+    test('pending shows the skeleton bar and no close button', () => {
+      const tag = renderTag({ onClick: jest.fn(), pending: true })
+      expect(tag).toHaveAttribute('data-pending', 'true')
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      const bar = tag.querySelector('[data-part="skeleton"]')
+      expect(bar).toHaveAttribute('aria-busy', 'true')
+      expect(bar).toHaveTextContent('it works')
+    })
+
+    test('is not pending unless pending is set', () => {
+      expect(renderTag({ onClick: jest.fn() })).not.toHaveAttribute(
+        'data-pending',
+      )
+    })
+
+    // The close button fills the tag's inner height, so it can't cross the
+    // tag's border
+    test('the close button fits inside the tag', () => {
+      renderTag({ onClick: jest.fn() })
+      expect(screen.getByRole('button', { name: 'Close tag' })).toHaveClass(
+        'cerberus-h_full',
+        'cerberus-w_auto',
+        'cerberus-asp_square',
+      )
     })
 
     test('Tag.Closable renders the same as Tag with onClick', () => {

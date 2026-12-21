@@ -1,4 +1,5 @@
 import {
+  type ClosableTagProps,
   type FilledTagProps,
   type GradientTagProps,
   TagProps,
@@ -9,15 +10,15 @@ import data from 'styled-system/specs/design-system.json'
 const gradTag = data.recipes.gradientTag
 export const gradTagVariants = gradTag.variants
 
-export const gradTagGradients = gradTagVariants.gradient.values as StrictNonNullable<
-  GradientTagProps['gradient']
->[]
+export const gradTagGradients = gradTagVariants.gradient
+  .values as StrictNonNullable<GradientTagProps['gradient']>[]
 
 export const tagData = data.recipes.tag
 export const tagVariants = tagData.variants
 
 export const tagShapes = tagVariants.shape.values as FilledTagProps['shape'][]
-export const tagPalettes = tagVariants.palette.values as FilledTagProps['palette'][]
+export const tagPalettes = tagVariants.palette
+  .values as FilledTagProps['palette'][]
 export const tagUsages = tagVariants.usage.values as TagProps['usage'][]
 
 type VariantProps = {
@@ -43,3 +44,11 @@ export const gradVariants: GradVariantProps[] = [
   { usage: undefined, shape: 'square' },
   { usage: 'outlined', shape: 'square' },
 ]
+
+const closableTag = data.recipes.closableTag.variants
+
+export const closableTagPalettes = closableTag.palette
+  .values as StrictNonNullable<ClosableTagProps['palette']>[]
+export const closableTagUsages = closableTag.usage.values as StrictNonNullable<
+  ClosableTagProps['usage']
+>[]

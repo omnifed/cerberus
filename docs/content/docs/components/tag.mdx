@@ -52,15 +52,13 @@ You can set the gradient of the tag by using the `gradient` prop.
 
 To use a closable tag, just pass an `onClick` prop to the `Tag` component. This will create a pill-shaped tag with a close icon button.
 
-Closable tags take the `secondaryAction` (default), `page` and `danger` palettes, each `filled` or `outlined`. No tag takes `action`: use `secondaryAction`.
-
-Use the `pending` prop to show a Skeleton loading state.
+Closable tags have their own palettes, separate from the filled tag's. Each row below is one, with `secondaryAction` the default, and each column is a `usage`. Set `pending` while the tag's value loads: the tag shows a skeleton, with no close button, and is marked busy for assistive technology.
 
 <Example path="components/tag" demo="closable" />
 
 ## Composition
 
-`<Tag>` picks one of three parts from its props: `Tag.Root` (the filled tag, `tag` recipe), `Tag.Gradient` (with `gradient`, `gradientTag` recipe) or, with `onClick`, `Tag.Closable`: `Tag.ClosableRoot` (`closableTag` recipe) with a close `IconButton` labelled "Close tag" that calls `onClick` and is disabled while `pending`. The v1 names `FilledTag`, `GradientTag`, `ClosableTagRoot` and `ClosableTag` are still exported.
+`<Tag>` picks one of three parts from its props: `Tag.Root` (the filled tag, `tag` recipe), `Tag.Gradient` (with `gradient`, `gradientTag` recipe) or, with `onClick`, `Tag.Closable`: `Tag.ClosableRoot` (`closableTag` recipe) with a close `IconButton` labelled "Close tag" that calls `onClick`, replaced by a skeleton while `pending`. The v1 names `FilledTag`, `GradientTag`, `ClosableTagRoot` and `ClosableTag` are still exported.
 
 ### Data Attributes
 
