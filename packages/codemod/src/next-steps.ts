@@ -4,8 +4,10 @@
  */
 import { guide } from './guide'
 import {
+  majorOf,
   NPM_PACKAGES,
   registryName,
+  upgradable,
   type Dependency,
   type PackageManager,
   type Project,
@@ -50,14 +52,32 @@ export const INSTALL_COMMAND = installCommand()
 /**
  * pnpm 10+ holds back packages published less than `minimumReleaseAge` ago
  * (one day by default from pnpm 11), and a canary is always newer than that.
- * These let every Cerberus package past it: npm, and JSR as pnpm installs it.
+ * These let every Cerberus package past it: the npm packages, and the JSR
+ * packages under their npm names (`npm:@jsr/cerberus__<name>`). pnpm 10 applies
+ * no exclude pattern to a `jsr:` spec, not even `'*'`, so on pnpm a canary's
+ * install step names the JSR packages that way (`upgradeSpec`'s `jsrAsNpm`).
  */
 export const RELEASE_AGE_SNIPPET = `minimumReleaseAgeExclude:
   - '@cerberus-design/*'
   - '@jsr/cerberus__*'`
 
+/**
+ * Panda v2 depends on `@parcel/watcher`, and pnpm runs its build script only
+ * once it is allowed: pnpm 11 and newer fail the install until then (an app's
+ * existing `allowBuilds` doesn't list it), and pnpm 10 skips it with a
+ * warning. pnpm 10.34, 11 and 12 all read `allowBuilds`.
+ */
+export const ALLOW_BUILDS_SNIPPET = `allowBuilds:
+  '@parcel/watcher': true`
+
+const BUILDS_NOTE =
+  'Panda v2 adds @parcel/watcher, whose build script pnpm blocks until allowBuilds allows it'
+
 const releaseAgeNote = (version: string) =>
   `${version} is a canary, and pnpm holds back packages published in the last day (minimumReleaseAge)`
+
+const JSR_NOTE =
+  'pnpm 10 ignores minimumReleaseAgeExclude for jsr: specs, so the JSR packages install under their npm names (npm:@jsr/…)'
 
 const INSTALL_TITLE =
   'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).'
@@ -82,23 +102,32 @@ function atRange(spec: string | null, range: string): string | null {
 /**
  * The v2 spec for a dependency, under the name the project installs it as:
  * an alias stays an alias, a JSR package stays on JSR, and React, Data Grid
- * and Signals move to npm (where v2 is) whatever v1 came from.
+ * and Signals move to npm (where v2 is) whatever v1 came from. With
+ * `jsrAsNpm`, a `jsr:` spec of a Cerberus JSR package becomes its npm name
+ * on JSR's npm registry: `npm:@jsr/cerberus__panda-preset@<range>`.
  */
-export function upgradeSpec(dep: Dependency, range = '^2'): string {
+export function upgradeSpec(
+  dep: Dependency,
+  range = '^2',
+  options: { jsrAsNpm?: boolean } = {},
+): string {
   const id = dep.cerberus
   if (id && (NPM_PACKAGES as readonly string[]).includes(id)) {
     const name = registryName(id)
     return dep.name === name ? range : `npm:${name}@${range}`
   }
+  if (id && options.jsrAsNpm && isJsrSpec(dep)) {
+    return `npm:@jsr/cerberus__${id}@${range}`
+  }
   return atRange(dep.resolved, range) ?? range
 }
+
+const isJsrSpec = (dep: Dependency) => Boolean(dep.resolved?.startsWith('jsr:'))
 
 /** What the install step upgrades: Cerberus, and every Panda package. */
 function upgrades(project: Project): Dependency[] {
   const list = project.dependencies.filter(
-    (dep) =>
-      (dep.cerberus || dep.name.startsWith('@pandacss/')) &&
-      !NOT_A_REGISTRY.test(dep.resolved ?? ''),
+    (dep) => upgradable(dep) && !NOT_A_REGISTRY.test(dep.resolved ?? ''),
   )
   const has = (test: (dep: Dependency) => boolean) =>
     project.dependencies.some(test)
@@ -170,11 +199,25 @@ function catalogSnippet(
 }
 
 /**
+ * Whether the project is on v2 already: every Cerberus and Panda package it
+ * installs from a registry asks for v2 or newer, and has it in
+ * `node_modules` when `readProject` read that. Unknown versions say no.
+ */
+export function onV2(project: Project): boolean {
+  return upgrades(project).every((dep) => {
+    if (!dep.spec || (dep.major ?? 0) < 2) return false
+    return dep.installed === undefined || (majorOf(dep.installed) ?? 0) >= 2
+  })
+}
+
+/**
  * The install step for a project: its package manager, every Cerberus and
  * Panda package it has under the name it installs it as, and the catalog
- * entries to update for those that come from a catalog. A canary codemod
- * (`version` is a prerelease) pins Cerberus to its own version, and on pnpm
- * adds the `minimumReleaseAgeExclude` entries that let the canary install.
+ * entries to update for those that come from a catalog. On pnpm it adds the
+ * `allowBuilds` entry Panda v2 needs. A canary codemod (`version` is a
+ * prerelease) pins Cerberus to its own version, and on pnpm adds the
+ * `minimumReleaseAgeExclude` entries that let the canary install and names
+ * the JSR packages by their npm names, which those entries cover on pnpm 10.
  */
 export function installStep(
   project?: Project | null,
@@ -182,13 +225,32 @@ export function installStep(
 ): Pick<NextStep, 'title' | 'command' | 'snippet'> {
   const range = cerberusRange(version)
   if (!project) return { title: INSTALL_TITLE, command: installCommand(range) }
-  const specOf = (dep: Dependency) =>
-    upgradeSpec(dep, dep.cerberus ? range : '^2')
   const manager = project.packageManager
-  const releaseAge = manager === 'pnpm' && isPrerelease(version)
+  const pnpm = manager === 'pnpm'
+  const releaseAge = pnpm && isPrerelease(version)
+  const specOf = (dep: Dependency) =>
+    dep.cerberus
+      ? upgradeSpec(dep, range, { jsrAsNpm: releaseAge })
+      : upgradeSpec(dep, '^2')
+  const list = upgrades(project)
+  const renamesJsr =
+    releaseAge &&
+    list.some((dep) => isJsrSpec(dep) && specOf(dep).startsWith('npm:@jsr/'))
+  const settings = [
+    ...(releaseAge ? [RELEASE_AGE_SNIPPET] : []),
+    ...(pnpm ? [ALLOW_BUILDS_SNIPPET] : []),
+  ].join('\n')
+  const reasons = [
+    ...(pnpm ? [BUILDS_NOTE] : []),
+    ...(releaseAge ? [releaseAgeNote(version)] : []),
+  ].join('; ')
+  const settingKeys = releaseAge
+    ? 'allowBuilds and minimumReleaseAgeExclude'
+    : 'allowBuilds'
+  const jsrNote = renamesJsr ? ` ${JSR_NOTE}.` : ''
   const catalogs = new Map<string, Dependency[]>()
   const direct = { prod: [] as string[], dev: [] as string[] }
-  for (const dep of upgrades(project)) {
+  for (const dep of list) {
     if (dep.catalog !== undefined && project.catalogs) {
       catalogs.set(dep.catalog, [...(catalogs.get(dep.catalog) ?? []), dep])
     } else {
@@ -203,11 +265,11 @@ export function installStep(
       : []),
   ]
   if (!catalogs.size || !project.catalogs) {
-    return releaseAge
+    return pnpm
       ? {
-          title: `${INSTALL_TITLE} ${releaseAgeNote(version)}: first add these entries to pnpm-workspace.yaml at your workspace root, merged into any list it already has.`,
+          title: `${INSTALL_TITLE} First add these settings to pnpm-workspace.yaml at your workspace root (create the file if there's none), merged into any ${settingKeys} it already has. ${capitalize(reasons)}.${jsrNote}`,
           command: commands.join(' && '),
-          snippet: RELEASE_AGE_SNIPPET,
+          snippet: settings,
         }
       : { title: INSTALL_TITLE, command: commands.join(' && ') }
   }
@@ -220,14 +282,18 @@ export function installStep(
       ? names[0]
       : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
   const snippet = catalogSnippet(project.catalogs.format, catalogs, specOf)
+  const title = `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install.`
   return {
-    title: releaseAge
-      ? `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install. ${releaseAgeNote(version)}: add the minimumReleaseAgeExclude entries too, merged into any list the file already has.`
-      : `Upgrade the packages (Panda CSS v2 needs Node 22 or newer): set these entries in ${where} in ${file}, then install.`,
+    title: pnpm
+      ? `${title} Merge the ${settingKeys} entries into any the file already has. ${capitalize(reasons)}.${jsrNote}`
+      : title,
     command: commands.length ? commands.join(' && ') : `${manager} install`,
-    snippet: releaseAge ? `${snippet}\n${RELEASE_AGE_SNIPPET}` : snippet,
+    snippet: settings ? `${snippet}\n${settings}` : snippet,
   }
 }
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
 
 export const ALIAS_SNIPPET =
   '"paths": { "styled-system/*": ["./styled-system/*"] }'
@@ -258,9 +324,17 @@ export function nextSteps(options: {
    * install step to it.
    */
   version?: string
+  /**
+   * How many edits the run made, or would make in a dry run. A run with none
+   * on a project already on v2 (`onV2`) leaves out the install and path alias
+   * steps: a second run after the migration has nothing to upgrade.
+   */
+  edits?: number
 }): NextStep[] {
   const mdx = options.unscanned ?? 0
   const paths = options.paths ?? 0
+  const upgraded =
+    options.edits === 0 && Boolean(options.project && onV2(options.project))
   return [
     options.dryRun
       ? {
@@ -274,11 +348,15 @@ export function nextSteps(options: {
             'Run your formatter: the codemod keeps your formatting but does not format.',
           url: guide('checklist'),
         },
-    {
-      id: 'install',
-      ...installStep(options.project, options.version),
-      url: guide('1-upgrade-the-packages'),
-    },
+    ...(upgraded
+      ? []
+      : [
+          {
+            id: 'install',
+            ...installStep(options.project, options.version),
+            url: guide('1-upgrade-the-packages'),
+          },
+        ]),
     {
       id: 'codegen',
       title: paths
@@ -287,13 +365,17 @@ export function nextSteps(options: {
       command: 'npx panda codegen --clean',
       url: guide('2-update-your-panda-config'),
     },
-    {
-      id: 'aliases',
-      title:
-        'Point styled-system/* at your styled-system folder in tsconfig.json compilerOptions.',
-      snippet: ALIAS_SNIPPET,
-      url: guide('3-update-path-aliases'),
-    },
+    ...(upgraded
+      ? []
+      : [
+          {
+            id: 'aliases',
+            title:
+              'Point styled-system/* at your styled-system folder in tsconfig.json compilerOptions.',
+            snippet: ALIAS_SNIPPET,
+            url: guide('3-update-path-aliases'),
+          },
+        ]),
     {
       id: 'decisions',
       title:

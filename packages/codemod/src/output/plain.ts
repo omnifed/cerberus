@@ -86,12 +86,14 @@ export function formatSummary(
     unscanned: result.unscanned?.length,
     paths: rewrittenPaths(result.edits),
     project: result.project,
+    edits: result.edits.length,
   })) {
     lines.push(`  ${step.title}`)
-    if (step.command) lines.push(`    ${step.command}`)
+    // The snippet first: it's what to add before the command runs
     for (const line of step.snippet?.split('\n') ?? []) {
       lines.push(`    ${line}`)
     }
+    if (step.command) lines.push(`    ${step.command}`)
   }
   lines.push('', `Guide: ${GUIDE_URL}`)
   return lines.join('\n')

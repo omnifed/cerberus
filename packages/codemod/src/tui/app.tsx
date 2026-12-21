@@ -438,7 +438,11 @@ export function App(props: AppProps) {
     const done = summary()
     // ctrl+c reads as input 'c' too: it quits, it doesn't copy
     if (input === 'c' && !key.ctrl) {
-      const commands = stepCommands(options.dryRun, done.result.project)
+      const commands = stepCommands(
+        options.dryRun,
+        done.result.project,
+        done.result.edits.length,
+      )
       setNotice({
         at: ms,
         text: system.copy(commands.join('\n'))

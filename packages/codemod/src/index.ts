@@ -112,6 +112,7 @@ export {
 } from './report'
 export {
   ALIAS_SNIPPET,
+  ALLOW_BUILDS_SNIPPET,
   INSTALL_COMMAND,
   RELEASE_AGE_SNIPPET,
   cerberusRange,
@@ -119,6 +120,7 @@ export {
   installStep,
   isPrerelease,
   nextSteps,
+  onV2,
   upgradeSpec,
   rewrittenPaths,
   type NextStep,
