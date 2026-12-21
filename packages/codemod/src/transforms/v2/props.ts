@@ -8,7 +8,8 @@
  * - `<Text as="h1">` → `<cerberus.h1>` when `as` is a string literal
  * - Variants that moved to the root (§6): `size` from `<Dialog>` to the
  *   enclosing `Dialog.Root`, `effect` from `Collapsible.Content` to
- *   `Collapsible.Root`
+ *   `Collapsible.Root`, and the other parts' variants, when every slot the
+ *   variant styles keeps its v1 value (`slot-variants.ts`)
  * - `Slider.Thumbs` and `Slider.Marks` lose the props v2 reads from the root
  *   (`value`, `direction`)
  * - A literal Tooltip `positioning` object without `placement` gets
@@ -17,7 +18,8 @@
  * Flags: `<Text as>` with any other value, `CircularProgress` `bgStyle`,
  * `Accordion.ItemGroup` without `value`, Tag palette, shape and usage
  * combinations v2 doesn't have (or can't rule out), a moved variant with no
- * root in the same JSX (or a root that already sets it), `Slider.Thumbs`
+ * root in the same JSX (or whose slots v1 styled with different values),
+ * `Slider.Thumbs`
  * `usage`, and a Tooltip `positioning` that may lack `placement`.
  *
  * The members of v1 objects that changed meaning (`Carousel.Root`,
@@ -42,6 +44,7 @@ import {
   removeStatement,
 } from '../js'
 import { PROP_MEMBER_RENAMES, RENAME_TABLE, type Target } from './rename-table'
+import { resolveSlotVariants } from './slot-variants'
 import { directChildren } from './v1-objects'
 
 const PROPS_TABLE: ReadonlyMap<string, Target> = new Map([
@@ -111,6 +114,8 @@ function truthyOrNullish(node: any): boolean {
 const HTML_ELEMENT = /^[a-z][a-z0-9]*$/
 /** `styled-system/recipes` or one of its files, from any folder. */
 const RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
+/** `styled-system/jsx` or one of its files, from any folder. */
+const STYLED_JSX = /(?:^|\/)styled-system\/jsx(?:\/[\w.-]+)?$/
 
 /** A JSX attribute's static string value, `null` if it has no value, or `undefined` if it isn't static. */
 function staticValue(attribute: any): string | null | undefined {
@@ -396,6 +401,38 @@ export const props = jsTransform(
       changed = true
     }
 
+    // Variants on parts that styled their own slot in v1 (§6): `size` from
+    // `<Dialog>` to the enclosing `Dialog.Root`, `effect` from
+    // `Collapsible.Content` to `Collapsible.Root`, and the other parts v2
+    // builds `withContext` (`slot-variants.ts`)
+    const jsxLocals = new Set<string>()
+    root
+      .find(j.ImportDeclaration)
+      .filter((p: ASTPath<any>) =>
+        STYLED_JSX.test(p.node.source.value as string),
+      )
+      .forEach((p: ASTPath<any>) => {
+        for (const s of p.node.specifiers ?? []) jsxLocals.add(s.local.name)
+      })
+    if (
+      resolveSlotVariants(root, {
+        j,
+        context,
+        nameOf,
+        isMarkup: (p) => {
+          const parts = jsxName(p.node.openingElement.name)
+          return (
+            parts !== null &&
+            (HTML_ELEMENT.test(parts[0]) || jsxLocals.has(parts[0]))
+          )
+        },
+        url: (family) =>
+          family.recipe === 'dialog' ? DIALOG_URL : PART_VARIANTS_URL,
+      })
+    ) {
+      changed = true
+    }
+
     root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
       const opening = path.node.openingElement
       const parts = jsxName(opening.name)
@@ -406,10 +443,6 @@ export const props = jsTransform(
         attributes.find((a) => a.type === 'JSXAttribute' && a.name.name === key)
       const hasSpread = attributes.some((a) => a.type === 'JSXSpreadAttribute')
       const line = lineOf(opening)
-
-      if (name === 'Dialog') {
-        moveToRoot(path, 'size', 'Dialog', 'Dialog.Root', DIALOG_URL)
-      }
 
       // v1 Table parts split off `decoration` and `size`, which style only
       // the root slot, so they did nothing there
@@ -440,15 +473,6 @@ export const props = jsTransform(
       }
       if (name === 'Admonition' && attribute('icon')) {
         rewriteAdmonitionIcon(path, attribute('icon'), line)
-      }
-      if (name === 'Collapsible.Content') {
-        moveToRoot(
-          path,
-          'effect',
-          'Collapsible.Content',
-          'Collapsible.Root',
-          PART_VARIANTS_URL,
-        )
       }
 
       for (const key of SLIDER_DROPPED[name] ?? []) {

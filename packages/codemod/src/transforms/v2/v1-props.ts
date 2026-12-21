@@ -15,7 +15,8 @@ import { guide } from '../../guide'
 import type { TransformContext } from '../../types'
 import { lineOf, printableChildren, pruneUnusedImports } from '../js'
 import { meaningful, TOOLTIP_TRIGGERS } from './part-children'
-import { v1JsxNames } from './v1-objects'
+import { ignoredVariant, sharedWithV2 } from './slot-variants'
+import { importsV1Names, v1JsxNames } from './v1-objects'
 
 const FIELD_LABELS = ['FieldLabel', 'FieldParts.Label', 'Field.Label']
 const STATUS_INDICATORS = ['FieldStatusIndicator', 'FieldParts.StatusIndicator']
@@ -39,22 +40,9 @@ const ITEM_LIST_PARTS = [
 const PAGINATION_LIST_PROPS = ['layout', 'key']
 /** The v1 Dialog roots: Ark's root, with no recipe (`withNoRecipe`). */
 const DIALOG_ROOTS = ['DialogProvider', 'DialogRoot', 'DialogParts.Root']
-/** The `size` values of the dialog recipe, in v1 and v2. */
-const DIALOG_SIZES = ['auto', 'xs', 'sm', 'md', 'lg', 'full']
 const DATE_PICKER_CONTENTS = ['DatePickerContent', 'DatePickerParts.Content']
 /** An import of `styled-system/recipes`: the folder or one of its files. */
 const STYLED_RECIPES = /(?:^|\/)styled-system\/recipes(?:\/[\w.-]+)?$/
-
-/** A string literal value: `x="a"` or `x={'a'}`. */
-function stringValue(attribute: any): string | undefined {
-  const value = attribute.value
-  const node =
-    value?.type === 'JSXExpressionContainer' ? value.expression : value
-  return node?.type === 'StringLiteral' ||
-    (node?.type === 'Literal' && typeof node.value === 'string')
-    ? node.value
-    : undefined
-}
 
 /** A JSX attribute by name. */
 const attributeOf = (opening: any, name: string) =>
@@ -90,6 +78,11 @@ export function rewriteV1Props(
 ): boolean {
   const v1Name = v1JsxNames(j, root)
   let changed = false
+  // A name v2 spells the same way (`Field`, `Collapsible.Root`) is v1 only
+  // while the file imports a name v2 renames: v2/props moves part variants
+  // onto those roots, so after the first run the same text is v2's
+  let v1Code: boolean | undefined
+  const isV1 = () => (v1Code ??= importsV1Names(j, root))
   /** Local names of the `datePicker` slot recipe from `styled-system/recipes`. */
   const datePickerRecipes = new Set<string>()
   root
@@ -115,15 +108,19 @@ export function rewriteV1Props(
    */
   function ignoredByV1(name: string, attribute: any): boolean {
     const prop: string = attribute.name.name
+    // A recipe variant on an element that styled none of the slots it
+    // styles (`slot-variants.ts`): `size` on `DialogProvider`, `effect` on
+    // `CollapsibleRoot`, `size` on `Field`. v2 applies it from the root to
+    // every part, or reads it on a part as a Panda style.
+    if (ignoredVariant(name, prop) && (!sharedWithV2(name) || isV1())) {
+      return true
+    }
     // Ark's Dialog root renders no element and reads only its own and the
     // presence props (`lazyMount`, `unmountOnExit`), and `withNoRecipe` runs
     // no recipe (`v1.9.0:dialog/primitives.tsx`, `system/primitive-factory.tsx`):
-    // `lazyLoad`, the misspelled `unMountOnExit` and a `size` the recipe
-    // doesn't have did nothing. v2 `Dialog.Root` takes the recipe's sizes.
+    // `lazyLoad` and the misspelled `unMountOnExit` did nothing.
     if (DIALOG_ROOTS.includes(name)) {
-      if (prop === 'lazyLoad' || prop === 'unMountOnExit') return true
-      const size = prop === 'size' ? stringValue(attribute) : undefined
-      return size !== undefined && !DIALOG_SIZES.includes(size)
+      return prop === 'lazyLoad' || prop === 'unMountOnExit'
     }
     // v1 `Tooltip` passed the rest of its props to Ark's `Tooltip.Root`,
     // which renders no element, and set its own `positioning`

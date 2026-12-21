@@ -2285,5 +2285,1049 @@
         "Trigger": "TooltipTrigger"
       }
     }
+  },
+  "primitives": {
+    "AccordionItem": {
+      "recipe": "accordion",
+      "slot": "item"
+    },
+    "AccordionItemContent": {
+      "recipe": "accordion",
+      "slot": "itemContent"
+    },
+    "AccordionItemIndicator": {
+      "recipe": "accordion",
+      "slot": "itemIndicator"
+    },
+    "AccordionItemTrigger": {
+      "recipe": "accordion",
+      "slot": "itemTrigger"
+    },
+    "AccordionRoot": {
+      "recipe": "accordion",
+      "slot": "root"
+    },
+    "AdmonitionContent": {
+      "recipe": "admonition",
+      "slot": null
+    },
+    "AdmonitionDescription": {
+      "recipe": "admonition",
+      "slot": "description"
+    },
+    "AdmonitionHeading": {
+      "recipe": "admonition",
+      "slot": "heading"
+    },
+    "AdmonitionIndicator": {
+      "recipe": "admonition",
+      "slot": null
+    },
+    "AdmonitionRoot": {
+      "recipe": "admonition",
+      "slot": "root"
+    },
+    "AvatarFallback": {
+      "recipe": "avatar",
+      "slot": "fallback"
+    },
+    "AvatarImage": {
+      "recipe": "avatar",
+      "slot": "image"
+    },
+    "AvatarRoot": {
+      "recipe": "avatar",
+      "slot": "root"
+    },
+    "Caption": {
+      "recipe": "table",
+      "slot": "caption"
+    },
+    "CarouselControl": {
+      "recipe": "carousel",
+      "slot": "control"
+    },
+    "CarouselIndicator": {
+      "recipe": "carousel",
+      "slot": "indicator"
+    },
+    "CarouselIndicatorGroup": {
+      "recipe": "carousel",
+      "slot": "indicatorGroup"
+    },
+    "CarouselItem": {
+      "recipe": "carousel",
+      "slot": "item"
+    },
+    "CarouselItemGroup": {
+      "recipe": "carousel",
+      "slot": "itemGroup"
+    },
+    "CarouselNextTrigger": {
+      "recipe": "carousel",
+      "slot": "nextTrigger"
+    },
+    "CarouselPrevTrigger": {
+      "recipe": "carousel",
+      "slot": "prevTrigger"
+    },
+    "CarouselRoot": {
+      "recipe": "carousel",
+      "slot": "root"
+    },
+    "CheckboxControl": {
+      "recipe": "checkbox",
+      "slot": "control"
+    },
+    "CheckboxGroup": {
+      "recipe": "checkbox",
+      "slot": "group"
+    },
+    "CheckboxHiddenInput": {
+      "recipe": "checkbox",
+      "slot": null
+    },
+    "CheckboxIndicator": {
+      "recipe": "checkbox",
+      "slot": "indicator"
+    },
+    "CheckboxLabel": {
+      "recipe": "checkbox",
+      "slot": "label"
+    },
+    "CheckboxRoot": {
+      "recipe": "checkbox",
+      "slot": "root"
+    },
+    "CircularProgressCircle": {
+      "recipe": "circularProgress",
+      "slot": "circle"
+    },
+    "CircularProgressCircleRange": {
+      "recipe": "circularProgress",
+      "slot": "circleRange"
+    },
+    "CircularProgressCircleTrack": {
+      "recipe": "circularProgress",
+      "slot": "circleTrack"
+    },
+    "CircularProgressInfoGroup": {
+      "recipe": "circularProgress",
+      "slot": "infoGroup"
+    },
+    "CircularProgressLabel": {
+      "recipe": "circularProgress",
+      "slot": "label"
+    },
+    "CircularProgressRoot": {
+      "recipe": "circularProgress",
+      "slot": "root"
+    },
+    "CircularProgressValueText": {
+      "recipe": "circularProgress",
+      "slot": "valueText"
+    },
+    "ClipboardControl": {
+      "recipe": null,
+      "slot": null
+    },
+    "ClipboardIndicator": {
+      "recipe": null,
+      "slot": null
+    },
+    "ClipboardInput": {
+      "recipe": null,
+      "slot": null
+    },
+    "ClipboardLabel": {
+      "recipe": null,
+      "slot": null
+    },
+    "ClipboardRoot": {
+      "recipe": null,
+      "slot": null
+    },
+    "ClipboardTrigger": {
+      "recipe": null,
+      "slot": null
+    },
+    "CollapsibleContent": {
+      "recipe": "collapsible",
+      "slot": "content"
+    },
+    "CollapsibleIndicator": {
+      "recipe": "collapsible",
+      "slot": null
+    },
+    "CollapsibleRoot": {
+      "recipe": "collapsible",
+      "slot": null
+    },
+    "CollapsibleRootProvider": {
+      "recipe": "collapsible",
+      "slot": null
+    },
+    "CollapsibleTrigger": {
+      "recipe": "collapsible",
+      "slot": null
+    },
+    "ComboboxClearTrigger": {
+      "recipe": "combobox",
+      "slot": "clearTrigger"
+    },
+    "ComboboxContent": {
+      "recipe": "combobox",
+      "slot": "content"
+    },
+    "ComboboxControl": {
+      "recipe": "combobox",
+      "slot": "control"
+    },
+    "ComboboxInput": {
+      "recipe": "combobox",
+      "slot": "input"
+    },
+    "ComboboxItem": {
+      "recipe": "combobox",
+      "slot": "item"
+    },
+    "ComboboxItemGroup": {
+      "recipe": "combobox",
+      "slot": "itemGroup"
+    },
+    "ComboboxItemGroupLabel": {
+      "recipe": "combobox",
+      "slot": "itemGroupLabel"
+    },
+    "ComboboxItemIndicator": {
+      "recipe": "combobox",
+      "slot": "itemIndicator"
+    },
+    "ComboboxItemText": {
+      "recipe": "combobox",
+      "slot": "itemText"
+    },
+    "ComboboxLabel": {
+      "recipe": "combobox",
+      "slot": "label"
+    },
+    "ComboboxPositioner": {
+      "recipe": "combobox",
+      "slot": "positioner"
+    },
+    "ComboboxRoot": {
+      "recipe": "combobox",
+      "slot": "root"
+    },
+    "ComboboxStartIcon": {
+      "recipe": "combobox",
+      "slot": "startIcon"
+    },
+    "ComboboxTrigger": {
+      "recipe": "combobox",
+      "slot": "trigger"
+    },
+    "ComboItemText": {
+      "recipe": "combobox",
+      "slot": "itemText"
+    },
+    "DatePickerClearTrigger": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerContent": {
+      "recipe": "datePicker",
+      "slot": "content"
+    },
+    "DatePickerControl": {
+      "recipe": "datePicker",
+      "slot": "control"
+    },
+    "DatePickerInputEl": {
+      "recipe": "datePicker",
+      "slot": "input"
+    },
+    "DatePickerLabel": {
+      "recipe": "datePicker",
+      "slot": "label"
+    },
+    "DatePickerMonthSelect": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerNextTrigger": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerPositioner": {
+      "recipe": "datePicker",
+      "slot": "positioner"
+    },
+    "DatePickerPrevTrigger": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerRangeText": {
+      "recipe": "datePicker",
+      "slot": "rangeText"
+    },
+    "DatePickerRoot": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerTable": {
+      "recipe": "datePicker",
+      "slot": "table"
+    },
+    "DatePickerTableBody": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerTableCell": {
+      "recipe": "datePicker",
+      "slot": "tableCell"
+    },
+    "DatePickerTableCellTrigger": {
+      "recipe": "datePicker",
+      "slot": "tableCellTrigger"
+    },
+    "DatePickerTableHead": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerTableHeader": {
+      "recipe": "datePicker",
+      "slot": "tableHeader"
+    },
+    "DatePickerTableRow": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerTrigger": {
+      "recipe": "datePicker",
+      "slot": "trigger"
+    },
+    "DatePickerView": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerViewControl": {
+      "recipe": "datePicker",
+      "slot": "viewControl"
+    },
+    "DatePickerViewTrigger": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DatePickerYearSelect": {
+      "recipe": "datePicker",
+      "slot": null
+    },
+    "DialogBackdrop": {
+      "recipe": "dialog",
+      "slot": "backdrop"
+    },
+    "DialogCloseTrigger": {
+      "recipe": "dialog",
+      "slot": null
+    },
+    "DialogContent": {
+      "recipe": "dialog",
+      "slot": "content"
+    },
+    "DialogDescription": {
+      "recipe": "dialog",
+      "slot": "description"
+    },
+    "DialogHeading": {
+      "recipe": "dialog",
+      "slot": "title"
+    },
+    "DialogPositioner": {
+      "recipe": "dialog",
+      "slot": "positioner"
+    },
+    "DialogProvider": {
+      "recipe": "dialog",
+      "slot": null
+    },
+    "DialogRoot": {
+      "recipe": "dialog",
+      "slot": null
+    },
+    "DialogTrigger": {
+      "recipe": "dialog",
+      "slot": "trigger"
+    },
+    "FieldErrorText": {
+      "recipe": "field",
+      "slot": "errorText"
+    },
+    "FieldHelperText": {
+      "recipe": "field",
+      "slot": "helperText"
+    },
+    "FieldInput": {
+      "recipe": "field",
+      "slot": "input"
+    },
+    "FieldInputRoot": {
+      "recipe": "field",
+      "slot": "inputRoot"
+    },
+    "FieldLabel": {
+      "recipe": "field",
+      "slot": "label"
+    },
+    "FieldRequiredIndicator": {
+      "recipe": "field",
+      "slot": null
+    },
+    "FieldRoot": {
+      "recipe": "field",
+      "slot": "root"
+    },
+    "FieldsetErrorText": {
+      "recipe": "fieldset",
+      "slot": "errorText"
+    },
+    "FieldsetHelperText": {
+      "recipe": "fieldset",
+      "slot": "helperText"
+    },
+    "FieldsetLegend": {
+      "recipe": "fieldset",
+      "slot": "legend"
+    },
+    "FieldsetRoot": {
+      "recipe": "fieldset",
+      "slot": "root"
+    },
+    "FieldTextarea": {
+      "recipe": "field",
+      "slot": "textarea"
+    },
+    "FileUploadClearTrigger": {
+      "recipe": "fileUploader",
+      "slot": "clearTrigger"
+    },
+    "FileUploadContent": {
+      "recipe": "fileUploader",
+      "slot": "label"
+    },
+    "FileUploadContext": {
+      "recipe": "fileUploader",
+      "slot": null
+    },
+    "FileUploadDescription": {
+      "recipe": "fileUploader",
+      "slot": "description"
+    },
+    "FileUploadDropzone": {
+      "recipe": "fileUploader",
+      "slot": "dropzone"
+    },
+    "FileUploadHeading": {
+      "recipe": "fileUploader",
+      "slot": "heading"
+    },
+    "FileUploadHiddenInput": {
+      "recipe": "fileUploader",
+      "slot": null
+    },
+    "FileUploadIcon": {
+      "recipe": "fileUploader",
+      "slot": "icon"
+    },
+    "FileUploadItem": {
+      "recipe": "fileUploader",
+      "slot": "item"
+    },
+    "FileUploadItemDeleteTrigger": {
+      "recipe": "fileUploader",
+      "slot": "itemDeleteTrigger"
+    },
+    "FileUploadItemGroup": {
+      "recipe": "fileUploader",
+      "slot": "itemGroup"
+    },
+    "FileUploadItemName": {
+      "recipe": "fileUploader",
+      "slot": "itemName"
+    },
+    "FileUploadItemPreview": {
+      "recipe": "fileUploader",
+      "slot": "itemPreview"
+    },
+    "FileUploadItemPreviewImage": {
+      "recipe": "fileUploader",
+      "slot": "itemPreviewImage"
+    },
+    "FileUploadItemSizeText": {
+      "recipe": "fileUploader",
+      "slot": "itemSizeText"
+    },
+    "FileUploadLabel": {
+      "recipe": "fileUploader",
+      "slot": "label"
+    },
+    "FileUploadRoot": {
+      "recipe": "fileUploader",
+      "slot": "root"
+    },
+    "FileUploadTrigger": {
+      "recipe": "fileUploader",
+      "slot": "trigger"
+    },
+    "MarqueeContent": {
+      "recipe": "marquee",
+      "slot": "content"
+    },
+    "MarqueeEdge": {
+      "recipe": "marquee",
+      "slot": "edge"
+    },
+    "MarqueeItem": {
+      "recipe": "marquee",
+      "slot": null
+    },
+    "MarqueeRoot": {
+      "recipe": "marquee",
+      "slot": "root"
+    },
+    "MarqueeRootProvider": {
+      "recipe": "marquee",
+      "slot": "root"
+    },
+    "MarqueeViewport": {
+      "recipe": "marquee",
+      "slot": "viewport"
+    },
+    "MenuContentEl": {
+      "recipe": "menu",
+      "slot": "content"
+    },
+    "MenuIndicator": {
+      "recipe": "menu",
+      "slot": null
+    },
+    "MenuItemEl": {
+      "recipe": "menu",
+      "slot": "item"
+    },
+    "MenuItemGroupEl": {
+      "recipe": "menu",
+      "slot": null
+    },
+    "MenuItemGroupLabelEl": {
+      "recipe": "menu",
+      "slot": "itemGroupLabel"
+    },
+    "MenuPositioner": {
+      "recipe": "menu",
+      "slot": "positioner"
+    },
+    "MenuRoot": {
+      "recipe": "menu",
+      "slot": "root"
+    },
+    "MenuSeparatorEl": {
+      "recipe": "menu",
+      "slot": "separator"
+    },
+    "MenuTriggerEl": {
+      "recipe": "menu",
+      "slot": null
+    },
+    "MenuTriggerItem": {
+      "recipe": "menu",
+      "slot": null
+    },
+    "NotificationActionTrigger": {
+      "recipe": "toast",
+      "slot": "actionTrigger"
+    },
+    "NotificationCloseTrigger": {
+      "recipe": "toast",
+      "slot": "closeTrigger"
+    },
+    "NotificationDescription": {
+      "recipe": "toast",
+      "slot": "description"
+    },
+    "NotificationHeading": {
+      "recipe": "toast",
+      "slot": "title"
+    },
+    "NotificationRoot": {
+      "recipe": "toast",
+      "slot": "root"
+    },
+    "NumberInputControl": {
+      "recipe": "numberInput",
+      "slot": "control"
+    },
+    "NumberInputDecrementTrigger": {
+      "recipe": "numberInput",
+      "slot": "decrementTrigger"
+    },
+    "NumberInputIncrementTrigger": {
+      "recipe": "numberInput",
+      "slot": "incrementTrigger"
+    },
+    "NumberInputInput": {
+      "recipe": "numberInput",
+      "slot": "input"
+    },
+    "NumberInputLabel": {
+      "recipe": "numberInput",
+      "slot": null
+    },
+    "NumberInputRoot": {
+      "recipe": "numberInput",
+      "slot": "root"
+    },
+    "NumberInputScrubber": {
+      "recipe": "numberInput",
+      "slot": null
+    },
+    "PaginationContext": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationEllipsis": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationItem": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationNextTrigger": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationPrevTrigger": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationRoot": {
+      "recipe": null,
+      "slot": null
+    },
+    "PaginationRootProvider": {
+      "recipe": null,
+      "slot": null
+    },
+    "PinInputControl": {
+      "recipe": "pinInput",
+      "slot": "control"
+    },
+    "PinInputHiddenInput": {
+      "recipe": "pinInput",
+      "slot": null
+    },
+    "PinInputInput": {
+      "recipe": "pinInput",
+      "slot": "input"
+    },
+    "PinInputLabel": {
+      "recipe": "pinInput",
+      "slot": "label"
+    },
+    "PinInputRoot": {
+      "recipe": "pinInput",
+      "slot": "root"
+    },
+    "PopoverAnchor": {
+      "recipe": "popover",
+      "slot": null
+    },
+    "PopoverArrow": {
+      "recipe": "popover",
+      "slot": "arrow"
+    },
+    "PopoverArrowTip": {
+      "recipe": "popover",
+      "slot": "arrowTip"
+    },
+    "PopoverBody": {
+      "recipe": "popover",
+      "slot": "body"
+    },
+    "PopoverCloseTrigger": {
+      "recipe": "popover",
+      "slot": "closeTrigger"
+    },
+    "PopoverContent": {
+      "recipe": "popover",
+      "slot": "content"
+    },
+    "PopoverDescription": {
+      "recipe": "popover",
+      "slot": null
+    },
+    "PopoverFooter": {
+      "recipe": "popover",
+      "slot": "footer"
+    },
+    "PopoverHeader": {
+      "recipe": "popover",
+      "slot": "header"
+    },
+    "PopoverPositioner": {
+      "recipe": "popover",
+      "slot": null
+    },
+    "PopoverRoot": {
+      "recipe": "popover",
+      "slot": "root"
+    },
+    "PopoverTitle": {
+      "recipe": "popover",
+      "slot": null
+    },
+    "PopoverTrigger": {
+      "recipe": "popover",
+      "slot": null
+    },
+    "ProgressBarBar": {
+      "recipe": "progressBar",
+      "slot": "bar"
+    },
+    "ProgressBarRoot": {
+      "recipe": "progressBar",
+      "slot": "root"
+    },
+    "RadioGroup": {
+      "recipe": "radioGroup",
+      "slot": "root"
+    },
+    "RadioGroupIndicator": {
+      "recipe": "radioGroup",
+      "slot": "indicator"
+    },
+    "RadioGroupItem": {
+      "recipe": "radioGroup",
+      "slot": "item"
+    },
+    "RadioGroupItemControl": {
+      "recipe": "radioGroup",
+      "slot": "itemControl"
+    },
+    "RadioGroupItemText": {
+      "recipe": "radioGroup",
+      "slot": "itemText"
+    },
+    "RadioGroupLabel": {
+      "recipe": "radioGroup",
+      "slot": "label"
+    },
+    "RadioGroupRoot": {
+      "recipe": "radioGroup",
+      "slot": "root"
+    },
+    "RatingControl": {
+      "recipe": "ratingGroup",
+      "slot": "control"
+    },
+    "RatingItem": {
+      "recipe": "ratingGroup",
+      "slot": "item"
+    },
+    "RatingLabel": {
+      "recipe": "ratingGroup",
+      "slot": "label"
+    },
+    "RatingRoot": {
+      "recipe": "ratingGroup",
+      "slot": "root"
+    },
+    "SelectClearTrigger": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SelectContent": {
+      "recipe": "select",
+      "slot": "content"
+    },
+    "SelectControl": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SelectHiddenSelect": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SelectIndicator": {
+      "recipe": "select",
+      "slot": "indicator"
+    },
+    "SelectItem": {
+      "recipe": "select",
+      "slot": "item"
+    },
+    "SelectItemGroup": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SelectItemGroupLabel": {
+      "recipe": "select",
+      "slot": "itemGroupLabel"
+    },
+    "SelectItemIndicator": {
+      "recipe": "select",
+      "slot": "itemIndicator"
+    },
+    "SelectItemText": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SelectLabel": {
+      "recipe": "select",
+      "slot": "label"
+    },
+    "SelectPositioner": {
+      "recipe": "select",
+      "slot": "positioner"
+    },
+    "SelectRoot": {
+      "recipe": "select",
+      "slot": "root"
+    },
+    "SelectTrigger": {
+      "recipe": "select",
+      "slot": "trigger"
+    },
+    "SelectValueText": {
+      "recipe": "select",
+      "slot": null
+    },
+    "SliderControl": {
+      "recipe": "slider",
+      "slot": "control"
+    },
+    "SliderDraggingIndicator": {
+      "recipe": "slider",
+      "slot": "draggingIndicator"
+    },
+    "SliderHiddenInput": {
+      "recipe": "slider",
+      "slot": null
+    },
+    "SliderLabel": {
+      "recipe": "slider",
+      "slot": "label"
+    },
+    "SliderMarker": {
+      "recipe": "slider",
+      "slot": "marker"
+    },
+    "SliderMarkerGroup": {
+      "recipe": "slider",
+      "slot": "markerGroup"
+    },
+    "SliderMarkerIndicator": {
+      "recipe": "slider",
+      "slot": "markerIndicator"
+    },
+    "SliderProvider": {
+      "recipe": "slider",
+      "slot": "root"
+    },
+    "SliderRange": {
+      "recipe": "slider",
+      "slot": "range"
+    },
+    "SliderRoot": {
+      "recipe": "slider",
+      "slot": "root"
+    },
+    "SliderThumb": {
+      "recipe": "slider",
+      "slot": "thumb"
+    },
+    "SliderTrack": {
+      "recipe": "slider",
+      "slot": "track"
+    },
+    "SliderValueText": {
+      "recipe": "slider",
+      "slot": "valueText"
+    },
+    "SwitchControl": {
+      "recipe": "switchRecipe",
+      "slot": "control"
+    },
+    "SwitchHiddenInput": {
+      "recipe": "switchRecipe",
+      "slot": null
+    },
+    "SwitchLabel": {
+      "recipe": "switchRecipe",
+      "slot": "label"
+    },
+    "SwitchRoot": {
+      "recipe": "switchRecipe",
+      "slot": "root"
+    },
+    "SwitchThumb": {
+      "recipe": "switchRecipe",
+      "slot": "thumb"
+    },
+    "TableEl": {
+      "recipe": "table",
+      "slot": "table"
+    },
+    "TableRoot": {
+      "recipe": "table",
+      "slot": "root"
+    },
+    "TableTrigger": {
+      "recipe": "table",
+      "slot": "trigger"
+    },
+    "TabsContent": {
+      "recipe": "tabs",
+      "slot": "content"
+    },
+    "TabsIndicator": {
+      "recipe": "tabs",
+      "slot": "indicator"
+    },
+    "TabsList": {
+      "recipe": "tabs",
+      "slot": "list"
+    },
+    "TabsRoot": {
+      "recipe": "tabs",
+      "slot": "root"
+    },
+    "TabsTrigger": {
+      "recipe": "tabs",
+      "slot": "trigger"
+    },
+    "Tbody": {
+      "recipe": "table",
+      "slot": "tbody"
+    },
+    "Td": {
+      "recipe": "table",
+      "slot": "td"
+    },
+    "Textarea": {
+      "recipe": "field",
+      "slot": "textarea"
+    },
+    "Tfoot": {
+      "recipe": "table",
+      "slot": "tfoot"
+    },
+    "Th": {
+      "recipe": "table",
+      "slot": "th"
+    },
+    "Thead": {
+      "recipe": "table",
+      "slot": "thead"
+    },
+    "ToggleIndicator": {
+      "recipe": null,
+      "slot": null
+    },
+    "ToggleRoot": {
+      "recipe": null,
+      "slot": null
+    },
+    "TooltipArrow": {
+      "recipe": "tooltip",
+      "slot": "arrow"
+    },
+    "TooltipArrowTip": {
+      "recipe": "tooltip",
+      "slot": "arrowTip"
+    },
+    "TooltipContent": {
+      "recipe": "tooltip",
+      "slot": "content"
+    },
+    "TooltipPositioner": {
+      "recipe": "tooltip",
+      "slot": "positioner"
+    },
+    "TooltipRoot": {
+      "recipe": "tooltip",
+      "slot": "root"
+    },
+    "TooltipTrigger": {
+      "recipe": "tooltip",
+      "slot": "trigger"
+    },
+    "Tr": {
+      "recipe": "table",
+      "slot": "tr"
+    }
+  },
+  "slotRecipes": {
+    "collapsible": {
+      "effect": {
+        "slots": ["content"],
+        "default": "expandIn"
+      }
+    },
+    "dialog": {
+      "size": {
+        "slots": ["content"],
+        "default": "md"
+      }
+    },
+    "field": {
+      "size": {
+        "slots": ["input"],
+        "default": "lg"
+      }
+    },
+    "fieldset": {
+      "usage": {
+        "slots": ["helperText", "legend"],
+        "default": "fieldGroup"
+      }
+    },
+    "pinInput": {
+      "size": {
+        "slots": ["input", "root"],
+        "default": "lg"
+      }
+    },
+    "radioGroup": {
+      "orientation": {
+        "slots": ["root"],
+        "default": "horizontal"
+      },
+      "size": {
+        "slots": ["itemControl", "itemText"],
+        "default": "sm"
+      }
+    },
+    "ratingGroup": {
+      "palette": {
+        "slots": ["item"],
+        "default": "action"
+      },
+      "orientation": {
+        "slots": ["root"],
+        "default": "vertical"
+      },
+      "size": {
+        "slots": ["root"],
+        "default": "sm"
+      }
+    },
+    "select": {
+      "size": {
+        "slots": ["content", "root"],
+        "default": "md"
+      }
+    }
   }
 }
