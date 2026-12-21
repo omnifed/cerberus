@@ -5,11 +5,14 @@
  * both modes.
  */
 import {
+  ClosableTag,
+  FilledTag,
   Tag,
   type ClosableTagProps,
   type FilledTagProps,
   type GradientTagProps,
   type TagProps,
+  type TagClosableRootProps,
   type TagRootProps,
 } from '@cerberus-design/react'
 
@@ -133,11 +136,106 @@ export const invalid = [
   <Tag key="shape" shape="round" />,
   // @ts-expect-error: a gradient tag can't be closable
   <Tag key="gradient-close" gradient="charon-light" onClick={onClose} />,
-  // @ts-expect-error: closable tags have no page palette
-  <Tag key="closable-page" palette="page" onClick={onClose} />,
   // @ts-expect-error: Tag is a span, not a button
   <Tag key="disabled" disabled />,
 ]
 
 // @ts-expect-error: `TagRootProps` has no `onClick`: with one, `<Tag>` is closable
 export const clickableRoot: TagRootProps = { onClick: onClose }
+
+// #2929: each Tag kind's palettes, pinned. Every Tag palette is a variant of
+// the recipe that styles it (tests/panda-preset/recipes/palette-coverage), and
+// no Tag has `action`, as in v1.
+
+/** The literal values of a variant prop, without its responsive forms. */
+type Values<T> = Extract<NonNullable<T>, string>
+/** `true` only when `A` and `B` are the same type. */
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+type FilledPalette =
+  | 'page'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'secondaryAction'
+type ClosablePalette = 'secondaryAction' | 'page' | 'danger'
+
+export const palettes: [
+  Equal<Values<FilledTagProps['palette']>, FilledPalette>,
+  Equal<Values<TagRootProps['palette']>, FilledPalette>,
+  Equal<Values<TagProps['palette']>, FilledPalette>,
+  Equal<Values<ClosableTagProps['palette']>, ClosablePalette>,
+  Equal<Values<TagClosableRootProps['palette']>, ClosablePalette>,
+  // A gradient tag has no palette
+  Equal<Values<GradientTagProps['palette']>, never>,
+] = [true, true, true, true, true, true]
+
+export const closablePalettes = [
+  <Tag key="filled" palette="secondaryAction" onClick={onClose}>
+    Tag
+  </Tag>,
+  <Tag
+    key="outlined"
+    palette="secondaryAction"
+    usage="outlined"
+    onClick={onClose}
+  >
+    Tag
+  </Tag>,
+  <Tag key="page" palette="page" onClick={onClose}>
+    Tag
+  </Tag>,
+  <Tag key="page-outlined" palette="page" usage="outlined" onClick={onClose}>
+    Tag
+  </Tag>,
+  <Tag
+    key="danger-outlined"
+    palette="danger"
+    usage="outlined"
+    onClick={onClose}
+  >
+    Tag
+  </Tag>,
+  <Tag.Closable key="part" palette="page" usage="outlined" onClick={onClose}>
+    Tag
+  </Tag.Closable>,
+  // `onClick` stays optional on the closable abstraction
+  <Tag.Closable key="no-click" palette="danger">
+    Tag
+  </Tag.Closable>,
+]
+
+export const noAction = [
+  // @ts-expect-error: no Tag has the action palette (filled)
+  <Tag key="filled" palette="action" />,
+  // @ts-expect-error: no Tag has the action palette (outlined)
+  <Tag key="outlined" palette="action" usage="outlined" />,
+  // @ts-expect-error: no Tag has the action palette (closable)
+  <Tag key="closable" palette="action" onClick={onClose} />,
+  // @ts-expect-error: no Tag has the action palette (closable, outlined)
+  <Tag key="c-o" palette="action" usage="outlined" onClick={onClose} />,
+  // @ts-expect-error: no Tag has the action palette (gradient)
+  <Tag key="gradient" palette="action" gradient="charon-light" />,
+  // @ts-expect-error: no Tag has the action palette (Tag.Root)
+  <Tag.Root key="root" palette="action" />,
+  // @ts-expect-error: no Tag has the action palette (Tag.Closable)
+  <Tag.Closable key="part" palette="action" onClick={onClose} />,
+  // @ts-expect-error: no Tag has the action palette (Tag.ClosableRoot)
+  <Tag.ClosableRoot key="closable-root" palette="action" />,
+  // @ts-expect-error: no Tag has the action palette (FilledTag, v1 name)
+  <FilledTag key="v1-filled" palette="action" />,
+  // @ts-expect-error: no Tag has the action palette (ClosableTag, v1 name)
+  <ClosableTag key="v1-closable" palette="action" onClick={onClose} />,
+]
+
+// @ts-expect-error: a filled palette isn't always a closable one (info)
+export const closableTagPalette = <Tag palette={tagPalette} onClick={onClose} />
+
+// @ts-expect-error: `TagProps` has no action palette
+export const actionTagProps: TagProps = { palette: 'action' }
+// @ts-expect-error: `ClosableTagProps` has no action palette
+export const actionClosableProps: ClosableTagProps = { palette: 'action' }

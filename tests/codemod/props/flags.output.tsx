@@ -19,7 +19,7 @@ export function Page(props: Record<string, string>) {
       <Tag palette="secondaryAction">Filled</Tag>
       <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
       {/* TODO(cerberus-v2): Closable tags (with onClick) have no shape in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-shape] */}
-      {/* TODO(cerberus-v2): Closable tags take palette action, secondaryAction or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}
+      {/* TODO(cerberus-v2): Closable tags take palette secondaryAction, page or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}
       <Tag onClick={close} shape="square" palette="info">Closable</Tag>
       <Tag onClick={close} palette="danger">Closable ok</Tag>
       <Tag gradient="charon-light">Gradient, usage left out</Tag>

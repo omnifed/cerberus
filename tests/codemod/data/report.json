@@ -230,9 +230,9 @@
       "rule": "tag-closable-palette",
       "file": "src/tags.tsx",
       "line": 18,
-      "message": "Closable tags take palette action, secondaryAction or danger in v2, not info.",
+      "message": "Closable tags take palette secondaryAction, page or danger in v2, not info.",
       "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes",
-      "comment": "{/* TODO(cerberus-v2): Closable tags take palette action, secondaryAction or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}"
+      "comment": "{/* TODO(cerberus-v2): Closable tags take palette secondaryAction, page or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}"
     },
     {
       "transform": "v2/props",

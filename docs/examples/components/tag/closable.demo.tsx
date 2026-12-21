@@ -1,11 +1,14 @@
 'use client'
 
-import { HStack } from '@/styled-system/jsx'
-import { ClosableTagProps, For, Tag } from '@cerberus-design/react'
-import data from 'styled-system/specs/design-system.json'
+import { Grid } from '@/styled-system/jsx'
+import { For, Tag, cerberus } from '@cerberus-design/react'
+import { Fragment } from 'react'
+import { closableTagPalettes, closableTagUsages } from './data'
 
-const variants = data.recipes.closableTag.variants.palette
-  .values as ClosableTagProps['palette'][]
+// Each usage, then each usage while pending
+const COLUMNS = [false, true].flatMap((pending) =>
+  closableTagUsages.map((usage) => ({ usage, pending })),
+)
 
 export function ClosableDemo() {
   const handleClick = () => {
@@ -13,18 +16,50 @@ export function ClosableDemo() {
   }
 
   return (
-    <HStack gap="md">
-      <Tag pending onClick={handleClick}>
-        Closable
-      </Tag>
-
-      <For each={variants}>
-        {(palette) => (
-          <Tag key={String(palette)} palette={palette} onClick={handleClick}>
-            {String(palette)}
-          </Tag>
+    <Grid
+      alignItems="center"
+      columnGap="xl"
+      px="lg"
+      rowGap="lg"
+      w="full"
+      // The column count comes from the spec, so Panda can't extract it. The
+      // tag columns share the free width, so the grid fills the preview
+      style={{
+        gridTemplateColumns: `max-content repeat(${COLUMNS.length}, minmax(max-content, 1fr))`,
+      }}
+    >
+      <span />
+      <For each={COLUMNS}>
+        {({ usage, pending }) => (
+          <cerberus.small key={`${usage}:${pending}`} color="page.text.100">
+            {usage}
+            {pending && ' + pending'}
+          </cerberus.small>
         )}
       </For>
-    </HStack>
+
+      <For each={closableTagPalettes}>
+        {(palette) => (
+          <Fragment key={palette}>
+            <cerberus.small>{palette}:</cerberus.small>
+
+            <For each={COLUMNS}>
+              {({ usage, pending }) => (
+                <cerberus.div key={`${palette}:${usage}:${pending}`}>
+                  <Tag
+                    palette={palette}
+                    usage={usage}
+                    pending={pending}
+                    onClick={handleClick}
+                  >
+                    Label
+                  </Tag>
+                </cerberus.div>
+              )}
+            </For>
+          </Fragment>
+        )}
+      </For>
+    </Grid>
   )
 }

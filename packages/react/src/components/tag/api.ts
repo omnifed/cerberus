@@ -36,7 +36,7 @@ export type {
  * | `Gradient` | Primitive | A `<span>` tag with a gradient background, styled by the `gradientTag` recipe. |
  * | `ClosableRoot` | Primitive | The bare `<span>` of a closable tag (`closableTag` recipe), without the close button `Tag.Closable` adds. |
  * | `El` | Abstraction | Renders `Tag.Closable` when `onClick` is set, `Tag.Gradient` when `gradient` is set, else `Tag.Root` |
- * | `Closable` | Abstraction | A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` disables it |
+ * | `Closable` | Abstraction | A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` shows a skeleton instead |
  *
  * @example
  * ```tsx

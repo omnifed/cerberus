@@ -18,7 +18,11 @@ import {
 import * as CerberusReact from '@cerberus-design/react'
 import { Tag as TagSubpath } from '@cerberus-design/react/tag'
 import { makeConfig, user } from '@/utils'
-import { tag as tagRecipe } from 'styled-system/recipes'
+import {
+  closableTag as closableTagRecipe,
+  gradientTag as gradientTagRecipe,
+  tag as tagRecipe,
+} from 'styled-system/recipes'
 
 describe('Tag', () => {
   afterEach(cleanup)
@@ -160,7 +164,7 @@ describe('Tag', () => {
       expectTagAttributes(tag)
       expect(tag).not.toHaveAttribute('data-palette')
       expect(tag.className).toBe(
-        'cerberus-closable-tag cerberus-closable-tag--palette_secondaryAction cerberus-closable-tag--usage_filled',
+        'cerberus-closable-tag cerberus-closable-tag--palette_secondaryAction cerberus-closable-tag--usage_filled cerberus-closable-tag--compound__palette_secondaryAction__usage_filled',
       )
     })
 
@@ -174,31 +178,58 @@ describe('Tag', () => {
       expect(close).toHaveClass(
         'cerberus-icon-btn',
         'cerberus-icon-btn--palette_action',
-        'cerberus-icon-btn--size_xs',
-        'cerberus-icon-btn--usage_filled',
+        'cerberus-icon-btn--size_sm',
+        'cerberus-icon-btn--usage_ghost',
       )
       expect(close).toBeEnabled()
       await user.click(close)
       expect(onClick).toHaveBeenCalledTimes(1)
     })
 
-    test('passes the palette to the root and the close button', () => {
-      const tag = renderTag({ onClick: jest.fn(), palette: 'danger' })
-      expect(tag).toHaveAttribute('data-palette', 'danger')
-      expect(tag).toHaveClass('cerberus-closable-tag--palette_danger')
+    // The Figma's close button: action on secondaryAction and page tags,
+    // danger on danger tags (#2929)
+    test.each<[ClosableTagProps['palette'], string]>([
+      [undefined, 'action'],
+      ['secondaryAction', 'action'],
+      ['page', 'action'],
+      ['danger', 'danger'],
+    ])('a %s closable tag has an %s close button', (palette, button) => {
+      const tag = renderTag({ onClick: jest.fn(), palette })
+      if (palette) {
+        expect(tag).toHaveAttribute('data-palette', palette)
+        expect(tag).toHaveClass(`cerberus-closable-tag--palette_${palette}`)
+      }
       expect(screen.getByRole('button', { name: 'Close tag' })).toHaveClass(
-        'cerberus-icon-btn--palette_danger',
+        `cerberus-icon-btn--palette_${button}`,
       )
     })
 
-    test('pending disables the close button and marks the content busy', async () => {
-      const onClick = jest.fn()
-      renderTag({ onClick, pending: true })
-      const close = screen.getByRole('button', { name: 'Close tag' })
-      expect(close).toBeDisabled()
-      await user.click(close)
-      expect(onClick).not.toHaveBeenCalled()
-      expect(screen.getByText('it works')).toHaveAttribute('aria-busy', 'true')
+    // The Figma skeleton: the global aria-busy skeleton bar in place of the
+    // label, and no close button (#2929)
+    test('pending shows the skeleton bar and no close button', () => {
+      const tag = renderTag({ onClick: jest.fn(), pending: true })
+      expect(tag).toHaveAttribute('data-pending', 'true')
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      const bar = tag.querySelector('[data-part="skeleton"]')
+      expect(bar).toHaveAttribute('aria-busy', 'true')
+      expect(bar).toHaveTextContent('it works')
+    })
+
+    test('is not pending unless pending is set', () => {
+      expect(renderTag({ onClick: jest.fn() })).not.toHaveAttribute(
+        'data-pending',
+      )
+    })
+
+    // The close button fills the tag's inner height, so it can't cross the
+    // tag's border
+    test('the close button fits inside the tag', () => {
+      renderTag({ onClick: jest.fn() })
+      expect(screen.getByRole('button', { name: 'Close tag' })).toHaveClass(
+        'cerberus-h_full',
+        'cerberus-w_auto',
+        'cerberus-asp_square',
+      )
     })
 
     test('Tag.Closable renders the same as Tag with onClick', () => {
@@ -215,6 +246,70 @@ describe('Tag', () => {
       expect(
         screen.getByRole('button', { name: 'Close tag' }),
       ).toBeInTheDocument()
+    })
+  })
+
+  // #2929: every palette a Tag type takes renders a palette class of the
+  // recipe that styles it, and the packaged recipe has that variant (the
+  // runtime recipe prints a class for any value, so check both)
+  describe('palettes', () => {
+    const FILLED = [
+      'page',
+      'info',
+      'success',
+      'warning',
+      'danger',
+      'secondaryAction',
+    ] as const satisfies NonNullable<FilledTagProps['palette']>[]
+    const CLOSABLE = [
+      'secondaryAction',
+      'page',
+      'danger',
+    ] as const satisfies NonNullable<ClosableTagProps['palette']>[]
+    const USAGES = ['filled', 'outlined'] as const
+
+    test.each(
+      FILLED.flatMap((palette) => USAGES.map((usage) => [palette, usage])),
+    )('a filled tag renders %s %s', (palette, usage) => {
+      const tag = renderTag({ palette, usage } as FilledTagProps)
+      expect(tag).toHaveClass(
+        'cerberus-tag',
+        `cerberus-tag--palette_${palette}`,
+        `cerberus-tag--usage_${usage}`,
+      )
+      expect(tagRecipe.variantMap.palette).toContain(palette)
+    })
+
+    test.each(
+      CLOSABLE.flatMap((palette) => USAGES.map((usage) => [palette, usage])),
+    )('a closable tag renders %s %s', (palette, usage) => {
+      const tag = renderTag({
+        palette,
+        usage,
+        onClick: jest.fn(),
+      } as ClosableTagProps)
+      expect(tag).toHaveClass(
+        'cerberus-closable-tag',
+        `cerberus-closable-tag--palette_${palette}`,
+        `cerberus-closable-tag--usage_${usage}`,
+        `cerberus-closable-tag--compound__palette_${palette}__usage_${usage}`,
+      )
+      expect(closableTagRecipe.variantMap.palette).toContain(palette)
+    })
+
+    test.each(gradientTagRecipe.variantMap.gradient)(
+      'a gradient tag renders %s',
+      (gradient) => {
+        const tag = renderTag({
+          gradient,
+        } as GradientTagProps)
+        expect(tag).toHaveClass(`cerberus-grad-tag--gradient_${gradient}`)
+      },
+    )
+
+    test('no packaged Tag recipe has the action palette', () => {
+      expect(tagRecipe.variantMap.palette).not.toContain('action')
+      expect(closableTagRecipe.variantMap.palette).not.toContain('action')
     })
   })
 
@@ -244,7 +339,7 @@ describe('Tag', () => {
       const closable = screen.getByTestId('closable')
       expectTagAttributes(closable)
       expect(closable.className).toBe(
-        'cerberus-closable-tag cerberus-closable-tag--palette_danger cerberus-closable-tag--usage_filled',
+        'cerberus-closable-tag cerberus-closable-tag--palette_danger cerberus-closable-tag--usage_filled cerberus-closable-tag--compound__palette_danger__usage_filled',
       )
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
     })

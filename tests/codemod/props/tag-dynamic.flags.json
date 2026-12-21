@@ -1,4 +1,4 @@
 [
-  "10 tag-palette-dynamic: Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
+  "10 tag-palette-dynamic: Tag palette isn't a literal: closable tags (with onClick) take only secondaryAction, page or danger in v2, and v1 rendered page as secondaryAction.",
   "18 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2, and this usage isn't a literal: check it."
 ]

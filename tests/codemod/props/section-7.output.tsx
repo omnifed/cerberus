@@ -51,7 +51,7 @@ export const Tags = ({ palette }: { palette: TagProps['palette'] }) => (
     <Tag palette="secondaryAction" usage="outlined">Outlined</Tag>
     <Tag palette={palette}>Filled variable</Tag>
     <Tag palette={palette} usage="outlined">Outlined variable</Tag>
-    {/* TODO(cerberus-v2): Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-palette-dynamic] */}
+    {/* TODO(cerberus-v2): Tag palette isn't a literal: closable tags (with onClick) take only secondaryAction, page or danger in v2, and v1 rendered page as secondaryAction. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-palette-dynamic] */}
     <Tag palette={palette} onClick={() => {}}>Closable variable</Tag>
   </>
 )

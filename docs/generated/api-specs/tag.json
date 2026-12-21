@@ -50,7 +50,7 @@
           "name": "pending",
           "type": "boolean",
           "required": false,
-          "description": "When true, disables the close button and marks the content as busy."
+          "description": "When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button."
         },
         {
           "name": "gradient",
@@ -64,14 +64,14 @@
       "name": "Closable",
       "exportName": "Tag.Closable",
       "kind": "abstraction",
-      "description": "A `Tag.ClosableRoot` with a close IconButton (labelled \"Close tag\") that calls `onClick`; `pending` disables it",
+      "description": "A `Tag.ClosableRoot` with a close IconButton (labelled \"Close tag\") that calls `onClick`; `pending` shows a skeleton instead",
       "inherits": ["Tag.ClosableRoot"],
       "props": [
         {
           "name": "pending",
           "type": "boolean",
           "required": false,
-          "description": "When true, disables the close button and marks the content as busy."
+          "description": "When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button."
         },
         {
           "name": "gradient",
@@ -200,7 +200,7 @@
       "props": [
         {
           "name": "palette",
-          "type": "'action' | 'secondaryAction' | 'danger'",
+          "type": "'secondaryAction' | 'page' | 'danger'",
           "required": false,
           "defaultValue": "'secondaryAction'",
           "description": "PandaCSS recipe variant for palette."

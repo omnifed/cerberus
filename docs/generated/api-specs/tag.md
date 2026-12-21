@@ -34,18 +34,18 @@ Also accepts all props of `Tag.Root`, `Tag.Gradient`, `Tag.ClosableRoot`.
 | --- | --- | --- | --- | --- |
 | `onClick` | `IconButtonProps['onClick']` | No | — | Called when the close button is clicked. |
 | `palette` | `never` | No | — |  |
-| `pending` | `boolean` | No | — | When true, disables the close button and marks the content as busy. |
+| `pending` | `boolean` | No | — | When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button. |
 | `gradient` | `never` | No | — |  |
 
 ### Tag.Closable (abstraction)
 
-A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` disables it
+A `Tag.ClosableRoot` with a close IconButton (labelled "Close tag") that calls `onClick`; `pending` shows a skeleton instead
 
 Also accepts all props of `Tag.ClosableRoot`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `pending` | `boolean` | No | — | When true, disables the close button and marks the content as busy. |
+| `pending` | `boolean` | No | — | When true, shows the tag's skeleton: a busy placeholder bar in place of the label, and no close button. |
 | `gradient` | `never` | No | — |  |
 | `onClick` | `IconButtonProps['onClick']` | No | — | Called when the close button is clicked. |
 
@@ -87,7 +87,7 @@ Selector: `[data-scope="tag"][data-part="root"]`
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `palette` | `'action' \| 'secondaryAction' \| 'danger'` | No | `'secondaryAction'` | PandaCSS recipe variant for palette. |
+| `palette` | `'secondaryAction' \| 'page' \| 'danger'` | No | `'secondaryAction'` | PandaCSS recipe variant for palette. |
 | `usage` | `'filled' \| 'outlined'` | No | `'filled'` | PandaCSS recipe variant for usage. |
 | `asChild` | `boolean` | No | `false` | Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node. |
 | `unstyled` | `boolean` | No | `false` | Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes. |

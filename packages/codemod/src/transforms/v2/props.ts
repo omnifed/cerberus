@@ -46,7 +46,7 @@ import {
 } from '../js'
 import { PROP_MEMBER_RENAMES, RENAME_TABLE, type Target } from './rename-table'
 import { resolveSlotVariants } from './slot-variants'
-import { directChildren } from './v1-objects'
+import { cerberusMajor, directChildren, importsV1Names } from './v1-objects'
 
 const PROPS_TABLE: ReadonlyMap<string, Target> = new Map([
   ['DialogProvider', RENAME_TABLE.get('DialogProvider') as Target],
@@ -63,7 +63,12 @@ const SLIDER_DROPPED: Readonly<Record<string, readonly string[]>> = {
   'Slider.Marks': ['direction'],
 }
 const TEXT_URL = guide('text-is-deprecated')
-const CLOSABLE_PALETTES = new Set(['action', 'secondaryAction', 'danger'])
+/**
+ * The palettes of a closable `Tag` (`closableTag` recipe). v1 closable tags
+ * used the filled `tag` recipe, so none had `action` (#2929).
+ */
+const CLOSABLE_PALETTES = new Set(['secondaryAction', 'page', 'danger'])
+const CLOSABLE_PALETTE_LIST = 'secondaryAction, page or danger'
 /** The v2 Table parts, which v1 had with their own (ignored) variants. */
 const TABLE_PARTS = new Set(
   [
@@ -434,6 +439,24 @@ export const props = jsTransform(
       changed = true
     }
 
+    // `Tag` is a v1 and a v2 name: a v1 import in the file, or Cerberus 1 in
+    // package.json, makes it v1 code; Cerberus 2 and no v1 import, v2 code
+    let origin: 'v1' | 'v2' | 'unknown' | undefined
+    const originOf = () => {
+      if (origin === undefined) {
+        const major = cerberusMajor(context)
+        origin =
+          importsV1Names(j, root) || (major !== null && major < 2)
+            ? 'v1'
+            : major !== null
+              ? 'v2'
+              : 'unknown'
+      }
+      return origin
+    }
+    const isV1 = () => originOf() === 'v1'
+    const isV2 = () => originOf() === 'v2'
+
     root.find(j.JSXElement).forEach((path: ASTPath<any>) => {
       const opening = path.node.openingElement
       const parts = jsxName(opening.name)
@@ -631,7 +654,31 @@ export const props = jsTransform(
             PROPS_URL,
           )
         }
-        if (
+        // v1 closable tags rendered `page` as `secondaryAction`
+        // (`v1.9.0:tag/closable.tsx`); v2 has a neutral `page` closable tag.
+        // In v1 code, keep v1's render; in code of unknown origin, flag it.
+        if (closable && palette === 'page') {
+          if (isV1()) {
+            const found = attribute('palette')
+            found.value = j.jsxExpressionContainer(
+              j.stringLiteral('secondaryAction'),
+            )
+            plainAttribute(j, found)
+            context.edit(
+              line,
+              '<Tag onClick palette="page">',
+              '<Tag onClick palette="secondaryAction">',
+            )
+            changed = true
+          } else if (!isV2()) {
+            context.flag(
+              line,
+              'tag-closable-palette',
+              'v1 rendered a closable page Tag as secondaryAction; v2 has a neutral page closable tag. Use palette="secondaryAction" to keep the v1 look.',
+              PROPS_URL,
+            )
+          }
+        } else if (
           closable &&
           typeof palette === 'string' &&
           !CLOSABLE_PALETTES.has(palette)
@@ -639,18 +686,19 @@ export const props = jsTransform(
           context.flag(
             line,
             'tag-closable-palette',
-            `Closable tags take palette action, secondaryAction or danger in v2, not ${palette}.`,
+            `Closable tags take palette ${CLOSABLE_PALETTE_LIST} in v2, not ${palette}.`,
             PROPS_URL,
           )
         }
         // A closable palette that isn't a literal can't be checked: flag it,
-        // since it could be one v2 doesn't have. Filled and outlined tags
-        // take every palette v1 had.
+        // since it could be one v2 doesn't have, or page, which v1 rendered
+        // as secondaryAction. Filled and outlined tags take every palette v1
+        // had.
         if (closable && palette === undefined && attribute('palette')) {
           context.flag(
             line,
             'tag-palette-dynamic',
-            "Tag palette isn't a literal: closable tags (with onClick) take only action, secondaryAction or danger in v2.",
+            `Tag palette isn't a literal: closable tags (with onClick) take only ${CLOSABLE_PALETTE_LIST} in v2, and v1 rendered page as secondaryAction.`,
             PROPS_URL,
           )
         }
