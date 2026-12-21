@@ -18,13 +18,14 @@ export function ClosableDemo() {
   return (
     <Grid
       alignItems="center"
-      columnGap="md"
+      columnGap="xl"
       px="lg"
-      rowGap="md"
+      rowGap="lg"
       w="full"
-      // The column count comes from the spec, so Panda can't extract it
+      // The column count comes from the spec, so Panda can't extract it. The
+      // tag columns share the free width, so the grid fills the preview
       style={{
-        gridTemplateColumns: `repeat(${COLUMNS.length + 1}, max-content)`,
+        gridTemplateColumns: `max-content repeat(${COLUMNS.length}, minmax(max-content, 1fr))`,
       }}
     >
       <span />
