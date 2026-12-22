@@ -103,20 +103,33 @@ function runProcess(
   })
 }
 
+/** `src/a.tsx(3,5): error TS2322: Message`, or null. */
+function errorLine(line: string) {
+  const middle = line.indexOf('): error TS')
+  const open = line.lastIndexOf('(', middle)
+  if (middle < 0 || open < 1 || /^\s/.test(line)) return null
+  const at = /^(\d+),\d+$/.exec(line.slice(open + 1, middle))
+  const colon = line.indexOf(': ', middle + 3)
+  const code = line.slice(middle + '): error '.length, colon)
+  if (!at || colon < 0 || !/^TS\d+$/.test(code)) return null
+  return {
+    file: line.slice(0, open),
+    line: Number(at[1]),
+    code,
+    message: line.slice(colon + 2),
+  }
+}
+
 /** Parses `tsc --pretty false` output. */
 export function parseTsc(output: string, cwd: string): TypeError[] {
   const errors: TypeError[] = []
   // An error's indented lines say more: the last one is the cause
   let current: TypeError | undefined
   for (const line of output.split(/\r?\n/)) {
-    const match = /^(\S.*?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line)
-    if (match) {
-      current = {
-        file: inApp(cwd, path.resolve(cwd, match[1])),
-        line: Number(match[2]),
-        code: match[3],
-        message: match[4],
-      }
+    const error = errorLine(line)
+    if (error) {
+      const { file, ...rest } = error
+      current = { file: inApp(cwd, path.resolve(cwd, file)), ...rest }
       errors.push(current)
     } else if (current && /^[ \t]/.test(line)) {
       current.detail = line.trim()
