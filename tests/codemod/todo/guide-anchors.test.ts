@@ -77,10 +77,12 @@ describe('guide links', () => {
   })
 
   test('every next step and fixture TODO links to a heading', () => {
+    // The agent step links to the codemod page (codemod-page.test.ts)
     const urls = [
       ...nextSteps({ dryRun: true }),
       ...nextSteps({ dryRun: false }),
     ]
+      .filter((step) => step.id !== 'agent')
       .map((step) => step.url)
       .concat([...fixtureUrls()])
     const broken = urls.filter(

@@ -8,7 +8,8 @@
     "lint:types": "tsc -p types/tsconfig.strict.json && tsc -p types/tsconfig.loose.json",
     "test": "bun test",
     "test:ci": "bun test --coverage",
-    "test:codegen": "bun test codegen"
+    "test:codegen": "bun test codegen",
+    "eval:migration-skill": "bun codemod/eval/index.ts"
   },
   "devDependencies": {
     "@ark-ui/react": "catalog:ark",

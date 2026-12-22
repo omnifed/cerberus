@@ -1,0 +1,7 @@
+{
+  "name": "v2-ui",
+  "private": true,
+  "dependencies": {
+    "@cerberus-design/react": "^2.0.0"
+  }
+}

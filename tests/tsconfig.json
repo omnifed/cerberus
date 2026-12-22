@@ -14,6 +14,7 @@
     "codemod/**/*.input.*",
     "codemod/**/*.output.*",
     "codemod/**/*.panda-config.*",
-    "codemod/.scratch"
+    "codemod/.scratch",
+    "codemod/eval/fixtures"
   ]
 }

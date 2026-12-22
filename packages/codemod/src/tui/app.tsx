@@ -29,7 +29,8 @@ import type {
 import { clampScroll, diffFrame, diffPageSize } from './screens/diff'
 import { HANDOFF_MS, barMinMs, runEnd, runFrame } from './screens/run'
 import { UI_AT, selectFrame } from './screens/select'
-import { stepCommands, summaryFrame } from './screens/summary'
+import { offersAgent, stepCommands, summaryFrame } from './screens/summary'
+import { AGENT_PROMPT, skillPlaces, writeSkill } from '../skill'
 import type { System } from './system'
 import { makeSnarls } from './art/splash'
 import { plural } from './widgets'
@@ -51,6 +52,11 @@ export interface Outcome {
   /** Printed after the app, below its last frame (a dry run's diff). */
   after?: string
   error?: Error
+  /**
+   * Enter on the summary's agent view: `finish` takes it from here, with the
+   * agent the summary named (null: it prints the prompt).
+   */
+  handoff?: { agent: string | null }
 }
 
 export interface AppProps {
@@ -68,6 +74,8 @@ export interface AppProps {
   seed: number
   timing: Timing
   system: System
+  /** The agent enter opens (`claude`), or null: then it prints the prompt. */
+  agent?: string | null
 }
 
 /** Without a checklist, the run starts once the preflight has built in. */
@@ -136,6 +144,8 @@ interface RunState {
   result?: RunResult
   runMs: number
   report?: SummaryModel['report']
+  /** The skill `--skill` wrote once the run was done. */
+  skill?: SummaryModel['skill']
 }
 
 const relative = (cwd: string, file: string) =>
@@ -173,6 +183,8 @@ export function App(props: AppProps) {
   const [snarls] = useState(() => makeSnarls(props.seed))
   const [scanned, setScanned] = useState<Extract<Scan, { done: true }>>()
   const [notice, setNotice] = useState<SummaryModel['notice']>()
+  const [manual, setManual] = useState(false)
+  const [skill, setSkill] = useState<SummaryModel['skill']>()
 
   const finish = (outcome: Outcome) => {
     if (live.end()) exit(outcome)
@@ -228,6 +240,19 @@ export function App(props: AppProps) {
     // Runs once, on launch
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  /** Writes the migration skill (`s`, `--skill`), or says why it couldn't. */
+  function addSkill(): SummaryModel['skill'] {
+    try {
+      return writeSkill({
+        cwd,
+        agents: options.agents,
+        version: versions.codemod,
+      })
+    } catch (error) {
+      return { error: (error as Error).message }
+    }
+  }
 
   function startRun(transforms: Transform[]) {
     const start = timing.now()
@@ -311,6 +336,9 @@ export function App(props: AppProps) {
           report = { error: (error as Error).message }
         }
         state.report = report
+        if (options.skill && !options.dryRun && !result.unwritten) {
+          state.skill = addSkill()
+        }
         state.result = result
       },
       async (error: Error) => {
@@ -359,6 +387,9 @@ export function App(props: AppProps) {
       runMs: done.runMs,
       report: done.report,
       notice,
+      skill: skill ?? done.skill,
+      manual,
+      agent: props.agent ?? null,
     }
   }
   const select = (): SelectModel => ({
@@ -436,8 +467,29 @@ export function App(props: AppProps) {
       return
     }
     const done = summary()
+    const agent = offersAgent(done)
+    const added = Boolean(done.skill && 'dirs' in done.skill)
     // ctrl+c reads as input 'c' too: it quits, it doesn't copy
-    if (input === 'c' && !key.ctrl) {
+    if (input === 's' && agent && !added) {
+      const written = addSkill()
+      setSkill(written)
+      setNotice({
+        at: ms,
+        text:
+          written && 'dirs' in written
+            ? `Added to ${skillPlaces(written.dirs)}`
+            : 'Could not add the skill',
+      })
+    } else if (input === 'm' && agent) {
+      setManual(!manual)
+    } else if (input === 'c' && !key.ctrl && agent && !manual) {
+      setNotice({
+        at: ms,
+        text: system.copy(AGENT_PROMPT)
+          ? 'Copied the prompt'
+          : 'No clipboard tool found: the prompt is above',
+      })
+    } else if (input === 'c' && !key.ctrl) {
       const commands = stepCommands(
         options.dryRun,
         done.result.project,
@@ -457,6 +509,12 @@ export function App(props: AppProps) {
       setNotice({ at: ms, text: 'Opening the guide…' })
     } else if (input === 'd' && done.result.changed.length) {
       openDiff(options.dryRun ? 'would change' : 'changed', done.result)
+    } else if (key.return && agent && !manual) {
+      // The hand-off: upgrade, codegen, the skill and the agent, after the app
+      finish({
+        code: done.result.errors.length ? 1 : 0,
+        handoff: { agent: props.agent ?? null },
+      })
     } else if (input === 'q' || key.return || key.escape || ctrlC) {
       finish({
         code: done.result.errors.length ? 1 : 0,

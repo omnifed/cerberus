@@ -91,6 +91,8 @@ This is the codemod's `--help`:
 
 ```text title="npx @cerberus-design/codemod@2 --help"
 Usage: cerberus-codemod <transform> [paths...] [options]
+       cerberus-codemod finish [--agents <list>] [--report <file>]
+       cerberus-codemod skill [--agents <list>]
 
 Moves a Cerberus v1 (1.9.x) app to v2. Paths default to the current folder.
 
@@ -101,6 +103,10 @@ Transforms:
   v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types
   v2/props    shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Tooltip positioning keeps v1 placement, flags changed props
 
+Commands:
+  finish      After a run: upgrade the packages, run codegen, add the skill and open Claude Code
+  skill       Add the agent skill that finishes the migration
+
 Options:
   --dry-run            Print the diff and the report without writing anything
   --force              Run even when the git tree has uncommitted changes
@@ -108,6 +114,8 @@ Options:
   -y, --yes            Skip the prompts
   --plain              Plain output with no animation
   --report <file>      Write a JSON report to <file>
+  --skill              Also add the agent skill that finishes the migration
+  --agents <list>      Where the skill goes: claude, agents, cursor, gemini, github
   -h, --help           Show this help
   -v, --version        Show the version
 
@@ -548,9 +556,14 @@ In a terminal, the codemod runs as an interactive app:
    the diff with `d` and start with enter.
 3. **Run**: a progress bar per transform and a live feed of the rewrites.
    ctrl+c stops the run before anything is written.
-4. **Summary**: the counts, "Needs a decision" and the next steps. `c` copies
-   the commands, `r` opens the report, `g` opens the migration guide, `d`
-   shows the diff and enter or `q` exits.
+4. **Summary**: the counts, then **Let your agent finish** and **Only you**
+   (see [Finish with an agent](#finish-with-an-agent)). `enter` hands the
+   rest to your agent, `s` only adds the agent skill, `c` copies the prompt,
+   and `m` switches to the
+   steps by hand: "Needs a decision" and the next steps, where `c` copies the
+   commands. `r` opens the report, `g` opens the migration guide, `d` shows
+   the diff and enter or `q` exits. A dry run, or a run that couldn't write,
+   shows the steps by hand.
 
 <Image
   src="/images/codemod/run.gif"
@@ -577,13 +590,70 @@ report to `./cerberus-v2-report.json` unless `--report` names another file, in a
 dry run too.
 
 Plain mode prints the diff (with `--dry-run`), the counts per transform,
-"Needs a decision" and the next steps, with no animation. It's on when
+how to let your agent finish and what only you can do, the TODO comments and
+the next steps by hand, with no animation. It's on when
 `--plain` is passed, when it isn't running in an interactive terminal, or
 when `CI` or `NO_COLOR` is set. It writes a report only with `--report`.
 
 The exit code is `1` when a file couldn't be transformed or the git tree
 stopped the run, `130` when you stop a run with ctrl+c, and `0` otherwise,
 flags included. In CI, read `status` from the report.
+
+## Finish with an agent
+
+The codemod does the mechanical part. An agent skill that ships with it does
+the rest: it reads the report, upgrades the packages, runs codegen, adds the
+path alias, fixes the TODO comments and the type errors that v2's stricter
+types find, checks [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior),
+and runs the codemod again until it reports `status: clean`. It asks you only
+what needs a person, and ends with a short list of what to check by eye.
+
+After a run, press `enter` on the summary. The codemod then:
+
+1. Upgrades Cerberus and Panda with your package manager. It sets the catalog
+   entries and the pnpm settings the install needs (`allowBuilds` for
+   `@parcel/watcher`, and `minimumReleaseAgeExclude` for a canary), keeping
+   your other settings and comments.
+2. Runs `panda codegen --clean`, and marks both steps done in the report.
+3. Adds the migration skill.
+4. Opens Claude Code with the prompt. Without Claude Code, it prints the
+   prompt and copies it, for any agent.
+
+If the install fails, the agent gets the log (`cerberus-v2-install.log`) and
+fixes it first. In plain mode, or later, run the same step yourself:
+
+```sh
+npx @cerberus-design/codemod@<version> finish
+```
+
+To only add the skill, press `s`, pass `--skill`, or run
+`npx @cerberus-design/codemod@<version> skill`, then tell your agent:
+
+```text
+Finish the Cerberus v2 migration
+```
+
+- It writes the skill to `.claude/skills/cerberus-v2-migration`, and to
+  `.agents`, `.cursor`, `.gemini` and `.github` (Copilot) when your
+  project already has that agent's folder. `--agents claude,cursor` picks
+  them instead. Every agent reads the same `SKILL.md`.
+- It goes in the folder agents read from: the root of your git repository,
+  even when you run the codemod in an app inside a monorepo.
+- The skill carries the codemod's version, so the agent runs the same
+  codemod and reads the same report.
+- **It keeps what v1 rendered.** It fixes on its own only what has one v2
+  form that renders like your v1 code. When a fix would change what renders,
+  or needs a design choice, it asks. The summary's **Only you** panel lists
+  those up front: each rule the skill asks about (such as a gradient `Tag`
+  whose `usage` may be `filled`), and the visual checks.
+- **It walks you through what's left.** Once everything with one right answer
+  is done, the agent takes you through each choice, one at a time: what
+  changed in plain words, a before and after sketch drawn in text (marked
+  "Sketch: not the real UI"), your options with its recommendation, and where
+  to look in the app. Then it walks you through the visual checks the same
+  way, and fixes what you say looks wrong.
+- It never commits or pushes unless you ask, and it never weakens a registry
+  or build setting to get an install through: it stops and asks.
 
 ## Use it from CI or an agent
 
@@ -691,9 +761,12 @@ An abridged report:
   written. Then nothing was written, and `errors` says why.
 - `edits` lines are in the files as they were before the run.
 - `nextSteps` are the guide steps the codemod leaves to you, each with a
-  stable `id` (`write` or `format`, `install`, `codegen`, `aliases`,
-  `decisions`, `mdx` when MDX files import Cerberus, `changed-behavior`) and
-  a `command` or `snippet` when there is one.
+  stable `id` (`write` or `format`, `agent`, `install`, `codegen`,
+  `aliases`, `decisions`, `mdx` when MDX files import Cerberus,
+  `changed-behavior`) and a `command` or `snippet` when there is one.
+  `agent` is the [agent skill](#finish-with-an-agent): it's left out of a
+  dry run, a run that couldn't write, and a run that changes nothing on an
+  app already on v2.
 - `unscanned` lists the MDX files that import Cerberus, which the codemod
   doesn't change.
 - `errors` lists each file that couldn't be transformed, with the transform
@@ -791,7 +864,9 @@ transform flags again.
 - **Changed behavior.** Most of
   [§6](/docs/get-started/migrating-to-v2#6-changed-behavior) compiles in v2
   and behaves differently, such as `Menu.Content` without a positioner or
-  `Field.StatusIndicator` without an icon. Check each item by hand.
+  `Field.StatusIndicator` without an icon. The
+  [agent skill](#finish-with-an-agent) checks each item, or check them by
+  hand.
 - **`package.json`.** It doesn't install or upgrade packages. The summary
   prints the command for your package manager (from your lockfile) with every
   Cerberus and Panda package you have. For packages from a catalog, it

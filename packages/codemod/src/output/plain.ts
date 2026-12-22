@@ -5,8 +5,10 @@
 import { createTwoFilesPatch } from 'diff'
 import type { CliOptions } from '../args'
 import { GUIDE_URL } from '../guide'
-import { nextSteps, rewrittenPaths } from '../next-steps'
+import { personItems } from '../handoff'
+import { nextSteps, rewrittenPaths, finishCommand } from '../next-steps'
 import type { RunResult } from '../run'
+import { AGENT_PROMPT, skillPlaces, type SkillWrite } from '../skill'
 
 export function formatDiff(result: RunResult): string {
   return result.changed
@@ -31,10 +33,26 @@ export function formatDiff(result: RunResult): string {
 const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? '' : 's'}`
 
+/**
+ * The plain summary, agent first: what the run did, then how an agent with
+ * the migration skill finishes it and the short list only a person can do,
+ * then the details (TODOs, errors) and the next steps by hand.
+ */
 export function formatSummary(
   result: RunResult,
   options: Pick<CliOptions, 'dryRun' | 'transforms'>,
+  /** The skill `--skill` wrote, or why it couldn't. */
+  skill?: SkillWrite | { error: string },
 ): string {
+  const steps = nextSteps({
+    dryRun: options.dryRun,
+    unscanned: result.unscanned?.length,
+    paths: rewrittenPaths(result.edits),
+    project: result.project,
+    edits: result.edits.length,
+    written: !result.unwritten,
+  })
+  const agent = steps.find((step) => step.id === 'agent')
   const lines: string[] = []
   const verb = options.dryRun || result.unwritten ? 'would change' : 'changed'
   lines.push(
@@ -55,8 +73,38 @@ export function formatSummary(
     )
   }
 
+  if (agent) {
+    lines.push('', 'Let your agent finish:', `  ${agent.command}`)
+    if (skill && 'dirs' in skill) {
+      lines.push(
+        `  (The migration skill is already in ${skillPlaces(skill.dirs)}.)`,
+      )
+    } else if (skill) {
+      lines.push(`  Could not add the skill: ${skill.error}`)
+    }
+    lines.push(
+      `  It upgrades the packages, runs codegen, adds the migration skill and opens Claude Code with "${AGENT_PROMPT}".`,
+      '  The agent does the next steps below, fixes the TODOs and type errors, checks §6, and re-runs this codemod until it reports clean.',
+      '',
+      'Only you (the agent walks you through each one):',
+      ...personItems({
+        flags: result.flags,
+        errors: result.errors,
+        install: false,
+      }).map(
+        (item) =>
+          `  ${item.count === undefined ? '' : `${item.count}  `}${item.text}${item.section ? ` (guide ${item.section})` : ''}`,
+      ),
+    )
+  } else if (options.dryRun) {
+    lines.push(
+      '',
+      `Then let your agent finish: run again without --dry-run, then run ${finishCommand()}. It upgrades the packages and opens your agent with "${AGENT_PROMPT}".`,
+    )
+  }
+
   if (result.flags.length) {
-    lines.push('', `Needs a decision (${result.flags.length}):`)
+    lines.push('', `TODO comments (${result.flags.length}):`)
     for (const flag of result.flags) {
       lines.push(
         `  ${flag.file}:${flag.line}  ${flag.message}`,
@@ -80,14 +128,11 @@ export function formatSummary(
     )
   }
 
-  lines.push('', 'Next steps:')
-  for (const step of nextSteps({
-    dryRun: options.dryRun,
-    unscanned: result.unscanned?.length,
-    paths: rewrittenPaths(result.edits),
-    project: result.project,
-    edits: result.edits.length,
-  })) {
+  lines.push(
+    '',
+    agent ? 'Next steps by hand (the agent does these):' : 'Next steps:',
+  )
+  for (const step of steps.filter((s) => s.id !== 'agent')) {
     lines.push(`  ${step.title}`)
     // The snippet first: it's what to add before the command runs
     for (const line of step.snippet?.split('\n') ?? []) {

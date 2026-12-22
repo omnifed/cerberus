@@ -7,9 +7,34 @@ export {
   RULES,
   RULE_ID,
   UNKNOWN_RULE,
+  type RuleAgent,
   type RuleId,
   type RuleInfo,
 } from './rules'
+export {
+  AGENT_DIRS,
+  AGENT_IDS,
+  AGENT_PROMPT,
+  SKILL_NAME,
+  VERSION_PLACEHOLDER,
+  defaultAgents,
+  parseAgents,
+  projectRoot,
+  skillPlaces,
+  skillSource,
+  writeSkill,
+  type AgentId,
+  type SkillWrite,
+} from './skill'
+export {
+  handoff,
+  personItems,
+  plainText,
+  ruleAgent,
+  type AskGroup,
+  type Handoff,
+  type PersonItem,
+} from './handoff'
 export {
   PANDA_CONFIG_FILES,
   pandaConfigReader,
@@ -112,6 +137,7 @@ export {
 } from './report'
 export {
   ALIAS_SNIPPET,
+  AGENT_DOCS,
   ALLOW_BUILDS_SNIPPET,
   INSTALL_COMMAND,
   RELEASE_AGE_SNIPPET,
@@ -123,6 +149,11 @@ export {
   onV2,
   upgradeSpec,
   rewrittenPaths,
+  skillCommand,
+  finishCommand,
+  installChanges,
+  installCommands,
+  codegenCommand,
   type NextStep,
 } from './next-steps'
 export { formatDiff, formatSummary } from './output/plain'
@@ -157,3 +188,22 @@ export {
   type FlagTarget,
   type Target,
 } from './transforms/v2/rename-table'
+export {
+  finish,
+  planFinish,
+  handoffPrompt,
+  agentCommand,
+  markDone,
+  INSTALL_LOG,
+  type FinishOptions,
+  type FinishPlan,
+  type InstallOutcome,
+  type Runner,
+  type Launcher,
+} from './finish'
+export {
+  setYamlCatalogs,
+  mergeYamlMap,
+  mergeYamlList,
+  setJsonCatalogs,
+} from './settings-file'

@@ -1,10 +1,14 @@
 /**
- * The summary: what changed per transform, the spots that need a decision,
- * and the next steps, which are the primary call to action. It reads the run
+ * The summary: what changed per transform, then, agent first, how an agent
+ * with the migration skill finishes the migration (the primary call to
+ * action) and the short list only a person can do. `m` swaps those for the
+ * spots that need a decision and the next steps by hand. It reads the run
  * result and `nextSteps()`, the same data as the plain summary and the report.
  */
 import { guideSection } from '../../guide'
+import { handoff, personItems } from '../../handoff'
 import { nextSteps, rewrittenPaths } from '../../next-steps'
+import { AGENT_PROMPT, skillPlaces } from '../../skill'
 import type { RunResult } from '../../run'
 import type { Flag } from '../../types'
 import { mix } from '../color'
@@ -63,9 +67,26 @@ export function stepCommands(
   project?: RunResult['project'],
   edits?: number,
 ): string[] {
-  return nextSteps({ dryRun, project, edits }).flatMap(
-    (step) => step.command ?? [],
-  )
+  return nextSteps({ dryRun, project, edits })
+    .filter((step) => step.id !== 'agent')
+    .flatMap((step) => step.command ?? [])
+}
+
+/** The run's next steps, as the summary shows them. */
+function stepsOf(model: SummaryModel) {
+  return nextSteps({
+    dryRun: model.dryRun,
+    unscanned: model.result.unscanned?.length,
+    paths: rewrittenPaths(model.result.edits),
+    project: model.result.project,
+    edits: model.result.edits.length,
+    written: !model.result.unwritten,
+  })
+}
+
+/** Whether the agent view offers the skill: a written run with steps left. */
+export function offersAgent(model: SummaryModel): boolean {
+  return stepsOf(model).some((step) => step.id === 'agent')
 }
 
 interface Layout {
@@ -248,13 +269,7 @@ function stepsPanel(
   ms: number,
   stepGap: boolean,
 ): Line[] {
-  const steps = nextSteps({
-    dryRun: model.dryRun,
-    unscanned: model.result.unscanned?.length,
-    paths: rewrittenPaths(model.result.edits),
-    project: model.result.project,
-    edits: model.result.edits.length,
-  })
+  const steps = stepsOf(model).filter((step) => step.id !== 'agent')
   const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
   const rows = steps.flatMap((step, i) => {
     const lines: Line[] = [
@@ -280,7 +295,7 @@ function stepsPanel(
     return reveal(ms, N_AT + 250 + i * 100, [...lines, ...gap])
   })
   return panel(page, {
-    title: 'Next steps',
+    title: offersAgent(model) ? 'Next steps by hand' : 'Next steps',
     cta: true,
     ms,
     at: N_AT,
@@ -289,9 +304,162 @@ function stepsPanel(
   })
 }
 
+function agentPanel(
+  page: Page,
+  model: SummaryModel,
+  ms: number,
+  gaps: boolean,
+): Line[] {
+  const { flags } = model.result
+  const { fixes, checks } = handoff(flags)
+  const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
+  const step = (n: string, line: Line): Line => [
+    space(4),
+    seg(n.padEnd(4), t.a60, { bold: true }),
+    ...line,
+  ]
+  const skill = model.skill
+  const added = skill && 'dirs' in skill
+  const rows: Line[] = model.dryRun
+    ? [
+        [
+          space(4),
+          seg('Run again without --dry-run, then press ', t.sub),
+          seg('enter', t.a20, { bold: true }),
+          seg(
+            ' on this screen: the codemod upgrades the packages and hands the rest to your agent.',
+            t.sub,
+          ),
+        ],
+      ]
+    : [
+        [
+          space(4),
+          seg('Press ', t.sub),
+          seg('enter', t.a20, { bold: true }),
+          seg(' and the codemod will:', t.sub),
+        ],
+        ...(gaps ? [[]] : []),
+        step('1', [
+          seg(
+            `Upgrade Cerberus and Panda with ${model.result.project?.packageManager ?? 'npm'}, then run panda codegen`,
+            t.text,
+          ),
+        ]),
+        added
+          ? step('2', [
+              seg('Use the migration skill in ', t.text),
+              seg(skillPlaces(skill.dirs), t.a30),
+            ])
+          : step('2', [seg('Add the migration skill for your agent', t.text)]),
+        ...(skill && 'error' in skill
+          ? [[space(8), seg(`Could not add it: ${clean(skill.error)}`, t.a40)]]
+          : []),
+        model.agent
+          ? step('3', [
+              seg('Open Claude Code with ', t.text),
+              seg(`"${AGENT_PROMPT}"`, t.a20, { bold: true }),
+            ])
+          : step('3', [
+              seg('Print the prompt for your agent: ', t.text),
+              seg(`"${AGENT_PROMPT}"`, t.a20, { bold: true }),
+            ]),
+        ...(gaps ? [[]] : []),
+        [
+          space(8),
+          seg(
+            `The agent fixes ${plural(fixes + checks, 'TODO')} and the type errors, and checks §6.`,
+            t.muted,
+          ),
+        ],
+        [
+          space(8),
+          seg(
+            "It re-runs this codemod until it's clean, then walks you through what's left.",
+            t.muted,
+          ),
+        ],
+      ]
+  return panel(page, {
+    title: 'Let your agent finish',
+    aside: flags.length
+      ? `${fixes + checks} of ${plural(flags.length, 'TODO')}`
+      : undefined,
+    cta: true,
+    ms,
+    at: D_AT,
+    flash,
+    rows: rows.flatMap((line, i) => reveal(ms, D_AT + 250 + i * 60, [line])),
+  })
+}
+
+function peoplePanel(
+  page: Page,
+  model: SummaryModel,
+  ms: number,
+  limit: number,
+): Line[] {
+  const items = personItems({
+    flags: model.result.flags,
+    errors: model.result.errors,
+    // Enter does the install: nothing to approve by hand
+    install: false,
+  })
+  const shown = items.slice(
+    0,
+    items.length > limit ? Math.max(1, limit - 1) : limit,
+  )
+  const hidden = items.length - shown.length
+  const rows: Line[] = [
+    ...shown.flatMap((item, i) =>
+      reveal(ms, N_AT + 250 + i * 90, [
+        row(page.w, [
+          {
+            content: seg(
+              item.count === undefined ? '·' : String(item.count).padStart(2),
+              t.a50,
+            ),
+            width: 4,
+          },
+          { content: seg(clean(item.text), t.text) },
+          {
+            content: seg(item.section ? `guide ${item.section}` : '', t.faint),
+            width: 14,
+            align: 'right',
+          },
+        ]),
+      ]),
+    ),
+    ...(hidden
+      ? reveal(ms, N_AT + 250 + shown.length * 90, [
+          [space(4), seg(`and ${hidden} more: press m`, t.faint)],
+        ])
+      : []),
+  ]
+  return panel(page, {
+    title: 'Only you',
+    aside: plural(items.length, 'thing'),
+    ms,
+    at: N_AT,
+    rows,
+  })
+}
+
 function footer(page: Page, model: SummaryModel, ms: number): Line[] {
+  const agent = offersAgent(model)
+  const manual = !agent || model.manual
+  const added = Boolean(model.skill && 'dirs' in model.skill)
   const hints: KeyHint[] = [
-    { key: 'c', label: 'copy commands', primary: true },
+    ...(agent && !manual
+      ? [{ key: 'enter', label: 'let the agent finish', primary: true }]
+      : []),
+    ...(agent && !added && !manual
+      ? [{ key: 's', label: 'only add skill' }]
+      : []),
+    manual
+      ? { key: 'c', label: 'copy commands', primary: !agent || model.manual }
+      : { key: 'c', label: 'copy prompt' },
+    ...(agent ? [{ key: 'm', label: model.manual ? 'agent' : 'by hand' }] : []),
     ...('file' in model.report ? [{ key: 'r', label: 'open report' }] : []),
     { key: 'g', label: 'open guide' },
     ...(model.result.changed.length ? [{ key: 'd', label: 'view diff' }] : []),
@@ -299,13 +467,13 @@ function footer(page: Page, model: SummaryModel, ms: number): Line[] {
   ]
   const notice =
     model.notice && ms - model.notice.at < NOTICE_MS
-      ? [space(6), seg(model.notice.text, t.a40)]
+      ? [seg(model.notice.text, t.a40)]
       : []
   const report: Line[] =
     'file' in model.report
       ? [
           [seg('Report saved to ', t.faint), seg(model.report.file, t.sub)],
-          [seg('Hand it to an agent to work through the decisions.', t.faint)],
+          [seg('The agent reads it to work through the TODOs.', t.faint)],
         ]
       : [
           [
@@ -316,8 +484,9 @@ function footer(page: Page, model: SummaryModel, ms: number): Line[] {
           ],
         ]
   return [
-    ...reveal(ms, N_AT + 700, [indent(page, [...keys(hints), ...notice])]),
-    [],
+    ...reveal(ms, N_AT + 700, [indent(page, keys(hints))]),
+    // A key's notice gets its own row: the keys fill a narrow window
+    notice.length ? indent(page, notice) : [],
     ...reveal(
       ms,
       N_AT + 800,
@@ -339,9 +508,17 @@ function build(model: SummaryModel, frame: Frame, layout: Layout): Line[] {
     ...breakdown(page, model, ms),
     ...gap,
     ...errorsPanel(page, model, ms, layout.errors),
-    ...decisionsPanel(page, model, ms, layout.decisions),
-    [],
-    ...stepsPanel(page, model, ms, layout.stepGap),
+    ...(offersAgent(model) && !model.manual
+      ? [
+          ...agentPanel(page, model, ms, layout.stepGap),
+          [],
+          ...peoplePanel(page, model, ms, layout.decisions),
+        ]
+      : [
+          ...decisionsPanel(page, model, ms, layout.decisions),
+          [],
+          ...stepsPanel(page, model, ms, layout.stepGap),
+        ]),
     [],
     ...footer(page, model, ms),
   ]
@@ -352,7 +529,14 @@ function build(model: SummaryModel, frame: Frame, layout: Layout): Line[] {
  * at least five kinds (then three, then one) stay listed while gaps shrink.
  */
 export function summaryFrame(model: SummaryModel, frame: Frame): Line[] {
-  const groups = decisionGroups(model.result.flags).length
+  const groups =
+    offersAgent(model) && !model.manual
+      ? personItems({
+          flags: model.result.flags,
+          errors: model.result.errors,
+          install: true,
+        }).length
+      : decisionGroups(model.result.flags).length
   const errors = model.result.errors.length
   const spacings = [
     [2, true],

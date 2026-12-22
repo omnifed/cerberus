@@ -5,6 +5,7 @@
 import type { GitHead } from '../git'
 import type { CerberusPackage } from '../preflight'
 import type { RunResult } from '../run'
+import type { SkillWrite } from '../skill'
 import type { Edit, Transform } from '../types'
 
 export interface Frame {
@@ -117,6 +118,12 @@ export interface SummaryModel {
   report: { file: string } | { error: string }
   /** A short note after a key press: `Copied 3 commands`. */
   notice?: { text: string; at: number }
+  /** The migration skill, once `s` or `--skill` wrote it, or why it couldn't. */
+  skill?: SkillWrite | { error: string }
+  /** Show the decisions and the next steps by hand (`m`) instead of the agent view. */
+  manual?: boolean
+  /** The agent enter opens (`claude`); null: enter prints the prompt for any agent. */
+  agent?: string | null
 }
 
 export interface DiffModel {

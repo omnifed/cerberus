@@ -49,7 +49,8 @@ It writes every changed file or none.
 ## The interactive mode
 
 In a terminal it runs as an app. You pick the transforms, watch each one run,
-and finish on a summary of what needs a decision and what to do next.
+and finish on a summary that hands the rest to your agent and lists what only
+you can do (`m` shows the decisions and next steps by hand).
 
 <img width="1024" alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens, such as ButtonGroup → Button.Group and Text as small → cerberus.small." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/run.gif" />
 
@@ -58,6 +59,29 @@ and finish on a summary of what needs a decision and what to do next.
 _Recorded on the `docs/examples` of Cerberus 1.9.0._
 
 `--plain`, `CI`, `NO_COLOR` or a pipe give plain text output instead.
+
+## Finish with an agent
+
+Press `enter` on the summary, and the codemod hands the rest to your agent. It
+upgrades the packages (with the catalog entries and pnpm settings the install
+needs), runs `panda codegen`, adds the migration skill and opens Claude Code
+with **"Finish the Cerberus v2 migration"**. Without Claude Code, it prints and
+copies that prompt for any agent. In plain mode, run the same step:
+
+```sh
+npx @cerberus-design/codemod@<version> finish
+```
+
+The agent fixes the TODOs and the type errors, checks the changed behavior,
+and re-runs the codemod until it reports `clean`. It fixes on its own only
+what keeps your v1 render. Then it walks you through each choice that's left,
+one at a time, with a before and after sketch in text, and through the visual
+checks.
+
+The skill goes in `.claude/skills`, plus `.agents`, `.cursor`, `.gemini` or
+`.github` when your repository has that agent's folder (`--agents` picks
+them). To only add the skill, press `s`, pass `--skill`, or run
+`npx @cerberus-design/codemod@<version> skill`.
 
 ## In CI or from an agent
 
@@ -80,11 +104,12 @@ Re-run it after fixing the TODOs: when nothing is left, it reports `clean`.
 The [docs](https://cerberus.digitalu.design/docs/get-started/codemod#the-json-report)
 describe every field.
 
-## What it leaves to you
+## What it leaves to you, or your agent
 
 Upgrading the packages, `panda codegen --clean`, the `styled-system/*` path
 alias, the [changed behavior](https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#6-changed-behavior)
-`tsc` can't catch, and `.mdx` files. Its summary prints each step.
+`tsc` can't catch, and `.mdx` files. Its summary prints each step, and the
+[agent skill](#finish-with-an-agent) does them.
 
 ## License
 

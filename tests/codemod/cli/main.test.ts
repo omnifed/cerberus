@@ -67,9 +67,20 @@ describe('main', () => {
     expect(read('src/plain.ts')).toBe('export const x = 1\n')
     expect(stdout).toContain('Scanned 2 files, changed 1 file.')
     expect(stdout).toContain('v2/imports  1 file     1 edit     1 flag')
-    expect(stdout).toContain('Needs a decision (1):')
+    // Agent first: the skill command, the prompt, then what only a person does
+    expect(stdout).toContain('Let your agent finish:')
+    expect(stdout).toMatch(/npx @cerberus-design\/codemod@\S+ finish/)
+    expect(stdout).toContain(
+      'opens Claude Code with "Finish the Cerberus v2 migration"',
+    )
+    expect(stdout).toContain('Only you (the agent walks you through each one):')
+    expect(stdout.indexOf('Only you:')).toBeLessThan(
+      stdout.indexOf('TODO comments (1):'),
+    )
     expect(stdout).toContain('src/a.tsx:2  FileUploadContent was removed')
+    expect(stdout).toContain('Next steps by hand (the agent does these):')
     expect(stdout).toContain('Run your formatter')
+    expect(existsSync(path.join(dir, '.claude'))).toBe(false)
     expect(stdout).toContain(
       '    "paths": { "styled-system/*": ["./styled-system/*"] }',
     )

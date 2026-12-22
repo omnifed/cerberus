@@ -3,6 +3,7 @@
  * a person. The plain summary prints them and the report lists them.
  */
 import { guide } from './guide'
+import { AGENT_PROMPT } from './skill'
 import {
   majorOf,
   NPM_PACKAGES,
@@ -24,6 +25,8 @@ export interface NextStep {
   /** A snippet to add, when there is one. It can span lines. */
   snippet?: string
   url: string
+  /** Set when `finish` has done the step: an agent skips it. */
+  done?: boolean
 }
 
 /** A prerelease version: `2.1.0-next.1797870361697.2fdc1d9`. */
@@ -219,6 +222,90 @@ export function onV2(project: Project): boolean {
  * `minimumReleaseAgeExclude` entries that let the canary install and names
  * the JSR packages by their npm names, which those entries cover on pnpm 10.
  */
+/**
+ * What the install changes, as data: the package manager, the catalog entries
+ * to set (by catalog), the packages to add directly, and the pnpm settings it
+ * needs. `installStep` words it; `finish` applies it.
+ */
+export interface InstallChanges {
+  manager: PackageManager
+  /** `allowBuilds` for `@parcel/watcher` (pnpm). */
+  allowBuilds: boolean
+  /** `minimumReleaseAgeExclude` for the Cerberus packages (pnpm, canary). */
+  releaseAge: boolean
+  /** Whether a JSR package moved to its npm name (`npm:@jsr/…`). */
+  renamesJsr: boolean
+  /** The catalog file, relative to the project, when entries are set there. */
+  catalogFile: string | null
+  catalogFormat: 'yaml' | 'json' | null
+  /** Catalog name (`default`) → the entries to set. */
+  catalogs: Map<string, Array<{ name: string; spec: string }>>
+  /** `<name>@<spec>` to add as dependencies and devDependencies. */
+  direct: { prod: string[]; dev: string[] }
+}
+
+export function installChanges(
+  project: Project,
+  version: string = packageVersion(),
+): InstallChanges {
+  const range = cerberusRange(version)
+  const manager = project.packageManager
+  const pnpm = manager === 'pnpm'
+  const releaseAge = pnpm && isPrerelease(version)
+  const specOf = (dep: Dependency) =>
+    dep.cerberus
+      ? upgradeSpec(dep, range, { jsrAsNpm: releaseAge })
+      : upgradeSpec(dep, '^2')
+  const list = upgrades(project)
+  const catalogs = new Map<string, Array<{ name: string; spec: string }>>()
+  const direct = { prod: [] as string[], dev: [] as string[] }
+  for (const dep of list) {
+    if (dep.catalog !== undefined && project.catalogs) {
+      const entries = catalogs.get(dep.catalog) ?? []
+      entries.push({ name: dep.name, spec: specOf(dep) })
+      catalogs.set(dep.catalog, entries)
+    } else {
+      const into = dep.field === 'devDependencies' ? direct.dev : direct.prod
+      into.push(`${dep.name}@${specOf(dep)}`)
+    }
+  }
+  return {
+    manager,
+    allowBuilds: pnpm,
+    releaseAge,
+    renamesJsr:
+      releaseAge &&
+      list.some((dep) => isJsrSpec(dep) && specOf(dep).startsWith('npm:@jsr/')),
+    catalogFile:
+      catalogs.size && project.catalogs ? project.catalogs.file : null,
+    catalogFormat:
+      catalogs.size && project.catalogs ? project.catalogs.format : null,
+    catalogs,
+    direct,
+  }
+}
+
+/** The commands that install the changes: adds, else a plain install. */
+export function installCommands(changes: InstallChanges): string[][] {
+  const add = ADD[changes.manager].split(' ')
+  const commands = [
+    ...(changes.direct.prod.length ? [[...add, ...changes.direct.prod]] : []),
+    ...(changes.direct.dev.length
+      ? [[...add, '-D', ...changes.direct.dev]]
+      : []),
+  ]
+  return commands.length ? commands : [[changes.manager, 'install']]
+}
+
+/** The command that runs `panda codegen --clean` with the project's package manager. */
+export function codegenCommand(manager: PackageManager): string[] {
+  const panda = ['panda', 'codegen', '--clean']
+  if (manager === 'pnpm') return ['pnpm', 'exec', ...panda]
+  if (manager === 'yarn') return ['yarn', ...panda]
+  if (manager === 'bun') return ['bunx', ...panda]
+  return ['npx', ...panda]
+}
+
 export function installStep(
   project?: Project | null,
   version: string = packageVersion(),
@@ -295,6 +382,20 @@ export function installStep(
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
+/** The codemod docs' section on finishing with an agent. */
+export const AGENT_DOCS =
+  'https://cerberus.digitalu.design/docs/get-started/codemod#finish-with-an-agent'
+
+/** The command that does the hand-off, at this exact codemod version. */
+export function finishCommand(version: string = packageVersion()): string {
+  return `npx @cerberus-design/codemod@${version} finish`
+}
+
+/** The command that writes the migration skill, at this exact codemod version. */
+export function skillCommand(version: string = packageVersion()): string {
+  return `npx @cerberus-design/codemod@${version} skill`
+}
+
 export const ALIAS_SNIPPET =
   '"paths": { "styled-system/*": ["./styled-system/*"] }'
 
@@ -330,6 +431,11 @@ export function nextSteps(options: {
    * steps: a second run after the migration has nothing to upgrade.
    */
   edits?: number
+  /**
+   * Whether the changes were written (`false` when a file couldn't be). The
+   * agent step needs them: an unwritten run has nothing to finish yet.
+   */
+  written?: boolean
 }): NextStep[] {
   const mdx = options.unscanned ?? 0
   const paths = options.paths ?? 0
@@ -348,6 +454,17 @@ export function nextSteps(options: {
             'Run your formatter: the codemod keeps your formatting but does not format.',
           url: guide('checklist'),
         },
+    // An agent with the migration skill does every step after this one
+    ...(options.dryRun || upgraded || options.written === false
+      ? []
+      : [
+          {
+            id: 'agent',
+            title: `Let an agent do the rest: this upgrades the packages, runs codegen, adds the migration skill and opens Claude Code with "${AGENT_PROMPT}" (without Claude Code, it prints the prompt for your agent). The agent does the steps below, fixes the TODOs and type errors, checks §6, and walks you through what needs a person.`,
+            command: finishCommand(options.version),
+            url: AGENT_DOCS,
+          },
+        ]),
     ...(upgraded
       ? []
       : [

@@ -11,6 +11,9 @@ import { importsCerberus } from './preflight'
 import { formatDiff, formatSummary } from './output/plain'
 import { DEFAULT_REPORT, buildReport, writeReport } from './report'
 import { runTransforms } from './run'
+import { finish, type FinishOptions } from './finish'
+import { AGENT_PROMPT, skillPlaces, writeSkill, type SkillWrite } from './skill'
+import { createSystem } from './tui/system'
 import type { Terminal, TuiEnvironment } from './tui/start'
 import { packageVersion } from './version'
 
@@ -28,8 +31,12 @@ export interface CliEnvironment {
    * output is plain.
    */
   terminal?: Terminal
+  /** `finish`'s runner, launcher and agent, for tests. */
+  finish?: Partial<
+    Pick<FinishOptions, 'run' | 'launch' | 'copy' | 'project' | 'write'>
+  >
   /** The interactive mode's clock, system and seed, for tests. */
-  tui?: Pick<TuiEnvironment, 'timing' | 'system' | 'seed' | 'debug'>
+  tui?: Pick<TuiEnvironment, 'timing' | 'system' | 'seed' | 'debug' | 'agent'>
 }
 
 /**
@@ -90,6 +97,34 @@ export async function main(
     stderr(`${parsed.message}\n\n${usage()}`)
     return 1
   }
+  if (parsed.kind === 'skill') {
+    try {
+      const { dirs } = writeSkill({ cwd, agents: parsed.agents })
+      stdout(
+        [
+          `Added the Cerberus v2 migration skill to ${skillPlaces(dirs)}.`,
+          `Tell your agent: "${AGENT_PROMPT}".`,
+        ].join('\n'),
+      )
+      return 0
+    } catch (error) {
+      stderr(`Could not write the skill: ${(error as Error).message}`)
+      return 1
+    }
+  }
+  if (parsed.kind === 'finish') {
+    return finish({
+      cwd,
+      env: environment.env,
+      stdout,
+      agents: parsed.agents,
+      report: parsed.report,
+      interactive: Boolean(environment.terminal),
+      copy: (text) =>
+        createSystem(process.platform, environment.env).copy(text),
+      ...environment.finish,
+    })
+  }
   const { options } = parsed
 
   let files: string[]
@@ -142,6 +177,21 @@ export async function main(
     })
     if (outcome.after) stdout(outcome.after)
     if (outcome.error) stderr(outcome.error.message)
+    // Enter on the summary: the codemod does the rest of the hand-off
+    if (outcome.handoff) {
+      return finish({
+        cwd,
+        env: environment.env,
+        stdout,
+        agents: options.agents,
+        report: options.report,
+        interactive: true,
+        agent: outcome.handoff.agent,
+        copy: (text) =>
+          createSystem(process.platform, environment.env).copy(text),
+        ...environment.finish,
+      })
+    }
     return outcome.code
   }
 
@@ -154,7 +204,16 @@ export async function main(
   })
 
   if (options.dryRun && result.changed.length) stdout(formatDiff(result))
-  stdout(formatSummary(result, options))
+  // Only with the changes written: the skill finishes what the run started
+  let skill: SkillWrite | { error: string } | undefined
+  if (options.skill && !options.dryRun && !result.unwritten) {
+    try {
+      skill = writeSkill({ cwd, agents: options.agents })
+    } catch (error) {
+      skill = { error: (error as Error).message }
+    }
+  }
+  stdout(formatSummary(result, options, skill))
 
   if (options.report) {
     const shown = writeReport(

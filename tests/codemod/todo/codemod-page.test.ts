@@ -4,6 +4,7 @@
  * guide resolve. Change the CLI and this fails until the page follows.
  */
 import {
+  AGENT_DOCS,
   DEFAULT_REPORT,
   REPORT_VERSION,
   RULES,
@@ -101,6 +102,15 @@ describe('codemod docs page', () => {
     ])
     for (const id of ids) expect(PAGE).toContain(`\`${id}\``)
     expect(PAGE).toContain(`./${DEFAULT_REPORT}`)
+  })
+
+  test('has the section the agent step links to', () => {
+    const anchor = AGENT_DOCS.split('#')[1]
+    expect(AGENT_DOCS).toStartWith(
+      'https://cerberus.digitalu.design/docs/get-started/codemod#',
+    )
+    const ids = [...PAGE.matchAll(/^#{2,6} (.+)$/gm)].map(([, t]) => slug(t))
+    expect(ids).toContain(anchor)
   })
 
   test('lists every skipped folder', () => {
