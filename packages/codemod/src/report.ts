@@ -130,6 +130,7 @@ export function buildReport(
       project: result.project,
       version,
       edits: result.edits.length,
+      written: !result.unwritten,
     }),
   }
 }

@@ -327,7 +327,7 @@ describe('the summary', () => {
     summaryFrame(m, { cols: 120, rows, ms })
 
   test('a tall window lists seven kinds and says how many more', () => {
-    const tall = text(frame(summary(), 120))
+    const tall = text(frame(summary({ manual: true }), 120))
     expect(tall).toContain('Decision kind 6')
     expect(tall).not.toContain('Decision kind 7')
     expect(tall).toContain('and 5 more kinds: see the report')
@@ -337,13 +337,13 @@ describe('the summary', () => {
   })
 
   test('a short window keeps a few kinds and loses spacing first', () => {
-    const short = frame(summary(), 50)
+    const short = frame(summary({ manual: true }), 50)
     expect(short.length).toBeLessThanOrEqual(50)
     expect(text(short)).toContain('Decision kind 0')
   })
 
   test('a window too short for any layout returns the tightest one', () => {
-    const tiny = frame(summary(), 10)
+    const tiny = frame(summary({ manual: true }), 10)
     expect(tiny.length).toBeGreaterThan(10)
     expect(text(tiny)).toContain('NEXT STEPS')
     // Always at least one kind, never only "and N more"
@@ -376,7 +376,7 @@ describe('the summary', () => {
       catalogs: null,
       dependencies: [react(major), panda(major)],
     })
-    const m = summary()
+    const m = summary({ manual: true })
     m.result = { ...m.result, flags: [], errors: [], project: project(1) }
     const shown = text(frame(m, 120))
     const snippet = shown.indexOf("'@parcel/watcher': true")
@@ -392,7 +392,7 @@ describe('the summary', () => {
   })
 
   test('a run with no decisions says so', () => {
-    const clean = summary()
+    const clean = summary({ manual: true })
     clean.result = { ...clean.result, flags: [], errors: [] }
     const shown = text(frame(clean, 120))
     expect(shown).toContain('Nothing needs a decision.')
@@ -411,6 +411,118 @@ describe('the summary', () => {
     )
     expect(failed).toContain('Could not write the report: EACCES: denied')
     expect(failed).not.toContain('open report')
+  })
+})
+
+describe('the summary, agent first', () => {
+  const flag = (rule: string, i: number): Flag => ({
+    transform: 'v2/props',
+    rule,
+    file: `f${i}.tsx`,
+    line: 1,
+    message: `Message ${rule}`,
+    url: 'https://example.com/docs#7-prop-and-variant-changes',
+    comment: `TODO(cerberus-v2): ${rule}`,
+  })
+  const flags = [
+    ...Array.from({ length: 3 }, (_, i) => flag('tag-gradient-usage', i)),
+    flag('field-part-child', 3),
+    flag('admonition-icon', 4),
+    flag('unknown', 5),
+  ]
+  const summary = (overrides: Partial<SummaryModel> = {}): SummaryModel => ({
+    versions,
+    paths: ['.'],
+    dryRun: false,
+    transforms,
+    result: {
+      scanned: 20,
+      changed: [
+        { file: 'a.tsx', before: '', after: '', transforms: ['v2/props'] },
+      ],
+      edits: [
+        { transform: 'v2/props', file: 'a.tsx', line: 1, from: 'a', to: 'b' },
+      ],
+      flags,
+      errors: [],
+      counts: counts({ 'v2/props': 1 }),
+    },
+    runMs: 1500,
+    report: { file: 'cerberus-v2-report.json' },
+    ...overrides,
+  })
+  const frame = (m: SummaryModel, rows = 120) =>
+    text(summaryFrame(m, { cols: 120, rows, ms: LATE }))
+
+  test('leads with the skill and the prompt, and lists only what a person does', () => {
+    const shown = frame(summary())
+    expect(shown).toContain('LET YOUR AGENT FINISH')
+    // ask flags stay with the person; check and fix flags go to the agent
+    expect(shown).toContain('3 of 6 TODOs')
+    expect(shown).toContain('Press enter and the codemod will:')
+    expect(shown).toContain(
+      'Upgrade Cerberus and Panda with npm, then run panda codegen',
+    )
+    expect(shown).toContain('Add the migration skill for your agent')
+    expect(shown).toContain('Print the prompt for your agent')
+    expect(shown).toContain('"Finish the Cerberus v2 migration"')
+    expect(shown).toContain('ONLY YOU')
+    expect(shown).toMatch(/3 {2}Choose: A gradient Tag/)
+    expect(shown).toMatch(/1 {2}Check by eye/)
+    expect(shown).toContain('enter let the agent finish')
+    expect(shown).toContain('s only add skill')
+    expect(shown).toContain('m by hand')
+    // Enter does the install: there's nothing to approve by hand
+    expect(shown).not.toContain('Approve the package install')
+    expect(shown).not.toContain('NEEDS A DECISION')
+    expect(shown).not.toContain('NEXT STEPS')
+  })
+
+  test('once the skill is added, it says where', () => {
+    const shown = frame(
+      summary({
+        skill: { dirs: ['.claude/skills/cerberus-v2-migration'] },
+      }),
+    )
+    expect(shown).toContain('Use the migration skill in .claude/skills')
+    expect(shown).not.toContain('s only add skill')
+    expect(frame(summary({ skill: { error: 'EACCES' } }))).toContain(
+      'Could not add it: EACCES',
+    )
+  })
+
+  test('with Claude Code installed, enter opens it', () => {
+    const shown = frame(summary({ agent: 'claude' }))
+    expect(shown).toContain(
+      'Open Claude Code with "Finish the Cerberus v2 migration"',
+    )
+    expect(shown).not.toContain('Print the prompt')
+  })
+
+  test('the steps by hand have no enter hand-off', () => {
+    const shown = frame(summary({ manual: true }))
+    expect(shown).not.toContain('enter let the agent finish')
+    expect(shown).toContain('m agent')
+  })
+
+  test('a dry run or an unwritten run keeps the steps by hand', () => {
+    for (const shown of [
+      frame(summary({ dryRun: true })),
+      frame(
+        summary({
+          result: { ...summary().result, unwritten: true },
+        }),
+      ),
+    ]) {
+      expect(shown).not.toContain('LET YOUR AGENT FINISH')
+      expect(shown).toContain('NEEDS A DECISION')
+      expect(shown).toMatch(/NEXT STEPS(?! BY HAND)/)
+      expect(shown).not.toContain('m by hand')
+    }
+  })
+
+  test('the copied commands leave out the skill', () => {
+    expect(stepCommands(false).some((c) => c.includes(' skill'))).toBe(false)
   })
 })
 

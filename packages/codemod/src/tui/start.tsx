@@ -1,5 +1,6 @@
 /** Start the interactive mode on a terminal and wait for it to end. */
 import { render } from 'ink'
+import { agentCommand } from '../finish'
 import type { CliOptions } from '../args'
 import { gitHead, type GitStatus } from '../git'
 import { cerberusPackage } from '../preflight'
@@ -28,6 +29,8 @@ export interface TuiEnvironment {
   seed?: number
   /** Write every frame whole, one after another (Ink's debug mode), for tests. */
   debug?: boolean
+  /** The agent enter opens; found on PATH by default. */
+  agent?: string | null
 }
 
 export async function runTui(
@@ -60,6 +63,9 @@ export async function runTui(
       seed={environment.seed ?? Math.floor(Math.random() * 1e6) + 1}
       timing={environment.timing ?? realTiming}
       system={environment.system ?? createSystem(process.platform, env)}
+      agent={
+        environment.agent === undefined ? agentCommand(env) : environment.agent
+      }
     />,
     {
       stdin: terminal.stdin,

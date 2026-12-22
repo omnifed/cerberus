@@ -20,6 +20,7 @@
   },
   "files": [
     "dist",
+    "skills",
     "package.json"
   ],
   "type": "module",

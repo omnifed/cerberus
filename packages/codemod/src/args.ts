@@ -2,6 +2,7 @@
  * Command-line arguments: `cerberus-codemod <transform> [paths...] [options]`.
  */
 import { parseArgs } from 'node:util'
+import { AGENT_IDS, parseAgents, type AgentId } from './skill'
 import { TRANSFORM_GROUPS, TRANSFORMS } from './transforms/index'
 import type { Transform } from './types'
 
@@ -20,10 +21,16 @@ export interface CliOptions {
   plain: boolean
   /** Where to write the JSON report. */
   report?: string
+  /** Write the migration skill after a run that writes the changes. */
+  skill: boolean
+  /** The agents to write the skill for (`--agents`); else the defaults. */
+  agents?: AgentId[]
 }
 
 export type ParsedArgs =
   | { kind: 'run'; options: CliOptions }
+  | { kind: 'skill'; agents?: AgentId[] }
+  | { kind: 'finish'; agents?: AgentId[]; report?: string }
   | { kind: 'help' }
   | { kind: 'version' }
   | { kind: 'error'; message: string }
@@ -38,11 +45,17 @@ export function usage(): string {
   )
   return [
     'Usage: cerberus-codemod <transform> [paths...] [options]',
+    '       cerberus-codemod finish [--agents <list>] [--report <file>]',
+    '       cerberus-codemod skill [--agents <list>]',
     '',
     'Moves a Cerberus v1 (1.9.x) app to v2. Paths default to the current folder.',
     '',
     'Transforms:',
     ...transforms,
+    '',
+    'Commands:',
+    `  ${'finish'.padEnd(width)}  After a run: upgrade the packages, run codegen, add the skill and open Claude Code`,
+    `  ${'skill'.padEnd(width)}  Add the agent skill that finishes the migration`,
     '',
     'Options:',
     '  --dry-run            Print the diff and the report without writing anything',
@@ -51,6 +64,8 @@ export function usage(): string {
     '  -y, --yes            Skip the prompts',
     '  --plain              Plain output with no animation',
     '  --report <file>      Write a JSON report to <file>',
+    '  --skill              Also add the agent skill that finishes the migration',
+    `  --agents <list>      Where the skill goes: ${AGENT_IDS.join(', ')}`,
     '  -h, --help           Show this help',
     '  -v, --version        Show the version',
     '',
@@ -94,6 +109,8 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
         yes: { type: 'boolean', short: 'y', default: false },
         plain: { type: 'boolean', default: false },
         report: { type: 'string' },
+        skill: { type: 'boolean', default: false },
+        agents: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
         version: { type: 'boolean', short: 'v', default: false },
       },
@@ -108,6 +125,28 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
   const [target, ...paths] = positionals
   if (!target) {
     return { kind: 'error', message: 'Name a transform to run, such as v2.' }
+  }
+
+  let agents: AgentId[] | undefined
+  if (values.agents !== undefined) {
+    const parsedAgents = parseAgents(values.agents)
+    if (typeof parsedAgents === 'string') {
+      return { kind: 'error', message: parsedAgents }
+    }
+    agents = parsedAgents
+  }
+
+  if (target === 'skill' || target === 'finish') {
+    if (paths.length) {
+      return { kind: 'error', message: `${target} takes no paths.` }
+    }
+    if (target === 'finish') {
+      if (values.report === '') {
+        return { kind: 'error', message: '--report needs a file name.' }
+      }
+      return { kind: 'finish', agents, report: values.report }
+    }
+    return { kind: 'skill', agents }
   }
 
   let transforms: Transform[]
@@ -151,6 +190,8 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
       yes: values.yes,
       plain: values.plain,
       report: values.report,
+      skill: values.skill,
+      agents,
     },
   }
 }
