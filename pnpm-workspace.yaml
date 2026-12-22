@@ -54,7 +54,7 @@ overrides:
   brace-expansion: '>=5.0.12'
   browserslist: '>=4.28.7'
   fast-uri: '>=4.1.5'
-  postcss-selector-parser: '>=7.1.3'
+  postcss-selector-parser: '>=7.1.8'
   # docs
   '@typescript-eslint/typescript-estree>minimatch': '^11.0.10'
   minimatch@11: '^11.0.10'
