@@ -234,7 +234,7 @@ if (import.meta.main) {
     }
     const agent =
       option('--agent')?.split(' ') ??
-      AGENT(option('--model') ?? 'claude-opus-5-5')
+      AGENT(option('--model') ?? 'claude-opus-5-6')
     const app = await setup()
     console.log(`App: ${app}`)
     const started = Date.now()
