@@ -34,8 +34,11 @@ describe('packed-codegen app', () => {
         expect(installed).toEqual(
           [
             '@pandacss/dev',
+            // Only to type-check the app
+            '@types/react',
             'react',
             'react-dom',
+            'typescript',
             ...DESIGN_SYSTEMS[
               designSystem as keyof typeof DESIGN_SYSTEMS
             ].install.map((name) => `@cerberus-design/${name}`),

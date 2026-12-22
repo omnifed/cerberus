@@ -14,7 +14,6 @@ export const Palette = ({ palette, usage }: Variant) => (
 
 export const Gradient = ({ usage }: Variant) => (
   <>
-    {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2, and this usage isn't a literal: check it. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
     <Tag gradient="charon-light" usage={usage}>Label</Tag>
     <Tag gradient="charon-light" usage="outlined">Fine</Tag>
   </>

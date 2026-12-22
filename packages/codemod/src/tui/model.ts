@@ -7,6 +7,7 @@ import type { CerberusPackage } from '../preflight'
 import type { RunResult } from '../run'
 import type { SkillWrite } from '../skill'
 import type { Edit, Transform } from '../types'
+import type { Outlook } from './guided/cards'
 
 export interface Frame {
   cols: number
@@ -118,12 +119,16 @@ export interface SummaryModel {
   report: { file: string } | { error: string }
   /** A short note after a key press: `Copied 3 commands`. */
   notice?: { text: string; at: number }
-  /** The migration skill, once `s` or `--skill` wrote it, or why it couldn't. */
+  /** The migration skill, once `--skill` wrote it, or why it couldn't. */
   skill?: SkillWrite | { error: string }
-  /** Show the decisions and the next steps by hand (`m`) instead of the agent view. */
-  manual?: boolean
-  /** The agent enter opens (`claude`); null: enter prints the prompt for any agent. */
+  /** Claude Code, when it's installed; null: any agent, with a prompt. */
   agent?: string | null
+  /** What's left in the files, by who settles it. */
+  outlook?: Outlook
+  /** The way to finish that is highlighted: 0 the agent, 1 by hand. */
+  cursor?: 0 | 1
+  /** When it last moved, on the summary's clock. */
+  movedAt?: number
 }
 
 export interface DiffModel {

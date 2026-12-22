@@ -17,7 +17,13 @@
  */
 import { execFileSync } from 'node:child_process'
 import { EventEmitter } from 'node:events'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -74,6 +80,11 @@ export function createV1App() {
   const installed = path.join(app, 'node_modules/@cerberus-design/react')
   mkdirSync(installed, { recursive: true })
   writeFileSync(path.join(installed, 'package.json'), '{"version":"1.9.0"}\n')
+  // The summary recommends Claude Code when it's installed. Never run here
+  const claude = path.join(app, 'node_modules/.bin/claude')
+  mkdirSync(path.dirname(claude), { recursive: true })
+  writeFileSync(claude, '#!/bin/sh\n')
+  chmodSync(claude, 0o755)
   writeFileSync(path.join(app, '.gitignore'), 'node_modules\n')
   git('init', '-q', '-b', 'main')
   git('add', '-A')
@@ -167,7 +178,13 @@ export function startSession(
   const timing = new StepTiming()
   const exit = main(argv, {
     cwd: app,
-    env: { COLORTERM: 'truecolor', TERM: 'xterm-256color' },
+    env: {
+      COLORTERM: 'truecolor',
+      TERM: 'xterm-256color',
+      PATH: [path.join(app, 'node_modules/.bin'), process.env.PATH].join(
+        path.delimiter,
+      ),
+    },
     isTTY: true,
     stdout: () => {},
     stderr: (text) => process.stderr.write(`${text}\n`),
@@ -312,14 +329,19 @@ if (import.meta.main) {
       // Let the checklist settle, then run
       for (let i = 0; i < 20; i++) await session.step(STEP)
       session.stdin.press(KEYS.enter)
-      const run = await waitFor(session, 'NEXT STEPS', STEP)
+      const run = await waitFor(session, 'LEFT TO SETTLE', STEP)
       if (screen === 'run') {
-        writeGif(run.slice(0, -1), cols, values.out ?? 'run.gif')
+        // Ends on the finished run, before the summary draws in
+        const done = run.findIndex((frame) =>
+          frame.replace(ANSI, '').includes('Migrated to'),
+        )
+        writeGif(run.slice(0, done), cols, values.out ?? 'run.gif')
       } else {
         const summary = [run.at(-1) as string]
-        for (let t = 0; t < 2400; t += STEP)
+        // Until the cards are in and the fire has burned for a while
+        for (let t = 0; t < 5000; t += STEP)
           summary.push(await session.step(STEP))
-        writeGif(summary, cols, values.out ?? 'summary.gif', { hold: 4000 })
+        writeGif(summary, cols, values.out ?? 'summary.gif', { hold: 3000 })
       }
     } else {
       console.error(

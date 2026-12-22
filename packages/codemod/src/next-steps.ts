@@ -35,17 +35,18 @@ export function isPrerelease(version: string): boolean {
 }
 
 /**
- * The range the install step sets for Cerberus packages: `^2`, or the
- * codemod's own version when it is a canary. A prerelease never matches `^2`,
+ * The range the install step sets for Cerberus packages: at least the
+ * codemod's own version (its fixes can need what that release added), or
+ * exactly it when it is a canary. A prerelease never matches `^2`,
  * and a canary publishes every Cerberus package, npm and JSR, at one version
  * (scripts/src/bump-versions.mjs), so the codemod's version names them all.
  */
 export function cerberusRange(version: string = packageVersion()): string {
-  return isPrerelease(version) ? version : '^2'
+  return isPrerelease(version) ? version : `^${version}`
 }
 
 /** The install command when the codemod finds no project. */
-export function installCommand(range = '^2'): string {
+export function installCommand(range = cerberusRange()): string {
   return `npm install @cerberus-design/react@${range} && npm install -D @pandacss/dev@^2`
 }
 
@@ -384,7 +385,7 @@ const capitalize = (text: string) =>
 
 /** The codemod docs' section on finishing with an agent. */
 export const AGENT_DOCS =
-  'https://cerberus.digitalu.design/docs/get-started/codemod#finish-with-an-agent'
+  'https://cerberus.digitalu.design/docs/get-started/codemod#finish-the-migration'
 
 /** The command that does the hand-off, at this exact codemod version. */
 export function finishCommand(version: string = packageVersion()): string {
@@ -460,7 +461,7 @@ export function nextSteps(options: {
       : [
           {
             id: 'agent',
-            title: `Let an agent do the rest: this upgrades the packages, runs codegen, adds the migration skill and opens Claude Code with "${AGENT_PROMPT}" (without Claude Code, it prints the prompt for your agent). The agent does the steps below, fixes the TODOs and type errors, checks §6, and walks you through what needs a person.`,
+            title: `Finish with Claude Code or by hand: this upgrades the packages, fixes the TODOs with one right answer, and takes you through the choices with before and after previews. Without a terminal, it prints the prompt for your agent ("${AGENT_PROMPT}").`,
             command: finishCommand(options.version),
             url: AGENT_DOCS,
           },

@@ -10,6 +10,8 @@ export interface System {
   copy(text: string): boolean
   /** Open a file or URL with the default app. */
   open(target: string): void
+  /** Start a program that has its own window: an editor. */
+  launch(argv: string[]): void
 }
 
 type Command = [command: string, args: string[]]
@@ -45,6 +47,12 @@ export function createSystem(
   run: typeof spawnSync = spawnSync,
   launch: typeof spawn = spawn,
 ): System {
+  const start = (command: string, args: string[]) => {
+    const child = launch(command, args, { detached: true, stdio: 'ignore' })
+    // A missing opener is not worth a crash
+    child.on('error', () => {})
+    child.unref()
+  }
   return {
     copy(text) {
       return clipboardCommands(platform, env).some(([command, args]) => {
@@ -57,10 +65,8 @@ export function createSystem(
     },
     open(target) {
       const [command, args] = openCommand(platform, target)
-      const child = launch(command, args, { detached: true, stdio: 'ignore' })
-      // A missing opener is not worth a crash
-      child.on('error', () => {})
-      child.unref()
+      start(command, args)
     },
+    launch: ([command, ...args]) => start(command, args),
   }
 }

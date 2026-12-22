@@ -23,7 +23,7 @@ const amber: Stops = [
   [1.0, '#fdf6ed'], // brand.10
 ]
 
-const BAYER8 = (() => {
+export const BAYER8 = (() => {
   let m = [
     [0, 2],
     [3, 1],

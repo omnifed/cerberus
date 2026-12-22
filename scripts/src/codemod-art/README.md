@@ -20,7 +20,8 @@ mkdir -p "$TMPDIR/codemod-art" && cd "$TMPDIR/codemod-art"
 echo '{"private":true}' > package.json && npm i @resvg/resvg-js
 export CODEMOD_ART_DEPS="$TMPDIR/codemod-art"
 
-# For record.ts: a monospace font for the text, regular then bold
+# For record.ts: a monospace font for the text, regular then bold. It needs
+# ★ ◆ ↵ too: the GIFs in the docs use Menlo, split out of Menlo.ttc
 export CODEMOD_ART_MONO="/path/to/Mono-Regular.ttf,/path/to/Mono-Bold.ttf"
 ```
 

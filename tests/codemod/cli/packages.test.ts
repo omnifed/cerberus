@@ -36,6 +36,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+/** What the install step sets for Cerberus packages: this codemod's version, or newer. */
+const RANGE = cerberusRange()
+
 let dir: string
 const write = (file: string, content: string | object) => {
   const full = path.join(dir, file)
@@ -371,11 +374,11 @@ catalogs:
   '@pandacss/preset-base': ^2
 catalogs:
   cerberus:
-    '@cerberus/data-grid': npm:@cerberus-design/data-grid@^2
-    '@cerberus/panda-preset': jsr:^2
-    '@cerberus/preset-acheron-theme': jsr:@cerberus/preset-acheron-theme@^2
-    '@cerberus/react': npm:@cerberus-design/react@^2
-    '@cerberus/signals': npm:@cerberus-design/signals@^2
+    '@cerberus/data-grid': npm:@cerberus-design/data-grid@${RANGE}
+    '@cerberus/panda-preset': jsr:${RANGE}
+    '@cerberus/preset-acheron-theme': jsr:@cerberus/preset-acheron-theme@${RANGE}
+    '@cerberus/react': npm:@cerberus-design/react@${RANGE}
+    '@cerberus/signals': npm:@cerberus-design/signals@${RANGE}
   pandacss:
     '@pandacss/dev': ^2
 allowBuilds:
@@ -400,8 +403,7 @@ allowBuilds:
     )
     expect(step).toEqual({
       title: 'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).',
-      command:
-        'npm install @cerberus/react@npm:@cerberus-design/react@^2 @cerberus-design/data-grid@^2 @cerberus/signals@npm:@cerberus-design/signals@^2 @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@^2 && npm install -D @pandacss/dev@^2',
+      command: `npm install @cerberus/react@npm:@cerberus-design/react@${RANGE} @cerberus-design/data-grid@${RANGE} @cerberus/signals@npm:@cerberus-design/signals@${RANGE} @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@${RANGE} && npm install -D @pandacss/dev@^2`,
     })
   })
 
@@ -429,7 +431,7 @@ allowBuilds:
         }),
       ).command,
     ).toBe(
-      'yarn add @cerberus/react@npm:@cerberus-design/react@^2 && yarn add -D @pandacss/dev@^2',
+      `yarn add @cerberus/react@npm:@cerberus-design/react@${RANGE} && yarn add -D @pandacss/dev@^2`,
     )
   })
 
@@ -457,8 +459,8 @@ allowBuilds:
       command: 'bun add -D @pandacss/dev@^2',
       snippet: JSON.stringify(
         {
-          catalog: { '@cerberus-design/react': '^2' },
-          catalogs: { grid: { '@cerberus-design/data-grid': '^2' } },
+          catalog: { '@cerberus-design/react': RANGE },
+          catalogs: { grid: { '@cerberus-design/data-grid': RANGE } },
         },
         null,
         2,
@@ -500,7 +502,7 @@ allowBuilds:
     expect(
       formatSummary(result, { dryRun: true, transforms: TRANSFORM_GROUPS.v2 }),
     ).toContain(
-      "then install. Merge the allowBuilds entries into any the file already has. Panda v2 adds @parcel/watcher, whose build script pnpm blocks until allowBuilds allows it.\n    catalog:\n      '@cerberus/react': npm:@cerberus-design/react@^2\n      '@pandacss/dev': ^2\n    allowBuilds:\n      '@parcel/watcher': true\n    pnpm install\n",
+      `then install. Merge the allowBuilds entries into any the file already has. Panda v2 adds @parcel/watcher, whose build script pnpm blocks until allowBuilds allows it.\n    catalog:\n      '@cerberus/react': npm:@cerberus-design/react@${RANGE}\n      '@pandacss/dev': ^2\n    allowBuilds:\n      '@parcel/watcher': true\n    pnpm install\n`,
     )
   })
 })
@@ -542,7 +544,7 @@ minimumReleaseAgeExclude:
     expect(isPrerelease(CANARY)).toBe(true)
     expect(isPrerelease('2.1.0')).toBe(false)
     expect(cerberusRange(CANARY)).toBe(CANARY)
-    expect(cerberusRange('2.1.0')).toBe('^2')
+    expect(cerberusRange('2.1.0')).toBe('^2.1.0')
     expect(cerberusRange('2.0.0-rc.1')).toBe('2.0.0-rc.1')
   })
 
@@ -644,11 +646,11 @@ ${ALLOW_BUILDS_SNIPPET}`,
     expect(installCommand()).toBe(INSTALL_COMMAND)
   })
 
-  test('a stable codemod keeps ^2 and adds nothing for pnpm', () => {
+  test('a stable codemod asks for at least its own version, and adds nothing for pnpm', () => {
     const step = installStep(project(ADMIN, 'apps/admin'), '2.1.0')
     expect(step.snippet).not.toContain('minimumReleaseAgeExclude')
     expect(step.snippet).toContain(
-      "'@cerberus/react': npm:@cerberus-design/react@^2",
+      "'@cerberus/react': npm:@cerberus-design/react@^2.1.0",
     )
   })
 
@@ -713,7 +715,7 @@ describe('the install step on each package manager (#2945)', () => {
     expect(installStep(project(app), '2.0.0')).toEqual({
       title: 'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).',
       command:
-        'npm install @cerberus-design/react@^2 @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@^2 && npm install -D @pandacss/dev@^2',
+        'npm install @cerberus-design/react@^2.0.0 @cerberus/panda-preset@npm:@jsr/cerberus__panda-preset@^2.0.0 && npm install -D @pandacss/dev@^2',
     })
     expect(installStep(project(app), CANARY)).toEqual({
       title: 'Upgrade the packages (Panda CSS v2 needs Node 22 or newer).',
@@ -727,7 +729,7 @@ describe('the install step on each package manager (#2945)', () => {
     ).toEqual({
       title: `Upgrade the packages (Panda CSS v2 needs Node 22 or newer). First add these settings to pnpm-workspace.yaml at your workspace root (create the file if there's none), merged into any allowBuilds it already has. ${BUILDS_NOTE}.`,
       command:
-        'pnpm add @cerberus-design/react@^2 @cerberus/panda-preset@jsr:^2 && pnpm add -D @pandacss/dev@^2',
+        'pnpm add @cerberus-design/react@^2.0.0 @cerberus/panda-preset@jsr:^2.0.0 && pnpm add -D @pandacss/dev@^2',
       snippet: ALLOW_BUILDS_SNIPPET,
     })
   })
@@ -771,7 +773,7 @@ describe('the install step on each package manager (#2945)', () => {
     expect(withAge.snippet).toContain(RELEASE_AGE_SNIPPET)
   })
 
-  test('pnpm catalogs, stable: entries at ^2, jsr: kept, and allowBuilds', () => {
+  test('pnpm catalogs, stable: entries at its version, jsr: kept, and allowBuilds', () => {
     const step = installStep(
       project(
         {
@@ -802,8 +804,8 @@ catalogs:
       command: 'pnpm install',
       snippet: `catalogs:
   cerberus:
-    '@cerberus-design/react': ^2
-    '@cerberus/panda-preset': jsr:^2
+    '@cerberus-design/react': ^2.0.0
+    '@cerberus/panda-preset': jsr:^2.0.0
   pandacss:
     '@pandacss/dev': ^2
 ${ALLOW_BUILDS_SNIPPET}`,

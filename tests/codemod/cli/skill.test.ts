@@ -9,7 +9,9 @@ import {
   AGENT_PROMPT,
   RULES,
   SKILL_NAME,
+  COMMAND_PLACEHOLDER,
   VERSION_PLACEHOLDER,
+  choiceProblems,
   defaultAgents,
   handoff,
   main,
@@ -97,16 +99,18 @@ describe('the skill files', () => {
     }
   })
 
-  test('the skill handles every next step id', () => {
-    const ids = new Set(
-      [
-        ...nextSteps({ dryRun: true }),
-        ...nextSteps({ dryRun: false, unscanned: 1 }),
-      ].map((step) => step.id),
-    )
-    // The formatter pads the table's cells
-    const rows = [...SKILL.matchAll(/^\| `([\w-]+)` *\|/gm)].map(([, id]) => id)
-    for (const id of ids) expect(rows).toContain(id)
+  // Every kilobyte is read again on each of the agent's requests
+  test('stay small', () => {
+    const size = readdirSync(path.join(SOURCE, 'references'))
+      .map((file) => readFileSync(path.join(SOURCE, 'references', file)).length)
+      .reduce((a, b) => a + b, Buffer.byteLength(SKILL))
+    expect(size).toBeLessThan(20 * 1024)
+  })
+
+  test('the example choice in SKILL.md is a valid one', () => {
+    const json = /```json\n([\s\S]*?)```/.exec(SKILL)?.[1] ?? ''
+    write('src/a.tsx', 'exact text, once in the file\n')
+    expect(choiceProblems(JSON.parse(json), dir)).toEqual([])
   })
 
   test('rules.md labels every rule as RULES does', () => {
@@ -160,9 +164,19 @@ describe('writeSkill', () => {
     )
     expect(read(`${target}/SKILL.md`)).toContain("codemod-version: '9.9.9'")
     expect(read(`${target}/SKILL.md`)).not.toContain(VERSION_PLACEHOLDER)
+    expect(read(`${target}/SKILL.md`)).not.toContain(COMMAND_PLACEHOLDER)
+    expect(read(`${target}/SKILL.md`)).toContain(
+      'npx @cerberus-design/codemod@9.9.9',
+    )
+    write(`${target}/references/walkthrough.md`, 'from an older codemod')
+    write(`${target}/notes.md`, 'mine')
     // A second write replaces the files
     writeSkill({ cwd: dir, agents: ['claude'], version: '9.9.10' })
     expect(read(`${target}/SKILL.md`)).toContain("codemod-version: '9.9.10'")
+    expect(
+      existsSync(path.join(dir, target, 'references/walkthrough.md')),
+    ).toBe(false)
+    expect(read(`${target}/notes.md`)).toBe('mine')
   })
 
   test('parses --agents', () => {
@@ -214,9 +228,7 @@ describe('the CLI', () => {
     const dry = await cli(['v2', '--dry-run', '--skill'])
     expect(dry.code).toBe(0)
     expect(existsSync(path.join(dir, '.claude'))).toBe(false)
-    expect(dry.stdout).toContain(
-      'Then let your agent finish: run again without --dry-run',
-    )
+    expect(dry.stdout).toContain('Then finish: run again without --dry-run')
     const run = await cli(['v2', '--skill', '--force'])
     expect(run.code).toBe(0)
     expect(run.stdout).toContain(
@@ -270,11 +282,10 @@ describe('the agent step and the hand-off', () => {
       ['variant-root-conflict', 1, '§7'],
     ])
     expect(result.asks[0].summary).not.toContain('`')
-    const items = personItems({ flags, errors: [], install: true })
+    const items = personItems({ flags, errors: [] })
     expect(items.map((item) => item.text.split(':')[0])).toEqual([
       'Choose',
       'Choose',
-      'Approve the package install and any registry or build settings it needs',
       'Check by eye',
     ])
   })

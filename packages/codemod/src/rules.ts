@@ -428,7 +428,7 @@ export const RULES = {
     transform: 'v2/props',
     agent: 'ask',
     summary:
-      'A gradient `Tag` whose `usage`, set or from a spread, may not be `"outlined"`',
+      'A gradient `Tag` with `usage="filled"`: v2 fills it without the prop',
   },
   'tooltip-positioning-placement': {
     transform: 'v2/props',

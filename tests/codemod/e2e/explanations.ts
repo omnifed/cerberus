@@ -74,14 +74,6 @@ export const FLAG_EXPLANATIONS: FlagExplanation[] = [
       near(error, flag) &&
       error.message.includes('palette'),
   },
-  {
-    flag: 'Gradient tags take only usage="outlined"',
-    why: 'The usage could be filled, which gradient tags no longer take',
-    explains: (error, flag) =>
-      isTagPropError(error) &&
-      near(error, flag) &&
-      error.message.includes("'usage'"),
-  },
 ]
 
 /** An error the guide documents and the codemod leaves to `tsc` (guide §5). */

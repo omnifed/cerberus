@@ -212,9 +212,9 @@ describe('planFinish', () => {
     expect(read('pnpm-workspace.yaml')).toBe(WORKSPACE)
   })
 
-  test('a stable codemod sets ^2 and no release-age settings', () => {
+  test('a stable codemod sets its own version or newer, and no release-age settings', () => {
     const plan = planFinish(monorepo(), { version: '2.0.0' })
-    expect(plan.files[0].content).toContain("'@cerberus-design/react': ^2")
+    expect(plan.files[0].content).toContain("'@cerberus-design/react': ^2.0.0")
     expect(plan.files[0].content).not.toContain('minimumReleaseAgeExclude')
   })
 
@@ -244,6 +244,7 @@ describe('finish', () => {
 
   test('upgrades, runs codegen, marks the report and opens the agent in the repo root', async () => {
     const app = monorepo()
+    write('apps/admin/tsconfig.json', '{\n  "compilerOptions": {}\n}\n')
     write(
       'apps/admin/cerberus-v2-report.json',
       JSON.stringify({
@@ -275,8 +276,11 @@ describe('finish', () => {
     expect(steps.map((s: { done?: boolean }) => s.done)).toEqual([
       true,
       true,
-      undefined,
+      true,
     ])
+    expect(
+      JSON.parse(read('apps/admin/tsconfig.json')).compilerOptions.paths,
+    ).toEqual({ 'styled-system/*': ['./styled-system/*'] })
     // No git here: the skill and the agent go to the app folder
     expect(
       existsSync(
@@ -284,8 +288,9 @@ describe('finish', () => {
       ),
     ).toBe(true)
     expect(launched[0].argv[0]).toBe('claude')
+    // The agent starts from what's left, not from a search
     expect(launched[0].argv[1]).toContain(
-      'already upgraded the packages and ran panda codegen',
+      'npx @cerberus-design/codemod@2.0.0 check',
     )
   })
 
@@ -316,7 +321,7 @@ describe('finish', () => {
     )
     expect(lines.join('\n')).not.toContain('$ pnpm exec panda codegen')
     expect(copied[0]).toContain(
-      'it failed (pnpm install exited 1). Its output is in cerberus-v2-install.log',
+      'The package upgrade failed (pnpm install exited 1). Its output is in cerberus-v2-install.log: fix that first.',
     )
   })
 
@@ -342,7 +347,7 @@ describe('finish', () => {
     )
     expect(read('apps/admin/cerberus-v2-install.log')).not.toContain('\x1b[')
     expect(lines.join('\n')).toContain(
-      'Codegen still needs to run (its last output is in cerberus-v2-install.log)',
+      'panda codegen failed. Its output is in cerberus-v2-install.log: fix that first.',
     )
   })
 
@@ -366,17 +371,17 @@ describe('finish', () => {
 })
 
 describe('the prompt and the report', () => {
-  test('the prompt says what the codemod did and asks for a walk-through', () => {
+  test('the prompt names the app and starts from check', () => {
     const prompt = handoffPrompt({
       app: 'apps/admin',
-      report: 'apps/admin/cerberus-v2-report.json',
+      command: 'npx @cerberus-design/codemod@2.1.0',
       install: { status: 'skipped', codegen: 'skipped' },
     })
     expect(prompt).toStartWith(
       'Finish the Cerberus v2 migration. The app is apps/admin.',
     )
-    expect(prompt).not.toContain('already upgraded')
-    expect(prompt).toContain('walk me through it one item at a time')
+    expect(prompt).toContain('npx @cerberus-design/codemod@2.1.0 check')
+    expect(prompt).not.toContain('failed')
     // Launched through cmd on Windows: no double quotes
     expect(prompt).not.toContain('"')
   })

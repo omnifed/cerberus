@@ -1,8 +1,7 @@
 /**
- * What the summary hands to an agent and what it leaves to a person: the
- * flags split by what the migration skill does with each rule (`RULES`'
- * `agent`), and the "Only you" list. The plain summary and the interactive
- * summary both read it.
+ * The flags split by what settles them (`RULES`' `agent`): an edit with one
+ * right answer, one to check by eye, or a person's choice. The plain summary
+ * lists the last two.
  */
 import { guideSection } from './guide'
 import { RULES, type RuleAgent } from './rules'
@@ -78,15 +77,12 @@ export interface PersonItem {
 }
 
 /**
- * What only a person can do, shortest list first: the choices the agent will
- * ask about, files the codemod couldn't read, approving the install, and the
- * visual checks the agent lists at the end.
+ * What only a person can do, on either path: the choices, files the codemod
+ * couldn't read, and the visual checks.
  */
 export function personItems(options: {
   flags: readonly Flag[]
   errors: readonly FileError[]
-  /** Whether the next steps include the install. */
-  install: boolean
 }): PersonItem[] {
   const { asks, checks } = handoff(options.flags)
   const items: PersonItem[] = asks.map((group) => ({
@@ -97,20 +93,14 @@ export function personItems(options: {
   if (options.errors.length) {
     items.push({
       count: options.errors.length,
-      text: "Files the codemod couldn't transform: the agent fixes what it can and tells you the rest",
-    })
-  }
-  if (options.install) {
-    items.push({
-      text: 'Approve the package install and any registry or build settings it needs',
-      section: '§1',
+      text: "Files the codemod couldn't transform: fix them, then run it again",
     })
   }
   items.push({
     ...(checks ? { count: checks } : {}),
     text: checks
-      ? 'Check by eye: spots whose layout moved, plus the §6 changes the agent lists'
-      : 'Check by eye: the §6 changes the agent lists',
+      ? 'Check by eye: spots whose layout moved, plus the §6 changes listed at the end'
+      : 'Check by eye: the §6 changes listed at the end',
     section: '§6',
   })
   return items

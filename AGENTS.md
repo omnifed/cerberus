@@ -68,6 +68,7 @@ Keep it current when you rename or remove a public API.
 | Lint                            | `pnpm lint:ox`                                           |
 | Type-check                      | `pnpm lint`                                              |
 | Generated files are in sync     | `pnpm generate:check`                                    |
+| Codemod before/after previews   | `pnpm generate:previews` (after recipe or token changes) |
 
 Before you say work is done, run what CI runs: `pnpm lint:ox`, `pnpm lint`,
 `pnpm test` and `pnpm generate:check`. Formatting is automatic (Oxfmt runs in

@@ -1,4 +1,9 @@
-import { main, packageVersion, usePlainOutput } from '@cerberus-design/codemod'
+import {
+  INSTALL_COMMAND,
+  main,
+  packageVersion,
+  usePlainOutput,
+} from '@cerberus-design/codemod'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import {
@@ -67,18 +72,18 @@ describe('main', () => {
     expect(read('src/plain.ts')).toBe('export const x = 1\n')
     expect(stdout).toContain('Scanned 2 files, changed 1 file.')
     expect(stdout).toContain('v2/imports  1 file     1 edit     1 flag')
-    // Agent first: the skill command, the prompt, then what only a person does
-    expect(stdout).toContain('Let your agent finish:')
+    // How to finish, on either path, then what only a person does
+    expect(stdout).toContain('Finish with Claude Code, or by hand:')
     expect(stdout).toMatch(/npx @cerberus-design\/codemod@\S+ finish/)
+    expect(stdout).toContain('Claude Code, or you, one card at a time')
     expect(stdout).toContain(
-      'opens Claude Code with "Finish the Cerberus v2 migration"',
+      'Only you, either way (with before and after previews):',
     )
-    expect(stdout).toContain('Only you (the agent walks you through each one):')
-    expect(stdout.indexOf('Only you:')).toBeLessThan(
+    expect(stdout.indexOf('Only you,')).toBeLessThan(
       stdout.indexOf('TODO comments (1):'),
     )
     expect(stdout).toContain('src/a.tsx:2  FileUploadContent was removed')
-    expect(stdout).toContain('Next steps by hand (the agent does these):')
+    expect(stdout).toContain('Every step (finish does these with you):')
     expect(stdout).toContain('Run your formatter')
     expect(existsSync(path.join(dir, '.claude'))).toBe(false)
     expect(stdout).toContain(
@@ -449,9 +454,7 @@ describe('a second run', () => {
     commit('migrated')
     const second = await cli(['v2', '--report', 'r2.json'])
     expect(second.stdout).toContain('changed 0 files')
-    expect(second.stdout).toContain(
-      'npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2',
-    )
+    expect(second.stdout).toContain(INSTALL_COMMAND)
     expect(steps(JSON.parse(read('r2.json')))).toContain('aliases')
   })
 })

@@ -4,6 +4,5 @@
   "16 accordion-item-group-value: Accordion.ItemGroup requires a value in v2.",
   "23 tag-closable-shape: Closable tags (with onClick) have no shape in v2.",
   "23 tag-closable-palette: Closable tags take palette secondaryAction, page or danger in v2, not info.",
-  "28 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2.",
-  "30 tag-gradient-usage: Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it."
+  "28 tag-gradient-usage: Gradient tags are filled unless they say usage=\"outlined\" in v2: drop usage=\"filled\" to keep the fill."
 ]

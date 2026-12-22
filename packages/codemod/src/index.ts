@@ -16,6 +16,7 @@ export {
   AGENT_IDS,
   AGENT_PROMPT,
   SKILL_NAME,
+  COMMAND_PLACEHOLDER,
   VERSION_PLACEHOLDER,
   defaultAgents,
   parseAgents,
@@ -189,21 +190,25 @@ export {
   type Target,
 } from './transforms/v2/rename-table'
 export {
+  answersPrompt,
   finish,
-  planFinish,
   handoffPrompt,
+  type FinishOptions,
+} from './finish'
+export {
+  planFinish,
   agentCommand,
   markDone,
   INSTALL_LOG,
-  type FinishOptions,
   type FinishPlan,
   type InstallOutcome,
   type Runner,
   type Launcher,
-} from './finish'
+} from './upgrade'
 export {
   setYamlCatalogs,
   mergeYamlMap,
   mergeYamlList,
   setJsonCatalogs,
 } from './settings-file'
+export * from './guided/index'

@@ -31,12 +31,19 @@ export type ParsedArgs =
   | { kind: 'run'; options: CliOptions }
   | { kind: 'skill'; agents?: AgentId[] }
   | { kind: 'finish'; agents?: AgentId[]; report?: string }
+  | { kind: 'check'; report?: string }
+  | { kind: 'choices' }
+  /** `-` reads the choices from stdin. */
+  | { kind: 'choices-add'; file: string }
+  | { kind: 'choices-answer'; id: string; option: string }
   | { kind: 'help' }
   | { kind: 'version' }
   | { kind: 'error'; message: string }
 
 export function usage(): string {
-  const width = Math.max(...[...TRANSFORMS.keys()].map((name) => name.length))
+  const width = Math.max(
+    ...[...TRANSFORMS.keys(), 'choices answer'].map((name) => name.length),
+  )
   const transforms = Object.entries(TRANSFORM_GROUPS).flatMap(
     ([group, list]) => [
       `  ${group.padEnd(width)}  Run every ${group} transform in order`,
@@ -46,6 +53,8 @@ export function usage(): string {
   return [
     'Usage: cerberus-codemod <transform> [paths...] [options]',
     '       cerberus-codemod finish [--agents <list>] [--report <file>]',
+    '       cerberus-codemod check',
+    '       cerberus-codemod choices',
     '       cerberus-codemod skill [--agents <list>]',
     '',
     'Moves a Cerberus v1 (1.9.x) app to v2. Paths default to the current folder.',
@@ -54,7 +63,11 @@ export function usage(): string {
     ...transforms,
     '',
     'Commands:',
-    `  ${'finish'.padEnd(width)}  After a run: upgrade the packages, run codegen, add the skill and open Claude Code`,
+    `  ${'finish'.padEnd(width)}  After a run: upgrade the packages, then finish with Claude Code or by hand`,
+    `  ${'check'.padEnd(width)}  List what is left: TODOs with suggestions, and type errors v1 didn't have`,
+    `  ${'choices'.padEnd(width)}  Choose how things look in v2, with a before and after`,
+    `  ${'choices add'.padEnd(width)}  For agents: add choices from a JSON file, or - for stdin`,
+    `  ${'choices answer'.padEnd(width)}  Answer one without the screen: choices answer <id> <option or skip>`,
     `  ${'skill'.padEnd(width)}  Add the agent skill that finishes the migration`,
     '',
     'Options:',
@@ -136,14 +149,31 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     agents = parsedAgents
   }
 
-  if (target === 'skill' || target === 'finish') {
+  if (target === 'choices') {
+    const [action, ...rest] = paths
+    if (!action) return { kind: 'choices' }
+    if (action === 'add' && rest.length === 1) {
+      return { kind: 'choices-add', file: rest[0] }
+    }
+    if (action === 'answer' && rest.length === 2) {
+      return { kind: 'choices-answer', id: rest[0], option: rest[1] }
+    }
+    return {
+      kind: 'error',
+      message:
+        'Use choices, choices add <file>, or choices answer <id> <option>.',
+    }
+  }
+
+  if (target === 'skill' || target === 'finish' || target === 'check') {
     if (paths.length) {
       return { kind: 'error', message: `${target} takes no paths.` }
     }
-    if (target === 'finish') {
+    if (target !== 'skill') {
       if (values.report === '') {
         return { kind: 'error', message: '--report needs a file name.' }
       }
+      if (target === 'check') return { kind: 'check', report: values.report }
       return { kind: 'finish', agents, report: values.report }
     }
     return { kind: 'skill', agents }
