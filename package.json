@@ -19,6 +19,7 @@
     "gen:component": "pnpm --filter codegen run scaffold",
     "generate:api": "pnpm --filter codegen run generate:api",
     "generate:docs": "pnpm --filter codegen run generate:docs",
+    "generate:previews": "node scripts/src/codemod-previews/index.mjs",
     "generate:check": "pnpm --filter codegen run generate:check",
     "test:codegen": "pnpm --filter tests run test:codegen",
     "test:packed": "bun scripts/src/packed-codegen/index.mjs",

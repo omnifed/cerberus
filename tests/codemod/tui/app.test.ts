@@ -3,7 +3,7 @@
  * with a fake terminal, a clock the test moves, and a fake clipboard and
  * opener.
  */
-import { DEFAULT_REPORT, main } from '@cerberus-design/codemod'
+import { DEFAULT_REPORT, cerberusRange, main } from '@cerberus-design/codemod'
 import { AUTO_RUN_AT, UI_AT, type System } from '@cerberus-design/codemod/tui'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
@@ -106,6 +106,7 @@ function start(
       return options.copy ?? true
     },
     open: (target) => session.opened.push(target),
+    launch: (argv) => session.launched.push({ argv, cwd: dir }),
   }
   const exit = main(argv, {
     cwd: dir,
@@ -209,19 +210,16 @@ describe('the interactive mode', () => {
     await app.waitFor('ctrl+c stop safely', 5)
     expect(app.screen()).toContain('MIGRATING')
 
-    await app.waitFor('The agent reads it')
+    await app.waitFor('enter start')
+    // The last line to fade in
+    await app.waitFor('Report saved to')
     const summary = app.screen()
     expect(summary).toContain('Migrated to Cerberus v2')
     expect(summary).toContain('3 files')
     expect(summary).toContain('no errors')
-    // Agent first: the skill, the prompt and what only a person can do
-    expect(summary).toContain('LET YOUR AGENT FINISH')
-    expect(summary).toContain('1 of 1 TODO')
-    expect(summary).toContain('Press enter and the codemod will:')
-    expect(summary).toContain('"Finish the Cerberus v2 migration"')
-    expect(summary).toContain('ONLY YOU')
-    expect(summary).not.toContain('Approve the package install')
-    expect(summary).not.toContain('NEXT STEPS')
+    expect(summary).toContain('LEFT TO SETTLE   1 TODO')
+    expect(summary).toContain('Finish with')
+    expect(summary).toContain('Finish by hand')
     expect(summary).toContain(`Report saved to ${DEFAULT_REPORT}`)
     expect(summary).toContain('● imports')
     expect(summary).not.toContain('● props')
@@ -233,26 +231,11 @@ describe('the interactive mode', () => {
     expect(report.transforms).toEqual(['v2/imports', 'v2/config', 'v2/styling'])
     expect(report.dryRun).toBe(false)
 
-    // Summary keys: the prompt, the skill, then the steps by hand
-    app.stdin.press('c')
-    await app.waitFor('Copied the prompt')
-    expect(app.session.copied[0]).toBe('Finish the Cerberus v2 migration')
-    app.stdin.press('s')
-    await app.waitFor('Use the migration skill in .claude/skills')
-    const skill = read('.claude/skills/cerberus-v2-migration/SKILL.md')
-    expect(skill).toContain('name: cerberus-v2-migration')
-    expect(skill).not.toContain('{{CODEMOD_VERSION}}')
-    expect(app.screen()).not.toContain('s only add skill')
-    app.stdin.press('m')
-    await app.waitFor('NEEDS A DECISION')
-    expect(app.screen()).toMatch(/1 {2}FileUploadContent was removed/)
-    expect(app.screen()).toContain('guide §6')
-    expect(app.screen()).toContain('NEXT STEPS BY HAND')
-    expect(app.screen()).toContain('$ npx panda codegen --clean')
-    app.session.copied.length = 0
-    app.stdin.press('c')
-    await app.waitFor('Copied 3 commands')
-    expect(app.session.copied[0]).toContain('npx panda codegen --clean')
+    // Summary keys: between the two ways to finish, then the files
+    const highlighted = /› +Finish by hand/
+    const before = highlighted.test(app.screen())
+    app.stdin.press(KEYS.right)
+    await app.waitFor(before ? /› +Finish with/ : highlighted)
     app.stdin.press('r')
     await app.waitFor('Opening the report')
     expect(app.session.opened[0]).toBe(path.join(dir, DEFAULT_REPORT))
@@ -274,12 +257,10 @@ describe('the interactive mode', () => {
       KEYS.pageUp,
     )
     app.stdin.press('q')
-    await app.waitFor('m agent')
-    app.stdin.press('m')
-    await app.waitFor('LET YOUR AGENT FINISH')
+    await app.waitFor('enter start')
     app.stdin.press('q')
     expect(await app.exited()).toBe(0)
-    expect(app.session.stdout).toEqual([])
+    expect(app.session.stdout.join('\n')).toStartWith('Finish later with: npx')
     expect(app.session.stderr).toEqual([])
   })
 
@@ -291,20 +272,21 @@ describe('the interactive mode', () => {
     expect(app.screen()).toContain('4 files to scan')
     expect(app.screen()).not.toContain('enter run')
     await app.waitFor('MIGRATING')
-    await app.waitFor('LET YOUR AGENT FINISH')
+    await app.waitFor(/NEXT STEPS|N E X T/)
     await app.waitFor('Report saved to out/report.json')
-    app.stdin.press(KEYS.enter)
+    app.stdin.press('q')
     expect(await app.exited()).toBe(0)
     expect(existsSync(path.join(dir, DEFAULT_REPORT))).toBe(false)
   }, 60_000)
 
-  test('enter hands off: upgrades, runs codegen, adds the skill and opens Claude Code', async () => {
+  test('Claude Code: prepares the app, opens it, then goes on to the checks', async () => {
     const app = start(['v2', '--yes'], { agent: 'claude' })
-    await app.waitFor('Open Claude Code with')
+    await app.waitFor('enter start')
     app.stdin.press(KEYS.enter)
-    expect(await app.exited()).toBe(0)
-    expect(app.session.ran).toEqual([
-      ['npm', 'install', '@cerberus-design/react@^2'],
+    // The agent (a fake that did nothing) closed: the codemod goes on
+    await app.waitFor(/On Cerberus v2|with \d+ open/)
+    expect(app.session.ran.slice(0, 3)).toEqual([
+      ['npm', 'install', `@cerberus-design/react@${cerberusRange()}`],
       ['npm', 'install', '-D', '@pandacss/dev@^2'],
       ['npx', 'panda', 'codegen', '--clean'],
     ])
@@ -312,9 +294,7 @@ describe('the interactive mode', () => {
     const [launched] = app.session.launched
     expect(launched.argv[0]).toBe('claude')
     expect(launched.argv[1]).toStartWith('Finish the Cerberus v2 migration.')
-    expect(launched.argv[1]).toContain(
-      'already upgraded the packages and ran panda codegen',
-    )
+    expect(launched.argv[1]).toContain(' check`')
     expect(launched.cwd).toBe(dir)
     expect(read('.claude/skills/cerberus-v2-migration/SKILL.md')).toContain(
       'cerberus-v2-migration',
@@ -324,22 +304,38 @@ describe('the interactive mode', () => {
       steps.find((s: { id: string }) => s.id === id)?.done
     expect(done('install')).toBe(true)
     expect(done('codegen')).toBe(true)
-    expect(done('aliases')).toBeUndefined()
-  })
+    app.stdin.press('q')
+    expect(await app.exited()).toBe(0)
+  }, 30_000)
 
-  test('without Claude Code, enter prints and copies the prompt', async () => {
+  test('without Claude Code, its card prints and copies the prompt', async () => {
     const app = start(['v2', '--yes'])
-    await app.waitFor('Print the prompt for your agent')
+    await app.waitFor('enter start')
+    if (/› +Finish by hand/.test(app.screen())) {
+      app.stdin.press(KEYS.left)
+      await app.waitFor(/› +Finish with/)
+    }
     app.stdin.press(KEYS.enter)
     expect(await app.exited()).toBe(0)
     expect(app.session.launched).toHaveLength(0)
     expect(app.session.copied.at(-1)).toStartWith(
       'Finish the Cerberus v2 migration.',
     )
-    expect(app.session.stdout.join('\n')).toContain(
-      "Claude Code isn't installed",
-    )
-  })
+    expect(app.session.stdout.join('\n')).toContain('Open your agent in')
+  }, 30_000)
+
+  // A slow terminal hands over several keys at once: enter takes the highlight
+  // that the arrow just moved, not the one still on screen
+  test('an arrow and enter in one go start the way the arrow moved to', async () => {
+    const app = start(['v2', '--yes'], { agent: 'claude' })
+    await app.waitFor('enter start')
+    app.stdin.press(KEYS.right, KEYS.enter)
+    // The card of the one TODO: the way by hand
+    await app.waitFor('src/a.tsx:')
+    expect(app.session.launched).toHaveLength(0)
+    app.stdin.press('q')
+    expect(await app.exited()).toBe(0)
+  }, 30_000)
 
   test('--skill adds the skill once the run is written', async () => {
     write('.cursor/rules.md', 'x\n')
@@ -347,13 +343,12 @@ describe('the interactive mode', () => {
     const app = start(['v2', '--yes', '--skill'])
     // CI machines run far slower than a laptop
     await app.waitFor('MIGRATING', 20, 30_000)
-    await app.waitFor('Use the migration skill in .claude/skills and')
-    expect(app.screen()).not.toContain('s only add skill')
-    app.stdin.press(KEYS.enter)
+    await app.waitFor('Added the migration skill to .claude/skills and')
+    app.stdin.press('q')
     expect(await app.exited()).toBe(0)
     expect(
       read('.claude/skills/cerberus-v2-migration/references/rules.md'),
-    ).toContain('# Flag rules')
+    ).toContain('# TODO rules')
     expect(read('.cursor/skills/cerberus-v2-migration/SKILL.md')).toContain(
       'cerberus-v2-migration',
     )
@@ -385,7 +380,7 @@ describe('the interactive mode', () => {
 
     app.stdin.press(KEYS.enter)
     await app.waitFor('PREVIEWING')
-    await app.waitFor('NEXT STEPS')
+    await app.waitFor(/NEXT STEPS|N E X T/)
     await app.advance(3000)
     expect(app.screen()).toContain('Previewed the move to Cerberus')
     expect(app.screen()).toContain('would change')
@@ -470,12 +465,11 @@ describe('the interactive mode', () => {
     expect(app.screen()).toContain('0 of 4 selected')
     app.stdin.press(KEYS.space, KEYS.enter)
     await app.waitFor('MIGRATING')
-    await app.waitFor('LET YOUR AGENT FINISH')
+    await app.waitFor(/NEXT STEPS|N E X T/)
     await app.advance(3000)
     expect(app.screen()).toContain('Could not write the report')
     expect(app.screen()).not.toContain('open report')
-    app.stdin.press('r', 'c')
-    await app.waitFor('No clipboard tool found')
+    app.stdin.press('r')
     app.stdin.press(KEYS.ctrlC)
     expect(await app.exited()).toBe(0)
   })
@@ -487,10 +481,9 @@ describe('the interactive mode', () => {
     const app = start(['v2', '--yes'])
     await app.advance(AUTO_RUN_AT)
     await app.waitFor('MIGRATING')
-    await app.waitFor('LET YOUR AGENT FINISH')
+    await app.waitFor(/NEXT STEPS|N E X T/)
     await app.advance(3000)
     expect(app.screen()).toContain('with errors')
-    expect(app.screen()).toContain("Files the codemod couldn't transform")
     expect(app.screen()).toContain('COULD NOT TRANSFORM')
     expect(app.screen()).toContain('src/broken.tsx')
     app.stdin.press('q')
@@ -518,7 +511,7 @@ describe('the interactive mode', () => {
       const app = start(['v2', '--yes'])
       await app.advance(AUTO_RUN_AT)
       await app.waitFor('MIGRATING')
-      await app.waitFor('NEXT STEPS')
+      await app.waitFor(/NEXT STEPS|N E X T/)
       await app.advance(3000)
       expect(app.screen()).toContain('Wrote nothing')
       expect(app.screen()).toContain('would change')

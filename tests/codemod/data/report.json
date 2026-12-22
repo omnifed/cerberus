@@ -15,7 +15,7 @@
     "scanned": 8,
     "changed": 8,
     "edits": 34,
-    "flags": 17,
+    "flags": 16,
     "errors": 0
   },
   "counts": {
@@ -37,7 +37,7 @@
     "v2/props": {
       "files": 3,
       "edits": 2,
-      "flags": 8
+      "flags": 7
     }
   },
   "files": [
@@ -88,7 +88,7 @@
       "changed": true,
       "transforms": ["v2/imports", "v2/props"],
       "edits": 1,
-      "flags": 7
+      "flags": 6
     },
     {
       "file": "src/v1-objects.tsx",
@@ -239,18 +239,9 @@
       "rule": "tag-gradient-usage",
       "file": "src/tags.tsx",
       "line": 23,
-      "message": "Gradient tags take only usage=\"outlined\" in v2.",
+      "message": "Gradient tags are filled unless they say usage=\"outlined\" in v2: drop usage=\"filled\" to keep the fill.",
       "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes",
-      "comment": "{/* TODO(cerberus-v2): Gradient tags take only usage=\"outlined\" in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}"
-    },
-    {
-      "transform": "v2/props",
-      "rule": "tag-gradient-usage",
-      "file": "src/tags.tsx",
-      "line": 25,
-      "message": "Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it.",
-      "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes",
-      "comment": "{/* TODO(cerberus-v2): Gradient tags take only usage=\"outlined\" in v2, and the spread here can set usage: check it. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}"
+      "comment": "{/* TODO(cerberus-v2): Gradient tags are filled unless they say usage=\"outlined\" in v2: drop usage=\"filled\" to keep the fill. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}"
     }
   ],
   "edits": [
@@ -504,7 +495,7 @@
     {
       "id": "install",
       "title": "Upgrade the packages (Panda CSS v2 needs Node 22 or newer).",
-      "command": "npm install @cerberus-design/react@^2 && npm install -D @pandacss/dev@^2",
+      "command": "npm install @cerberus-design/react@^<version> && npm install -D @pandacss/dev@^2",
       "url": "https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#1-upgrade-the-packages"
     },
     {

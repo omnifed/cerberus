@@ -92,20 +92,26 @@ This is the codemod's `--help`:
 ```text title="npx @cerberus-design/codemod@2 --help"
 Usage: cerberus-codemod <transform> [paths...] [options]
        cerberus-codemod finish [--agents <list>] [--report <file>]
+       cerberus-codemod check
+       cerberus-codemod choices
        cerberus-codemod skill [--agents <list>]
 
 Moves a Cerberus v1 (1.9.x) app to v2. Paths default to the current folder.
 
 Transforms:
-  v2          Run every v2 transform in order
-  v2/imports  Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports, MenuTrigger → Menu.Trigger asChild, v1 object members that changed, v1 props and children that v2 reads another way
-  v2/config   presets: [createCerberusPreset()] → designSystem, drops the buildinfo include, jsxFactory: 'cerberus' and clean
-  v2/styling  Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types
-  v2/props    shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Tooltip positioning keeps v1 placement, flags changed props
+  v2              Run every v2 transform in order
+  v2/imports      Flat parts and *Parts objects → Component.Part, renamed exports and prop types, moved deep imports, MenuTrigger → Menu.Trigger asChild, v1 object members that changed, v1 props and children that v2 reads another way
+  v2/config       presets: [createCerberusPreset()] → designSystem, drops the buildinfo include, jsxFactory: 'cerberus' and clean
+  v2/styling      Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types
+  v2/props        shape="default" → "squared", Tabs.Tab/Panel → Trigger/Content, DialogProvider → Dialog.Root, <Text as> → cerberus.<el>, variants moved to the root, Tooltip positioning keeps v1 placement, flags changed props
 
 Commands:
-  finish      After a run: upgrade the packages, run codegen, add the skill and open Claude Code
-  skill       Add the agent skill that finishes the migration
+  finish          After a run: upgrade the packages, then finish with Claude Code or by hand
+  check           List what is left: TODOs with suggestions, and type errors v1 didn't have
+  choices         Choose how things look in v2, with a before and after
+  choices add     For agents: add choices from a JSON file, or - for stdin
+  choices answer  Answer one without the screen: choices answer <id> <option or skip>
+  skill           Add the agent skill that finishes the migration
 
 Options:
   --dry-run            Print the diff and the report without writing anything
@@ -507,10 +513,9 @@ It flags:
   `Admonition.Indicator` child, a spread or a `children` prop.
 - A `status` passed to the `fileStatus` recipe from `styled-system/recipes`:
   v2 has no `status` variant, and the root sets `data-status`.
-- `Tag` palettes, shapes and usages v2 doesn't have, and palettes or usages
-  it can't check because they aren't literals. A gradient `Tag` is flagged
-  only when it sets a `usage` other than `"outlined"`, or a spread can set one:
-  `usage` is optional there.
+- Closable `Tag` palettes and shapes v2 doesn't have, and palettes it can't
+  check because they aren't literals. A gradient `Tag` with `usage="filled"`:
+  v2 fills it without the prop, so you choose to keep the fill or outline it.
 - A `Tooltip` `positioning` that isn't a literal object, or spreads one, and
   sets no `placement`.
 
@@ -556,29 +561,27 @@ In a terminal, the codemod runs as an interactive app:
    the diff with `d` and start with enter.
 3. **Run**: a progress bar per transform and a live feed of the rewrites.
    ctrl+c stops the run before anything is written.
-4. **Summary**: the counts, then **Let your agent finish** and **Only you**
-   (see [Finish with an agent](#finish-with-an-agent)). `enter` hands the
-   rest to your agent, `s` only adds the agent skill, `c` copies the prompt,
-   and `m` switches to the
-   steps by hand: "Needs a decision" and the next steps, where `c` copies the
-   commands. `r` opens the report, `g` opens the migration guide, `d` shows
-   the diff and enter or `q` exits. A dry run, or a run that couldn't write,
-   shows the steps by hand.
+4. **Summary**: the counts, what's left to settle, and two ways to
+   [finish](#finish-the-migration): with Claude Code or by hand. Choose with
+   the arrow keys and start with enter. `d` shows the diff, `r` opens the
+   report, `g` opens the migration guide and `q` leaves the rest for later. A
+   dry run, or a run that couldn't write, lists "Needs a decision" and the
+   next steps instead, where `c` copies the commands.
 
 <Image
   src="/images/codemod/run.gif"
   alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens, such as ButtonGroup → Button.Group and Text as small → cerberus.small."
   width={1024}
-  height={757}
+  height={524}
   unoptimized
   style={{ width: '100%', height: 'auto' }}
 />
 <br />
 <Image
   src="/images/codemod/summary.gif"
-  alt="The summary screen: 291 edits in 148 files, a breakdown per transform, a Needs a decision panel that groups the 52 TODO(cerberus-v2) comments with their guide sections, a Next steps panel with the formatter, install, codegen, path alias, tsc and changed-behavior steps, and keys to copy the commands, open the report and open the guide."
+  alt="The summary screen: 317 edits in 146 files with a breakdown per transform, then what's left to settle in large numbers (34 TODOs that need an edit or a yes, 1 choice about looks). Below a line of fire, Next steps offers two cards: Finish with Claude Code, marked Recommended, and Finish by hand. The keys start one, show the diff, and open the report or the guide."
   width={1024}
-  height={841}
+  height={741}
   unoptimized
   style={{ width: '100%', height: 'auto' }}
 />
@@ -590,8 +593,8 @@ report to `./cerberus-v2-report.json` unless `--report` names another file, in a
 dry run too.
 
 Plain mode prints the diff (with `--dry-run`), the counts per transform,
-how to let your agent finish and what only you can do, the TODO comments and
-the next steps by hand, with no animation. It's on when
+how to finish and what only you can do, the TODO comments and every next
+step, with no animation. It's on when
 `--plain` is passed, when it isn't running in an interactive terminal, or
 when `CI` or `NO_COLOR` is set. It writes a report only with `--report`.
 
@@ -599,34 +602,74 @@ The exit code is `1` when a file couldn't be transformed or the git tree
 stopped the run, `130` when you stop a run with ctrl+c, and `0` otherwise,
 flags included. In CI, read `status` from the report.
 
-## Finish with an agent
+## Finish the migration
 
-The codemod does the mechanical part. An agent skill that ships with it does
-the rest: it reads the report, upgrades the packages, runs codegen, adds the
-path alias, fixes the TODO comments and the type errors that v2's stricter
-types find, checks [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior),
-and runs the codemod again until it reports `status: clean`. It asks you only
-what needs a person, and ends with a short list of what to check by eye.
+The codemod does the mechanical part. What's left needs an edit, a type fix or
+a choice about how something should look. There are two ways to finish. With
+Claude Code is the recommended one, because it does the edits for you. Both
+end the same way: an app that compiles on v2, and a codemod run that
+reports `clean`.
 
-After a run, press `enter` on the summary. The codemod then:
-
-1. Upgrades Cerberus and Panda with your package manager. It sets the catalog
-   entries and the pnpm settings the install needs (`allowBuilds` for
-   `@parcel/watcher`, and `minimumReleaseAgeExclude` for a canary), keeping
-   your other settings and comments.
-2. Runs `panda codegen --clean`, and marks both steps done in the report.
-3. Adds the migration skill.
-4. Opens Claude Code with the prompt. Without Claude Code, it prints the
-   prompt and copies it, for any agent.
-
-If the install fails, the agent gets the log (`cerberus-v2-install.log`) and
-fixes it first. In plain mode, or later, run the same step yourself:
+After a run, pick one on the summary and press `enter`. In plain mode, or to
+come back later, run the same step yourself:
 
 ```sh
 npx @cerberus-design/codemod@<version> finish
 ```
 
-To only add the skill, press `s`, pass `--skill`, or run
+Either way, the codemod starts with everything that has one right answer:
+
+1. Notes the type errors your app already had on v1, so it can tell them from
+   the migration's.
+2. Upgrades Cerberus and Panda with your package manager. It sets the catalog
+   entries and the pnpm settings the install needs (`allowBuilds` for
+   `@parcel/watcher`, and `minimumReleaseAgeExclude` for a canary), keeping
+   your other settings and comments.
+3. Runs `panda codegen --clean`, and adds the `styled-system/*` path to your
+   `tsconfig.json` when it's missing.
+4. Fixes the TODOs with one right answer.
+5. Searches for [changed behavior](/docs/get-started/migrating-to-v2#6-changed-behavior).
+   It keeps v1's where an edit can, and lists the rest for you to look at.
+
+If the install fails, it shows you the log (`cerberus-v2-install.log`) and
+tries again when you say so.
+
+### Finish by hand
+
+No AI needed. The codemod takes you through what's left, one card at a time:
+
+- **Fix**: each TODO with your code and, when it has one, a suggested diff.
+  `enter` applies it. `e` opens the file at the line in your editor
+  (`$VISUAL`, `$EDITOR` or the one it finds), and the card moves on when you
+  save.
+- **Choose**: how things look in v2, with a [before and after](#choices).
+- **Types**: the type errors v1 didn't have, each with a hint. They're checked
+  again whenever you save.
+- **Behavior**: what renders a little differently, to look at in your app.
+- **Verify**: it runs your formatter, codegen, the type check and the codemod
+  again. That can take a few minutes in a large app, and the screen shows how
+  far it is. When nothing is open, it ends at the gate of the underworld:
+  `l` lists what to look at by eye.
+
+`s` skips a card, and `u` takes back the last step. Stop with `q` whenever you
+like: `finish` picks up where you left off. If you skip something, the last
+screen says what's still open. It never calls that clean.
+
+### Finish with Claude Code
+
+Claude Code does the edits, and you make the choices. The codemod adds a
+migration skill and opens Claude Code with only what's left. When Claude is
+done, exit it (`/exit`): the codemod goes on by itself with your choices, then
+runs the same final checks.
+
+Without Claude Code, it prints and copies the prompt for any agent. When your
+agent is done, run:
+
+```sh
+npx @cerberus-design/codemod@<version> choices
+```
+
+To only add the skill, pass `--skill` or run
 `npx @cerberus-design/codemod@<version> skill`, then tell your agent:
 
 ```text
@@ -639,21 +682,28 @@ Finish the Cerberus v2 migration
   them instead. Every agent reads the same `SKILL.md`.
 - It goes in the folder agents read from: the root of your git repository,
   even when you run the codemod in an app inside a monorepo.
-- The skill carries the codemod's version, so the agent runs the same
-  codemod and reads the same report.
-- **It keeps what v1 rendered.** It fixes on its own only what has one v2
-  form that renders like your v1 code. When a fix would change what renders,
-  or needs a design choice, it asks. The summary's **Only you** panel lists
-  those up front: each rule the skill asks about (such as a gradient `Tag`
-  whose `usage` may be `filled`), and the visual checks.
-- **It walks you through what's left.** Once everything with one right answer
-  is done, the agent takes you through each choice, one at a time: what
-  changed in plain words, a before and after sketch drawn in text (marked
-  "Sketch: not the real UI"), your options with its recommendation, and where
-  to look in the app. Then it walks you through the visual checks the same
-  way, and fixes what you say looks wrong.
-- It never commits or pushes unless you ask, and it never weakens a registry
-  or build setting to get an install through: it stops and asks.
+- **It keeps what v1 rendered.** When a fix would change what people see and
+  v1's look can't be kept, the agent doesn't decide and doesn't ask in the
+  chat. It adds a choice to the codemod's list, with
+  `cerberus-codemod choices add`.
+- It starts from `cerberus-codemod check`: the TODOs with suggestions, and the
+  type errors v1 didn't have. You can run that yourself too.
+- It never commits, and it never weakens a registry or build setting to get
+  an install through: it stops and asks.
+
+### Choices
+
+Some looks are yours to decide, such as a closable `Tag` in a color v2 doesn't
+have, or a gradient `Tag` that can stay filled or become outlined. For each one, the codemod shows a sketch of v1 next to your options, says which it
+recommends, and applies your answer everywhere it's used.
+
+The sketches are drawn in text. Press `p` to open the same choice in your
+browser, with the real v1 and v2 styles in light and dark mode. `l` lists the
+places it changes.
+
+The codemod keeps your progress in `cerberus-v2-state.json` and an agent's
+choices in `cerberus-v2-choices.json`. It deletes both once everything is
+done, and they don't count as uncommitted changes.
 
 ## Use it from CI or an agent
 
@@ -764,7 +814,7 @@ An abridged report:
   stable `id` (`write` or `format`, `agent`, `install`, `codegen`,
   `aliases`, `decisions`, `mdx` when MDX files import Cerberus,
   `changed-behavior`) and a `command` or `snippet` when there is one.
-  `agent` is the [agent skill](#finish-with-an-agent): it's left out of a
+  `agent` is the [`finish` command](#finish-the-migration): it's left out of a
   dry run, a run that couldn't write, and a run that changes nothing on an
   app already on v2.
 - `unscanned` lists the MDX files that import Cerberus, which the codemod
@@ -852,7 +902,7 @@ flag gets a new id; an id is never renamed or reused.
 | `tag-closable-shape`                 | `v2/props`   | `shape` on a closable `Tag`                                                                                                                                        |
 | `tag-closable-palette`               | `v2/props`   | A closable `Tag` palette v2 doesn't have, or a `page` one v1 rendered as `secondaryAction`                                                                         |
 | `tag-palette-dynamic`                | `v2/props`   | A closable `Tag` palette that isn't a literal and could be one v2 lacks, or `page`                                                                                 |
-| `tag-gradient-usage`                 | `v2/props`   | A gradient `Tag` whose `usage`, set or from a spread, may not be `"outlined"`                                                                                      |
+| `tag-gradient-usage`                 | `v2/props`   | A gradient `Tag` with `usage="filled"`: v2 fills it without the prop                                                                                               |
 | `tooltip-positioning-placement`      | `v2/props`   | A `Tooltip` `positioning` that isn't a literal object, and may lack the `placement` v1 left to Ark                                                                 |
 | `file-status-variant`                | `v2/props`   | The `status` option of the `fileStatus` recipe                                                                                                                     |
 
@@ -864,20 +914,22 @@ transform flags again.
 - **Changed behavior.** Most of
   [§6](/docs/get-started/migrating-to-v2#6-changed-behavior) compiles in v2
   and behaves differently, such as `Menu.Content` without a positioner or
-  `Field.StatusIndicator` without an icon. The
-  [agent skill](#finish-with-an-agent) checks each item, or check them by
-  hand.
-- **`package.json`.** It doesn't install or upgrade packages. The summary
-  prints the command for your package manager (from your lockfile) with every
+  `Field.StatusIndicator` without an icon. A run leaves these alone, and
+  [`finish`](#finish-the-migration) searches for them: it keeps v1's behavior
+  where an edit can, and lists the rest.
+- **`package.json`.** A run doesn't install or upgrade packages:
+  [`finish`](#finish-the-migration) does. The plain summary prints the command for your package manager (from your lockfile) with every
   Cerberus and Panda package you have. For packages from a catalog, it
   prints the catalog entries to set instead.
-- **Path aliases.** It doesn't edit `tsconfig.json` or your bundler config.
-  The summary prints the `styled-system/*` alias to add.
+- **Path aliases.** A run doesn't edit `tsconfig.json`: `finish` adds the
+  `styled-system/*` path, unless the file extends a config that may set
+  `paths`. Neither edits your bundler config.
 - **MDX.** It lists the `.mdx` files that import Cerberus but doesn't change
   them.
-- **Formatting.** Run your formatter after it.
+- **Formatting.** A run doesn't format. `finish` runs Prettier, Biome, Oxfmt
+  or dprint at the end, when your project has one.
 - **Stricter types.** Some v1 code is a
   [type error in v2](/docs/get-started/migrating-to-v2#stricter-types), and
   v1's loose types hid props that never worked, such as `<Input label>`
   ([type errors that aren't migration changes](/docs/get-started/migrating-to-v2#type-errors-that-arent-migration-changes)).
-  Run `tsc` after the codemod: it finds them.
+  `finish` takes you through them, or run `tsc` yourself.

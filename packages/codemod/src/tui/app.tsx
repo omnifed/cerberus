@@ -30,7 +30,11 @@ import { clampScroll, diffFrame, diffPageSize } from './screens/diff'
 import { HANDOFF_MS, barMinMs, runEnd, runFrame } from './screens/run'
 import { UI_AT, selectFrame } from './screens/select'
 import { offersAgent, stepCommands, summaryFrame } from './screens/summary'
-import { AGENT_PROMPT, skillPlaces, writeSkill } from '../skill'
+import { writeSkill } from '../skill'
+import { codemodCommand } from '../guided/command'
+import { Session } from '../guided/session'
+import type { Path } from '../guided/tasks'
+import type { Outlook } from './guided/cards'
 import type { System } from './system'
 import { makeSnarls } from './art/splash'
 import { plural } from './widgets'
@@ -52,11 +56,8 @@ export interface Outcome {
   /** Printed after the app, below its last frame (a dry run's diff). */
   after?: string
   error?: Error
-  /**
-   * Enter on the summary's agent view: `finish` takes it from here, with the
-   * agent the summary named (null: it prints the prompt).
-   */
-  handoff?: { agent: string | null }
+  /** Enter on one of the summary's two cards: the guided part goes on. */
+  handoff?: { path: Path; agent: string | null }
 }
 
 export interface AppProps {
@@ -99,10 +100,14 @@ class Live {
   nudged?: number
   run: RunState | null = null
   ended = false
+  /** When it last moved, on the summary's clock. */
+  wayMovedAt?: number
   constructor(
     /** When the app started, on its clock. */
     readonly launched: number,
     public selected: boolean[],
+    /** The way to finish that is highlighted: 0 the agent, 1 by hand. */
+    public way: 0 | 1,
   ) {}
   move(by: number) {
     const count = this.selected.length
@@ -110,6 +115,10 @@ class Live {
   }
   toggle() {
     this.selected = this.selected.map((on, i) => (i === this.cursor ? !on : on))
+  }
+  switchWay(ms: number) {
+    this.way = this.way ? 0 : 1
+    this.wayMovedAt = ms
   }
   showDiff(diff: DiffModel | null) {
     this.diff = diff
@@ -146,6 +155,8 @@ interface RunState {
   report?: SummaryModel['report']
   /** The skill `--skill` wrote once the run was done. */
   skill?: SummaryModel['skill']
+  /** What the written files still need. */
+  outlook?: Outlook
 }
 
 const relative = (cwd: string, file: string) =>
@@ -178,13 +189,12 @@ export function App(props: AppProps) {
       new Live(
         timing.now(),
         group.map((transform) => options.transforms.includes(transform)),
+        props.agent ? 0 : 1,
       ),
   )
   const [snarls] = useState(() => makeSnarls(props.seed))
   const [scanned, setScanned] = useState<Extract<Scan, { done: true }>>()
   const [notice, setNotice] = useState<SummaryModel['notice']>()
-  const [manual, setManual] = useState(false)
-  const [skill, setSkill] = useState<SummaryModel['skill']>()
 
   const finish = (outcome: Outcome) => {
     if (live.end()) exit(outcome)
@@ -241,7 +251,7 @@ export function App(props: AppProps) {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** Writes the migration skill (`s`, `--skill`), or says why it couldn't. */
+  /** Writes the migration skill (`--skill`), or says why it couldn't. */
   function addSkill(): SummaryModel['skill'] {
     try {
       return writeSkill({
@@ -339,6 +349,15 @@ export function App(props: AppProps) {
         if (options.skill && !options.dryRun && !result.unwritten) {
           state.skill = addSkill()
         }
+        if (!options.dryRun && !result.unwritten) {
+          try {
+            state.outlook = new Session(cwd, {
+              report: options.report,
+            }).outlook()
+          } catch {
+            // The counts are a preview: the guided part reads the files again
+          }
+        }
         state.result = result
       },
       async (error: Error) => {
@@ -387,9 +406,11 @@ export function App(props: AppProps) {
       runMs: done.runMs,
       report: done.report,
       notice,
-      skill: skill ?? done.skill,
-      manual,
+      skill: done.skill,
       agent: props.agent ?? null,
+      outlook: done.outlook,
+      cursor: live.way,
+      movedAt: live.wayMovedAt,
     }
   }
   const select = (): SelectModel => ({
@@ -468,28 +489,10 @@ export function App(props: AppProps) {
     }
     const done = summary()
     const agent = offersAgent(done)
-    const added = Boolean(done.skill && 'dirs' in done.skill)
-    // ctrl+c reads as input 'c' too: it quits, it doesn't copy
-    if (input === 's' && agent && !added) {
-      const written = addSkill()
-      setSkill(written)
-      setNotice({
-        at: ms,
-        text:
-          written && 'dirs' in written
-            ? `Added to ${skillPlaces(written.dirs)}`
-            : 'Could not add the skill',
-      })
-    } else if (input === 'm' && agent) {
-      setManual(!manual)
-    } else if (input === 'c' && !key.ctrl && agent && !manual) {
-      setNotice({
-        at: ms,
-        text: system.copy(AGENT_PROMPT)
-          ? 'Copied the prompt'
-          : 'No clipboard tool found: the prompt is above',
-      })
-    } else if (input === 'c' && !key.ctrl) {
+    if (agent && (key.leftArrow || key.rightArrow || key.tab)) {
+      live.switchWay(ms)
+      // ctrl+c reads as input 'c' too: it quits, it doesn't copy
+    } else if (input === 'c' && !key.ctrl && !agent) {
       const commands = stepCommands(
         options.dryRun,
         done.result.project,
@@ -509,11 +512,13 @@ export function App(props: AppProps) {
       setNotice({ at: ms, text: 'Opening the guide…' })
     } else if (input === 'd' && done.result.changed.length) {
       openDiff(options.dryRun ? 'would change' : 'changed', done.result)
-    } else if (key.return && agent && !manual) {
-      // The hand-off: upgrade, codegen, the skill and the agent, after the app
+    } else if (key.return && agent) {
       finish({
         code: done.result.errors.length ? 1 : 0,
-        handoff: { agent: props.agent ?? null },
+        handoff: {
+          path: live.way ? 'hand' : 'agent',
+          agent: props.agent ?? null,
+        },
       })
     } else if (input === 'q' || key.return || key.escape || ctrlC) {
       finish({
@@ -521,7 +526,9 @@ export function App(props: AppProps) {
         after:
           options.dryRun && done.result.changed.length
             ? formatDiff(done.result)
-            : undefined,
+            : agent
+              ? `Finish later with: ${codemodCommand(versions.codemod)} finish`
+              : undefined,
       })
     }
   }

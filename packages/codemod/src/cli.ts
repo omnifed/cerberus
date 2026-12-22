@@ -12,6 +12,17 @@ import { formatDiff, formatSummary } from './output/plain'
 import { DEFAULT_REPORT, buildReport, writeReport } from './report'
 import { runTransforms } from './run'
 import { finish, type FinishOptions } from './finish'
+import { check } from './guided/check'
+import { CHOICES_FILE } from './guided/choices'
+import {
+  addChoicesCommand,
+  answerCommand,
+  listChoices,
+} from './guided/commands'
+import { codemodCommand } from './guided/command'
+import { STATE_FILE, Session } from './guided/session'
+import type { GuidedOptions } from './tui/guided/start'
+import { INSTALL_LOG } from './upgrade'
 import { AGENT_PROMPT, skillPlaces, writeSkill, type SkillWrite } from './skill'
 import { createSystem } from './tui/system'
 import type { Terminal, TuiEnvironment } from './tui/start'
@@ -54,13 +65,13 @@ export function usePlainOutput(
 const MAX_LISTED_CHANGES = 10
 
 /**
- * `git status` without the codemod's own reports, so a report left by a dry
- * run doesn't stop the real run.
+ * `git status` without the codemod's own files, so a report left by a dry run,
+ * or a migration stopped halfway, doesn't stop the next run.
  */
 function withoutReports(git: GitStatus, cwd: string, report?: string) {
   const root = findGitRoot(cwd) ?? cwd
   const reports = new Set(
-    [DEFAULT_REPORT, report]
+    [DEFAULT_REPORT, report, CHOICES_FILE, STATE_FILE, INSTALL_LOG]
       .filter((file): file is string => Boolean(file))
       .map((file) => path.resolve(cwd, file)),
   )
@@ -112,18 +123,69 @@ export async function main(
       return 1
     }
   }
-  if (parsed.kind === 'finish') {
-    return finish({
+  /** The guided screens, when there is a terminal to draw them on. */
+  const guided = async (
+    more: Partial<GuidedOptions>,
+  ): Promise<number | null> => {
+    if (!environment.terminal || usePlainOutput(false, environment)) return null
+    const { runGuided } = await import('./tui/guided/start')
+    return runGuided({
       cwd,
       env: environment.env,
+      terminal: environment.terminal,
       stdout,
-      agents: parsed.agents,
-      report: parsed.report,
-      interactive: Boolean(environment.terminal),
-      copy: (text) =>
-        createSystem(process.platform, environment.env).copy(text),
-      ...environment.finish,
+      timing: environment.tui?.timing,
+      system: environment.tui?.system,
+      debug: environment.tui?.debug,
+      agent: environment.tui?.agent,
+      run: environment.finish?.run,
+      launch: environment.finish?.launch,
+      project: environment.finish?.project,
+      ...more,
     })
+  }
+  if (parsed.kind === 'finish') {
+    const { agents, report } = parsed
+    if (!new Session(cwd, { report }).started) {
+      const command = codemodCommand()
+      stderr(
+        [
+          'The codemod hasn’t changed this app yet, and upgrading the packages first would break it.',
+          `Run it here first: ${command} v2`,
+          `Already ran it, with nothing to flag? Run ${command} v2 --report ${DEFAULT_REPORT}, then finish again.`,
+        ].join('\n'),
+      )
+      return 1
+    }
+    return (
+      (await guided({ agents, report })) ??
+      finish({
+        cwd,
+        env: environment.env,
+        stdout,
+        agents,
+        report,
+        interactive: Boolean(environment.terminal),
+        copy: (text) =>
+          createSystem(process.platform, environment.env).copy(text),
+        ...environment.finish,
+      })
+    )
+  }
+  if (parsed.kind === 'check') {
+    const { text } = await check(new Session(cwd, { report: parsed.report }))
+    stdout(text)
+    return 0
+  }
+  if (parsed.kind === 'choices-add') {
+    return addChoicesCommand(cwd, parsed.file, { stdout, stderr })
+  }
+  if (parsed.kind === 'choices' || parsed.kind === 'choices-answer') {
+    const session = new Session(cwd)
+    if (parsed.kind === 'choices-answer') {
+      return answerCommand(session, parsed, { stdout, stderr })
+    }
+    return (await guided({ stage: 'choose' })) ?? listChoices(session, stdout)
   }
   const { options } = parsed
 
@@ -177,20 +239,14 @@ export async function main(
     })
     if (outcome.after) stdout(outcome.after)
     if (outcome.error) stderr(outcome.error.message)
-    // Enter on the summary: the codemod does the rest of the hand-off
+    // Enter on the summary: the guided part goes on
     if (outcome.handoff) {
-      return finish({
-        cwd,
-        env: environment.env,
-        stdout,
+      return (await guided({
         agents: options.agents,
         report: options.report,
-        interactive: true,
+        path: outcome.handoff.path,
         agent: outcome.handoff.agent,
-        copy: (text) =>
-          createSystem(process.platform, environment.env).copy(text),
-        ...environment.finish,
-      })
+      })) as number
     }
     return outcome.code
   }

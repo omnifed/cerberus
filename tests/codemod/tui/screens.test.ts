@@ -4,6 +4,7 @@
  */
 import { TRANSFORM_GROUPS, type Flag } from '@cerberus-design/codemod'
 import {
+  lineWidth,
   COMPACT_SPLASH_ROWS,
   FULL_SPLASH_ROWS,
   NOTICE_MS,
@@ -327,7 +328,7 @@ describe('the summary', () => {
     summaryFrame(m, { cols: 120, rows, ms })
 
   test('a tall window lists seven kinds and says how many more', () => {
-    const tall = text(frame(summary({ manual: true }), 120))
+    const tall = text(frame(summary({ dryRun: true }), 120))
     expect(tall).toContain('Decision kind 6')
     expect(tall).not.toContain('Decision kind 7')
     expect(tall).toContain('and 5 more kinds: see the report')
@@ -337,13 +338,13 @@ describe('the summary', () => {
   })
 
   test('a short window keeps a few kinds and loses spacing first', () => {
-    const short = frame(summary({ manual: true }), 50)
+    const short = frame(summary({ dryRun: true }), 50)
     expect(short.length).toBeLessThanOrEqual(50)
     expect(text(short)).toContain('Decision kind 0')
   })
 
   test('a window too short for any layout returns the tightest one', () => {
-    const tiny = frame(summary({ manual: true }), 10)
+    const tiny = frame(summary({ dryRun: true }), 10)
     expect(tiny.length).toBeGreaterThan(10)
     expect(text(tiny)).toContain('NEXT STEPS')
     // Always at least one kind, never only "and N more"
@@ -376,11 +377,11 @@ describe('the summary', () => {
       catalogs: null,
       dependencies: [react(major), panda(major)],
     })
-    const m = summary({ manual: true })
+    const m = summary({ dryRun: true })
     m.result = { ...m.result, flags: [], errors: [], project: project(1) }
     const shown = text(frame(m, 120))
     const snippet = shown.indexOf("'@parcel/watcher': true")
-    const command = shown.indexOf('$ pnpm add @cerberus-design/react@^2')
+    const command = shown.indexOf('$ pnpm add @cerberus-design/react@^')
     expect(snippet).toBeGreaterThan(-1)
     expect(command).toBeGreaterThan(snippet)
     // The copied commands: a second run on v2 has no install command left
@@ -392,7 +393,7 @@ describe('the summary', () => {
   })
 
   test('a run with no decisions says so', () => {
-    const clean = summary({ manual: true })
+    const clean = summary({ dryRun: true })
     clean.result = { ...clean.result, flags: [], errors: [] }
     const shown = text(frame(clean, 120))
     expect(shown).toContain('Nothing needs a decision.')
@@ -414,22 +415,16 @@ describe('the summary', () => {
   })
 })
 
-describe('the summary, agent first', () => {
-  const flag = (rule: string, i: number): Flag => ({
+describe('the summary, with work left', () => {
+  const flags: Flag[] = Array.from({ length: 6 }, (_, i) => ({
     transform: 'v2/props',
-    rule,
+    rule: 'admonition-icon',
     file: `f${i}.tsx`,
     line: 1,
-    message: `Message ${rule}`,
+    message: `Message ${i}`,
     url: 'https://example.com/docs#7-prop-and-variant-changes',
-    comment: `TODO(cerberus-v2): ${rule}`,
-  })
-  const flags = [
-    ...Array.from({ length: 3 }, (_, i) => flag('tag-gradient-usage', i)),
-    flag('field-part-child', 3),
-    flag('admonition-icon', 4),
-    flag('unknown', 5),
-  ]
+    comment: 'TODO(cerberus-v2): x',
+  }))
   const summary = (overrides: Partial<SummaryModel> = {}): SummaryModel => ({
     versions,
     paths: ['.'],
@@ -449,80 +444,105 @@ describe('the summary, agent first', () => {
     },
     runMs: 1500,
     report: { file: 'cerberus-v2-report.json' },
+    agent: 'claude',
+    outlook: { automatic: 3, guided: 2, choices: 1, choicePlaces: 4 },
     ...overrides,
   })
-  const frame = (m: SummaryModel, rows = 120) =>
-    text(summaryFrame(m, { cols: 120, rows, ms: LATE }))
+  const frame = (m: SummaryModel, cols = 120, rows = 70) =>
+    summaryFrame(m, { cols, rows, ms: LATE })
 
-  test('leads with the skill and the prompt, and lists only what a person does', () => {
-    const shown = frame(summary())
-    expect(shown).toContain('LET YOUR AGENT FINISH')
-    // ask flags stay with the person; check and fix flags go to the agent
-    expect(shown).toContain('3 of 6 TODOs')
-    expect(shown).toContain('Press enter and the codemod will:')
-    expect(shown).toContain(
-      'Upgrade Cerberus and Panda with npm, then run panda codegen',
-    )
-    expect(shown).toContain('Add the migration skill for your agent')
-    expect(shown).toContain('Print the prompt for your agent')
-    expect(shown).toContain('"Finish the Cerberus v2 migration"')
-    expect(shown).toContain('ONLY YOU')
-    expect(shown).toMatch(/3 {2}Choose: A gradient Tag/)
-    expect(shown).toMatch(/1 {2}Check by eye/)
-    expect(shown).toContain('enter let the agent finish')
-    expect(shown).toContain('s only add skill')
-    expect(shown).toContain('m by hand')
-    // Enter does the install: there's nothing to approve by hand
-    expect(shown).not.toContain('Approve the package install')
+  test('offers two ways to finish, Claude Code recommended', () => {
+    const shown = text(frame(summary()))
+    expect(shown).toContain('LEFT TO SETTLE   6 TODOs')
+    expect(shown).toMatch(/fixed for you .*need an edit .*choice/)
+    expect(shown).toContain('about looks, in 4 places')
+    expect(shown).toContain('N E X T   S T E P S')
+    expect(shown).toContain('Finish with Claude Code')
+    expect(shown).toContain('Finish by hand')
+    expect(shown).toContain('enter start')
     expect(shown).not.toContain('NEEDS A DECISION')
-    expect(shown).not.toContain('NEXT STEPS')
-  })
-
-  test('once the skill is added, it says where', () => {
-    const shown = frame(
-      summary({
-        skill: { dirs: ['.claude/skills/cerberus-v2-migration'] },
-      }),
-    )
-    expect(shown).toContain('Use the migration skill in .claude/skills')
-    expect(shown).not.toContain('s only add skill')
-    expect(frame(summary({ skill: { error: 'EACCES' } }))).toContain(
-      'Could not add it: EACCES',
-    )
-  })
-
-  test('with Claude Code installed, enter opens it', () => {
-    const shown = frame(summary({ agent: 'claude' }))
-    expect(shown).toContain(
-      'Open Claude Code with "Finish the Cerberus v2 migration"',
-    )
-    expect(shown).not.toContain('Print the prompt')
-  })
-
-  test('the steps by hand have no enter hand-off', () => {
-    const shown = frame(summary({ manual: true }))
-    expect(shown).not.toContain('enter let the agent finish')
-    expect(shown).toContain('m agent')
-  })
-
-  test('a dry run or an unwritten run keeps the steps by hand', () => {
-    for (const shown of [
-      frame(summary({ dryRun: true })),
-      frame(
-        summary({
-          result: { ...summary().result, unwritten: true },
-        }),
-      ),
-    ]) {
-      expect(shown).not.toContain('LET YOUR AGENT FINISH')
-      expect(shown).toContain('NEEDS A DECISION')
-      expect(shown).toMatch(/NEXT STEPS(?! BY HAND)/)
-      expect(shown).not.toContain('m by hand')
+    // The badge is in the edge of Claude's card, whichever card is picked
+    for (const cursor of [0, 1] as const) {
+      const top = text(frame(summary({ cursor })))
+        .split('\n')
+        .find((line) => line.includes('★ RECOMMENDED'))
+      const [left, right] = (top ?? '').trim().split(/(?<=╮)\s+/)
+      expect(left).toContain('RECOMMENDED')
+      expect(left.length).toBe(right.length)
     }
   })
 
-  test('the copied commands leave out the skill', () => {
-    expect(stepCommands(false).some((c) => c.includes(' skill'))).toBe(false)
+  test('only the breakdown is a bar: what is left is counted', () => {
+    const bars = text(frame(summary()))
+      .split('\n')
+      .filter((line) => /⠶{8}|⠒{8}/.test(line))
+    expect(bars).toHaveLength(1)
+  })
+
+  test('every window size keeps the cards and the keys', () => {
+    for (const cols of [60, 80, 100, 160]) {
+      for (const rows of [30, 40, 46, 60]) {
+        const lines = frame(summary(), cols, rows)
+        for (const line of lines) {
+          expect(lineWidth(line)).toBeLessThanOrEqual(cols)
+        }
+        if (cols >= 80) expect(lines.length).toBeLessThanOrEqual(rows)
+        expect(text(lines)).toContain('Finish by hand')
+        expect(text(lines)).toContain('enter start')
+      }
+    }
+  })
+
+  test('the highlight moves between them', () => {
+    const marked = (cursor: 0 | 1) =>
+      text(frame(summary({ cursor })))
+        .split('\n')
+        .find((line) => line.includes('Finish by hand')) ?? ''
+    expect(marked(0).indexOf('›')).toBeLessThan(marked(0).indexOf('Finish by'))
+    expect(marked(1)).toMatch(/› +Finish by hand/)
+  })
+
+  test('without Claude Code, the agent card is for any agent', () => {
+    const shown = text(frame(summary({ agent: null })))
+    expect(shown).toContain('Finish by hand')
+    expect(shown).not.toContain('Opens Claude Code')
+    expect(shown).not.toContain('RECOMMENDED')
+  })
+
+  test('says where --skill put the skill, or why not', () => {
+    expect(
+      text(
+        frame(
+          summary({
+            skill: { dirs: ['.claude/skills/cerberus-v2-migration'] },
+          }),
+        ),
+      ),
+    ).toContain('Added the migration skill to .claude/skills')
+    expect(text(frame(summary({ skill: { error: 'EACCES' } })))).toContain(
+      'Could not add the skill: EACCES',
+    )
+  })
+
+  test('fits an 80x24 terminal, cards and keys included', () => {
+    const lines = frame(summary(), 80, 24)
+    expect(lines.length).toBeLessThanOrEqual(24)
+    for (const line of lines) expect(lineWidth(line)).toBeLessThanOrEqual(80)
+    expect(text(lines)).toContain('Finish by hand')
+    expect(text(lines)).toContain('enter start')
+  })
+
+  test('a dry run or an unwritten run has nothing to finish', () => {
+    for (const shown of [
+      text(frame(summary({ dryRun: true }))),
+      text(
+        frame(summary({ result: { ...summary().result, unwritten: true } })),
+      ),
+    ]) {
+      expect(shown).not.toContain('Finish by hand')
+      expect(shown).toContain('NEEDS A DECISION')
+      expect(shown).toContain('NEXT STEPS')
+    }
   })
 })
 

@@ -36,6 +36,12 @@ export { clamp, easeInOut, easeOut, easeOutBack, gauss, rng } from './math'
 export { buildFacets, type Facet, type Point } from './art/rig'
 export { DOT, renderLogo, type ArtCell, type LogoOptions } from './art/dots'
 export { WORDMARK } from './art/wordmark'
+export { numeral } from './art/numerals'
+export {
+  U as SCENE_TIMELINE,
+  fireLine,
+  underworldFrame,
+} from './art/underworld'
 export {
   COMPACT_ROWS,
   LOGO_COLS,
@@ -112,3 +118,18 @@ export {
   type PanelOptions,
   type PanelRow,
 } from './widgets'
+export { SCENES, SKETCH_COLS, SKETCH_ROWS } from '../guided/scenes'
+export { pathFrame } from './guided/path-screen'
+export {
+  behaviorFrame,
+  cardFrame,
+  choiceFrame,
+  doneFrame,
+  doneTitle,
+  tasksFrame,
+} from './guided/screens'
+export { celebrationFrame } from './guided/celebration'
+export { progressOf, waitingFrame } from './guided/waiting'
+export { runGuided, type GuidedOptions } from './guided/start'
+export { celebrates } from './guided/model'
+export type * from './guided/model'

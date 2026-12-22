@@ -1,6 +1,6 @@
 /** Start the interactive mode on a terminal and wait for it to end. */
 import { render } from 'ink'
-import { agentCommand } from '../finish'
+import { agentCommand } from '../upgrade'
 import type { CliOptions } from '../args'
 import { gitHead, type GitStatus } from '../git'
 import { cerberusPackage } from '../preflight'
@@ -8,6 +8,7 @@ import { TRANSFORM_GROUPS } from '../transforms/index'
 import { packageVersion, targetVersion } from '../version'
 import { App, realTiming, type Outcome, type Timing } from './app'
 import { detectColorDepth } from './color'
+import { terminalInput } from './input'
 import { createSystem, type System } from './system'
 
 export interface Terminal {
@@ -40,6 +41,7 @@ export async function runTui(
 ): Promise<Outcome> {
   const { cwd, env, terminal, git } = environment
   const codemod = packageVersion()
+  const input = terminalInput(terminal.stdin)
   const app = render(
     <App
       options={options}
@@ -68,7 +70,7 @@ export async function runTui(
       }
     />,
     {
-      stdin: terminal.stdin,
+      stdin: input.stdin,
       stdout: terminal.stdout,
       exitOnCtrlC: false,
       patchConsole: false,
@@ -79,5 +81,9 @@ export async function runTui(
       debug: environment.debug,
     },
   )
-  return (await app.waitUntilExit()) as Outcome
+  try {
+    return (await app.waitUntilExit()) as Outcome
+  } finally {
+    input.close()
+  }
 }

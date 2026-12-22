@@ -8,7 +8,7 @@ import { GUIDE_URL } from '../guide'
 import { personItems } from '../handoff'
 import { nextSteps, rewrittenPaths, finishCommand } from '../next-steps'
 import type { RunResult } from '../run'
-import { AGENT_PROMPT, skillPlaces, type SkillWrite } from '../skill'
+import { skillPlaces, type SkillWrite } from '../skill'
 
 export function formatDiff(result: RunResult): string {
   return result.changed
@@ -34,9 +34,9 @@ const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? '' : 's'}`
 
 /**
- * The plain summary, agent first: what the run did, then how an agent with
- * the migration skill finishes it and the short list only a person can do,
- * then the details (TODOs, errors) and the next steps by hand.
+ * The plain summary: what the run did, how to finish it (with Claude Code or
+ * by hand, the same command), what only a person can do, then the details
+ * (TODOs, errors) and every next step.
  */
 export function formatSummary(
   result: RunResult,
@@ -74,7 +74,7 @@ export function formatSummary(
   }
 
   if (agent) {
-    lines.push('', 'Let your agent finish:', `  ${agent.command}`)
+    lines.push('', 'Finish with Claude Code, or by hand:', `  ${agent.command}`)
     if (skill && 'dirs' in skill) {
       lines.push(
         `  (The migration skill is already in ${skillPlaces(skill.dirs)}.)`,
@@ -83,14 +83,13 @@ export function formatSummary(
       lines.push(`  Could not add the skill: ${skill.error}`)
     }
     lines.push(
-      `  It upgrades the packages, runs codegen, adds the migration skill and opens Claude Code with "${AGENT_PROMPT}".`,
-      '  The agent does the next steps below, fixes the TODOs and type errors, checks §6, and re-runs this codemod until it reports clean.',
+      '  It upgrades the packages, fixes the TODOs with one right answer, and type-checks and re-runs the codemod at the end.',
+      '  In a terminal, you pick who does the rest: Claude Code, or you, one card at a time. Without one, it prints the prompt for your agent.',
       '',
-      'Only you (the agent walks you through each one):',
+      'Only you, either way (with before and after previews):',
       ...personItems({
         flags: result.flags,
         errors: result.errors,
-        install: false,
       }).map(
         (item) =>
           `  ${item.count === undefined ? '' : `${item.count}  `}${item.text}${item.section ? ` (guide ${item.section})` : ''}`,
@@ -99,7 +98,7 @@ export function formatSummary(
   } else if (options.dryRun) {
     lines.push(
       '',
-      `Then let your agent finish: run again without --dry-run, then run ${finishCommand()}. It upgrades the packages and opens your agent with "${AGENT_PROMPT}".`,
+      `Then finish: run again without --dry-run, then run ${finishCommand()}. It upgrades the packages and takes you through the rest, with Claude Code or by hand.`,
     )
   }
 
@@ -130,7 +129,7 @@ export function formatSummary(
 
   lines.push(
     '',
-    agent ? 'Next steps by hand (the agent does these):' : 'Next steps:',
+    agent ? 'Every step (finish does these with you):' : 'Next steps:',
   )
   for (const step of steps.filter((s) => s.id !== 'agent')) {
     lines.push(`  ${step.title}`)

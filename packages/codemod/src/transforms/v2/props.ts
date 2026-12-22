@@ -702,21 +702,14 @@ export const props = jsTransform(
             PROPS_URL,
           )
         }
-        // `usage` is optional on a gradient tag: only one that's set, or a
-        // spread that could set it, can be something other than outlined
-        if (
-          attribute('gradient') &&
-          (attribute('usage') || hasSpread) &&
-          usage !== 'outlined'
-        ) {
+        // v2 fills a gradient tag unless it's outlined, so `filled` is a
+        // leftover: ask whether to keep the fill. A dynamic usage or a spread
+        // renders as in v1, so there is nothing to check
+        if (attribute('gradient') && attribute('usage') && usage === 'filled') {
           context.flag(
             line,
             'tag-gradient-usage',
-            typeof usage === 'string'
-              ? 'Gradient tags take only usage="outlined" in v2.'
-              : attribute('usage')
-                ? 'Gradient tags take only usage="outlined" in v2, and this usage isn\'t a literal: check it.'
-                : 'Gradient tags take only usage="outlined" in v2, and the spread here can set usage: check it.',
+            'Gradient tags are filled unless they say usage="outlined" in v2: drop usage="filled" to keep the fill.',
             PROPS_URL,
           )
         }

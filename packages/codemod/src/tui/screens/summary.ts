@@ -1,18 +1,26 @@
 /**
- * The summary: what changed per transform, then, agent first, how an agent
- * with the migration skill finishes the migration (the primary call to
- * action) and the short list only a person can do. `m` swaps those for the
- * spots that need a decision and the next steps by hand. It reads the run
- * result and `nextSteps()`, the same data as the plain summary and the report.
+ * The summary: what changed per transform, what's left, and the two ways to
+ * finish, with Claude Code or by hand. A run with nothing to finish
+ * (a dry run, a clean re-run) lists its decisions and next steps instead. It
+ * reads the run result and `nextSteps()`, the same data as the plain summary
+ * and the report.
  */
 import { guideSection } from '../../guide'
-import { handoff, personItems } from '../../handoff'
 import { nextSteps, rewrittenPaths } from '../../next-steps'
-import { AGENT_PROMPT, skillPlaces } from '../../skill'
+import { skillPlaces } from '../../skill'
 import type { RunResult } from '../../run'
 import type { Flag } from '../../types'
+import { numeral } from '../art/numerals'
+import { fireLine } from '../art/underworld'
 import { mix } from '../color'
-import { row, seg, space, type Line } from '../line'
+import {
+  pathCards,
+  sharedLine,
+  type Outlook,
+  type PathsModel,
+} from '../guided/cards'
+import { wrap } from '../guided/chrome'
+import { fit, lineWidth, row, seg, space, type Line } from '../line'
 import { clamp, easeOut } from '../math'
 import type { Frame, SummaryModel } from '../model'
 import {
@@ -84,7 +92,7 @@ function stepsOf(model: SummaryModel) {
   })
 }
 
-/** Whether the agent view offers the skill: a written run with steps left. */
+/** Whether there is something to finish: a written run with steps left. */
 export function offersAgent(model: SummaryModel): boolean {
   return stepsOf(model).some((step) => step.id === 'agent')
 }
@@ -96,6 +104,12 @@ interface Layout {
   stepGap: boolean
   decisions: number
   errors: number
+  /** Leave out the transforms and the large numbers: a short window. */
+  short?: boolean
+  /** Rows of fire over the next steps. */
+  fire?: number
+  /** More space around the fire. */
+  air?: boolean
 }
 
 function title(model: SummaryModel, ms: number): Line {
@@ -295,7 +309,7 @@ function stepsPanel(
     return reveal(ms, N_AT + 250 + i * 100, [...lines, ...gap])
   })
   return panel(page, {
-    title: offersAgent(model) ? 'Next steps by hand' : 'Next steps',
+    title: 'Next steps',
     cta: true,
     ms,
     at: N_AT,
@@ -304,177 +318,204 @@ function stepsPanel(
   })
 }
 
-function agentPanel(
-  page: Page,
-  model: SummaryModel,
-  ms: number,
-  gaps: boolean,
-): Line[] {
-  const { flags } = model.result
-  const { fixes, checks } = handoff(flags)
-  const flash = ms > N_AT + 450 ? clamp(1 - (ms - (N_AT + 450)) / 700) : 0
-  const step = (n: string, line: Line): Line => [
-    space(4),
-    seg(n.padEnd(4), t.a60, { bold: true }),
-    ...line,
-  ]
-  const skill = model.skill
-  const added = skill && 'dirs' in skill
-  const rows: Line[] = model.dryRun
-    ? [
-        [
-          space(4),
-          seg('Run again without --dry-run, then press ', t.sub),
-          seg('enter', t.a20, { bold: true }),
-          seg(
-            ' on this screen: the codemod upgrades the packages and hands the rest to your agent.',
-            t.sub,
-          ),
-        ],
-      ]
-    : [
-        [
-          space(4),
-          seg('Press ', t.sub),
-          seg('enter', t.a20, { bold: true }),
-          seg(' and the codemod will:', t.sub),
-        ],
-        ...(gaps ? [[]] : []),
-        step('1', [
-          seg(
-            `Upgrade Cerberus and Panda with ${model.result.project?.packageManager ?? 'npm'}, then run panda codegen`,
-            t.text,
-          ),
-        ]),
-        added
-          ? step('2', [
-              seg('Use the migration skill in ', t.text),
-              seg(skillPlaces(skill.dirs), t.a30),
-            ])
-          : step('2', [seg('Add the migration skill for your agent', t.text)]),
-        ...(skill && 'error' in skill
-          ? [[space(8), seg(`Could not add it: ${clean(skill.error)}`, t.a40)]]
-          : []),
-        model.agent
-          ? step('3', [
-              seg('Open Claude Code with ', t.text),
-              seg(`"${AGENT_PROMPT}"`, t.a20, { bold: true }),
-            ])
-          : step('3', [
-              seg('Print the prompt for your agent: ', t.text),
-              seg(`"${AGENT_PROMPT}"`, t.a20, { bold: true }),
-            ]),
-        ...(gaps ? [[]] : []),
-        [
-          space(8),
-          seg(
-            `The agent fixes ${plural(fixes + checks, 'TODO')} and the type errors, and checks §6.`,
-            t.muted,
-          ),
-        ],
-        [
-          space(8),
-          seg(
-            "It re-runs this codemod until it's clean, then walks you through what's left.",
-            t.muted,
-          ),
-        ],
-      ]
-  return panel(page, {
-    title: 'Let your agent finish',
-    aside: flags.length
-      ? `${fixes + checks} of ${plural(flags.length, 'TODO')}`
-      : undefined,
-    cta: true,
-    ms,
-    at: D_AT,
-    flash,
-    rows: rows.flatMap((line, i) => reveal(ms, D_AT + 250 + i * 60, [line])),
-  })
-}
-
-function peoplePanel(
-  page: Page,
-  model: SummaryModel,
-  ms: number,
-  limit: number,
-): Line[] {
-  const items = personItems({
-    flags: model.result.flags,
-    errors: model.result.errors,
-    // Enter does the install: nothing to approve by hand
-    install: false,
-  })
-  const shown = items.slice(
-    0,
-    items.length > limit ? Math.max(1, limit - 1) : limit,
-  )
-  const hidden = items.length - shown.length
-  const rows: Line[] = [
-    ...shown.flatMap((item, i) =>
-      reveal(ms, N_AT + 250 + i * 90, [
-        row(page.w, [
-          {
-            content: seg(
-              item.count === undefined ? '·' : String(item.count).padStart(2),
-              t.a50,
-            ),
-            width: 4,
-          },
-          { content: seg(clean(item.text), t.text) },
-          {
-            content: seg(item.section ? `guide ${item.section}` : '', t.faint),
-            width: 14,
-            align: 'right',
-          },
-        ]),
-      ]),
+/** One mark per TODO, as many as fit: `◆◆◆◆◆◆ +12`. */
+function pips(count: number, width: number, lit: number, color: string): Line {
+  const room = Math.floor(width / 2)
+  const shown = count > room ? Math.max(1, room - 3) : count
+  return [
+    ...Array.from({ length: shown }, (_, i) =>
+      seg('◆ ', i < lit * shown ? color : t.rule),
     ),
-    ...(hidden
-      ? reveal(ms, N_AT + 250 + shown.length * 90, [
-          [space(4), seg(`and ${hidden} more: press m`, t.faint)],
-        ])
-      : []),
+    ...(count > shown ? [seg(`+${count - shown}`, t.faint)] : []),
   ]
-  return panel(page, {
-    title: 'Only you',
-    aside: plural(items.length, 'thing'),
-    ms,
-    at: N_AT,
-    rows,
+}
+
+/**
+ * What the run left, by who settles it: a tally in large numbers. Nothing like
+ * the bar above it, which is what the run did.
+ */
+function tally(
+  page: Page,
+  outlook: Outlook,
+  ms: number,
+  large: boolean,
+): Line[] {
+  const { automatic, guided, choices, choicePlaces } = outlook
+  const parts = [
+    {
+      count: automatic,
+      text: 'fixed for you',
+      detail: 'by the codemod, next',
+      color: t.a50,
+    },
+    {
+      count: guided,
+      text: guided === 1 ? 'needs an edit' : 'need an edit',
+      detail: 'or a yes',
+      color: t.a30,
+    },
+    {
+      count: choices,
+      text: choices === 1 ? 'choice' : 'choices',
+      detail: `about looks, in ${plural(choicePlaces, 'place')}`,
+      color: t.hot,
+    },
+  ].filter(({ count }) => count)
+  if (!parts.length) {
+    return [
+      indent(page, [
+        space(4),
+        seg('No TODOs left. ', t.text),
+        seg('The upgrade and the type errors come next.', t.muted),
+      ]),
+    ]
+  }
+  const room = page.w - 4
+  const width = Math.floor(room / 3)
+  if (!large || width < 26) {
+    const inline = parts.flatMap(({ count, text, color }, i): Line => [
+      ...(i ? [space(4)] : []),
+      seg(String(count), color, { bold: true }),
+      seg(` ${text}`, t.muted),
+    ])
+    return [indent(page, [space(4), ...inline])]
+  }
+  const blocks = parts.map((part, i) => {
+    const age = ms - D_AT - 150 - i * 160
+    const k = easeOut(age / 700)
+    // The numbers count up and cool down
+    const heat = clamp(1 - (age - 300) / 900)
+    const number = numeral(part.count * k, (down) =>
+      mix(t.bg, mix(mix(part.color, t.a70, down * 0.55), t.hot, heat), k),
+    )
+    const digits = String(part.count).length * 5 + 1
+    const words: Line[] = [
+      [seg(part.text, mix(t.bg, t.text, k), { bold: true })],
+      [seg(part.detail, mix(t.bg, t.muted, k))],
+      pips(
+        part.count === choices && part.text.startsWith('choice')
+          ? choicePlaces
+          : part.count,
+        width - digits - 3,
+        k,
+        mix(part.color, t.a80, 0.35),
+      ),
+    ]
+    return number.map((line, row) =>
+      fit([...fit(line, digits), space(1), ...words[row]], width),
+    )
   })
+  return [0, 1, 2].map((row) =>
+    indent(page, [space(4), ...blocks.flatMap((block) => block[row])]),
+  )
+}
+
+const pathsOf = (model: SummaryModel): PathsModel => ({
+  cursor: model.cursor ?? 0,
+  movedAt: model.movedAt,
+  claude: Boolean(model.agent),
+  outlook: model.outlook ?? {
+    automatic: 0,
+    guided: model.result.flags.length,
+    choices: 0,
+    choicePlaces: 0,
+  },
+})
+
+/** A line in the middle of the page. */
+const middle = (page: Page, line: Line) =>
+  indent(page, [
+    space(Math.max(0, Math.floor((page.w - lineWidth(line)) / 2))),
+    ...line,
+  ])
+
+/**
+ * What's left, then the way over the fire: the next steps. They are centered
+ * and lit, so they read as the place to act and not as more of the summary.
+ */
+function finishSection(
+  page: Page,
+  model: SummaryModel,
+  ms: number,
+  layout: Layout,
+): Line[] {
+  const paths = pathsOf(model)
+  const gap = layout.stepGap ? blank() : []
+  const age = ms - N_AT
+  const fire = layout.fire ?? 0
+  const heading = page.w >= 60 ? [...'NEXT STEPS'].join(' ') : 'NEXT STEPS'
+  return [
+    ...reveal(ms, D_AT, [
+      indent(page, [
+        seg('LEFT TO SETTLE', t.a60),
+        seg(`   ${plural(model.result.flags.length, 'TODO')}`, t.muted),
+      ]),
+    ]),
+    ...(layout.short ? [] : gap),
+    ...reveal(ms, D_AT + 150, tally(page, paths.outlook, ms, !layout.short)),
+    ...blank(layout.air ? 2 : layout.stepGap ? 1 : 0),
+    ...(fire
+      ? age < 0
+        ? blank(fire)
+        : fireLine(page.cols, fire, ms, easeOut(age / 1100))
+      : blank()),
+    ...blank(layout.air ? 1 : 0),
+    ...reveal(ms, N_AT + 250, [
+      middle(page, [
+        seg(heading, mix(t.hot, t.a30, clamp((age - 250) / 900)), {
+          bold: true,
+        }),
+      ]),
+      ...gap,
+      ...(layout.short ? [] : wrap(sharedLine(paths), page.w - 4)).map((text) =>
+        middle(page, [seg(text, t.sub)]),
+      ),
+      ...gap,
+    ]),
+    ...pathCards(page, paths, ms, N_AT + 400, !layout.stepGap),
+  ]
 }
 
 function footer(page: Page, model: SummaryModel, ms: number): Line[] {
   const agent = offersAgent(model)
-  const manual = !agent || model.manual
-  const added = Boolean(model.skill && 'dirs' in model.skill)
-  const hints: KeyHint[] = [
-    ...(agent && !manual
-      ? [{ key: 'enter', label: 'let the agent finish', primary: true }]
-      : []),
-    ...(agent && !added && !manual
-      ? [{ key: 's', label: 'only add skill' }]
-      : []),
-    manual
-      ? { key: 'c', label: 'copy commands', primary: !agent || model.manual }
-      : { key: 'c', label: 'copy prompt' },
-    ...(agent ? [{ key: 'm', label: model.manual ? 'agent' : 'by hand' }] : []),
-    ...('file' in model.report ? [{ key: 'r', label: 'open report' }] : []),
-    { key: 'g', label: 'open guide' },
-    ...(model.result.changed.length ? [{ key: 'd', label: 'view diff' }] : []),
-    { key: 'q', label: 'done' },
-  ]
+  const hints: KeyHint[] = agent
+    ? [
+        { key: 'enter', label: 'start', primary: true },
+        { key: '←→', label: 'choose' },
+        ...(model.result.changed.length ? [{ key: 'd', label: 'diff' }] : []),
+        ...('file' in model.report ? [{ key: 'r', label: 'report' }] : []),
+        { key: 'g', label: 'guide' },
+        { key: 'q', label: 'later' },
+      ]
+    : [
+        { key: 'c', label: 'copy commands', primary: true },
+        ...('file' in model.report ? [{ key: 'r', label: 'open report' }] : []),
+        { key: 'g', label: 'open guide' },
+        ...(model.result.changed.length
+          ? [{ key: 'd', label: 'view diff' }]
+          : []),
+        { key: 'q', label: 'done' },
+      ]
   const notice =
     model.notice && ms - model.notice.at < NOTICE_MS
       ? [seg(model.notice.text, t.a40)]
       : []
+  const { skill } = model
+  const added: Line[] = !skill
+    ? []
+    : 'dirs' in skill
+      ? [
+          [
+            seg(
+              `Added the migration skill to ${skillPlaces(skill.dirs)}`,
+              t.faint,
+            ),
+          ],
+        ]
+      : [[seg(`Could not add the skill: ${clean(skill.error)}`, t.a40)]]
   const report: Line[] =
     'file' in model.report
-      ? [
-          [seg('Report saved to ', t.faint), seg(model.report.file, t.sub)],
-          [seg('The agent reads it to work through the TODOs.', t.faint)],
-        ]
+      ? [[seg('Report saved to ', t.faint), seg(model.report.file, t.sub)]]
       : [
           [
             seg(
@@ -490,7 +531,7 @@ function footer(page: Page, model: SummaryModel, ms: number): Line[] {
     ...reveal(
       ms,
       N_AT + 800,
-      report.map((line) => indent(page, line)),
+      [...report, ...added].map((line) => indent(page, line)),
     ),
   ]
 }
@@ -505,15 +546,10 @@ function build(model: SummaryModel, frame: Frame, layout: Layout): Line[] {
     ...gap,
     indent(page, title(model, ms)),
     ...gap,
-    ...breakdown(page, model, ms),
-    ...gap,
+    ...(layout.short ? [] : [...breakdown(page, model, ms), ...gap]),
     ...errorsPanel(page, model, ms, layout.errors),
-    ...(offersAgent(model) && !model.manual
-      ? [
-          ...agentPanel(page, model, ms, layout.stepGap),
-          [],
-          ...peoplePanel(page, model, ms, layout.decisions),
-        ]
+    ...(offersAgent(model)
+      ? finishSection(page, model, ms, layout)
       : [
           ...decisionsPanel(page, model, ms, layout.decisions),
           [],
@@ -524,20 +560,41 @@ function build(model: SummaryModel, frame: Frame, layout: Layout): Line[] {
   ]
 }
 
+/** The summary with the two ways to finish, as roomy as the window allows. */
+function finishFrame(
+  model: SummaryModel,
+  frame: Frame,
+  errors: number,
+): Line[] {
+  const layouts = [
+    { gap: 2, stepGap: true, fire: 5, air: true },
+    { gap: 2, stepGap: true, fire: 4 },
+    { gap: 2, stepGap: true, fire: 3 },
+    { gap: 1, stepGap: true, fire: 3 },
+    { gap: 1, stepGap: true, fire: 2 },
+    { gap: 1, stepGap: false, fire: 2 },
+    { gap: 1, stepGap: false, fire: 0, short: true },
+  ]
+  let lines: Line[] = []
+  for (const layout of layouts) {
+    lines = build(model, frame, {
+      ...layout,
+      decisions: 1,
+      errors: Math.min(errors, 2),
+    })
+    if (lines.length <= frame.rows) break
+  }
+  return lines
+}
+
 /**
  * The roomiest layout that fits the window. Spacing goes before decisions:
  * at least five kinds (then three, then one) stay listed while gaps shrink.
  */
 export function summaryFrame(model: SummaryModel, frame: Frame): Line[] {
-  const groups =
-    offersAgent(model) && !model.manual
-      ? personItems({
-          flags: model.result.flags,
-          errors: model.result.errors,
-          install: true,
-        }).length
-      : decisionGroups(model.result.flags).length
   const errors = model.result.errors.length
+  if (offersAgent(model)) return finishFrame(model, frame, errors)
+  const groups = decisionGroups(model.result.flags).length
   const spacings = [
     [2, true],
     [1, true],

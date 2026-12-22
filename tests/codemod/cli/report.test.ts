@@ -76,6 +76,10 @@ async function run(...args: string[]): Promise<CodemodReport> {
   // The version changes with every release
   expect(report.codemod.version).toBe(packageVersion())
   report.codemod.version = '<version>'
+  for (const step of report.nextSteps) {
+    step.command = step.command?.replaceAll(packageVersion(), '<version>')
+    if (step.command === undefined) delete step.command
+  }
   return report
 }
 

@@ -109,6 +109,8 @@ export interface PanelRow {
 }
 
 export interface PanelOptions {
+  /** No empty rows above and below the content. */
+  tight?: boolean
   title: string
   /** The primary action: a brighter border. */
   cta?: boolean
@@ -127,7 +129,16 @@ export interface PanelOptions {
  * the title lines up with section labels and the rows with their content.
  */
 export function panel(page: Page, options: PanelOptions): Line[] {
-  const { title, cta, aside, rows, ms = 1e9, at = 0, flash = 0 } = options
+  const {
+    title,
+    cta,
+    aside,
+    rows,
+    ms = 1e9,
+    at = 0,
+    flash = 0,
+    tight,
+  } = options
   const k = clamp((ms - at) / 420)
   const edge = mix(cta ? t.a70 : t.a90, t.a40, flash)
   const top = mix(t.bg, edge, easeOut(k * 1.4))
@@ -158,7 +169,8 @@ export function panel(page: Page, options: PanelOptions): Line[] {
 
   const margin = space(page.pad - 3)
   const side = seg('│', frame)
-  const body = [[] as Line, ...rows, [] as Line].map((item): Line => {
+  const inset: Line[] = tight ? [] : [[]]
+  const body = [...inset, ...rows, ...inset].map((item): Line => {
     const { line, bg } = Array.isArray(item) ? { line: item } : item
     const inner = fit(line, page.w)
     const highlight = (text: string) => seg(text, undefined, bg ? { bg } : {})

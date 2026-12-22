@@ -49,39 +49,43 @@ It writes every changed file or none.
 ## The interactive mode
 
 In a terminal it runs as an app. You pick the transforms, watch each one run,
-and finish on a summary that hands the rest to your agent and lists what only
-you can do (`m` shows the decisions and next steps by hand).
+and finish on a summary with two ways to do the rest: with Claude Code
+(recommended), or by hand.
 
 <img width="1024" alt="The run screen: a progress bar per transform with its change count, file and edit counters, and a Live panel listing each rewrite as it happens, such as ButtonGroup → Button.Group and Text as small → cerberus.small." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/run.gif" />
 
-<img width="1024" alt="The summary screen: 291 edits in 148 files, a breakdown per transform, a Needs a decision panel that groups the 52 TODO(cerberus-v2) comments with their guide sections, a Next steps panel with the formatter, install, codegen, path alias, tsc and changed-behavior steps, and keys to copy the commands, open the report and open the guide." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/summary.gif" />
+<img width="1024" alt="The summary screen: 317 edits in 146 files with a breakdown per transform, then what's left to settle in large numbers (34 TODOs that need an edit or a yes, 1 choice about looks). Below a line of fire, Next steps offers two cards: Finish with Claude Code, marked Recommended, and Finish by hand. The keys start one, show the diff, and open the report or the guide." src="https://raw.githubusercontent.com/omnifed/cerberus/main/docs/public/images/codemod/summary.gif" />
 
 _Recorded on the `docs/examples` of Cerberus 1.9.0._
 
 `--plain`, `CI`, `NO_COLOR` or a pipe give plain text output instead.
 
-## Finish with an agent
+## Finish the migration
 
-Press `enter` on the summary, and the codemod hands the rest to your agent. It
-upgrades the packages (with the catalog entries and pnpm settings the install
-needs), runs `panda codegen`, adds the migration skill and opens Claude Code
-with **"Finish the Cerberus v2 migration"**. Without Claude Code, it prints and
-copies that prompt for any agent. In plain mode, run the same step:
+What's left after a run needs an edit, a type fix or a choice about how
+something should look. Pick how to finish on the summary, or run:
 
 ```sh
 npx @cerberus-design/codemod@<version> finish
 ```
 
-The agent fixes the TODOs and the type errors, checks the changed behavior,
-and re-runs the codemod until it reports `clean`. It fixes on its own only
-what keeps your v1 render. Then it walks you through each choice that's left,
-one at a time, with a before and after sketch in text, and through the visual
-checks.
+Either way, the codemod first upgrades the packages (with the catalog entries
+and pnpm settings the install needs), runs `panda codegen`, and fixes
+everything with one right answer. Then:
 
-The skill goes in `.claude/skills`, plus `.agents`, `.cursor`, `.gemini` or
-`.github` when your repository has that agent's folder (`--agents` picks
-them). To only add the skill, press `s`, pass `--skill`, or run
-`npx @cerberus-design/codemod@<version> skill`.
+- **By hand**, no AI needed: one card at a time, with your code, a suggested
+  fix, and your editor a key away. Stop and come back whenever you like.
+- **With Claude Code**: it does the edits, and hands back to the codemod when
+  you exit it. Other agents get the prompt.
+
+Both paths show you a before and after for each choice about looks, as a
+sketch in the terminal or with the real styles in your browser (`p`). Both end
+with the same checks: your formatter, codegen, the type errors v1 didn't have,
+and a codemod run that should find nothing.
+
+`skill` or `--skill` only adds the agent skill. It goes in `.claude/skills`,
+plus `.agents`, `.cursor`, `.gemini` or `.github` when your repository has
+that agent's folder (`--agents` picks them).
 
 ## In CI or from an agent
 
@@ -109,7 +113,7 @@ describe every field.
 Upgrading the packages, `panda codegen --clean`, the `styled-system/*` path
 alias, the [changed behavior](https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#6-changed-behavior)
 `tsc` can't catch, and `.mdx` files. Its summary prints each step, and the
-[agent skill](#finish-with-an-agent) does them.
+[`finish` command](#finish-the-migration) takes you through them.
 
 ## License
 

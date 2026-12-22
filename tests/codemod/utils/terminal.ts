@@ -9,6 +9,8 @@ import { EventEmitter } from 'node:events'
 export const KEYS = {
   up: '\x1b[A',
   down: '\x1b[B',
+  right: '\x1b[C',
+  left: '\x1b[D',
   enter: '\r',
   escape: '\x1b',
   space: ' ',

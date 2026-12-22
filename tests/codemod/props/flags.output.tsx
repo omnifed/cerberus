@@ -24,9 +24,8 @@ export function Page(props: Record<string, string>) {
       <Tag onClick={close} palette="danger">Closable ok</Tag>
       <Tag gradient="charon-light">Gradient, usage left out</Tag>
       <Tag gradient="charon-light" usage="outlined">Gradient ok</Tag>
-      {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
+      {/* TODO(cerberus-v2): Gradient tags are filled unless they say usage="outlined" in v2: drop usage="filled" to keep the fill. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
       <Tag gradient="charon-light" usage="filled">Gradient filled</Tag>
-      {/* TODO(cerberus-v2): Gradient tags take only usage="outlined" in v2, and the spread here can set usage: check it. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}
       <Tag gradient="charon-light" {...props}>Gradient spread</Tag>
       <Tag palette="secondaryAction" {...props}>Unknown</Tag>
     </>

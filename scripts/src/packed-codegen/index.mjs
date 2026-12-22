@@ -6,7 +6,9 @@
  * published, then for each package manager (npm's hoisted layout, pnpm's
  * strict one) and each design system makes a throwaway app outside the repo
  * with only the packed tarballs, react, react-dom and @pandacss/dev. It runs
- * `panda codegen` and `panda cssgen` there and checks the output.
+ * `panda codegen` and `panda cssgen` there, checks the output, and type-checks
+ * the app with and without `strict`: a published `.d.ts` can be wrong where the
+ * workspace's own sources are right (`Tag` and `Spinner` in 2.0.0).
  *
  * Usage (from the repo root):
  *   bun scripts/src/packed-codegen/index.mjs [--skip-build] [--pm npm,pnpm]
@@ -44,12 +46,20 @@ export const DESIGN_SYSTEMS = {
   },
 }
 
+const catalogs = async () =>
+  parse(await readFile(join(repoRoot, 'pnpm-workspace.yaml'), 'utf8')).catalogs
+
 /** The @pandacss/dev range the docs tell an app to install. */
 export async function pandaRange() {
-  const workspace = parse(
-    await readFile(join(repoRoot, 'pnpm-workspace.yaml'), 'utf8'),
+  return (await catalogs())?.pandacss?.['@pandacss/dev'] ?? '^2'
+}
+
+/** The workspace's TypeScript. */
+async function typescriptRange() {
+  return (
+    Object.values((await catalogs()) ?? {}).find((c) => c.typescript)
+      ?.typescript ?? 'latest'
   )
-  return workspace.catalogs?.pandacss?.['@pandacss/dev'] ?? '^2'
 }
 
 /**
@@ -57,7 +67,13 @@ export async function pandaRange() {
  * (and pnpm-workspace.yaml for pnpm), by path.
  * @returns {Record<string, string>}
  */
-export function appFiles({ pm, designSystem, tarballs, panda }) {
+export function appFiles({
+  pm,
+  designSystem,
+  tarballs,
+  panda,
+  typescript = 'latest',
+}) {
   const own = Object.fromEntries(
     DESIGN_SYSTEMS[designSystem].install.map((pkg) => [
       `@cerberus-design/${pkg}`,
@@ -74,7 +90,11 @@ export function appFiles({ pm, designSystem, tarballs, panda }) {
     private: true,
     type: 'module',
     dependencies: { ...own, react: '^19', 'react-dom': '^19' },
-    devDependencies: { '@pandacss/dev': panda },
+    devDependencies: {
+      '@pandacss/dev': panda,
+      '@types/react': '^19',
+      typescript,
+    },
     ...(pm === 'npm' ? { overrides } : {}),
   }
   const files = {
@@ -97,6 +117,55 @@ export function appFiles({ pm, designSystem, tarballs, panda }) {
       'export function App() {',
       "  return <Button className={css({ color: 'page.text.initial' })}>Hi</Button>",
       '}',
+      '',
+    ].join('\n'),
+    'tsconfig.json': JSON.stringify(
+      {
+        compilerOptions: {
+          target: 'ES2022',
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+          module: 'ESNext',
+          moduleResolution: 'Bundler',
+          jsx: 'react-jsx',
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+          types: [],
+          paths: { 'styled-system/*': ['./styled-system/*'] },
+        },
+        include: ['src'],
+      },
+      null,
+      2,
+    ),
+    // Every form of the components whose published types were once wrong, and
+    // the errors that must stay errors (types that fell back to `any` pass
+    // everything)
+    'src/types.tsx': [
+      "import { Button, Spinner, Tag, type SpinnerProps, type TagProps } from '@cerberus-design/react'",
+      '',
+      "const spinner: SpinnerProps = { size: '1em' }",
+      "const palette: TagProps['palette'] = 'info'",
+      '',
+      'export const valid = [',
+      '  <Spinner key="number" size={24} />,',
+      '  <Spinner key="string" size="1em" aria-label="Loading" />,',
+      '  <Spinner key="spread" {...spinner} />,',
+      '  <Tag key="filled" palette="success" shape="pill" usage="outlined">a</Tag>,',
+      '  <Tag key="variable" palette={palette}>a</Tag>,',
+      '  <Tag key="gradient" gradient="charon-light" usage="outlined">a</Tag>,',
+      '  <Tag key="closable" palette="danger" onClick={() => {}}>a</Tag>,',
+      '  <Button key="button" size="sm" palette="danger">a</Button>,',
+      ']',
+      '',
+      'export const invalid = [',
+      '  // @ts-expect-error: not a palette',
+      '  <Tag key="a" palette="nope">a</Tag>,',
+      '  // @ts-expect-error: not a size',
+      '  <Spinner key="b" size={{}} />,',
+      '  // @ts-expect-error: not a Button size',
+      '  <Button key="c" size="nope">a</Button>,',
+      ']',
       '',
     ].join('\n'),
   }
@@ -169,6 +238,13 @@ export async function checkApp(dir, pm) {
   if (!existsSync(join(dir, 'styled-system/css/index.js'))) {
     throw new Error('panda codegen wrote no styled-system/css/index.js')
   }
+  for (const strict of [true, false]) {
+    await run(
+      `${EXEC[pm]} tsc -p . --strict ${strict}`,
+      dir,
+      `tsc --strict ${strict}`,
+    )
+  }
   await run(
     `${EXEC[pm]} panda cssgen --outfile styles.css`,
     dir,
@@ -214,12 +290,13 @@ async function main() {
   try {
     const tarballs = await pack(tarballDir, values['skip-build'])
     const panda = await pandaRange()
+    const typescript = await typescriptRange()
     for (const pm of values.pm.split(',')) {
       for (const designSystem of values['design-system'].split(',')) {
         const label = `${pm} / ${DESIGN_SYSTEMS[designSystem].name}`
         const dir = join(root, `${pm}-${designSystem}`)
         for (const [path, content] of Object.entries(
-          appFiles({ pm, designSystem, tarballs, panda }),
+          appFiles({ pm, designSystem, tarballs, panda, typescript }),
         )) {
           await mkdir(join(dir, path, '..'), { recursive: true })
           await writeFile(join(dir, path), content)
