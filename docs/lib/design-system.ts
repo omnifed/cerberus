@@ -12,7 +12,9 @@ export function getVariantKeys(group: keyof typeof data): string[] {
 /**
  * Get the token keys for category data
  */
-export function getCategoryKeys(group: keyof typeof data.categories): TokenPath[] {
+export function getCategoryKeys(
+  group: keyof typeof data.categories,
+): TokenPath[] {
   if (!group) return []
   const [start, end] = data.categories[group]
   return data.paths.slice(start, end) as TokenPath[]
@@ -24,6 +26,21 @@ export function getCategoryKeys(group: keyof typeof data.categories): TokenPath[
 export function getTokenByPath(path: TokenPath): TokenVal | null {
   if (!path) return null
   return data.tokens[path as keyof typeof data.tokens]
+}
+
+const baseValues = new Map<string, string>(
+  (data.values as RawTokenVal[])
+    .filter((tok) => !tok.condition)
+    .map((tok) => [tok.token, tok.value]),
+)
+
+/**
+ * Get the resolved base value of a token, e.g. `0.125rem`. Use this instead of
+ * `cssVar` for paths built at runtime: production builds drop the CSS variable
+ * of every token that Panda can't find statically.
+ */
+export function getTokenValue(path: TokenPath): string | null {
+  return baseValues.get(path) ?? null
 }
 
 /**
