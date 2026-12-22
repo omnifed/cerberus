@@ -33,7 +33,15 @@ Defining a `count` property on the `PaginationOptions` object will enable **serv
 To enable custom page sizes, you need to provide a `customRange` value to the
 `pagination` options. This should be an Array of numbers representing the page sizes to display in the dropdown.
 
-When this is provided, the Data Grid will use the first value in `customRange` as the initial page size.
+The Data Grid starts on the first value in `customRange`. To start on a different one, also set `pageSize` to a value from `customRange`:
+
+```tsx
+<DataGrid
+  columns={columns}
+  data={data}
+  pagination={{ pageSize: 50, customRange: [10, 25, 50, 100] }}
+/>
+```
 
 <Example path="data-grid/pagination" demo="sizes" />
 

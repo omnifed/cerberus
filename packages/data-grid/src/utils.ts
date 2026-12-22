@@ -83,10 +83,7 @@ export function determinePageSize(
   if (typeof options === 'boolean' && options === true) {
     return SM_PAGE_SIZE
   }
-  if (options.customRange?.length) {
-    return options.customRange[0]
-  }
-  return options.pageSize ?? SM_PAGE_SIZE
+  return options.pageSize ?? options.customRange?.[0] ?? SM_PAGE_SIZE
 }
 
 export function determinePageRange(
