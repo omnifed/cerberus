@@ -118,11 +118,15 @@ function childIndent(lines: YamlLine[], block: Block): number {
   return child ? child.indent : block.indent + 2
 }
 
-const PLAIN = /^[\w^~.<>=*][^\s#:]*(?::[^\s#]+)*$/
+// `*` and `>` start an alias and a block scalar, so they need quotes
+const PLAIN = /^[\w^~.<=][^\s#]*$/
 
 /** A scalar as YAML writes it: plain when it can be, else single-quoted. */
 export function yamlScalar(text: string): string {
-  return PLAIN.test(text) && !/^(?:true|false|null|~|yes|no)$/i.test(text)
+  return PLAIN.test(text) &&
+    // A final colon would make it a key
+    !text.endsWith(':') &&
+    !/^(?:true|false|null|~|yes|no)$/i.test(text)
     ? text
     : `'${text.replace(/'/g, "''")}'`
 }
@@ -332,11 +336,20 @@ export function setJsonCatalogs(
       ? pkg.workspaces
       : pkg
   for (const [name, entries] of catalogs) {
-    const target =
-      name === 'default' && (home.catalog || !home.catalogs?.default)
-        ? (home.catalog ??= {})
-        : ((home.catalogs ??= {})[name] ??= {})
-    for (const entry of entries) target[entry.name] = entry.spec
+    // New objects, not assignments: a `__proto__` name stays a plain key
+    const merge = (catalog: Record<string, string> = {}) =>
+      Object.fromEntries([
+        ...Object.entries(catalog),
+        ...entries.map((entry) => [entry.name, entry.spec]),
+      ])
+    if (name === 'default' && (home.catalog || !home.catalogs?.default)) {
+      home.catalog = merge(home.catalog)
+    } else {
+      home.catalogs = {
+        ...home.catalogs,
+        [name]: merge(home.catalogs?.[name]),
+      }
+    }
   }
   return JSON.stringify(pkg, null, indent) + (source.endsWith('\n') ? '\n' : '')
 }

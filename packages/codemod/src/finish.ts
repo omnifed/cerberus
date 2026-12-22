@@ -287,10 +287,11 @@ export function markDone(file: string, ids: string[]): boolean {
 
 const shown = (argv: string[]) => argv.join(' ')
 
-/** Color codes out of command output, for the log the agent reads. */
 // oxlint-disable-next-line no-control-regex
-const plainOutput = (text: string) =>
-  text.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
+const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g
+
+/** Color codes out of command output, for the log the agent reads. */
+const plainOutput = (text: string) => text.replace(ANSI, '')
 
 export const defaultRunner: Runner = (argv, { cwd, onOutput }) =>
   new Promise((resolve) => {

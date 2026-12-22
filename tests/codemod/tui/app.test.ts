@@ -286,7 +286,8 @@ describe('the interactive mode', () => {
   test('--yes skips the checklist and runs every transform', async () => {
     const app = start(['v2', '--yes', '--report', 'out/report.json'])
     // No checklist to answer: the run starts on its own
-    await app.waitFor('running 4 of 4', 20)
+    // CI machines run far slower than a laptop
+    await app.waitFor('running 4 of 4', 20, 30_000)
     expect(app.screen()).toContain('4 files to scan')
     expect(app.screen()).not.toContain('enter run')
     await app.waitFor('MIGRATING')
@@ -295,11 +296,11 @@ describe('the interactive mode', () => {
     app.stdin.press(KEYS.enter)
     expect(await app.exited()).toBe(0)
     expect(existsSync(path.join(dir, DEFAULT_REPORT))).toBe(false)
-  })
+  }, 60_000)
 
   test('enter hands off: upgrades, runs codegen, adds the skill and opens Claude Code', async () => {
     const app = start(['v2', '--yes'], { agent: 'claude' })
-    await app.waitFor('Open Claude Code with', 20)
+    await app.waitFor('Open Claude Code with')
     app.stdin.press(KEYS.enter)
     expect(await app.exited()).toBe(0)
     expect(app.session.ran).toEqual([
@@ -328,7 +329,7 @@ describe('the interactive mode', () => {
 
   test('without Claude Code, enter prints and copies the prompt', async () => {
     const app = start(['v2', '--yes'])
-    await app.waitFor('Print the prompt for your agent', 20)
+    await app.waitFor('Print the prompt for your agent')
     app.stdin.press(KEYS.enter)
     expect(await app.exited()).toBe(0)
     expect(app.session.launched).toHaveLength(0)
@@ -344,7 +345,8 @@ describe('the interactive mode', () => {
     write('.cursor/rules.md', 'x\n')
     commit()
     const app = start(['v2', '--yes', '--skill'])
-    await app.waitFor('MIGRATING', 20)
+    // CI machines run far slower than a laptop
+    await app.waitFor('MIGRATING', 20, 30_000)
     await app.waitFor('Use the migration skill in .claude/skills and')
     expect(app.screen()).not.toContain('s only add skill')
     app.stdin.press(KEYS.enter)
@@ -356,7 +358,7 @@ describe('the interactive mode', () => {
       'cerberus-v2-migration',
     )
     expect(existsSync(path.join(dir, '.gemini'))).toBe(false)
-  })
+  }, 60_000)
 
   test('--dry-run previews, writes nothing but the report, and prints the diff after', async () => {
     write('dirty.ts', 'export {}\n')

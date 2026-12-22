@@ -104,7 +104,9 @@ describe('the skill files', () => {
         ...nextSteps({ dryRun: false, unscanned: 1 }),
       ].map((step) => step.id),
     )
-    for (const id of ids) expect(SKILL).toContain(`| \`${id}\` |`)
+    // The formatter pads the table's cells
+    const rows = [...SKILL.matchAll(/^\| `([\w-]+)` *\|/gm)].map(([, id]) => id)
+    for (const id of ids) expect(rows).toContain(id)
   })
 
   test('rules.md labels every rule as RULES does', () => {

@@ -138,6 +138,35 @@ describe('the settings file edits', () => {
     ).toBe('minimumReleaseAgeExclude:\n  - a\n  - b\n')
   })
 
+  test('quote a value YAML would read as something else', () => {
+    const spec = (value: string) =>
+      setYamlCatalogs(
+        'catalog:\n  a: 1\n',
+        new Map([['default', [{ name: 'a', spec: value }]]]),
+      )
+    for (const plain of ['^2', '~2.0.0', 'npm:@jsr/x@^2', 'a:b:c']) {
+      expect(spec(plain)).toBe(`catalog:\n  a: ${plain}\n`)
+    }
+    for (const quoted of ['>=2', '*', 'a:', 'a::', '@x/*', 'a b', 'true']) {
+      expect(spec(quoted)).toBe(`catalog:\n  a: '${quoted}'\n`)
+    }
+  })
+
+  test('take a long run of colons without slowing down', () => {
+    const start = performance.now()
+    mergeYamlList('', 'list', [`a${':!'.repeat(50_000)} `])
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
+
+  test('a catalog named __proto__ stays a plain key', () => {
+    const out = setJsonCatalogs(
+      '{"catalogs":{}}',
+      new Map([['__proto__', [{ name: 'polluted', spec: '^2' }]]]),
+    )
+    expect(out).toContain('"__proto__"')
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
+
   test('set catalog entries in package.json, under workspaces too', () => {
     const source =
       '{\n    "workspaces": { "packages": [], "catalog": { "@pandacss/dev": "^1" } }\n}\n'
