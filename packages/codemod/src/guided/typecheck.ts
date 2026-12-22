@@ -105,17 +105,26 @@ function runProcess(
 
 /** Parses `tsc --pretty false` output. */
 export function parseTsc(output: string, cwd: string): TypeError[] {
-  return [
-    ...output.matchAll(
-      /^(\S[^\n]*?)\((\d+),\d+\): error (TS\d+): ([^\n]*)((?:\n[ \t]+[^\n]*)*)$/gm,
-    ),
-  ].map((match) => ({
-    file: inApp(cwd, path.resolve(cwd, match[1])),
-    line: Number(match[2]),
-    code: match[3],
-    message: match[4],
-    ...(match[5] && { detail: match[5].split('\n').at(-1)!.trim() }),
-  }))
+  const errors: TypeError[] = []
+  // An error's indented lines say more: the last one is the cause
+  let current: TypeError | undefined
+  for (const line of output.split(/\r?\n/)) {
+    const match = /^(\S.*?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line)
+    if (match) {
+      current = {
+        file: inApp(cwd, path.resolve(cwd, match[1])),
+        line: Number(match[2]),
+        code: match[3],
+        message: match[4],
+      }
+      errors.push(current)
+    } else if (current && /^[ \t]/.test(line)) {
+      current.detail = line.trim()
+    } else {
+      current = undefined
+    }
+  }
+  return errors
 }
 
 function binary(cwd: string, name: string): string | null {

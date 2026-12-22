@@ -10,11 +10,28 @@ import type { Look } from './behavior'
 const KEY = 'styled-system/*'
 
 /** Comments blanked out, at the same length, so offsets still match. */
-const withoutComments = (json: string): string =>
-  json.replace(
-    /("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
-    (match, string?: string) => string ?? match.replace(/[^\n]/g, ' '),
-  )
+function withoutComments(json: string): string {
+  let out = ''
+  let i = 0
+  while (i < json.length) {
+    const start = i
+    const two = json.slice(i, i + 2)
+    if (json[i] === '"') {
+      i++
+      while (i < json.length && json[i] !== '"') i += json[i] === '\\' ? 2 : 1
+      i++
+      out += json.slice(start, i)
+    } else if (two === '//' || two === '/*') {
+      const end =
+        two === '//' ? json.indexOf('\n', i) : json.indexOf('*/', i + 2)
+      i = end < 0 ? json.length : two === '//' ? end : end + 2
+      out += json.slice(start, i).replace(/[^\n]/g, ' ')
+    } else {
+      out += json[i++]
+    }
+  }
+  return out
+}
 
 /** Where the object that `key` holds starts, just after its `{`. */
 function objectStart(json: string, key: string): number | null {

@@ -91,3 +91,31 @@ describe('the app around it', () => {
     expect(aliasLooks(app.dir)).toEqual([])
   })
 })
+
+test('comments never count, and strings that look like them do', () => {
+  // The alias is only in comments: it still has to be added
+  const source = `{
+  // "styled-system/*": ["./old/*"]
+  /* "paths": { "styled-system/*": [] }
+     "extends": "./x" */
+  "compilerOptions": { "outDir": "a\\\\", "x": "http://b/*c" }
+}
+`
+  const edit = addAlias(source, 'styled-system')
+  expect('source' in edit && edit.source).toContain(
+    '"styled-system/*": ["./styled-system/*"]',
+  )
+  expect(addAlias('{ "a": "//", "styled-system/*": [] }', 'x')).toEqual({
+    found: true,
+  })
+})
+
+test('a broken config takes no time', () => {
+  const start = performance.now()
+  for (const source of [
+    '"' + '\\"'.repeat(200_000),
+    '/*' + 'a/*'.repeat(100_000),
+  ])
+    expect(addAlias(source, 'x')).toHaveProperty('unsure')
+  expect(performance.now() - start).toBeLessThan(2000)
+})

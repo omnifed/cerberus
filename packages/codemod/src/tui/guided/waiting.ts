@@ -31,7 +31,7 @@ const ended = (task: Task) => !['waiting', 'running'].includes(task.status)
 
 /** How far a running task is: its own percentage, or a guess that slows. */
 function within(task: Task, seconds: number): number {
-  const known = /(\d+)%/.exec(task.detail ?? '')
+  const known = /(\d{1,3})%/.exec(task.detail ?? '')
   // The type-check comes before the codemod, and can't say how far it is
   const guess = 0.35 * (1 - Math.exp(-seconds / 14))
   return known ? 0.35 + 0.65 * (Number(known[1]) / 100) : guess

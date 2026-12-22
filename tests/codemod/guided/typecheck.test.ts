@@ -122,3 +122,23 @@ src/b.tsx(9,1): error TS2322: Type 'string' is not assignable to type 'string[]'
   })
   expect(typeSummary(other)).toBe(other.message)
 })
+
+test('only the indented lines right after an error belong to it', () => {
+  const [first, second, ...rest] = parseTsc(
+    'src/a (b).tsx(3,5): error TS1: One.\r\n  Why.\r\n    The cause.\r\n' +
+      'Found 2 errors.\n  not part of it\nsrc/b.tsx(1,1): error TS2: Two.\n',
+    '/app',
+  )
+  expect(first).toMatchObject({
+    line: 3,
+    message: 'One.',
+    detail: 'The cause.',
+  })
+  expect(first.file).toEndWith('src/a (b).tsx')
+  expect(second).toMatchObject({ code: 'TS2', message: 'Two.' })
+  expect(second.detail).toBeUndefined()
+  expect(rest).toEqual([])
+  const start = performance.now()
+  parseTsc(`!(9,9): error TS9: \n${'\t\t\n'.repeat(100_000)}`, '/app')
+  expect(performance.now() - start).toBeLessThan(2000)
+})
