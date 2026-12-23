@@ -82,6 +82,8 @@ export const verifyTasks = (): Task[] => [
 
 export interface Prepared {
   install: InstallOutcome
+  /** Parts that will throw: no root around them. */
+  crashes: number
   /** New type errors, or null when they couldn't be checked. */
   types: TypeError[] | null
   /** Where the skill went: `.claude/skills`. */
@@ -239,8 +241,22 @@ export async function prepare(
 
   update('behavior', 'running')
   const { kept } = await session.searchBehavior()
+  const crashes = (await session.findRoots()).length
   const looks = session.state.looks.length
-  update('behavior', 'done', `${kept} kept  ·  ${looks} to look at`)
+  update(
+    'behavior',
+    'done',
+    [
+      `${kept} kept`,
+      `${looks} to look at`,
+      ...(crashes ? [`${crashes} will crash`] : []),
+    ].join('  ·  '),
+  )
+  if (crashes) {
+    options.say?.(
+      `${count(crashes, 'part')} will crash: no root around ${crashes === 1 ? 'it' : 'them'}. \`check\` lists ${crashes === 1 ? 'it' : 'them'}`,
+    )
+  }
 
   let types: TypeError[] | null = null
   if (install.status === 'failed') {
@@ -269,7 +285,7 @@ export async function prepare(
       update('skill', 'failed', message)
     }
   }
-  return { install, types, skill }
+  return { install, crashes, types, skill }
 }
 
 /** The final checks: the same for both paths, always run by the codemod. */
@@ -341,6 +357,7 @@ export async function verify(
         ? count(result.types.length, 'new type error')
         : `types not checked (${result.typesError})`,
       `${count(result.edits, 'edit')} left`,
+      ...(result.crashes.length ? [`${result.crashes.length} will crash`] : []),
     ].join('  ·  '),
   )
   return result

@@ -9,6 +9,7 @@ import {
   sceneValues,
   type Sketch,
 } from '../../guided/scenes'
+import { ROOT_LOOKS } from '../../guided/roots'
 import { SKETCH_COLORS } from '../../guided/preview-styles'
 import { mix } from '../color'
 import {
@@ -229,7 +230,9 @@ export function cardFrame(
       ...(model.extra === 'todo' && !model.action.ready
         ? [{ key: 'x', label: 'no change needed' }]
         : []),
-      ...(model.extra === 'type' ? [{ key: 'c', label: 'check again' }] : []),
+      ...(model.extra === 'type' || model.extra === 'crash'
+        ? [{ key: 'c', label: 'check again' }]
+        : []),
       { key: 's', label: 'skip' },
       ...(model.total > 1 ? [{ key: '←→', label: 'browse' }] : []),
       ...undo(shell),
@@ -547,6 +550,7 @@ export function behaviorFrame(
 ): Line[] {
   const page = pageOf(frame.cols)
   const { ms } = frame
+  const roots = model.groups.some((group) => group.title === ROOT_LOOKS.title)
   const build = (squeeze: number, air: boolean): Line[] => {
     const rows = model.groups.flatMap((group, i) => {
       const active = i === model.cursor
@@ -601,7 +605,9 @@ export function behaviorFrame(
         [
           indent(page, [
             seg(
-              'Your code is fine here, but it renders a little differently.',
+              roots
+                ? 'The codemod can’t tell if these are right.'
+                : 'Your code is fine here, but it renders a little differently.',
               t.a20,
               {
                 bold: true,
@@ -645,7 +651,9 @@ export function behaviorFrame(
 
 /** How many things are open: what stands between this and clean. */
 export const openCount = ({ result }: DoneModel): number =>
-  Math.max(result.todos, result.open.length) + (result.types?.length ?? 0)
+  Math.max(result.todos, result.open.length) +
+  (result.types?.length ?? 0) +
+  result.crashes.length
 
 export function doneTitle(model: DoneModel, target: string): string {
   const { result } = model
@@ -656,6 +664,9 @@ export function doneTitle(model: DoneModel, target: string): string {
     ? `On Cerberus ${target}, with v1 code left`
     : `On Cerberus ${target}, with types not checked`
 }
+
+/** The codemod never runs the app's build, and always says so. */
+export const NOT_BUILT = 'Not checked: your app’s build'
 
 function checkRow(ok: boolean | null, text: string, detail: string): Line {
   return [
@@ -720,10 +731,20 @@ export function doneFrame(
       `${plural(result.edits, 'edit')}  ·  ${plural(result.todos, 'TODO')}`,
     ),
     checkRow(
+      !result.crashes.length,
+      result.crashes.length
+        ? `${plural(result.crashes.length, 'part')} will crash`
+        : 'No part is missing its root',
+      result.crashes.length
+        ? 'no root around them'
+        : 'that the codemod can see',
+    ),
+    checkRow(
       true,
       `${plural(model.automatic, 'spot')} fixed for you`,
       model.settled ? `${model.settled} more settled on the way` : '',
     ),
+    checkRow(null, NOT_BUILT, result.build ?? 'run it before you ship'),
   ]
   const build = (squeeze: number, air: boolean): Line[] => {
     const open = result.open.slice(0, [8, 6, 3, 2][squeeze])
@@ -778,6 +799,47 @@ export function doneFrame(
                       [
                         seg(
                           `and ${result.open.length - open.length} more`,
+                          t.faint,
+                        ),
+                      ] as Line,
+                    ]
+                  : []),
+              ],
+            }),
+            [],
+          ]
+        : []),
+      ...(result.crashes.length
+        ? [
+            ...panel(page, {
+              title: `Will crash (${result.crashes.length})`,
+              cta: true,
+              ms,
+              at: 800,
+              rows: [
+                ...result.crashes.slice(0, [8, 6, 3, 2][squeeze]).map((spot) =>
+                  row(page.w, [
+                    {
+                      content: seg(
+                        `<${spot.part}> outside <${spot.root}>`,
+                        t.text,
+                      ),
+                    },
+                    {
+                      content: seg(
+                        truncateStart(`${clean(spot.file)}:${spot.line}`, 44),
+                        t.faint,
+                      ),
+                      width: Math.min(46, Math.floor(page.w / 2)),
+                      align: 'right',
+                    },
+                  ]),
+                ),
+                ...(result.crashes.length > [8, 6, 3, 2][squeeze]
+                  ? [
+                      [
+                        seg(
+                          `and ${result.crashes.length - [8, 6, 3, 2][squeeze]} more`,
                           t.faint,
                         ),
                       ] as Line,

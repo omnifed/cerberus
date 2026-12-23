@@ -10,11 +10,11 @@ import type { Frame } from '../model'
 import { clean, keys, plural, t, type KeyHint } from '../widgets'
 import { NOTICE_MS, fadeIn } from './chrome'
 import type { DoneModel, Shell } from './model'
-import { doneTitle } from './screens'
+import { NOT_BUILT, doneTitle } from './screens'
 import { centered } from './waiting'
 
 /** The rows under the scene: a gap, the results, the keys. */
-const RESULT_ROWS = 6
+const RESULT_ROWS = 7
 
 export function celebrationFrame(
   shell: Shell,
@@ -55,6 +55,10 @@ export function celebrationFrame(
       U.results,
     ),
     show(score, U.results + 300),
+    show(
+      [seg(`${NOT_BUILT}${result.build ? `  ·  ${result.build}` : ''}`, t.a40)],
+      U.results + 900,
+    ),
     said ? centered([seg(clean(said), t.a40)], cols) : [],
     lineWidth(footer) > cols - 2
       ? centered(keys(hints.slice(0, 2)), cols)

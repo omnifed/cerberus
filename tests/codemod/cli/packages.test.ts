@@ -870,6 +870,7 @@ describe('a run with no edits on a project already on v2', () => {
       'codegen',
       'decisions',
       'changed-behavior',
+      'build',
     ])
     // A run that changed something still lists them
     expect(ids({ dryRun: false, project: v2, edits: 2 })).toContain('install')

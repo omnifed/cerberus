@@ -69,6 +69,7 @@ describe('what is left', () => {
       guided: 1,
       choices: 1,
       choicePlaces: 1,
+      crashes: 0,
     })
     expect(app.read('src/closable.tsx')).toBe(before)
   })

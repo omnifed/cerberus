@@ -170,7 +170,7 @@ export async function runGuided(options: GuidedOptions): Promise<number> {
       case 'done':
         session.cleanUp()
         stdout(
-          `${doneTitle({ result: exit.result, groups: [], settled: 0, automatic: 0, agent: false }, target)}. Review the changes with git diff, then commit.`,
+          `${doneTitle({ result: exit.result, groups: [], settled: 0, automatic: 0, agent: false }, target)}. Not checked: your app's build. ${exit.result.build ? `Run ${exit.result.build}` : 'Run it'}, review the changes with git diff, then commit.`,
         )
         return 0
       case 'error':

@@ -83,6 +83,10 @@ sketch in the terminal or with the real styles in your browser (`p`). Both end
 with the same checks: your formatter, codegen, the type errors v1 didn't have,
 and a codemod run that should find nothing.
 
+It also finds v2 parts outside their root, such as a `Field.HelperText` next to
+its `Field`: they type-check, then throw when they render. The run isn't clean
+until they're fixed. It doesn't run your app's build: do that before you ship.
+
 `skill` or `--skill` only adds the agent skill. It goes in `.claude/skills`,
 plus `.agents`, `.cursor`, `.gemini` or `.github` when your repository has
 that agent's folder (`--agents` picks them).

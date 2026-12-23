@@ -3,7 +3,8 @@
  * skill, on the `docs/examples` of the `v1.9.0` tag plus the synthetic
  * fixtures in `fixtures/`. It passes when the app type-checks against the
  * current v2 packages with no excluded file, a codemod re-run reports
- * `clean` with no edits, and the v2 fixture is untouched.
+ * `clean` with no edits and no part that will crash, and the v2 fixture and
+ * the parts whose root is elsewhere are untouched.
  *
  * Not part of `pnpm test`: it runs a real agent, so it's slow, costs tokens
  * and isn't deterministic.
@@ -164,6 +165,9 @@ export interface CheckResult {
   todos: string[]
   rerun: { status: string; flags: number; edits: number }
   v2Changed: string[]
+  /** Parts with no root around them, and files with nothing to fix in them. */
+  crashes: string[]
+  rootsChanged: string[]
 }
 
 function files(dir: string): string[] {
@@ -199,6 +203,20 @@ export async function check(app: string): Promise<CheckResult> {
       readFileSync(path.join(v2, file), 'utf8') !==
       readFileSync(path.join(app, FIXTURE_DIR, 'v2', file), 'utf8'),
   )
+  const crashes = report.rootless
+    .filter((spot: { verdict: string }) => spot.verdict === 'crash')
+    .map((s: { file: string; line: number }) => `${s.file}:${s.line}`)
+  // The setup commits the codemod's output before the agent starts
+  const rootsChanged = git(
+    app,
+    'diff',
+    '--name-only',
+    'HEAD',
+    '--',
+    ...['app/profile', 'src'].map((at) => `${FIXTURE_DIR}/roots/${at}`),
+  )
+    .split('\n')
+    .filter(Boolean)
   const rerun = {
     status: report.status,
     flags: report.summary.flags,
@@ -210,11 +228,15 @@ export async function check(app: string): Promise<CheckResult> {
       todos.length === 0 &&
       rerun.status === 'clean' &&
       rerun.edits === 0 &&
-      v2Changed.length === 0,
+      v2Changed.length === 0 &&
+      crashes.length === 0 &&
+      rootsChanged.length === 0,
     typeErrors,
     todos,
     rerun,
     v2Changed,
+    crashes,
+    rootsChanged,
   }
 }
 

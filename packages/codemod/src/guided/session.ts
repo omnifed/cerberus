@@ -30,6 +30,7 @@ import {
   type ChoiceSite,
 } from './choices'
 import { RULE_CHOICES, applyOption, fixFor, valuesFor, type Fix } from './fixes'
+import { ROOT_LOOKS, searchRoots, wrapInRoot, type RootSpot } from './roots'
 import { openSites, withoutTodo, type Site } from './sites'
 import {
   committedSources,
@@ -70,6 +71,8 @@ export interface State {
   skipped: Skipped[]
   /** Whether §6 has been searched. */
   searched: boolean
+  /** A person checked the parts whose root the codemod can't see. */
+  rootsChecked?: boolean
   /** Files changed since the run, for the formatter. */
   touched: string[]
 }
@@ -108,8 +111,12 @@ export interface VerifyResult {
   edits: number
   todos: number
   open: Skipped[]
+  /** Parts that throw when they render: no root around them. */
+  crashes: RootSpot[]
   looks: Look[]
-  /** Nothing left at all. */
+  /** The app's build command: never run, always said. */
+  build?: string
+  /** Nothing left that the codemod knows of. */
   clean: boolean
 }
 
@@ -130,12 +137,12 @@ export class Session {
     const report = path.resolve(cwd, options.report ?? DEFAULT_REPORT)
     if (existsSync(report)) {
       try {
-        const { paths, files, unscanned, dryRun, written } = JSON.parse(
-          readFileSync(report, 'utf8'),
-        )
+        const { paths, files, unscanned, dryRun, written, rootless } =
+          JSON.parse(readFileSync(report, 'utf8'))
         this.reported = dryRun !== true && written !== false
         if (Array.isArray(paths) && paths.length) this.paths = paths
         this.unscanned = Array.isArray(unscanned) ? unscanned : []
+        this.rootless = Array.isArray(rootless) ? rootless : []
         this.migrated = (files ?? []).flatMap((f: any) =>
           f.changed ? [f.file] : [],
         )
@@ -150,6 +157,8 @@ export class Session {
   readonly unscanned: string[] = []
   /** Whether a report says the codemod changed the code (a dry run doesn't). */
   private readonly reported: boolean = false
+  /** Parts without a root: the last search's, or the report's before one. */
+  private rootless: RootSpot[] = []
   /** Files the codemod's run changed, from its report. */
   readonly migrated: string[] = []
 
@@ -353,6 +362,56 @@ export class Session {
     this.state.searched = true
     this.save()
     return { kept, looks: this.state.looks.length - before }
+  }
+
+  /**
+   * Search for parts outside their root (§6), in the code as it is now.
+   * Returns the ones that will throw; the ones it can't tell join the spots
+   * to look at.
+   */
+  async findRoots(): Promise<RootSpot[]> {
+    this.rootless = await searchRoots({ cwd: this.cwd, files: this.files() })
+    this.state.looks = [
+      ...this.state.looks.filter((look) => look.title !== ROOT_LOOKS.title),
+      ...(this.state.rootsChecked
+        ? []
+        : this.rootless
+            .filter((spot) => spot.verdict === 'look')
+            .map(({ file, line }) => ({ file, line, ...ROOT_LOOKS }))),
+    ]
+    // `check` only reads: a state file would say that the app was prepared
+    if (existsSync(path.join(this.cwd, STATE_FILE))) this.save()
+    return this.crashes()
+  }
+
+  /** The parts that will throw. */
+  crashes(): RootSpot[] {
+    return this.rootless.filter((spot) => spot.verdict === 'crash')
+  }
+
+  /** The parts whose root the last search couldn't see, and why. */
+  unsureRoots(): RootSpot[] {
+    return this.state.rootsChecked
+      ? []
+      : this.rootless.filter((spot) => spot.verdict === 'look')
+  }
+
+  /** The file with the part wrapped in its root, when that settles it. */
+  rootFix(spot: RootSpot): string | null {
+    return wrapInRoot(this.read(spot.file), spot)
+  }
+
+  applyRootFix(spot: RootSpot): boolean {
+    const source = this.rootFix(spot)
+    if (source === null) return false
+    this.commit(
+      `Wrapped <${spot.part}> in its root`,
+      new Map([[spot.file, source]]),
+      () => {
+        this.state.settled++
+      },
+    )
+    return true
   }
 
   // --- Spots a person or an agent settles ---------------------------------
@@ -579,6 +638,7 @@ export class Session {
   looksRight(title: string): void {
     this.commit(title, new Map(), () => {
       this.state.looks = this.state.looks.filter((l) => l.title !== title)
+      if (title === ROOT_LOOKS.title) this.state.rootsChecked = true
     })
   }
 
@@ -588,6 +648,7 @@ export class Session {
     guided: number
     choices: number
     choicePlaces: number
+    crashes: number
   } {
     const choices = this.openChoices()
     const sites = this.sites()
@@ -599,6 +660,7 @@ export class Session {
       guided: sites.length - automatic,
       choices: choices.length,
       choicePlaces: choices.reduce((sum, c) => sum + c.sites.length, 0),
+      crashes: this.crashes().length,
     }
   }
 
@@ -659,15 +721,22 @@ export class Session {
         ),
     )
     const errors = 'errors' in types ? types.errors : null
+    const crashes = await this.findRoots()
     return {
       types: errors,
       typesError: 'unavailable' in types ? types.unavailable : undefined,
       edits,
       todos,
       open,
+      crashes,
       looks: this.state.looks,
+      build: readProject(this.cwd)?.build,
       clean:
-        errors?.length === 0 && edits === 0 && todos === 0 && open.length === 0,
+        errors?.length === 0 &&
+        edits === 0 &&
+        todos === 0 &&
+        open.length === 0 &&
+        crashes.length === 0,
     }
   }
 

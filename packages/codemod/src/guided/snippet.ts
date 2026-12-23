@@ -53,6 +53,23 @@ export function fixDiff(
   context = 2,
 ): CodeLine[] {
   const before = withoutTodo(read(cwd, site.file), site)
+  return diffLines(before, fixed, context, (number) => inFile(number, site))
+}
+
+/** What a change to a file with no TODO does. */
+export const changeDiff = (
+  cwd: string,
+  file: string,
+  fixed: string,
+  context = 2,
+): CodeLine[] => diffLines(read(cwd, file), fixed, context, (number) => number)
+
+function diffLines(
+  before: string,
+  fixed: string,
+  context: number,
+  oldNumber: (number: number) => number | null,
+): CodeLine[] {
   const patch = structuredPatch('a', 'b', before, fixed, '', '', { context })
   return dedent(
     patch.hunks.flatMap((hunk, i): CodeLine[] => {
@@ -62,7 +79,7 @@ export function fixDiff(
         const text = line.slice(1)
         if (line.startsWith('\\')) return []
         if (line.startsWith('-')) {
-          return [{ number: inFile(old++, site), text, kind: 'remove' }]
+          return [{ number: oldNumber(old++), text, kind: 'remove' }]
         }
         if (line.startsWith('+')) return [{ number: next++, text, kind: 'add' }]
         old++
@@ -75,7 +92,13 @@ export function fixDiff(
 
 /** The `-` and `+` lines of a fix, for the agent's text. */
 export const oneLineDiff = (cwd: string, site: Site, fixed: string) =>
-  fixDiff(cwd, site, fixed, 0)
+  changed(fixDiff(cwd, site, fixed, 0))
+
+export const sourceDiff = (cwd: string, file: string, fixed: string) =>
+  changed(changeDiff(cwd, file, fixed, 0))
+
+const changed = (lines: CodeLine[]) =>
+  lines
     .filter((line) => line.kind === 'add' || line.kind === 'remove')
     .map((line) => `${line.kind === 'add' ? '+' : '-'} ${line.text}`)
 

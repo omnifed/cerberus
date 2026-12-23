@@ -607,8 +607,9 @@ flags included. In CI, read `status` from the report.
 The codemod does the mechanical part. What's left needs an edit, a type fix or
 a choice about how something should look. There are two ways to finish. With
 Claude Code is the recommended one, because it does the edits for you. Both
-end the same way: an app that compiles on v2, and a codemod run that
-reports `clean`.
+end the same way: an app that type-checks on v2, no part that the codemod knows
+will crash, and a codemod run that reports `clean`. Neither runs
+[your app's build](#your-apps-build).
 
 After a run, pick one on the summary and press `enter`. In plain mode, or to
 come back later, run the same step yourself:
@@ -645,7 +646,9 @@ No AI needed. The codemod takes you through what's left, one card at a time:
 - **Choose**: how things look in v2, with a [before and after](#choices).
 - **Types**: the type errors v1 didn't have, each with a hint. They're checked
   again whenever you save.
-- **Behavior**: what renders a little differently, to look at in your app.
+- **Behavior**: first each [part outside its root](#parts-outside-their-root),
+  with your code and, when it can, a suggested wrap. Then what renders a
+  little differently, to look at in your app.
 - **Verify**: it runs your formatter, codegen, the type check and the codemod
   again. That can take a few minutes in a large app, and the screen shows how
   far it is. When nothing is open, it ends at the gate of the underworld:
@@ -691,6 +694,29 @@ Finish the Cerberus v2 migration
 - It never commits, and it never weakens a registry or build setting to get
   an install through: it stops and asks.
 
+### Parts outside their root
+
+A v2 part [needs its root](/docs/get-started/migrating-to-v2#parts-need-their-root)
+around it. Without it, the part throws when it renders, which type checks and
+builds don't find. So the codemod follows every part up through the components
+and Next.js layouts that render it, across files:
+
+- **Will crash**: a page renders it with no root on the way. The run isn't
+  `clean`, and `finish` doesn't end, until it's fixed. When v1 threw there
+  too, it says so.
+- **Look at these**: it can't tell, for example because nothing it can see
+  renders the component. It says why. These don't block anything.
+
+It never adds the root on its own: a root can bring its own spacing, so a
+person or an agent confirms each one.
+
+### Your app's build
+
+The codemod doesn't run your app's build, and says "Not checked: your app's
+build" at the end, with the command when `package.json` has a `build` script.
+Run it before you ship: a bundler can fail on things `tsc` accepts. A build
+that passes doesn't mean that every page renders, so open the app too.
+
 ### Choices
 
 Some looks are yours to decide, such as a closable `Tag` in a color v2 doesn't
@@ -722,8 +748,11 @@ npx @cerberus-design/codemod@2 v2 ./src --plain --yes --report cerberus-v2-repor
    do what `message` says (the guide section at `url` explains it), then
    delete the comment, whose exact text is in `comment`.
 4. Migrate the MDX files in `unscanned` by hand.
-5. Run `tsc --noEmit`, then run the codemod again. When nothing is left, it
+5. Fix each `crash` in `rootless`: put the part in its `root`. For a `look`,
+   check that a parent has it.
+6. Run `tsc --noEmit`, then run the codemod again. When nothing is left, it
    reports `status: clean`.
+7. Run your app's build. The codemod doesn't.
 
 Exit codes: `0` when it ran (flags included), `1` for an error or a dirty git
 tree, `130` when stopped with ctrl+c.
@@ -789,6 +818,18 @@ An abridged report:
   ],
   "errors": [],
   "unscanned": ["docs/getting-started.mdx"],
+  "rootless": [
+    {
+      "file": "src/signup.tsx",
+      "line": 12,
+      "part": "Field.HelperText",
+      "root": "Field",
+      "verdict": "crash",
+      "v1": false,
+      "from": ["src/app/signup/page.tsx:8"],
+      "why": "<Field.HelperText> has no <Field> around it, so it throws when it renders."
+    }
+  ],
   "nextSteps": [
     {
       "id": "install",
@@ -801,7 +842,7 @@ An abridged report:
 ```
 
 - `status` is `errors` when a file couldn't be transformed (exit code `1`),
-  `flags` when TODO comments need a person, else `clean`.
+  `flags` when TODO comments need a person or a part will crash, else `clean`.
 - `flags` lists every TODO in the scanned files that the transforms run
   own, including ones an earlier run left. `rule` is the kind of flag, from
   the [rule ids](#rule-ids). `line` is the flagged code, under its comment,
@@ -813,12 +854,15 @@ An abridged report:
 - `nextSteps` are the guide steps the codemod leaves to you, each with a
   stable `id` (`write` or `format`, `agent`, `install`, `codegen`,
   `aliases`, `decisions`, `mdx` when MDX files import Cerberus,
-  `changed-behavior`) and a `command` or `snippet` when there is one.
+  `changed-behavior`, `build`) and a `command` or `snippet` when there is one.
   `agent` is the [`finish` command](#finish-the-migration): it's left out of a
   dry run, a run that couldn't write, and a run that changes nothing on an
   app already on v2.
 - `unscanned` lists the MDX files that import Cerberus, which the codemod
   doesn't change.
+- `rootless` lists the [parts outside their root](#parts-outside-their-root).
+  `verdict` is `crash` or `look`, `v1` is `true` when v1 threw there too, and
+  `from` says where it renders without the root.
 - `errors` lists each file that couldn't be transformed, with the transform
   and the message.
 

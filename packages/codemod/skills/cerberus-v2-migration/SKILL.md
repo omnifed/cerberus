@@ -21,8 +21,8 @@ part is the code in between. Work in the app folder, and use the codemod's comma
 ## 1. See what's left
 
 Run `codemod check`. It lists every TODO that is yours (with a suggested diff when it has one), the type errors v1
-didn't have (with a hint), and MDX files to migrate. That list is your whole job: don't search the app for more, don't
-run `tsc` or the codemod yourself, and don't read the report.
+didn't have (with a hint), parts that will crash, and MDX files to migrate. That list is your whole job: don't search
+the app for more, don't run `tsc` or the codemod yourself, and don't read the report.
 
 - No `cerberus-v2-state.json` in the app folder: the app isn't prepared. Run `codemod finish` first. It upgrades the
   packages, runs codegen and applies the automatic fixes. No `cerberus-v2-report.json` either: the codemod hasn't run.
@@ -38,6 +38,9 @@ run `tsc` or the codemod yourself, and don't read the report.
 - [references/rules.md](references/rules.md) says what a TODO's message doesn't. Read only the rules in your list.
 - [references/v2-facts.md](references/v2-facts.md) has the v2 names, props and types. Read it once before you fix type
   errors. Don't look through `node_modules` for an API it covers.
+- "Will crash": the part has no root around it, and throws. If its root is next to it, move the part in. If not, wrap
+  the part, or the parts that belong together, in `<Field.Root>` (or that component's `.Root`). Don't swap it for a
+  plain element: that loses its styles. A "Look at these" part only needs an edit if no parent has its root.
 - Delete a TODO's whole comment line when its code is fixed. Leave one you can't settle, word for word.
 - Never edit `styled-system/`, and never add `any`, `@ts-ignore` or a lint disable to get past an error.
 
@@ -97,8 +100,9 @@ Write a JSON file and run `codemod choices add <file>` (or `-` for stdin). One c
 Run `codemod check` until only choices are left, then stop. Tests that look for v1 markup (`data-color-mode`) in files
 you changed: update them. The codemod formats, type-checks and re-runs itself after you, so don't.
 
-End with a message of at most eight lines: what you fixed (counts), anything still open with `file:line`, and as the
-last line:
+End with a message of at most eight lines: what you fixed (counts), anything still open with `file:line`, then "Not
+checked: your app's build" with the command `check` gives. Don't run the build, and don't say the app works. The last
+line:
 
 > Exit Claude Code (`/exit`) and the codemod goes on: your choices with previews, then the final checks.
 

@@ -10,3 +10,7 @@ v2 file nothing may change. No app source: each is written from the rule.
   which version its code is for (`v1-object-unknown`). Git history says v1:
   it was there before the codemod ran, in a v1 app.
 - `v2/`: a package on Cerberus 2. The codemod and the skill leave it as is.
+- `roots/`: a Next.js app for guide §6, "Parts need their root". In
+  `app/signup`, one part is next to its root and one is in the wrong root: both
+  crash in v2. `app/profile` and `src/` must stay as the codemod wrote them:
+  one part's root is in another file, and nothing here renders `legend.tsx`.

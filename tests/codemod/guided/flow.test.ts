@@ -176,6 +176,104 @@ describe('by hand', () => {
   }, 60_000)
 })
 
+describe('a part outside its root', () => {
+  const PAGE = `import { Field, Input } from '@cerberus-design/react'
+
+export default function Page() {
+  return (
+    <main>
+      <Field label="Email">
+        <Input />
+      </Field>
+      <Field.HelperText>We never share it.</Field.HelperText>
+    </main>
+  )
+}
+`
+  beforeEach(() => {
+    app.write('app/page.tsx', PAGE)
+    app.write(
+      'package.json',
+      JSON.stringify({
+        dependencies: { '@cerberus-design/react': '^1.9.0' },
+        scripts: { build: 'next build' },
+      }),
+    )
+  })
+
+  const toCard = async (run: ReturnType<typeof start>) => {
+    await run.waitFor(/› +Finish by hand/)
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('src/upload.tsx:')
+    run.stdin.press('x')
+    await run.waitFor('Filled gradient tags')
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('has no <Field> around it')
+  }
+
+  test('its card wraps it, undoes that, and takes an edit', async () => {
+    const run = start(['finish'])
+    await toCard(run)
+    await run.waitFor('WILL CRASH')
+    expect(run.screen()).toContain('app/page.tsx:9')
+    expect(run.screen()).toContain('It renders from app/page.tsx:')
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('LOOK AT THESE BY EYE')
+    expect(app.read('app/page.tsx')).toContain(`      <Field.Root>
+        <Field.HelperText>We never share it.</Field.HelperText>
+      </Field.Root>
+`)
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('No part is missing its root')
+    await run.waitFor('Not checked: your app’s build   npm run build')
+    run.stdin.press('q')
+    expect(await run.exited()).toBe(0)
+  }, 60_000)
+
+  test('skipped, it stays open and the end says it will crash', async () => {
+    const run = start(['finish'])
+    await toCard(run)
+    run.stdin.press('s')
+    await run.waitFor('LOOK AT THESE BY EYE')
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('1 part will crash')
+    await run.waitFor('WILL CRASH (1)')
+    expect(run.screen()).toMatch(/with \d+ open/)
+    // Back to what's open: the card, not the end
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('has no <Field> around it')
+    // Moved into its root in the editor: the card goes by itself
+    app.write(
+      'app/page.tsx',
+      PAGE.replace(
+        '        <Input />\n      </Field>\n',
+        '        <Input />\n',
+      ).replace(
+        '</Field.HelperText>\n',
+        '</Field.HelperText>\n      </Field>\n',
+      ),
+    )
+    await run.waitFor('LOOK AT THESE BY EYE')
+    run.stdin.press('q')
+    expect(await run.exited()).toBe(0)
+  }, 60_000)
+
+  test('left by an agent, it’s still open at the end', async () => {
+    const run = start(['finish'], {
+      agent: 'claude',
+      launch: () =>
+        app.write('src/upload.tsx', 'export const Upload = () => <div />\n'),
+    })
+    await run.waitFor(/› +Finish with Claude Code/)
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('Filled gradient tags')
+    run.stdin.press(KEYS.enter)
+    await run.waitFor('1 part will crash')
+    run.stdin.press('q')
+    expect(await run.exited()).toBe(0)
+  }, 60_000)
+})
+
 describe('with Claude Code', () => {
   test('the agent fixes, the person chooses, the codemod checks', async () => {
     const run = start(['finish'], {

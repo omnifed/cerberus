@@ -32,6 +32,7 @@ import { UI_AT, selectFrame } from './screens/select'
 import { offersAgent, stepCommands, summaryFrame } from './screens/summary'
 import { writeSkill } from '../skill'
 import { codemodCommand } from '../guided/command'
+import { rootsAfterRun } from '../guided/roots'
 import { Session } from '../guided/session'
 import type { Path } from '../guided/tasks'
 import type { Outlook } from './guided/cards'
@@ -330,46 +331,55 @@ export function App(props: AppProps) {
         current = index + 1
         if (model.bars[current]) model.bars[current].start = at()
       },
-    }).then(
-      (result) => {
-        state.runMs = Math.max(0, at() - held)
-        let report: SummaryModel['report']
-        try {
-          report = {
-            file: writeReport(
-              cwd,
-              options.report ?? DEFAULT_REPORT,
-              buildReport(result, { ...options, transforms }, versions.codemod),
-            ),
-          }
-        } catch (error) {
-          report = { error: (error as Error).message }
-        }
-        state.report = report
-        if (options.skill && !options.dryRun && !result.unwritten) {
-          state.skill = addSkill()
-        }
-        if (!options.dryRun && !result.unwritten) {
+    })
+      .then(async (result) => {
+        result.rootless = await rootsAfterRun(result, { files, cwd })
+        return result
+      })
+      .then(
+        (result) => {
+          state.runMs = Math.max(0, at() - held)
+          let report: SummaryModel['report']
           try {
-            state.outlook = new Session(cwd, {
-              report: options.report,
-            }).outlook()
-          } catch {
-            // The counts are a preview: the guided part reads the files again
+            report = {
+              file: writeReport(
+                cwd,
+                options.report ?? DEFAULT_REPORT,
+                buildReport(
+                  result,
+                  { ...options, transforms },
+                  versions.codemod,
+                ),
+              ),
+            }
+          } catch (error) {
+            report = { error: (error as Error).message }
           }
-        }
-        state.result = result
-      },
-      async (error: Error) => {
-        if (!state.controller.signal.aborted) {
-          finish({ code: 1, error })
-          return
-        }
-        model.stopped = true
-        await timing.sleep(STOPPED_MS)
-        finish({ code: 130 })
-      },
-    )
+          state.report = report
+          if (options.skill && !options.dryRun && !result.unwritten) {
+            state.skill = addSkill()
+          }
+          if (!options.dryRun && !result.unwritten) {
+            try {
+              state.outlook = new Session(cwd, {
+                report: options.report,
+              }).outlook()
+            } catch {
+              // The counts are a preview: the guided part reads the files again
+            }
+          }
+          state.result = result
+        },
+        async (error: Error) => {
+          if (!state.controller.signal.aborted) {
+            finish({ code: 1, error })
+            return
+          }
+          model.stopped = true
+          await timing.sleep(STOPPED_MS)
+          finish({ code: 130 })
+        },
+      )
   }
 
   // Without a checklist, the run starts by itself

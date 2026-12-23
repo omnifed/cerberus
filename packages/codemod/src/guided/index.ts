@@ -31,6 +31,18 @@ export {
   type State,
   type VerifyResult,
 } from './session'
+export {
+  searchRoots,
+  wrapInRoot,
+  type RootSearchOptions,
+  type RootSpot,
+} from './roots'
+export {
+  ROOT_FAMILIES,
+  ROOT_PARTS,
+  type RootFamily,
+  type RootPart,
+} from './root-parts'
 export { openSites, withoutTodo, type Site } from './sites'
 export { codeAround, fixDiff, siteCode, type CodeLine } from './snippet'
 export {

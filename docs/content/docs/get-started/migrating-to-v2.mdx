@@ -28,9 +28,11 @@ Work through these in order. Each step depends on the one before it.
 5. [Move to component namespaces](#5-component-namespaces) and run `tsc`.
    Every missing export is a compile error.
 6. Check the [changed behavior](#6-changed-behavior) list. `tsc` can't find
-   most of these, so search your code for each one.
+   most of these, so search your code for each one. The codemod finds
+   [parts outside their root](#parts-need-their-root), which crash.
 7. Fix the [prop and variant changes](#7-prop-and-variant-changes).
 8. Check the [known issues](#known-issues) for workarounds.
+9. Run your app's build, then open the app. The codemod runs neither.
 
 What the codemod does for each step:
 
@@ -951,9 +953,46 @@ table's root. Moved to `<Table>`, they apply.
 
 ### Parts need their root
 
-v1 parts styled themselves and could render alone. v2 parts read their styles
-from the root, so a part outside its root throws a "missing its Provider"
-error.
+v2 parts read their styles from their root. Outside it, they throw a "missing
+its Provider" error when they render. `tsc` and your build can't find that.
+
+Most v1 parts threw outside their root too. These didn't, so v1 code can have
+them on their own:
+
+| Root               | Parts that v1 rendered alone                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `Admonition`       | `Heading`, `Description`, `Content`, `Indicator`                                                         |
+| `CircularProgress` | `InfoGroup`                                                                                              |
+| `Combobox`         | `StartIcon`                                                                                              |
+| `Field`            | `HelperText`, `ErrorText`, `Input`, `InputRoot`, `Textarea`, `StartIndicator`, `StatusIndicatorWithIcon` |
+| `FileUpload`       | `Heading`, `Description`, `Icon`                                                                         |
+| `Menu`             | `TriggerItem`                                                                                            |
+| `Popover`          | `Header`, `Body`, `Footer`                                                                               |
+| `ProgressBar`      | `Bar`                                                                                                    |
+| `Slider`           | `Thumbs`                                                                                                 |
+| `Table`            | `Table`, `Caption`, `Header`, `HeaderCol`, `Body`, `Row`, `Cell`, `Footer`, `Trigger`                    |
+
+A common case is helper text next to a field instead of in it. Move it in:
+
+```tsx title="v1"
+<Field label="Email">
+  <Input />
+</Field>
+<FieldHelperText>We never share it.</FieldHelperText>
+```
+
+```tsx title="v2"
+<Field label="Email" helperText="We never share it.">
+  <Input />
+</Field>
+```
+
+With no root nearby, wrap the part in `<Field.Root>`. The root has its own
+layout and spacing, so look at it afterward. An Ark UI root doesn't count, and
+neither does the root of another component.
+
+The [codemod](/docs/get-started/codemod#parts-outside-their-root) finds these,
+following each part through the components that render it.
 
 ### Children are part overrides
 
