@@ -31,6 +31,7 @@ import scroll_areaSpec from './scroll-area.json'
 import selectSpec from './select.json'
 import sliderSpec from './slider.json'
 import spinnerSpec from './spinner.json'
+import stepsSpec from './steps.json'
 import switchSpec from './switch.json'
 import tableSpec from './table.json'
 import tabsSpec from './tabs.json'
@@ -71,6 +72,7 @@ export const API_SPECS: Record<string, ComponentDocSpec> = {
   select: selectSpec as ComponentDocSpec,
   slider: sliderSpec as ComponentDocSpec,
   spinner: spinnerSpec as ComponentDocSpec,
+  steps: stepsSpec as ComponentDocSpec,
   switch: switchSpec as ComponentDocSpec,
   table: tableSpec as ComponentDocSpec,
   tabs: tabsSpec as ComponentDocSpec,
