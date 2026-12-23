@@ -37,6 +37,7 @@ export { clamp, easeInOut, easeOut, easeOutBack, gauss, rng } from './math'
 export { buildFacets, type Facet, type Point } from './art/rig'
 export { Canvas, type Glow, type Light } from './art/canvas'
 export { DOT, renderLogo, type ArtCell, type LogoOptions } from './art/dots'
+export { FERRY_ROWS, ferryRows } from './art/ferry'
 export { WORDMARK } from './art/wordmark'
 export { numeral } from './art/numerals'
 export {

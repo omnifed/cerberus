@@ -1,9 +1,11 @@
 /**
  * The codemod is working and there is nothing to do: the opening's hero comes
  * back over one large progress section, so it's clear what blocks the next
- * step. The final checks and the type-check between stages use it.
+ * step. A ferry rides the bar where there are rows to spare. The final checks
+ * and the type-check between stages use it.
  */
 import type { Task } from '../../guided/tasks'
+import { ferryRows } from '../art/ferry'
 import { splashFrame } from '../art/splash'
 import { mix } from '../color'
 import { lineWidth, seg, space, truncateLine, type Line } from '../line'
@@ -57,6 +59,9 @@ export const elapsed = (ms: number) => {
     ? `${seconds}s`
     : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
 }
+
+/** The columns of the percentage, right of the bar. */
+const PERCENT_WIDTH = 6
 
 /** The progress bar, two rows thick, with a burning head. */
 function bigBar(value: number, width: number, live: boolean, ms: number) {
@@ -117,17 +122,21 @@ export function waitingFrame(
   const doing = now
     ? [now.title, now.detail].filter(Boolean).map((s) => clean(s as string))
     : []
-  const section = (tight: boolean): Line[] => {
+  const ferry = ferryRows(value, barWidth, barWidth + PERCENT_WIDTH, ms).map(
+    (line) => centered(line, cols),
+  )
+  const section = (tight: boolean, sails: boolean): Line[] => {
     const gap = tight ? [] : [[] as Line]
     return [
       ...gap,
       centered(headline, cols),
       [],
+      ...(sails ? ferry : []),
       ...bigBar(value, barWidth, !finished, ms).map((line, row) =>
         centered(
           [
             ...line,
-            seg(row ? '      ' : `  ${percent.padStart(3)}%`, t.a20, {
+            seg((row ? '' : `${percent}%`).padStart(PERCENT_WIDTH), t.a20, {
               bold: true,
             }),
           ],
@@ -174,16 +183,34 @@ export function waitingFrame(
     ['compact', false, false],
     ['compact', false, true],
   ]
-  return roomiest(
-    (level, air) => {
-      const [hero, stepper, tight] = layouts[level]
-      return [
-        ...(stepper ? top(page, shell, ms, air) : []),
-        ...splashFrame({ width: cols, ms, logo: hero === 'full' }),
-        ...section(tight),
-      ]
+  const heroes = new Map<string, Line[]>()
+  const heroOf = (hero: 'full' | 'compact') => {
+    const drawn =
+      heroes.get(hero) ??
+      splashFrame({ width: cols, ms, logo: hero === 'full' })
+    heroes.set(hero, drawn)
+    return drawn
+  }
+  const layout = (level: number, air: boolean, sails: boolean) => {
+    const [hero, stepper, tight] = layouts[level]
+    return [
+      ...(stepper ? top(page, shell, ms, air) : []),
+      ...heroOf(hero),
+      ...section(tight, sails),
+    ]
+  }
+  let level = 0
+  const still = roomiest(
+    (squeeze, air) => {
+      level = squeeze
+      return layout(squeeze, air, false)
     },
     frame,
     layouts.length,
   )
+  // The ferry comes before extra space, but never costs the hero or the steps
+  const sailing = [true, false]
+    .map((air) => layout(level, air, true))
+    .find((lines) => lines.length < frame.rows)
+  return sailing ?? still
 }
