@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css'
+import { css, cx } from '@/styled-system/css'
 import { PropsWithChildren } from 'react'
 
 export const mdxCode = {
@@ -22,6 +22,9 @@ export const mdxCode = {
   ),
 
   pre: (props: PropsWithChildren<object>) => (
-    <pre className="shiki css-variables" {...props} />
+    <pre
+      className={cx('shiki css-variables', css({ overflowX: 'auto' }))}
+      {...props}
+    />
   ),
 }

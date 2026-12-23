@@ -88,7 +88,8 @@ async function ExampleContent({ path, demo }: ExampleProps) {
       <HStack
         data-slot="example:preview"
         gap="md"
-        justify="center"
+        justify="safe center"
+        overflowX={{ base: 'auto', lg: 'visible' }}
         py="md"
         w="full"
       >

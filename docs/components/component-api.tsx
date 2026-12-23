@@ -112,7 +112,7 @@ function PartsDocs({ parts, specKey }: PartsProps) {
               <HStack gap="md">
                 <Heading>
                   <Code fontSize="1.5rem">{part.exportName}</Code>
-                  <cerberus.span>
+                  <cerberus.span display="inline-block">
                     ({part.kind === 'abstraction' ? 'Abstraction' : 'Primitive'}
                     )
                   </cerberus.span>
@@ -478,7 +478,14 @@ function A11yDocs({ a11y, specKey, ...rest }: A11yProps) {
 // Typography ------------------------------------------------------------------
 
 function Heading(props: PropsWithChildren<{ id?: string }>) {
-  return <cerberus.h2 py="lg" textStyle="heading-md" {...props} />
+  return (
+    <cerberus.h2
+      overflowWrap="anywhere"
+      py="lg"
+      textStyle="heading-md"
+      {...props}
+    />
+  )
 }
 
 function Body(props: PropsWithChildren<{ id?: string }>) {
