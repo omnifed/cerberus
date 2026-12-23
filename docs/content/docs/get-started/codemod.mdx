@@ -435,7 +435,8 @@ It flags:
 - A `status` passed to the `fileStatus` recipe from `styled-system/recipes`:
   v2 has no `status` variant, and the root sets `data-status`.
 - Closable `Tag` palettes and shapes v2 doesn't have, and palettes it can't
-  check because they aren't literals. A gradient `Tag` with `usage="filled"`:
+  check because they aren't literals. Write one `<Tag>` for each
+  palette instead. A gradient `Tag` with `usage="filled"`:
   v2 fills it without the prop, so you choose to keep the fill or outline it.
 - A `Tooltip` `positioning` that isn't a literal object, or spreads one, and
   sets no `placement`.

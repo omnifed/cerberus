@@ -1914,6 +1914,7 @@ sits in. v1 rendered a `<button>` with no type, which submits. Set
 <By who="both">It adds a TODO only for</By>
 
 - A closable tag with a palette other than `secondaryAction`, `page` or `danger`, or with one it can't read. You choose the new color.
+- A palette that's a variable or an expression. Write one `<Tag>` for each palette, in a conditional: `late ? <Tag palette="danger" onClick={onRemove} /> : <Tag onClick={onRemove} />`. A conditional inside `palette` gets the TODO again on the next run.
 - A closable tag with a `shape`. The finish step drops it, because v2 has one shape.
 - A gradient tag with `usage="filled"`. v2 fills it without the prop, so you choose to keep the fill or outline it.
 
