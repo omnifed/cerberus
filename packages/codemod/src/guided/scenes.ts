@@ -7,7 +7,7 @@
  * A scene's looks are what an option can turn into. An option uses the look
  * with its own id, or the one it names.
  */
-import { mix } from '../tui/color'
+import { mix, mixSrgb } from '../tui/color'
 import {
   fit,
   lineWidth,
@@ -64,7 +64,7 @@ const across =
   ([from, to]: readonly string[], width: number, ms = 0) =>
   (i: number) =>
     mix(
-      mix(from, to, width > 1 ? i / (width - 1) : 0),
+      mixSrgb(from, to, width > 1 ? i / (width - 1) : 0),
       '#ffffff',
       ms ? glint(i, width, ms) : 0,
     )

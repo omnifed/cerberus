@@ -9,6 +9,7 @@ export {
   detectColorDepth,
   hexToRgb,
   mix,
+  mixSrgb,
   rgbToHex,
   toAnsi16,
   toAnsi256,
@@ -34,6 +35,7 @@ export {
 } from './line'
 export { clamp, easeInOut, easeOut, easeOutBack, gauss, rng } from './math'
 export { buildFacets, type Facet, type Point } from './art/rig'
+export { Canvas, type Glow, type Light } from './art/canvas'
 export { DOT, renderLogo, type ArtCell, type LogoOptions } from './art/dots'
 export { WORDMARK } from './art/wordmark'
 export { numeral } from './art/numerals'

@@ -1,10 +1,12 @@
 import {
   COMPACT_ROWS,
+  Canvas,
   LOGO_COLS,
   SPLASH_ROWS,
   SPLASH_TIMELINE as T,
   WORDMARK,
   buildFacets,
+  hexToRgb,
   lineWidth,
   makeSnarls,
   plain,
@@ -119,6 +121,60 @@ describe('snarls', () => {
   })
 })
 
+describe('Canvas', () => {
+  const glow = { color: '#eca64b', page: '#0e0d0c' }
+  const light = (color?: string) =>
+    color ? hexToRgb(color).reduce((a, b) => a + b, 0) : 0
+  /** The tint behind each cell. */
+  const tints = (cv: Canvas) =>
+    cv.lines().map((line) => line.flatMap((s) => [...s.text].map(() => s.bg)))
+
+  test('light is strongest at its center and stops at its edge', () => {
+    const cv = new Canvas(21, 9, glow)
+    cv.shine({ x: 21, y: 18, rx: 16, up: 12, strength: 0.3 })
+    const row = tints(cv)[4].map(light)
+    expect(Math.max(...row)).toBe(row[10])
+    for (let c = 1; c <= 10; c++)
+      expect(row[c]).toBeGreaterThanOrEqual(row[c - 1])
+    expect(row).toEqual(row.toReversed())
+    expect(row[0]).toBe(0)
+    expect(tints(cv)[0].every((bg) => bg === undefined)).toBe(true)
+  })
+
+  test('it can reach further up than down, with a softer edge', () => {
+    const at = (fall?: number) => {
+      const cv = new Canvas(1, 9, glow)
+      cv.shine({ x: 1, y: 18, rx: 8, up: 16, down: 5, strength: 0.3, fall })
+      return tints(cv).map(([bg]) => light(bg))
+    }
+    const [even, soft] = [at(), at(2)]
+    expect(even[2]).toBeGreaterThan(0)
+    expect(even[6]).toBe(0)
+    expect(soft[4]).toBe(even[4])
+    expect(soft[2]).toBeLessThan(even[2])
+  })
+
+  test('it never changes the dots, and needs a glow color', () => {
+    const draw = (cv: Canvas) => {
+      cv.plot(3, 3, '#ffffff')
+      cv.shine({ x: 3, y: 3, rx: 9, up: 9, strength: 0.3 })
+      return cv
+    }
+    const lit = draw(new Canvas(4, 2, glow))
+    const dark = draw(new Canvas(4, 2))
+    expect(lit.cells()).toEqual(dark.cells())
+    expect(tints(dark).flat().some(Boolean)).toBe(false)
+  })
+
+  test('drops dots and stamps outside it', () => {
+    const cv = new Canvas(2, 1)
+    cv.plot(-3, 0, '#ffffff')
+    cv.plot(9, 0, '#ffffff')
+    cv.stamp([[['⣿', '#ffffff']]], 5, 5)
+    expect(cv.lines()).toEqual([[{ text: '  ', fg: undefined }]])
+  })
+})
+
 describe('splashFrame', () => {
   const text = (lines: ReturnType<typeof splashFrame>) =>
     lines.map(plain).join('\n')
@@ -191,6 +247,38 @@ describe('splashFrame', () => {
     expect(threshold(6000)).not.toContain('⠒⠒⠒')
   })
 
+  test('light comes up with the letters and with the snarl, then goes', () => {
+    const lit = (ms: number, logo = true) =>
+      splashFrame({ width: 100, ms, logo, snarls: [3300] }).map((line) =>
+        line.some((s) => s.bg),
+      )
+    expect(lit(T.riseStart - 300)).not.toContain(true)
+    // Around the wordmark while it rises
+    const rise = lit(T.riseStart + 500)
+    expect(rise.slice(20, 28)).toContain(true)
+    expect(rise.slice(0, 12)).not.toContain(true)
+    expect(lit(T.riseStart + 500, false)).toContain(true)
+    // Settled: dark again
+    expect(lit(3200)).not.toContain(true)
+    // Around the eyes at the snarl, and not on the wordmark
+    const snarl = lit(3700)
+    expect(snarl.slice(6, 14)).toContain(true)
+    expect(snarl.slice(20)).not.toContain(true)
+    expect(lit(5500)).not.toContain(true)
+  })
+
+  test('the light stays darker than every dot in front of it', () => {
+    const sum = (hex: string) => hexToRgb(hex).reduce((a, b) => a + b, 0)
+    let brightest = 0
+    for (let ms = 600; ms < 4600; ms += 100) {
+      for (const s of splashFrame({ width: 100, ms }).flat()) {
+        if (s.bg) brightest = Math.max(brightest, sum(s.bg))
+      }
+    }
+    expect(brightest).toBeGreaterThan(0)
+    expect(brightest).toBeLessThan(sum('#8e642d'))
+  })
+
   test('the snarl changes the logo, the shine sweeps the wordmark', () => {
     const snarls = [3000]
     const logo = (ms: number) =>
@@ -208,7 +296,8 @@ describe('splashFrame', () => {
   test('frames stay the same as the approved design', () => {
     // A digest of the whole timeline. The port was checked cell by cell
     // against packages/codemod/prototype before it was deleted; the
-    // wordmark has been Unbounded Black since (#2896).
+    // wordmark has been Unbounded Black since (#2896), with OKLab blends,
+    // the glow and ember trails since #2899.
     const hash = createHash('sha256')
     for (const logo of [true, false]) {
       for (let ms = 0; ms <= 12000; ms += 250) {

@@ -2,6 +2,9 @@ import {
   ANSI16,
   colorCode,
   detectColorDepth,
+  hexToRgb,
+  mix,
+  mixSrgb,
   seg,
   toAnsi,
   toAnsi16,
@@ -47,6 +50,58 @@ describe('detectColorDepth', () => {
   })
 })
 
+describe('mix', () => {
+  test('ends on its own colors, however far past them', () => {
+    expect(mix('#eca64b', '#0e0d0c', 0)).toBe('#eca64b')
+    expect(mix('#eca64b', '#0e0d0c', -1)).toBe('#eca64b')
+    expect(mix('#eca64b', '#0e0d0c', 1)).toBe('#0e0d0c')
+    expect(mix('#eca64b', '#0e0d0c', 2)).toBe('#0e0d0c')
+  })
+
+  test('blends in OKLab', () => {
+    // Halfway in OKLab lightness, from the CSS Color 4 reference numbers
+    expect(mix('#000000', '#ffffff', 0.5)).toBe('#636363')
+    // sRGB blue to white goes through a purple-gray; OKLab stays lighter blue
+    expect(mix('#0000ff', '#ffffff', 0.5)).not.toBe('#8080ff')
+    for (const channel of hexToRgb(mix('#00ff00', '#ff00ff', 0.5))) {
+      expect(channel).toBeGreaterThanOrEqual(0)
+      expect(channel).toBeLessThanOrEqual(255)
+    }
+  })
+
+  test('steps evenly from dark to light', () => {
+    const steps = Array.from({ length: 11 }, (_, i) =>
+      hexToRgb(mix('#0e0d0c', '#eca64b', i / 10)),
+    )
+    for (let i = 1; i < steps.length; i++) {
+      for (const channel of [0, 1, 2]) {
+        expect(steps[i][channel]).toBeGreaterThan(steps[i - 1][channel])
+      }
+      // Amber all the way down
+      expect(steps[i][0]).toBeGreaterThan(steps[i][1])
+      expect(steps[i][1]).toBeGreaterThan(steps[i][2])
+    }
+  })
+
+  test('remembers no more colors than it needs', () => {
+    const before = [mix('#123456', '#eca64b', 0.3), toAnsi256('#123456')]
+    for (let i = 0; i < 5000; i++) {
+      const hex = `#${i.toString(16).padStart(6, '0')}`
+      mix(hex, '#ffffff', 0.5)
+      toAnsi256(hex)
+    }
+    expect([mix('#123456', '#eca64b', 0.3), toAnsi256('#123456')]).toEqual(
+      before,
+    )
+  })
+
+  test('mixSrgb blends as a CSS gradient does', () => {
+    expect(mixSrgb('#000000', '#ffffff', 0.5)).toBe('#808080')
+    expect(mixSrgb('#0000ff', '#ffffff', 0.5)).toBe('#8080ff')
+    expect(mixSrgb('#000000', '#ffffff', 2)).toBe('#ffffff')
+  })
+})
+
 describe('toAnsi256', () => {
   test('pure colors land on the cube', () => {
     expect(toAnsi256('#000000')).toBe(16)
@@ -71,6 +126,13 @@ describe('toAnsi256', () => {
     const [r, g, b] = [Math.floor(n / 36), Math.floor(n / 6) % 6, n % 6]
     expect(r).toBeGreaterThan(g)
     expect(g).toBeGreaterThan(b)
+  })
+
+  test('mid ambers do not turn pink', () => {
+    // Channel by channel these were #875f5f and #d7875f
+    for (const amber of ['#9a6c31', '#c98d40', '#d49543']) {
+      expect((toAnsi256(amber) - 16) % 6).toBe(0) // no blue in it
+    }
   })
 })
 
