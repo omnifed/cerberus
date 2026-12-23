@@ -35,6 +35,7 @@
 - [Select](select.md): The Select component is a dropdown list that lets users pick one or more options from a collection.
 - [Slider](slider.md): The Slider component allows users to make selections from a range of values by dragging one or more thumbs along a track.
 - [Spinner](spinner.md): The Spinner component displays an indeterminate loading indicator: an animated `<svg>` that inherits the current text color.
+- [Steps](steps.md): The Steps component guides people through a task that has an order, such as a checkout, a setup wizard or a how-to guide.
 - [Switch](switch.md): The Switch component is a toggle input that allows users to switch between two states, such as turning a setting on or off.
 - [Table](table.md): The Table component displays tabular data with native table semantics: each part renders the matching HTML table element (`<table>`, `<caption>`, `<thead>`, `<th>`, `<tbody>`, `<tr>`, `<td>`, `<tfoot>`) inside a styled container.
 - [Tabs](tabs.md): The Tabs component is used to create a tabbed interface.

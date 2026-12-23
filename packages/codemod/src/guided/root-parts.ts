@@ -442,6 +442,26 @@ export const ROOT_FAMILIES: Record<string, RootFamily> = {
       'Slider.Marks',
     ],
   },
+  // New in v2.1, so v1 code never has these parts
+  Steps: {
+    roots: ['Steps', 'Steps.Root', 'Steps.RootProvider'],
+    lone: [],
+    parts: [
+      'Steps.List',
+      'Steps.Item',
+      'Steps.Trigger',
+      'Steps.Indicator',
+      'Steps.Title',
+      'Steps.Description',
+      'Steps.Separator',
+      'Steps.Content',
+      'Steps.CompletedContent',
+      'Steps.NextTrigger',
+      'Steps.PrevTrigger',
+      'Steps.Progress',
+      'Steps.ItemGroup',
+    ],
+  },
   Switch: {
     roots: ['Switch', 'Switch.Root', 'Switch.El', 'Switch.RootProvider'],
     lone: [],

@@ -1,0 +1,843 @@
+{
+  "name": "Steps",
+  "key": "steps",
+  "description": "The Steps component guides people through a task that has an order, such as a checkout, a setup wizard or a how-to guide. It shows every step, which ones are done, and the content of the current one.\n\nUse `Steps.ItemGroup` for a numbered step that turns into a check when it's done, or compose the primitives for full structural control. It supports a vertical orientation, different palettes, and a `linear` mode where people can only move with the previous and next triggers. Set `count` to the number of steps.",
+  "variants": [
+    {
+      "name": "palette",
+      "values": ["action", "secondaryAction"],
+      "defaultValue": "'action'"
+    }
+  ],
+  "parts": [
+    {
+      "name": "ItemGroup",
+      "exportName": "Steps.ItemGroup",
+      "kind": "abstraction",
+      "description": "An abstraction that renders one step in the list: its trigger, number or check, title, description and the line to the next step.",
+      "inherits": ["Steps.Item"],
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short line of text under the step's title."
+        },
+        {
+          "name": "completedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "'completed'",
+          "description": "What screen readers hear after the title of a finished step."
+        }
+      ]
+    },
+    {
+      "name": "Root",
+      "exportName": "Steps.Root",
+      "kind": "primitive",
+      "description": "The container. Holds the current step and provides the recipe variants to every part.",
+      "dataScope": "steps",
+      "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the steps."
+        }
+      ],
+      "cssVars": [
+        {
+          "name": "--percent",
+          "description": "The percent value for the Root."
+        }
+      ],
+      "props": [
+        {
+          "name": "palette",
+          "type": "'action' | 'secondaryAction'",
+          "required": false,
+          "defaultValue": "'action'",
+          "description": "PandaCSS recipe variant for palette."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The unique identifier of the machine."
+        },
+        {
+          "name": "ids",
+          "type": "ElementIds",
+          "required": false,
+          "description": "The custom ids for the stepper elements"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "description": "The controlled value of the stepper"
+        },
+        {
+          "name": "defaultStep",
+          "type": "number",
+          "required": false,
+          "defaultValue": "0",
+          "description": "The initial value of the stepper when rendered. Use when you don't need to control the value of the stepper."
+        },
+        {
+          "name": "onStepChange",
+          "type": "((details: StepChangeDetails) => void)",
+          "required": false,
+          "description": "Callback to be called when the value changes"
+        },
+        {
+          "name": "onStepComplete",
+          "type": "VoidFunction",
+          "required": false,
+          "description": "Callback to be called when a step is completed"
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "If `true`, the stepper requires the user to complete the steps in order"
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "defaultValue": "\"horizontal\"",
+          "description": "The orientation of the stepper"
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The total number of steps"
+        },
+        {
+          "name": "isStepValid",
+          "type": "((index: number) => boolean)",
+          "required": false,
+          "defaultValue": "() => true",
+          "description": "Whether a step is valid. Invalid steps block forward navigation in linear mode."
+        },
+        {
+          "name": "isStepSkippable",
+          "type": "((index: number) => boolean)",
+          "required": false,
+          "defaultValue": "() => false",
+          "description": "Whether a step can be skipped during navigation. Skippable steps are bypassed when using next/prev."
+        },
+        {
+          "name": "onStepInvalid",
+          "type": "((details: StepInvalidDetails) => void)",
+          "required": false,
+          "description": "Called when navigation is blocked due to an invalid step."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "exportName": "Steps.List",
+      "kind": "primitive",
+      "description": "The list of steps.",
+      "dataScope": "steps",
+      "dataPart": "list",
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the list."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "exportName": "Steps.Item",
+      "kind": "primitive",
+      "description": "One step in the list. Needs the `index`.",
+      "dataScope": "steps",
+      "dataPart": "item",
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the item."
+        },
+        {
+          "name": "data-skippable",
+          "presence": true
+        },
+        {
+          "name": "data-complete",
+          "presence": true
+        },
+        {
+          "name": "data-current",
+          "presence": true
+        },
+        {
+          "name": "data-incomplete",
+          "presence": true
+        }
+      ],
+      "props": [
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Trigger",
+      "exportName": "Steps.Trigger",
+      "kind": "primitive",
+      "description": "The button that opens the step.",
+      "dataScope": "steps",
+      "dataPart": "trigger",
+      "dataAttributes": [
+        {
+          "name": "data-state",
+          "values": ["open", "closed"]
+        },
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the trigger."
+        },
+        {
+          "name": "data-complete",
+          "presence": true,
+          "description": "Present when the trigger value is complete."
+        },
+        {
+          "name": "data-current",
+          "presence": true,
+          "description": "Present when current."
+        },
+        {
+          "name": "data-incomplete",
+          "presence": true
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Indicator",
+      "exportName": "Steps.Indicator",
+      "kind": "primitive",
+      "description": "The marker that shows the number or a check.",
+      "dataScope": "steps",
+      "dataPart": "indicator",
+      "dataAttributes": [
+        {
+          "name": "data-complete",
+          "presence": true,
+          "description": "Present when the indicator value is complete."
+        },
+        {
+          "name": "data-current",
+          "presence": true,
+          "description": "Present when current."
+        },
+        {
+          "name": "data-incomplete",
+          "presence": true
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Separator",
+      "exportName": "Steps.Separator",
+      "kind": "primitive",
+      "description": "The line to the next step.",
+      "dataScope": "steps",
+      "dataPart": "separator",
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the separator."
+        },
+        {
+          "name": "data-complete",
+          "presence": true,
+          "description": "Present when the separator value is complete."
+        },
+        {
+          "name": "data-current",
+          "presence": true,
+          "description": "Present when current."
+        },
+        {
+          "name": "data-incomplete",
+          "presence": true
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Content",
+      "exportName": "Steps.Content",
+      "kind": "primitive",
+      "description": "A step's panel. Only the current step's panel shows.",
+      "dataScope": "steps",
+      "dataPart": "content",
+      "dataAttributes": [
+        {
+          "name": "data-state",
+          "values": ["open", "closed"]
+        },
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the content."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "NextTrigger",
+      "exportName": "Steps.NextTrigger",
+      "kind": "primitive",
+      "description": "A button that moves to the next step.",
+      "dataScope": "steps",
+      "dataPart": "next-trigger",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "PrevTrigger",
+      "exportName": "Steps.PrevTrigger",
+      "kind": "primitive",
+      "description": "A button that moves to the previous step.",
+      "dataScope": "steps",
+      "dataPart": "prev-trigger",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "exportName": "Steps.Progress",
+      "kind": "primitive",
+      "description": "A progress bar of how many steps are done.",
+      "dataScope": "steps",
+      "dataPart": "progress",
+      "dataAttributes": [
+        {
+          "name": "data-complete",
+          "presence": true,
+          "description": "Present when the progress value is complete."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "exportName": "Steps.Title",
+      "kind": "primitive",
+      "description": "The step's name, inside the trigger.",
+      "dataScope": "steps",
+      "dataPart": "title",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Description",
+      "exportName": "Steps.Description",
+      "kind": "primitive",
+      "description": "A short line under the title, inside the trigger.",
+      "dataScope": "steps",
+      "dataPart": "description",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "CompletedContent",
+      "exportName": "Steps.CompletedContent",
+      "kind": "primitive",
+      "description": "The panel that shows after the last step is done.",
+      "dataScope": "steps",
+      "dataPart": "content",
+      "dataAttributes": [
+        {
+          "name": "data-state",
+          "values": ["open", "closed"]
+        },
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the content."
+        }
+      ],
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "RootProvider",
+      "exportName": "Steps.RootProvider",
+      "kind": "primitive",
+      "description": "The root container of the Steps component, driven by state created with `useSteps()`.",
+      "dataScope": "steps",
+      "dataPart": "root",
+      "dataAttributes": [
+        {
+          "name": "data-orientation",
+          "reflects": "orientation",
+          "description": "The orientation of the steps."
+        }
+      ],
+      "cssVars": [
+        {
+          "name": "--percent",
+          "description": "The percent value for the Root."
+        }
+      ],
+      "props": [
+        {
+          "name": "palette",
+          "type": "'action' | 'secondaryAction'",
+          "required": false,
+          "defaultValue": "'action'",
+          "description": "PandaCSS recipe variant for palette."
+        },
+        {
+          "name": "value",
+          "type": "UseStepsReturn",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Merges props and accessibility attributes onto the immediate child element instead of rendering a wrapper DOM node."
+        },
+        {
+          "name": "unstyled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Strips Cerberus PandaCSS recipe classes while preserving behavior and WAI-ARIA attributes."
+        },
+        {
+          "name": "css",
+          "type": "SystemStyleObject",
+          "required": false,
+          "defaultValue": "undefined",
+          "description": "PandaCSS style object for custom atomic styling. All PandaCSS style props (e.g. p, bg, color) are also accepted."
+        }
+      ]
+    },
+    {
+      "name": "Context",
+      "exportName": "Steps.Context",
+      "kind": "primitive",
+      "description": "Exposes the Steps state to a render function. Renders no element.",
+      "props": [
+        {
+          "name": "children",
+          "type": "(context: UseStepsContext) => ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "ItemContext",
+      "exportName": "Steps.ItemContext",
+      "kind": "primitive",
+      "description": "Exposes the Steps item state to a render function. Renders no element.",
+      "props": [
+        {
+          "name": "children",
+          "type": "(context: UseStepsItemContext) => ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "a11y": {
+    "pattern": "Tabs",
+    "apgUrl": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "keyboard": [
+      {
+        "key": "Tab",
+        "description": "Moves focus through the steps, then into the current panel. In `linear` mode only the current step takes focus."
+      },
+      {
+        "key": "Space",
+        "description": "When focus is on a step, opens it. Does nothing in `linear` mode."
+      },
+      {
+        "key": "Enter",
+        "description": "When focus is on a step, opens it. Does nothing in `linear` mode."
+      }
+    ]
+  },
+  "contextApi": {
+    "exposedBy": ["Steps.Context", "useSteps()"],
+    "members": [
+      {
+        "name": "value",
+        "type": "number",
+        "description": "The value of the stepper."
+      },
+      {
+        "name": "percent",
+        "type": "number",
+        "description": "The percentage of the stepper."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "description": "The total number of steps."
+      },
+      {
+        "name": "hasNextStep",
+        "type": "boolean",
+        "description": "Whether the stepper has a next step."
+      },
+      {
+        "name": "hasPrevStep",
+        "type": "boolean",
+        "description": "Whether the stepper has a previous step."
+      },
+      {
+        "name": "isCompleted",
+        "type": "boolean",
+        "description": "Whether the stepper is completed."
+      },
+      {
+        "name": "isStepValid",
+        "type": "(index: number) => boolean",
+        "description": "Check if a specific step is valid (lazy evaluation)."
+      },
+      {
+        "name": "isStepSkippable",
+        "type": "(index: number) => boolean",
+        "description": "Check if a specific step can be skipped."
+      },
+      {
+        "name": "setStep",
+        "type": "(step: number) => void",
+        "description": "Function to set the value of the stepper."
+      },
+      {
+        "name": "goToNextStep",
+        "type": "VoidFunction",
+        "description": "Function to go to the next step."
+      },
+      {
+        "name": "goToPrevStep",
+        "type": "VoidFunction",
+        "description": "Function to go to the previous step."
+      },
+      {
+        "name": "resetStep",
+        "type": "VoidFunction",
+        "description": "Function to go to reset the stepper."
+      },
+      {
+        "name": "getItemState",
+        "type": "(props: ItemProps) => ItemState",
+        "description": "Returns the state of the item at the given index."
+      }
+    ]
+  }
+}

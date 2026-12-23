@@ -38,6 +38,13 @@ It creates these files, never overwriting one that exists:
 | `packages/react/src/components/<name>/primitives.ts`, `api.ts`, `index.ts` | **No: generated**                                |
 | `docs/generated/api-specs/<name>.*`                                        | **No: generated**                                |
 
+Then export it from the package entry, which the generator doesn't touch. Add
+this to `packages/react/src/index.ts`, in alphabetical order:
+
+```ts
+export * from './components/<name>/index'
+```
+
 ## 2. Regenerate styles
 
 The new recipe has to reach every `styled-system` before anything type-checks:

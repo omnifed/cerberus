@@ -2640,6 +2640,110 @@ exports[`every part resolves to the same prop names as last time 1`] = `
     },
     "variants": [],
   },
+  "steps": {
+    "parts": {
+      "Steps.CompletedContent": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Content": [
+        "asChild",
+        "index",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Context": [
+        "children",
+      ],
+      "Steps.Description": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Indicator": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Item": [
+        "index",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.ItemContext": [
+        "children",
+      ],
+      "Steps.ItemGroup": [
+        "description",
+        "completedLabel",
+      ],
+      "Steps.List": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.NextTrigger": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.PrevTrigger": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Progress": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Root": [
+        "palette",
+        "id",
+        "ids",
+        "step",
+        "defaultStep",
+        "onStepChange",
+        "onStepComplete",
+        "linear",
+        "orientation",
+        "count",
+        "isStepValid",
+        "isStepSkippable",
+        "onStepInvalid",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.RootProvider": [
+        "palette",
+        "value",
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Separator": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Title": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+      "Steps.Trigger": [
+        "asChild",
+        "unstyled",
+        "css",
+      ],
+    },
+    "variants": [
+      "palette",
+    ],
+  },
   "switch": {
     "parts": {
       "Switch.Control": [
@@ -5295,6 +5399,96 @@ exports[`no props lose their description compared with last time 1`] = `
   ],
   "Spinner.Root": [
     "asChild",
+    "css",
+  ],
+  "Steps.CompletedContent": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Content": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Context": [],
+  "Steps.Description": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Indicator": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Item": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.ItemContext": [],
+  "Steps.ItemGroup": [
+    "description",
+    "completedLabel",
+  ],
+  "Steps.List": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.NextTrigger": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.PrevTrigger": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Progress": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Root": [
+    "palette",
+    "id",
+    "ids",
+    "step",
+    "defaultStep",
+    "onStepChange",
+    "onStepComplete",
+    "linear",
+    "orientation",
+    "count",
+    "isStepValid",
+    "isStepSkippable",
+    "onStepInvalid",
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.RootProvider": [
+    "palette",
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Separator": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Title": [
+    "asChild",
+    "unstyled",
+    "css",
+  ],
+  "Steps.Trigger": [
+    "asChild",
+    "unstyled",
     "css",
   ],
   "Switch.Control": [

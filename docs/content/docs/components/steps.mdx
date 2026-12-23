@@ -1,0 +1,71 @@
+---
+title: Steps
+description: The Steps component guides people through a task that has an order.
+npm: '@cerberus-design/react'
+source: 'components/steps'
+recipe: 'slots/steps.ts'
+ark: 'steps'
+group: Components
+order: 35
+since: '2.1.0'
+---
+
+## Import
+
+```tsx
+import { Steps } from '@cerberus-design/react'
+```
+
+## Usage
+
+Set `count` to the number of steps, and give each step and its content the same `index`, starting at 0. `Steps.ItemGroup` shows the step's number, then a check when the step is done. `Steps.CompletedContent` shows after the last step.
+
+In a narrow space, a horizontal list shows only the current step's title. Screen readers still get every title.
+
+<Example path="components/steps" demo="basic" />
+
+## Orientation
+
+Use the `orientation` prop to stack the steps. Add a `description` to say more about each one.
+
+<Example path="components/steps" demo="vertical" />
+
+## Linear
+
+By default, people can open any step from the list. Add `linear` so they can only move with `Steps.NextTrigger` and `Steps.PrevTrigger`. To stop them leaving an unfinished step, pass `isStepValid`.
+
+<Example path="components/steps" demo="linear" />
+
+## Progress
+
+Use `Steps.Progress` for a bar of how many steps are done, and `Steps.Context` to read the current step.
+
+<Example path="components/steps" demo="progress" />
+
+## Palette
+
+The `palette` prop changes the color of the Steps.
+
+<Example path="components/steps" demo="secondary" />
+
+## Customizing
+
+Customize `Steps` with style props, or pass a part such as `Steps.Indicator` as a direct child of `Steps.ItemGroup` to change that part.
+
+<Example path="components/steps" demo="custom" />
+
+### Unstyled
+
+Pass `unstyled` to `Steps` to remove the `steps` recipe styles from every part.
+
+<Example path="components/steps" demo="unstyled" />
+
+### Unstyled Slots
+
+Pass `unstyled` to one part, such as `Steps.Indicator`, to remove only that part's recipe styles.
+
+<Example path="components/steps" demo="unstyledSlot" />
+
+## API
+
+<ComponentApi spec="steps" />
