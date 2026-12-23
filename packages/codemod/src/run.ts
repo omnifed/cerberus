@@ -29,6 +29,7 @@ import {
   type Project,
 } from './packages'
 import { RULES, UNKNOWN_RULE } from './rules'
+import type { RootSpot } from './guided/roots'
 import type { Edit, Flag, Transform } from './types'
 
 export interface FileResult {
@@ -77,6 +78,8 @@ export interface RunResult {
    * dependencies, resolved. The next steps build the install step from it.
    */
   project?: Project | null
+  /** Parts outside their root (guide §6), found after the run. */
+  rootless?: RootSpot[]
 }
 
 export interface RunOptions {

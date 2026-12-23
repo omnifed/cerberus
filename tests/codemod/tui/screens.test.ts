@@ -401,6 +401,29 @@ describe('the summary', () => {
     expect(shown).not.toContain('COULD NOT TRANSFORM')
   })
 
+  test('a dry run says which parts will crash, in every size', () => {
+    const m = summary({ dryRun: true })
+    const rootless = Array.from({ length: 9 }, (_, i) => ({
+      file: `src/hint-${i}.tsx`,
+      line: 4,
+      part: 'Field.HelperText',
+      root: 'Field',
+      verdict: 'crash' as const,
+      v1: false,
+      from: ['app/page.tsx:3'],
+      why: '',
+    }))
+    m.result = { ...m.result, errors: [], rootless }
+    for (const rows of [120, 40, 24]) {
+      expect(text(frame(m, rows))).toContain('WILL CRASH')
+    }
+    expect(text(frame(m, 120))).toContain(
+      '<Field.HelperText> outside <Field>  src/hint-0.tsx:4',
+    )
+    m.result = { ...m.result, rootless: [{ ...rootless[0], verdict: 'look' }] }
+    expect(text(frame(m, 120))).not.toContain('WILL CRASH')
+  })
+
   test('notices fade, report errors show', () => {
     const notice = { text: 'Copied 3 commands', at: LATE - 100 }
     expect(text(frame(summary({ notice }), 120))).toContain('Copied 3 commands')

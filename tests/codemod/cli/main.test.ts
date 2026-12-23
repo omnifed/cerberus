@@ -186,6 +186,7 @@ describe('main', () => {
       'edits',
       'errors',
       'unscanned',
+      'rootless',
       'nextSteps',
     ])
     expect(report).toMatchObject({
@@ -248,6 +249,7 @@ describe('main', () => {
       'aliases',
       'decisions',
       'changed-behavior',
+      'build',
     ])
   })
 
@@ -446,6 +448,7 @@ describe('a second run', () => {
       'codegen',
       'decisions',
       'changed-behavior',
+      'build',
     ])
   })
 

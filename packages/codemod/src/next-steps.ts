@@ -516,5 +516,12 @@ export function nextSteps(options: {
         'Check §6 Changed behavior: tsc cannot find these, so search your code for each one.',
       url: guide('6-changed-behavior'),
     },
+    {
+      id: 'build',
+      title:
+        "Run your app's build. The codemod doesn't: it can find problems that tsc can't.",
+      ...(options.project?.build ? { command: options.project.build } : {}),
+      url: guide('checklist'),
+    },
   ]
 }

@@ -20,6 +20,7 @@ import {
   listChoices,
 } from './guided/commands'
 import { codemodCommand } from './guided/command'
+import { rootsAfterRun } from './guided/roots'
 import { STATE_FILE, Session } from './guided/session'
 import type { GuidedOptions } from './tui/guided/start'
 import { INSTALL_LOG } from './upgrade'
@@ -258,6 +259,8 @@ export async function main(
     cwd,
     write: !options.dryRun,
   })
+
+  result.rootless = await rootsAfterRun(result, { files, cwd })
 
   if (options.dryRun && result.changed.length) stdout(formatDiff(result))
   // Only with the changes written: the skill finishes what the run started

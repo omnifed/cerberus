@@ -455,6 +455,8 @@ export interface Project {
   catalogs: Catalogs | null
   /** Every dependency, resolved. */
   dependencies: Dependency[]
+  /** The command that builds the app, when it has a `build` script. */
+  build?: string
 }
 
 /**
@@ -497,10 +499,14 @@ function projectOf(dir: string, pkg: Record<string, any> | null): Project {
       dep.installed = installedPackage(dir, dep.name)?.version ?? null
     }
   }
+  const packageManager = detectPackageManager(dir)
   return {
-    packageManager: detectPackageManager(dir),
+    packageManager,
     catalogs,
     dependencies,
+    ...(typeof pkg?.scripts?.build === 'string'
+      ? { build: `${packageManager} run build` }
+      : {}),
   }
 }
 

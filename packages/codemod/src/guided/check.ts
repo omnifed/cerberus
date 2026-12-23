@@ -6,8 +6,9 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { guideSection } from '../guide'
+import { readProject } from '../packages'
 import { MDX_LOOKS, type Session } from './session'
-import { oneLineDiff } from './snippet'
+import { oneLineDiff, sourceDiff } from './snippet'
 import { typeHint, typeSummary, type TypeError } from './typecheck'
 
 /** The most type errors listed with their code: the rest are counted. */
@@ -88,6 +89,39 @@ export async function check(
     }
   }
 
+  const crashes = await session.findRoots()
+  if (crashes.length) {
+    out.push(
+      '',
+      `Will crash (${crashes.length}): v2 parts with no root around them. Type checks and builds don't find these`,
+    )
+    for (const spot of crashes) {
+      out.push(
+        `- ${spot.file}:${spot.line}  ${spot.why}`,
+        `    ${lineAt(cwd, spot.file, spot.line)}`,
+        `  Rendered without it from: ${spot.from.join(', ')}`,
+      )
+      const fixed = session.rootFix(spot)
+      if (fixed !== null) {
+        out.push(
+          '  Move it into its root if there is one next to it. Or:',
+          ...sourceDiff(cwd, spot.file, fixed).map((line) => `    ${line}`),
+        )
+      }
+    }
+  }
+  const unsure = session.unsureRoots()
+  if (unsure.length) {
+    out.push(
+      '',
+      `Look at these (${unsure.length}): parts whose root the codemod can't see. Leave one that has a root in a parent`,
+      ...unsure.map(
+        (spot) =>
+          `- ${spot.file}:${spot.line}  <${spot.part}> needs <${spot.root}>. ${spot.why}`,
+      ),
+    )
+  }
+
   const mdx = session.state.looks.filter((look) => look.title === MDX_LOOKS)
   if (mdx.length) {
     out.push(
@@ -108,5 +142,10 @@ export async function check(
       ),
     )
   }
-  return { text: out.join('\n'), left: sites.length + (errors?.length ?? 0) }
+  const left = sites.length + (errors?.length ?? 0) + crashes.length
+  if (!left) {
+    const build = readProject(cwd)?.build
+    out.push('', `Not checked: your app's build${build ? ` (${build})` : ''}`)
+  }
+  return { text: out.join('\n'), left }
 }

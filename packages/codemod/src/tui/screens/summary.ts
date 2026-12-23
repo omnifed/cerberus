@@ -243,6 +243,43 @@ function decisionsPanel(
   })
 }
 
+/** Parts with no root around them, for a run without the way to finish. */
+function crashesPanel(
+  page: Page,
+  model: SummaryModel,
+  ms: number,
+  limit: number,
+): Line[] {
+  const crashes = (model.result.rootless ?? []).filter(
+    (spot) => spot.verdict === 'crash',
+  )
+  if (!crashes.length) return []
+  const shown = crashes.slice(
+    0,
+    crashes.length > limit ? Math.max(1, limit - 1) : limit,
+  )
+  const hidden = crashes.length - shown.length
+  return [
+    ...panel(page, {
+      title: 'Will crash',
+      aside: plural(crashes.length, 'part'),
+      ms,
+      at: D_AT - 200,
+      rows: [
+        ...shown.map((spot): Line => [
+          space(4),
+          seg(`<${spot.part}> outside <${spot.root}>`, t.a40),
+          seg(`  ${clean(spot.file)}:${spot.line}`, t.muted),
+        ]),
+        ...(hidden
+          ? [[space(4), seg(`and ${hidden} more: see the report`, t.faint)]]
+          : []),
+      ],
+    }),
+    [],
+  ]
+}
+
 function errorsPanel(
   page: Page,
   model: SummaryModel,
@@ -340,7 +377,8 @@ function tally(
   ms: number,
   large: boolean,
 ): Line[] {
-  const { automatic, guided, choices, choicePlaces } = outlook
+  const { automatic, choices, choicePlaces } = outlook
+  const guided = outlook.guided + (outlook.crashes ?? 0)
   const parts = [
     {
       count: automatic,
@@ -551,6 +589,7 @@ function build(model: SummaryModel, frame: Frame, layout: Layout): Line[] {
     ...(offersAgent(model)
       ? finishSection(page, model, ms, layout)
       : [
+          ...crashesPanel(page, model, ms, Math.max(1, layout.errors)),
           ...decisionsPanel(page, model, ms, layout.decisions),
           [],
           ...stepsPanel(page, model, ms, layout.stepGap),

@@ -10,6 +10,7 @@ import path from 'node:path'
 import type { CliOptions } from './args'
 import { GUIDE_URL } from './guide'
 import { nextSteps, rewrittenPaths, type NextStep } from './next-steps'
+import type { RootSpot } from './guided/roots'
 import type { FileError, RunResult, TransformCount } from './run'
 import type { Edit, Flag } from './types'
 
@@ -45,7 +46,8 @@ export interface CodemodReport {
   guide: string
   /**
    * `errors` when a file could not be transformed (exit code 1), `flags` when
-   * TODO comments need a person, else `clean`.
+   * TODO comments need a person or a part will throw (`rootless`), else
+   * `clean`.
    */
   status: 'clean' | 'flags' | 'errors'
   summary: {
@@ -70,6 +72,11 @@ export interface CodemodReport {
   errors: FileError[]
   /** MDX files that import Cerberus. The codemod doesn't read MDX. */
   unscanned: string[]
+  /**
+   * Parts with no root around them (guide §6). A `crash` throws when it
+   * renders; a `look` might, and the codemod can't tell.
+   */
+  rootless: RootSpot[]
   /** The guide steps the codemod leaves to a person. */
   nextSteps: NextStep[]
 }
@@ -105,7 +112,8 @@ export function buildReport(
     guide: GUIDE_URL,
     status: result.errors.length
       ? 'errors'
-      : result.flags.length
+      : result.flags.length ||
+          result.rootless?.some((spot) => spot.verdict === 'crash')
         ? 'flags'
         : 'clean',
     summary: {
@@ -123,6 +131,7 @@ export function buildReport(
     edits: result.edits,
     errors: result.errors,
     unscanned: result.unscanned ?? [],
+    rootless: result.rootless ?? [],
     nextSteps: nextSteps({
       dryRun: options.dryRun,
       unscanned: result.unscanned?.length,

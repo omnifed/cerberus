@@ -36,7 +36,16 @@ const shell: Shell = {
   canUndo: false,
 }
 const done: DoneModel = {
-  result: { clean: true, types: [], edits: 0, todos: 0, open: [], looks: [] },
+  result: {
+    clean: true,
+    types: [],
+    edits: 0,
+    todos: 0,
+    open: [],
+    crashes: [],
+    looks: [],
+    build: 'pnpm run build',
+  },
   groups: [{ title: 'Colors', text: 'x', places: ['a.tsx:1', 'b.tsx:2'] }],
   settled: 4,
   automatic: 23,
@@ -101,6 +110,9 @@ describe('the celebration', () => {
       expect(shown).toContain('Your app is on Cerberus v2.1')
       expect(shown).toContain('0 new type errors')
       expect(shown).toContain('0 TODOs left')
+      expect(shown).toContain(
+        'Not checked: your app’s build  ·  pnpm run build',
+      )
       expect(shown).toContain('27 spots settled')
       expect(shown).toContain('l 2 to look at by eye')
     }

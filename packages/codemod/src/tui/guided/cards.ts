@@ -17,6 +17,8 @@ export interface Outlook {
   /** Questions with previews, and the TODOs they settle. */
   choices: number
   choicePlaces: number
+  /** Parts that will throw: no root around them. */
+  crashes?: number
 }
 
 export interface PathsModel {
@@ -37,7 +39,11 @@ const listed = (items: string[]) =>
     : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 
 function cards({ claude, outlook }: PathsModel) {
-  const { guided, choices } = outlook
+  const { guided, choices, crashes = 0 } = outlook
+  const crash = crashes
+    ? [`${plural(crashes, 'crash').replace(/hs$/, 'hes')}`]
+    : []
+  const todos = guided ? [plural(guided, 'TODO')] : []
   const choose = choices ? `make ${plural(choices, 'choice')}` : 'choose'
   return [
     {
@@ -46,9 +52,7 @@ function cards({ claude, outlook }: PathsModel) {
         ? 'Claude edits. You choose.'
         : 'Your agent edits. You choose.',
       points: [
-        guided
-          ? `${claude ? 'Claude' : 'It'} fixes ${plural(guided, 'TODO')} and the type errors`
-          : `${claude ? 'Claude' : 'It'} fixes the type errors`,
+        `${claude ? 'Claude' : 'It'} fixes ${listed([...todos, ...crash, 'the type errors'])}`,
         `You ${choose} from a before and after`,
         claude ? 'Opens Claude Code here' : 'Copies the prompt to paste',
       ],
@@ -59,8 +63,8 @@ function cards({ claude, outlook }: PathsModel) {
       title: 'Finish by hand',
       lead: 'You edit and choose. No AI.',
       points: [
-        guided
-          ? `${plural(guided, 'TODO')}, each with its code and a suggestion`
+        guided || crashes
+          ? `${listed([...todos, ...crash])}, each with its code and a suggestion`
           : 'Each type error with its code and a hint',
         `You ${choose} from a before and after`,
         'One card at a time: stop whenever you like',

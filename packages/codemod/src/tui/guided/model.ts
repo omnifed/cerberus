@@ -55,7 +55,7 @@ export interface TasksModel {
   stopping?: boolean
 }
 
-/** One card: a TODO or a type error. */
+/** One card: a TODO, a type error or a part that will throw. */
 export interface CardModel {
   /** 1-based. */
   index: number
@@ -70,7 +70,7 @@ export interface CardModel {
   /** Enter's action. */
   action: { label: string; ready: boolean }
   /** Whether `u`, `s`… apply here. */
-  extra?: 'todo' | 'type'
+  extra?: 'todo' | 'type' | 'crash'
   /** When this card appeared, on the screen's clock. */
   at: number
   /** The file is being checked after a save. */

@@ -15,8 +15,9 @@ import {
   type Session,
   type VerifyResult,
 } from '../../guided/session'
+import type { RootSpot } from '../../guided/roots'
 import type { Site } from '../../guided/sites'
-import { codeAround, fixDiff, siteCode } from '../../guided/snippet'
+import { changeDiff, codeAround, fixDiff, siteCode } from '../../guided/snippet'
 import {
   prepare,
   prepareTasks,
@@ -97,6 +98,7 @@ type View =
   | 'choose'
   | 'checking'
   | 'types'
+  | 'crashes'
   | 'behavior'
   | 'verify'
   | 'done'
@@ -108,6 +110,7 @@ const STAGE_OF: Record<View, Stage> = {
   choose: 'choose',
   checking: 'types',
   types: 'types',
+  crashes: 'behavior',
   behavior: 'behavior',
   verify: 'verify',
   done: 'verify',
@@ -137,6 +140,9 @@ export class Guide {
   private sites: Site[] = []
   private errors: TypeError[] = []
   private skippedTypes = new Set<string>()
+  /** Parts with no root around them: they throw when they render. */
+  private crashes: RootSpot[] = []
+  private skippedCrashes = new Set<string>()
   private choices: Choice[] = []
   private cursor = 0
   private settled = 0
@@ -279,6 +285,7 @@ export class Guide {
           prepared.install.status !== 'failed' &&
           prepared.install.codegen !== 'failed' &&
           prepared.types?.length === 0 &&
+          !prepared.crashes &&
           !this.session.sites().length
         if (nothing) this.toChoose()
         else this.exit({ kind: 'agent', prepared })
@@ -348,12 +355,37 @@ export class Guide {
       this.errors =
         'errors' in result ? result.errors.filter(this.typeIsOpen) : []
       if (this.errors.length) this.enter('types')
-      else this.toBehavior()
+      else await this.toCrashes()
     })
   }
 
   private typeIsOpen = (error: TypeError) =>
     !this.skippedTypes.has(typeKey(error))
+
+  private crashKey(spot: RootSpot): string {
+    let line = ''
+    try {
+      line = readFileSync(
+        path.resolve(this.session.cwd, spot.file),
+        'utf8',
+      ).split('\n')[spot.line - 1]
+    } catch {
+      // Deleted since
+    }
+    return `${spot.file}|${spot.part}|${line.trim()}`
+  }
+
+  private async findCrashes(): Promise<void> {
+    this.crashes = (await this.session.findRoots()).filter(
+      (spot) => !this.skippedCrashes.has(this.crashKey(spot)),
+    )
+  }
+
+  private async toCrashes(): Promise<void> {
+    await this.findCrashes()
+    if (this.crashes.length) this.enter('crashes')
+    else this.toBehavior()
+  }
 
   private toBehavior(): void {
     if (this.session.state.looks.length) this.enter('behavior')
@@ -381,6 +413,11 @@ export class Guide {
     }
     const settled = Math.max(0, this.settled - 1)
     const was = this.view
+    if (was === 'crashes') {
+      this.settled = settled
+      this.recheckCrashes(`Undone: ${undone.undone}`)
+      return
+    }
     this.sites = this.session.sites()
     this.choices = this.session.openChoices()
     // Back to where the undone step was made
@@ -434,7 +471,9 @@ export class Guide {
         ? this.sites[this.cursor]?.file
         : this.view === 'types'
           ? this.errors[this.cursor]?.file
-          : undefined
+          : this.view === 'crashes'
+            ? this.crashes[this.cursor]?.file
+            : undefined
     if (!file) return
     const now = this.now()
     if (this.watched && now - this.watched.checked < WATCH_MS) return
@@ -448,6 +487,7 @@ export class Guide {
     this.watched = { file, mtime, checked: now }
     if (!before || before.file !== file || before.mtime === mtime) return
     if (this.view === 'types') this.recheck()
+    else if (this.view === 'crashes') this.recheckCrashes()
     else this.saved()
   }
 
@@ -494,7 +534,33 @@ export class Guide {
               : 'Still there',
           fixed > 0 ? 'done' : 'warn',
         )
-        if (!this.errors.length) this.toBehavior()
+        if (!this.errors.length) return this.toCrashes()
+      })
+      .catch((error: Error) => this.exit({ kind: 'error', error }))
+      .finally(() => {
+        this.checking = false
+      })
+  }
+
+  /** Search again: after a wrap, an undo or a save. */
+  private recheckCrashes(done?: string): void {
+    if (this.checking) return
+    this.checking = true
+    const before = this.crashes.length
+    this.findCrashes()
+      .then(() => {
+        if (this.view !== 'crashes') return
+        const fixed = before - this.crashes.length
+        this.settled += Math.max(0, fixed)
+        this.cursor = Math.min(
+          this.cursor,
+          Math.max(0, this.crashes.length - 1),
+        )
+        this.newCard()
+        if (done) this.say(done, 'done')
+        else if (fixed > 0) this.say(`${plural(fixed, 'part')} fixed`, 'done')
+        else this.say('Still outside its root', 'warn')
+        if (!this.crashes.length) this.toBehavior()
       })
       .catch((error: Error) => this.exit({ kind: 'error', error }))
       .finally(() => {
@@ -546,6 +612,8 @@ export class Guide {
         return this.chooseKey(key, char)
       case 'types':
         return this.typeCardKey(key, char)
+      case 'crashes':
+        return this.crashCardKey(key, char)
       case 'behavior':
         return this.behaviorKey(key, char)
       case 'done':
@@ -642,8 +710,28 @@ export class Guide {
       this.cursor = Math.min(this.cursor, Math.max(0, this.errors.length - 1))
       this.newCard()
       this.say('Skipped: it stays on the last screen')
-      if (!this.errors.length) this.toBehavior()
+      if (!this.errors.length) this.work(() => this.toCrashes())
     } else if (char === 'g') this.guide(guideUrl('5-component-namespaces'))
+  }
+
+  private crashCardKey(key: Key, char: string): void {
+    // The lines can move until the search is back
+    if (this.checking || this.browse(key, char, this.crashes.length)) return
+    const spot = this.crashes[this.cursor]
+    const place = `${path.basename(spot.file)}:${spot.line}`
+    if (key.return && this.session.applyRootFix(spot)) {
+      this.recheckCrashes(`Wrapped ${place}`)
+    } else if (key.return || char === 'e') this.edit(spot.file, spot.line)
+    else if (char === 'c') this.recheckCrashes()
+    else if (char === 's') {
+      this.skippedCrashes.add(this.crashKey(spot))
+      this.crashes = this.crashes.filter((other) => other !== spot)
+      this.settled++
+      this.cursor = Math.min(this.cursor, Math.max(0, this.crashes.length - 1))
+      this.newCard()
+      this.say('Skipped: it will crash until it has a root')
+      if (!this.crashes.length) this.toBehavior()
+    } else if (char === 'g') this.guide(guideUrl('parts-need-their-root'))
   }
 
   private chooseKey(key: Key, char: string): void {
@@ -727,6 +815,7 @@ export class Guide {
       this.path = 'hand'
       this.session.state.path = 'hand'
       this.skippedTypes.clear()
+      this.skippedCrashes.clear()
       this.session.unskip()
       this.toFix()
     }
@@ -791,6 +880,42 @@ export class Guide {
     }
   }
 
+  private crashCard(spot: RootSpot): Omit<CardModel, 'at' | 'checking'> {
+    const { cwd } = this.session
+    const fixed = this.session.rootFix(spot)
+    let code: CardModel['code'] = []
+    try {
+      code =
+        fixed === null
+          ? codeAround(
+              readFileSync(path.resolve(cwd, spot.file), 'utf8'),
+              spot.line,
+            )
+          : changeDiff(cwd, spot.file, fixed)
+    } catch {
+      // Deleted since: the next search drops it
+    }
+    const more = spot.from.length - 1
+    const from = `It renders from ${spot.from[0]}${more > 0 ? ` and ${plural(more, 'more place')}` : ''}.`
+    return {
+      index: this.settled + this.cursor + 1,
+      total: this.settled + this.crashes.length,
+      kind: spot.v1 ? 'Will crash, as in v1' : 'Will crash',
+      title: `<${spot.part}> has no <${spot.root}> around it`,
+      where: `${spot.file}:${spot.line}`,
+      code,
+      note:
+        fixed === null
+          ? `${from} It throws there. Put <${spot.root}> around it and the parts that belong with it.`
+          : `${from} It throws there. If its <${spot.root}> is right next to it, move it in instead. The wrapper can add its own spacing.`,
+      action: {
+        label: fixed === null ? 'open in editor' : 'wrap it',
+        ready: fixed !== null,
+      },
+      extra: 'crash',
+    }
+  }
+
   frame(frame: Omit<Frame, 'ms'>): Line[] {
     this.watch()
     const ms = this.ms
@@ -822,6 +947,7 @@ export class Guide {
       case 'checking':
         return waitingFrame(shell, this.tasks, at)
       case 'fix':
+      case 'crashes':
       case 'types': {
         const key = `${this.view}|${this.cursor}|${this.settled}|${this.edited}`
         if (this.card?.key !== key) {
@@ -830,7 +956,9 @@ export class Guide {
             model:
               this.view === 'fix'
                 ? this.siteCard(this.sites[this.cursor])
-                : this.typeCard(this.errors[this.cursor]),
+                : this.view === 'crashes'
+                  ? this.crashCard(this.crashes[this.cursor])
+                  : this.typeCard(this.errors[this.cursor]),
           }
         }
         return cardFrame(

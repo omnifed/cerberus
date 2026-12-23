@@ -123,3 +123,61 @@ export const tsconfigOf = (cwd: string): string | null => {
   const file = path.join(cwd, 'tsconfig.json')
   return existsSync(file) ? file : null
 }
+
+/**
+ * The app's import aliases (`@/*`), from the nearest tsconfig or one it
+ * extends. `base` is the folder their targets are relative to.
+ */
+export function pathAliases(cwd: string): {
+  base: string
+  baseUrl: boolean
+  paths: Record<string, string[]>
+} {
+  const read = (file: string): any => {
+    try {
+      return JSON.parse(
+        withoutComments(readFileSync(file, 'utf8')).replace(
+          /,(?=\s*[}\]])/g,
+          '',
+        ),
+      )
+    } catch {
+      return null
+    }
+  }
+  let file: string | undefined
+  for (let dir = cwd; !file; dir = path.dirname(dir)) {
+    file = ['tsconfig.json', 'jsconfig.json']
+      .map((name) => path.join(dir, name))
+      .find(existsSync)
+    if (path.dirname(dir) === dir) break
+  }
+  let base = cwd
+  let baseUrl = false
+  const queue = file ? [file] : []
+  const seen = new Set<string>()
+  for (let at = queue.shift(); at; at = queue.shift()) {
+    if (seen.has(at)) continue
+    seen.add(at)
+    const config = read(at)
+    const options = config?.compilerOptions ?? {}
+    if (options.baseUrl && !baseUrl) {
+      base = path.resolve(path.dirname(at), options.baseUrl)
+      baseUrl = true
+    }
+    if (options.paths) {
+      return {
+        base: baseUrl ? base : path.dirname(at),
+        baseUrl,
+        paths: options.paths,
+      }
+    }
+    for (const parent of [config?.extends ?? []].flat()) {
+      // One from a package has no aliases for this app
+      if (typeof parent !== 'string' || !parent.startsWith('.')) continue
+      const target = path.resolve(path.dirname(at), parent)
+      queue.push(target.endsWith('.json') ? target : `${target}.json`)
+    }
+  }
+  return { base, baseUrl, paths: {} }
+}

@@ -4,7 +4,7 @@
  */
 import { createTwoFilesPatch } from 'diff'
 import type { CliOptions } from '../args'
-import { GUIDE_URL } from '../guide'
+import { GUIDE_URL, guide } from '../guide'
 import { personItems } from '../handoff'
 import { nextSteps, rewrittenPaths, finishCommand } from '../next-steps'
 import type { RunResult } from '../run'
@@ -110,6 +110,32 @@ export function formatSummary(
         `    ${flag.url} [${flag.rule}]`,
       )
     }
+  }
+
+  const roots = (verdict: string) =>
+    (result.rootless ?? []).filter((spot) => spot.verdict === verdict)
+  const crashes = roots('crash')
+  if (crashes.length) {
+    lines.push(
+      '',
+      `Will crash (${crashes.length}): v2 parts with no root around them. Type checks and builds don't find these.`,
+      ...crashes.flatMap((spot) => [
+        `  ${spot.file}:${spot.line}  ${spot.why}`,
+        `    Rendered from ${spot.from.join(', ')}`,
+      ]),
+      `  ${guide('parts-need-their-root')}`,
+    )
+  }
+  const unsure = roots('look')
+  if (unsure.length) {
+    lines.push(
+      '',
+      `Look at these (${unsure.length}): parts whose root the codemod can't see. They're fine when it's in a parent.`,
+      ...unsure.map(
+        (spot) =>
+          `  ${spot.file}:${spot.line}  <${spot.part}> needs <${spot.root}>. ${spot.why}`,
+      ),
+    )
   }
 
   if (result.errors.length) {
