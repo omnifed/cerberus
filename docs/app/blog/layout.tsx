@@ -6,9 +6,7 @@ import { PropsWithChildren } from 'react'
 export default async function Layout(props: PropsWithChildren<object>) {
   return (
     <>
-      <Box minW="48rem" py="6rem">
-        {props.children}
-      </Box>
+      <Box py={{ base: 'lg', lg: '6rem' }}>{props.children}</Box>
       <SiteFooter />
       <SceneMatcher />
     </>

@@ -8,7 +8,7 @@ export const mdxTable = {
       border="1px solid"
       borderColor="page.border.100"
       borderRadius="1.5em"
-      overflow="hidden"
+      overflowX="auto"
       my="lg"
     >
       <table

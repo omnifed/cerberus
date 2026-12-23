@@ -2,6 +2,7 @@
 
 import { TableOfContents } from '@/components/toc'
 import { getDocPost } from '@/lib/docs-content'
+import { getRoutePath } from '@/lib/route-path'
 import { Box, Container, HStack } from '@/styled-system/jsx'
 import { Show } from '@cerberus-design/react'
 import { useParams } from 'next/navigation'
@@ -9,10 +10,7 @@ import { type PropsWithChildren } from 'react'
 
 export function DocsPageLayout(props: PropsWithChildren<object>) {
   const { slug } = useParams()
-  const reliableSlug = typeof slug === 'string' ? [slug] : (slug ?? [])
-  const path = getRoutePath(reliableSlug)
-
-  const post = getDocPost(path)
+  const post = getDocPost(getRoutePath(slug))
 
   return (
     <HStack
@@ -34,10 +32,10 @@ export function DocsPageLayout(props: PropsWithChildren<object>) {
     >
       <Container
         minW="0"
-        px="2xl"
+        px={{ base: 'md', lg: '2xl' }}
         py={{
-          base: '8rem',
-          md: 'md',
+          base: 'lg',
+          lg: 'md',
         }}
         w="full"
         zIndex="1"
@@ -47,7 +45,7 @@ export function DocsPageLayout(props: PropsWithChildren<object>) {
 
       <Box
         data-pagefind-ignore
-        display={{ base: 'none', md: 'block' }}
+        display={{ base: 'none', lg: 'block' }}
         flexShrink="0"
         h="full"
         pos="sticky"
@@ -62,8 +60,4 @@ export function DocsPageLayout(props: PropsWithChildren<object>) {
       </Box>
     </HStack>
   )
-}
-
-function getRoutePath(slug: string[]): string {
-  return slug?.join('/') || '' // Handles the root /docs path
 }

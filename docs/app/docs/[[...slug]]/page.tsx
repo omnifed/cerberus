@@ -3,6 +3,7 @@ import { CopyPageMenu } from '@/components/copy-page-menu'
 import { MDXContent } from '@/components/mdx-content'
 import { LifecycleTag } from '@/components/ui/lifecycle-tag'
 import { getDocPost, getDocSlugs } from '@/lib/docs-content'
+import { getRoutePath } from '@/lib/route-path'
 import { HStack, Stack } from '@/styled-system/jsx'
 import { Show, Text } from '@cerberus-design/react'
 import { notFound } from 'next/navigation'
@@ -68,11 +69,13 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
         borderColor="page.border.initial/30"
         boxShadow="0 4px 30px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2)"
         color="page.text.200"
-        h="19.625rem"
         justify="center"
         pos="relative"
-        ps="4rem"
+        minH={{ base: '12rem', lg: '19.625rem' }}
         pb="lg"
+        pe={{ base: 'lg', lg: '0' }}
+        ps={{ base: 'lg', lg: '4rem' }}
+        pt={{ base: 'lg', lg: '0' }}
         rounded="xl"
         _system={{
           bgColor: 'page.surface.100',
@@ -89,7 +92,11 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
           </Text>
           <LifecycleTag state={doc.badgeState} />
         </HStack>
-        <Text color="inherit" textStyle="body-md" w="3/4">
+        <Text
+          color="inherit"
+          textStyle="body-md"
+          w={{ base: 'full', lg: '3/4' }}
+        >
           {doc.description}
         </Text>
 
@@ -104,6 +111,7 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
         data-pagefind-ignore
         justify="flex-end"
         pos="relative"
+        pb={{ base: 'md', lg: '0' }}
         pt="lg"
         w="full"
         zIndex="decorator"
@@ -120,8 +128,4 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
       </article>
     </>
   )
-}
-
-function getRoutePath(slug: string[]): string {
-  return slug?.join('/') || '' // Handles the root /docs path
 }

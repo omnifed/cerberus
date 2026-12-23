@@ -5,6 +5,7 @@ import { For, Text } from '@cerberus-design/react'
 export default function Keyframes() {
   return (
     <Box
+      overflowX="clip"
       border="1px solid"
       borderColor="page.border.initial"
       p="xl"

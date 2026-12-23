@@ -1,4 +1,5 @@
 import { AppBar } from '@/components/app-bar'
+import { DocsMenu } from '@/components/docs-menu'
 import { DocsPageLayout } from '@/components/page-layout'
 import { SceneMatcher } from '@/components/scenes/scene-matcher'
 import { SideNav } from '@/components/side-nav'
@@ -8,14 +9,24 @@ import type { PropsWithChildren } from 'react'
 export default async function DocsLayout(props: PropsWithChildren<object>) {
   return (
     <HStack
-      alignItems="flex-start"
+      alignItems={{ base: 'stretch', lg: 'flex-start' }}
+      flexDirection={{ base: 'column', lg: 'row' }}
       gap="0"
       h="calc(100dvh - var(--nav-height))"
-      minW="48rem"
       overflow="hidden"
-      pt="md"
+      pt={{ base: '0', lg: 'md' }}
     >
-      <Box h="full" pb="md" pt="md" pl="md" pos="relative" w="21rem">
+      <DocsMenu />
+
+      <Box
+        display={{ base: 'none', lg: 'block' }}
+        h="full"
+        pb="md"
+        pt="md"
+        pl="md"
+        pos="relative"
+        w="21rem"
+      >
         <HStack
           data-pagefind-ignore
           data-placement="right"
@@ -46,7 +57,7 @@ export default async function DocsLayout(props: PropsWithChildren<object>) {
         </HStack>
       </Box>
 
-      <Box flex="2" h="full" minW="0">
+      <Box flex="2" h={{ lg: 'full' }} minH="0" minW="0">
         <DocsPageLayout>{props.children}</DocsPageLayout>
       </Box>
 

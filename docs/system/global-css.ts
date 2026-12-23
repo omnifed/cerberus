@@ -40,7 +40,7 @@ export const globalCss = defineGlobalStyles({
     display: 'block',
     fontVariationSettings: 'inherit',
     py: 'md',
-    px: '2rem',
+    px: { base: 'md', lg: '2rem' },
     width: 'full',
   },
 
