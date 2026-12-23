@@ -6,16 +6,19 @@ task needs. Then load the playbook for your task.
 
 ## Playbooks
 
-| File                                                             | Use it to                                      |
-| ---------------------------------------------------------------- | ---------------------------------------------- |
-| [`create-react-component.md`](./create-react-component.md)       | Add a component with the generator, end to end |
-| [`create-preset-recipe.md`](./create-preset-recipe.md)           | Write or register a Panda recipe               |
-| [`create-doc-component-page.md`](./create-doc-component-page.md) | Finish a component's docs page and demos       |
-| [`docs.md`](./docs.md)                                           | Understand the docs site                       |
-| [`style-guide.md`](./style-guide.md)                             | Follow the code conventions                    |
+| File                                                             | Use it to                                       |
+| ---------------------------------------------------------------- | ----------------------------------------------- |
+| [`create-react-component.md`](./create-react-component.md)       | Add a component with the generator, end to end  |
+| [`create-preset-recipe.md`](./create-preset-recipe.md)           | Write or register a Panda recipe                |
+| [`create-doc-component-page.md`](./create-doc-component-page.md) | Finish a component's docs page and demos        |
+| [`codemod.md`](./codemod.md)                                     | Change, test or write about the v1 → v2 codemod |
+| [`docs.md`](./docs.md)                                           | Understand the docs site                        |
+| [`style-guide.md`](./style-guide.md)                             | Follow the code conventions                     |
 
-Reference files: [`ark-ui.txt`](./ark-ui.txt) (Ark UI docs) and
-[`next.txt`](./next.txt) (Next.js docs).
+Reference files: [`ark-ui.txt`](./ark-ui.txt) (Ark UI docs),
+[`next.txt`](./next.txt) (Next.js docs) and
+[`codemod-behavior.md`](./codemod-behavior.md) (what the codemod does to each
+component, recorded from real runs).
 
 ## Skills
 

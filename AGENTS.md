@@ -102,6 +102,14 @@ Demos are `*.demo.tsx` files in `docs/examples/<section>/<name>/`, registered in
 that folder's `index.tsx`. Full playbook:
 [`.agents/create-doc-component-page.md`](./.agents/create-doc-component-page.md).
 
+### Codemod
+
+`@cerberus-design/codemod` moves v1 apps to v2. Before you describe or change
+what it does, look the component up in
+[`.agents/codemod-behavior.md`](./.agents/codemod-behavior.md), which is recorded
+from real runs: don't infer it from the rules. Full playbook:
+[`.agents/codemod.md`](./.agents/codemod.md).
+
 ### PR autopilot
 
 `.github/workflows/pr-autopilot.yml` runs every 3 hours on weekdays. Claude
@@ -122,6 +130,7 @@ token (`actions/create-github-app-token` with `CERBERUS_BOT_APP_ID`, see
 | `packages/data-grid`      | `@cerberus-design/data-grid`                              |
 | `packages/signals`        | `@cerberus-design/signals`                                |
 | `packages/panda-preset`   | `@cerberus/panda-preset`: recipes, conditions, global CSS |
+| `packages/codemod`        | `@cerberus-design/codemod`: the v1 → v2 codemod           |
 | `packages/tokens`         | `@cerberus/tokens`: design tokens                         |
 | `packages/preset-*-theme` | Theme presets                                             |
 | `tools/codegen`           | The component generator and its configs                   |

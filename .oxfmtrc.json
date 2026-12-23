@@ -8,6 +8,7 @@
     "packages/*/build",
     "tests/codegen/fixtures",
     "docs/generated/api-specs/*.md",
+    ".agents/codemod-behavior.md",
     "tests/codemod/**/*.input.*",
     "tests/codemod/**/*.output.*"
   ],
