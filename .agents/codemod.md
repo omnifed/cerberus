@@ -23,17 +23,19 @@ It never runs the app's build, and says so.
 
 ## Where things are
 
-| Path                                             | What                                                         |
-| ------------------------------------------------ | ------------------------------------------------------------ |
-| `packages/codemod/src/transforms/v2/`            | The rewrites. `rename-table.ts` maps every v1 export         |
-| `packages/codemod/src/rules.ts`                  | Every TODO rule, and who settles it: `fix`, `check` or `ask` |
-| `packages/codemod/src/guide.ts`                  | Links to the migration guide's sections                      |
-| `packages/codemod/src/guided/`                   | Finishing: suggested fixes, choices, previews, checks        |
-| `packages/codemod/src/guided/root-parts.ts`      | Which v2 parts throw outside their root                      |
-| `packages/codemod/src/tui/`                      | The interactive screens                                      |
-| `packages/codemod/skills/cerberus-v2-migration/` | The skill it gives the app's agent. It ships in the package  |
-| `tests/codemod/`                                 | Fixtures and tests, by area                                  |
-| `docs/content/docs/get-started/`                 | The pages people read: `codemod.mdx`, `migrating-to-v2.mdx`  |
+| Path                                             | What                                                                              |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `packages/codemod/src/transforms/v2/`            | The rewrites. `rename-table.ts` maps every v1 export                              |
+| `packages/codemod/src/rules.ts`                  | Every TODO rule, and who settles it: `fix`, `check` or `ask`                      |
+| `packages/codemod/src/guide.ts`                  | Links to the migration guide's sections                                           |
+| `packages/codemod/src/guided/`                   | Finishing: suggested fixes, choices, previews, checks                             |
+| `packages/codemod/src/guided/root-parts.ts`      | Which v2 parts throw outside their root                                           |
+| `packages/codemod/src/tui/`                      | The interactive screens                                                           |
+| `packages/codemod/skills/cerberus-v2-migration/` | The skill it gives the app's agent. It ships in the package                       |
+| `tests/codemod/`                                 | Fixtures and tests, by area                                                       |
+| `docs/content/docs/get-started/`                 | The pages people read: `codemod.mdx`, `migrating-to-v2.mdx`                       |
+| `docs/data/migration/`                           | What those pages draw. `rules.json` and `tour.json` are recorded from the codemod |
+| `docs/utils/migration-markdown.ts`               | Writes the pages' widgets as Markdown for agents                                  |
 
 ## Rewrite or TODO?
 
@@ -101,3 +103,12 @@ last screen leads into finishing, so `finish` is only for coming back later.
 - CI needs every line of `packages/codemod/src` covered.
 - **The eval runs a real agent and costs a few dollars.** Ask the user first.
   Run it after changing the skill, or what the codemod hands over.
+
+## Change the pages
+
+- After you change a rule, a message or a rewrite, record the pages' data:
+  `CODEMOD_RECORD=1 pnpm --filter tests exec bun test codemod/docs/data`.
+- Never remove a section's id. Released codemods write links to them into
+  people's code. `tests/codemod/docs/links.test.ts` fails when one breaks.
+- A new widget needs a Markdown version in `docs/utils/migration-markdown.ts`.
+  An agent reads only that.

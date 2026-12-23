@@ -5,36 +5,31 @@ group: Overview
 order: 3
 ---
 
-This guide moves an app from Cerberus v1 (`1.9.x`) to v2. It covers the
-package and Panda CSS setup, the config and theme changes, and every component
-API that was renamed or now behaves differently.
+## What changes in v2
 
-<WarningAdmonition description="Some v1 code still compiles in v2 but renders the wrong thing, or nothing. TypeScript can't catch these. Read Changed behavior below before you ship." />
+Cerberus v2 is built on Panda CSS v2. Every component is now one export with its parts attached, the styles come from a Panda design system, and color modes are class names. This guide moves an app from v1 (`1.9.x`) to v2.
 
-## Checklist
+<WarningCallout>
 
-Work through these in order. Each step depends on the one before it.
+Some v1 code still compiles in v2 but renders the wrong thing, or nothing. TypeScript can't catch these. Read [Changed behavior](#6-changed-behavior) before you ship.
 
-0. [Run the codemod](/docs/get-started/codemod) from a clean git tree:
-   `npx @cerberus-design/codemod@2 v2 ./src --dry-run`, then without
-   `--dry-run`. It does much of steps 2, 4 and 5 (see below).
-1. [Upgrade the packages](#1-upgrade-the-packages), including Panda CSS v2.
-2. [Update your Panda config](#2-update-your-panda-config) and regenerate
-   `styled-system` with `panda codegen --clean`.
-3. [Update path aliases](#3-update-path-aliases) so `styled-system/*`
-   resolves, including from inside `node_modules`.
-4. [Apply the theme and styling changes](#4-theme-and-styling-changes): color
-   modes, fonts, theme conditions and the `styled` factory.
-5. [Move to component namespaces](#5-component-namespaces) and run `tsc`.
-   Every missing export is a compile error.
-6. Check the [changed behavior](#6-changed-behavior) list. `tsc` can't find
-   most of these, so search your code for each one. The codemod finds
-   [parts outside their root](#parts-need-their-root), which crash.
-7. Fix the [prop and variant changes](#7-prop-and-variant-changes).
-8. Check the [known issues](#known-issues) for workarounds.
-9. Run your app's build, then open the app. The codemod runs neither.
+</WarningCallout>
 
-What the codemod does for each step:
+## Run the codemod
+
+The [codemod](/docs/get-started/codemod) does most of this guide for you. Run it from your app's root, on a clean git tree:
+
+```sh
+npx @cerberus-design/codemod@2 v2
+```
+
+It rewrites your code, then asks who should finish: **Claude Code or you**. Choose Claude Code, and it makes the edits that are left. You don't have to set anything up first.
+
+Here's what the codemod does at each step, and what it leaves for your agent or you:
+
+<MigrationSteps />
+
+<Details id="everything-the-codemod-does-step-by-step" title="Everything the codemod does, step by step">
 
 - **It rewrites** most of steps 2, 4 and 5: `designSystem`, theme and color
   mode conditions, `data-color-mode` in JSX and CSS, the font variables, the
@@ -64,7 +59,54 @@ What the codemod does for each step:
   Its [`finish` command](/docs/get-started/codemod#finish-the-migration) takes
   you through all of them, with Claude Code or by hand.
 
-## 1. Upgrade the packages
+</Details>
+
+<a id="migrate-with-an-agent"></a>
+
+### Finish with an agent
+
+The codemod asks this when its rewrite is done. Pick one, and it goes on from there.
+
+<WaysToFinish />
+
+For another agent, such as Cursor or Copilot, choose Claude Code too: without it installed, the codemod copies the prompt for you. Or add the migration skill yourself, then tell your agent to finish:
+
+```sh
+npx @cerberus-design/codemod@2 skill
+```
+
+```text title="Prompt"
+Finish the Cerberus v2 migration
+```
+
+The skill keeps what v1 rendered. When a look can't be kept, it adds a choice for you instead of deciding.
+
+<a id="checklist"></a>
+
+## Manual Checklist
+
+To migrate by hand, do these steps in order, because each one depends on the one before it. If you ran the codemod, use them to check its work. Tick each step as you go: this browser remembers it.
+
+<MigrationChecklist />
+
+### 1. Upgrade the packages
+
+Panda CSS v2 is required. It's ESM only and needs Node 22 or newer. On an earlier v1, upgrade to `1.9` first. Then upgrade every `@pandacss/*` package together, because v1 and v2 Panda packages don't work side by side. If you use the Data Grid, Signals or a theme preset, upgrade those the same way.
+
+<BashTabs
+  code="npm install -D @pandacss/dev@^2
+npm install @cerberus-design/react@^2
+npx jsr add @cerberus/panda-preset"
+/>
+
+With pnpm, first allow the build script of `@parcel/watcher`. pnpm 11 and newer stop the install until you do:
+
+```yaml title="pnpm-workspace.yaml"
+allowBuilds:
+  '@parcel/watcher': true
+```
+
+<Details id="every-package-and-pnpm" title="Every package, and pnpm">
 
 Panda CSS v2 is required. It's ESM only and needs Node 22 or newer. Upgrade
 every `@pandacss/*` package together: never mix v1 and v2 Panda packages.
@@ -91,7 +133,9 @@ on npm. The Panda preset and the theme presets are on JSR.
 
 <NoteAdmonition description="Only install the packages you use. The theme presets are acheron, elysium and oceanus." />
 
-### Try a canary
+</Details>
+
+<Details id="try-a-canary" title="Try a canary">
 
 Every merge to `main` publishes a canary to npm's `next` dist-tag and to JSR,
 with one version for every package, such as `2.1.0-next.1797870361697.2fdc1d9`.
@@ -123,9 +167,46 @@ A canary codemod (`npx @cerberus-design/codemod@next`) prints its install step
 this way: the exact version and, on pnpm, these entries, the `allowBuilds`
 entry above, and the JSR packages under their npm names.
 
-## 2. Update your Panda config
+</Details>
 
-### Use `designSystem` instead of `createCerberusPreset`
+<StepDone step={1}>
+
+**Done when:** `package.json`, or your catalog, has Cerberus 2 and Panda 2, and the install succeeds.
+
+</StepDone>
+
+### 2. Update your Panda config
+
+The React and Data Grid packages are now Panda design systems. Point Panda at one with `designSystem`, and drop the Cerberus preset and the `panda.buildinfo.json` entry.
+
+```ts diff title="panda.config.ts"
+- import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'
++ import { createCerberusConfig } from '@cerberus/panda-preset'
+
+  export default createCerberusConfig({
+-   presets: [createCerberusPreset()],
+-   include: [
+-     './node_modules/@cerberus/react/dist/panda.buildinfo.json',
+-     './app/**/*.{ts,tsx}',
+-   ],
++   designSystem: '@cerberus-design/react',
++   include: ['./app/**/*.{ts,tsx}'],
+  })
+```
+
+<a id="regenerate-with---clean"></a>
+
+Then regenerate `styled-system`. Panda v2 writes `.js` files where v1 wrote `.mjs`. Without `--clean`, the old files stay and your bundler can keep loading the v1 runtime.
+
+<BashTabs code="npx panda codegen --clean" />
+
+- Use only `@cerberus-design/data-grid` if you have the Data Grid. It includes the React design system.
+- `designSystem` is resolved like an import, so use the name the package is installed under, including an npm alias.
+- Remove `jsxFactory: 'cerberus'` and `clean` if you set them. Theme presets stay in `presets`.
+
+<a id="use-designsystem-instead-of-createcerberuspreset"></a>
+
+<Details id="designsystem-in-detail" title="designSystem in detail">
 
 The React and Data Grid packages are now Panda design systems. Point Panda at
 one with `designSystem` and drop the Cerberus preset.
@@ -173,7 +254,9 @@ export default createCerberusConfig({
 - Theme presets still go in `presets`, for example
   `presets: [presetAcheronTheme]`.
 
-### Regenerate with `--clean`
+</Details>
+
+<Details id="clean-and-old-mjs-files" title="Clean, and old .mjs files">
 
 Panda v2 writes `.js` files where v1 wrote `.mjs`. Running codegen over a v1
 `styled-system/` leaves the old `.mjs` files in place, and bundlers that
@@ -181,7 +264,9 @@ prefer `.mjs` keep loading the v1 runtime. You'll see errors like
 `Export styled doesn't exist in target module` or
 `Export createSlotRecipeContext doesn't exist`.
 
-<BashTabs code="npx panda codegen --clean" />
+```sh
+npx panda codegen --clean
+```
 
 Also update any alias or path that points at a `*.mjs` file inside
 `styled-system`. The codemod rewrites them to `.js` in JS and TS files, but
@@ -190,7 +275,9 @@ not in `tsconfig.json`. A rewritten bundler alias (`resolveAlias`,
 it before you start the app. If your config sets `outExtension: 'mjs'`, Panda
 v2 keeps writing `.mjs` and the codemod keeps your paths.
 
-### `styled-system` type changes
+</Details>
+
+<Details id="styled-system-type-changes" title="styled-system type changes">
 
 Panda v2 generates fewer type files and moves the token types. `tsc` finds
 each of these. The codemod moves the token types and rewrites
@@ -224,7 +311,9 @@ type Gap = SystemProperties['gap']
 Fixing a token type's import also fixes the `TokenPath` errors that follow
 from it, such as ``token(`colors.${color}`)`` with a `ColorToken`.
 
-### Panda spec files
+</Details>
+
+<Details id="panda-spec-files" title="Panda spec files">
 
 Panda v2 no longer writes `styled-system/specs/recipes.json` and the other
 per-kind spec files. `panda codegen --spec` writes one
@@ -232,7 +321,9 @@ per-kind spec files. `panda codegen --spec` writes one
 variants are under `recipes.<name>.variants.<variant>.values` (and
 `slotRecipes`). Rewrite code that imports a v1 spec file.
 
-### PostCSS
+</Details>
+
+<Details id="postcss" title="PostCSS">
 
 The PostCSS setup is unchanged:
 
@@ -242,7 +333,39 @@ module.exports = {
 }
 ```
 
-## 3. Update path aliases
+</Details>
+
+<StepDone step={2}>
+
+**Done when:** `styled-system` has no `.mjs` files, unless your config sets `outExtension: 'mjs'`.
+
+</StepDone>
+
+### 3. Update path aliases
+
+Cerberus imports `styled-system/*` from inside its own `dist` files, so your app has to resolve that path to your generated folder.
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "styled-system/*": ["./styled-system/*"]
+    }
+  }
+}
+```
+
+Some bundlers don't apply `tsconfig` paths to code inside `node_modules`. If yours can't resolve `styled-system/jsx` from a Cerberus file, add an alias there too. Point it at the folder, not at a v1 `*.mjs` file. With Next.js and Turbopack:
+
+```ts title="next.config.ts"
+const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: { 'styled-system': './styled-system' },
+  },
+}
+```
+
+<Details id="aliases-in-detail" title="Aliases in detail">
 
 Cerberus React imports `styled-system/*` (bare, with no `@/`) from inside its
 `dist` files. Your app has to resolve that to your generated `styled-system`
@@ -280,9 +403,36 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-## 4. Theme and styling changes
+</Details>
 
-### Color modes use class names
+<StepDone step={3}>
+
+**Done when:** Your dev server starts without `Can't resolve 'styled-system/jsx'`.
+
+</StepDone>
+
+### 4. Theme and styling changes
+
+Color modes are class names now, so nothing reads `data-color-mode` any more.
+
+```tsx diff title="layout.tsx"
+- <html data-panda-theme="cerberus" data-color-mode="light">
++ <html data-panda-theme="cerberus" className="light">
+```
+
+The rest are renames:
+
+|                 | v1                                       | v2                                |
+| --------------- | ---------------------------------------- | --------------------------------- |
+| Theme condition | `_cerberusTheme`                         | `_themeCerberus`                  |
+| Mode conditions | `_lightMode`, `_darkMode`, `_systemMode` | `_light`, `_dark`, `_system`      |
+| Font variables  | `--font-poppins`, `--font-recursive`     | `--font-body`, `--font-mono`      |
+| Panda factory   | `cerberus` from `styled-system/jsx`      | `styled` from `styled-system/jsx` |
+| Text            | `<Text as="h1">`                         | `<cerberus.h1>`                   |
+
+`cerberus` still exists, but it's a separate factory that you import from `@cerberus-design/react`.
+
+<Details id="color-modes-use-class-names" title="Color modes use class names">
 
 ```tsx
 // v1
@@ -326,7 +476,9 @@ Next to a `className` on a JSX element, join the mode in with `cx` from
 <nav className={cx('dark', vstack({ gap: 2 }))} />
 ```
 
-### Theme conditions use the standard syntax
+</Details>
+
+<Details id="theme-conditions-use-the-standard-syntax" title="Theme conditions use the standard syntax">
 
 ```ts
 // v1
@@ -348,7 +500,9 @@ ancestor:
 Panda also adds `_osDark` and `_osLight`, which follow the operating system,
 and `_highContrast`, `_lessContrast` and `_moreContrast`.
 
-### Fonts
+</Details>
+
+<Details id="fonts" title="Fonts">
 
 The font variables are `--font-body` and `--font-mono`.
 
@@ -362,7 +516,9 @@ const poppins = Poppins({ /* ... */ variable: '--font-body' })
 const recursive = Recursive({ /* ... */ variable: '--font-mono' })
 ```
 
-### The Panda factory is `styled`; `cerberus` comes from React
+</Details>
+
+<Details id="the-panda-factory-is-styled-cerberus-comes-from-react" title="The Panda factory is styled; cerberus comes from React">
 
 In v1, your generated `styled-system/jsx` exported the Panda factory as
 `cerberus`. In v2 it exports `styled`, and `cerberus` is a separate factory
@@ -391,7 +547,9 @@ cerberus(component, recipe?, { defaultProps, forwardProps }?)
 config recipes and Panda's `createSlotRecipeContext` for slot recipes. See the
 [Cerberus factory](/docs/styling/cerberus-factory#creating-components-with-a-recipe).
 
-### `Text` is deprecated
+</Details>
+
+<Details id="text-is-deprecated" title="Text is deprecated">
 
 Use the `cerberus` element factory instead.
 
@@ -403,7 +561,9 @@ Use the `cerberus` element factory instead.
 <cerberus.h1>Hello</cerberus.h1>
 ```
 
-### Button `default` shape is now `squared`
+</Details>
+
+<Details id="button-default-shape-is-now-squared" title="Button default shape is now squared">
 
 ```tsx
 // v1
@@ -420,7 +580,31 @@ The codemod rewrites the `shape="default"` it can see. A `'default'` in a
 type or a variable you pass to `shape` (`shape: 'default' | 'rounded'`) is a
 type error: change it to `'squared'`.
 
-## 5. Component namespaces
+</Details>
+
+<StepDone step={4}>
+
+**Done when:** Dark mode, your fonts and your theme look right in the browser. `tsc` can't check these.
+
+</StepDone>
+
+### 5. Component namespaces
+
+v1 exported every part as a flat name and as a `*Parts` object. v2 removes both. Each component is one export with its parts attached.
+
+```tsx diff title="booking-dialog.tsx"
+- import { Dialog, DialogProvider, DialogTrigger } from '@cerberus-design/react'
++ import { Dialog } from '@cerberus-design/react'
+
+- <DialogProvider>
+-   <DialogTrigger asChild>…</DialogTrigger>
++ <Dialog.Root>
++   <Dialog.Trigger asChild>…</Dialog.Trigger>
+```
+
+Most names follow the pattern: `AccordionItem` and `AccordionParts.Item` both become `Accordion.Item`. The ones that don't are listed under each component in [Changes by component](#changes-by-component).
+
+<Details id="every-name-that-breaks-the-pattern" title="Every name that breaks the pattern">
 
 v1 exported every part as a flat name (`DialogTrigger`, `Thead`) and as a
 `*Parts` object (`DialogParts.Trigger`). v2 removes both. Each component is
@@ -491,14 +675,18 @@ These names don't follow the pattern:
 | `NotificationHeading`, `NotificationParts.Heading`   | `Notification.Title` (the v1 names still work, but are deprecated)  |
 | `NotificationProvider`                               | `Toaster` from `@ark-ui/react/toast` (deprecated alias kept)        |
 
-### Ark root providers
+</Details>
+
+<Details id="ark-root-providers" title="Ark root providers">
 
 v1 re-exported Ark's unstyled `<Name>RootProvider` components
 (`DialogRootProvider`, `SelectRootProvider`, …). They're gone. Use the styled
 `<Name>.RootProvider` (`Dialog.RootProvider`), which also gives the parts the
 Cerberus recipe. The `use<Name>()` hooks are still exported.
 
-### Types
+</Details>
+
+<Details id="types" title="Types">
 
 Prop types follow the new names, for example `DialogHeadingProps` →
 `DialogTitleProps`, `TheadProps` → `TableHeaderProps` and
@@ -513,7 +701,9 @@ you used: `PropsWithChildren<P>` from React for `children`, and
 on it loses `children` until you add them back. For a component you build
 with the factory, infer its props with `ComponentProps<typeof Component>`.
 
-### Stricter types
+</Details>
+
+<Details id="stricter-types" title="Stricter types">
 
 Some v1 code that compiled is a type error in v2. `tsc` points at each one:
 
@@ -539,7 +729,9 @@ Some v1 code that compiled is a type error in v2. `tsc` points at each one:
   `--dialog-content-min-h`. Set them with the `css` prop instead:
   `<Dialog css={{ '--dialog-content-min-h': 'auto' }}>`.
 
-### Type errors that aren't migration changes
+</Details>
+
+<Details id="type-errors-that-arent-migration-changes" title="Type errors that aren't migration changes">
 
 v1 typed most props loosely. Its primitive props extended `Dict`, an index
 signature, so any prop name compiled. `Omit` over that signature also turned
@@ -617,341 +809,50 @@ nothing. The codemod drops the ones marked †.
   went to the `div`, and the hook wasn't connected. Use
   `<Collapsible.RootProvider value={collapsible}>`.
 
-## 6. Changed behavior
+</Details>
 
-Most of these names exist in both versions, so the code compiles but behaves
-differently. Search your app for each one. A few, such as a `size` left on
-`<Dialog>`, are also type errors.
+<StepDone step={5}>
 
-### Dialog
+**Done when:** `tsc` reports no missing exports from `@cerberus-design/react`.
 
-`<Dialog>` is only the content: Portal, Backdrop, Positioner and Content. The
-root is `Dialog.Root`, which replaces `DialogProvider`.
+</StepDone>
 
-```tsx
-// v1
-<DialogProvider>
-  <DialogTrigger asChild>
-    <Button>Open</Button>
-  </DialogTrigger>
-  <Dialog size="sm">
-    <DialogHeading>Title</DialogHeading>
-  </Dialog>
-</DialogProvider>
+### 6. Changed behavior
 
-// v2
-<Dialog.Root size="sm">
-  <Dialog.Trigger asChild>
-    <Button>Open</Button>
-  </Dialog.Trigger>
-  <Dialog>
-    <Dialog.Title>Title</Dialog.Title>
-  </Dialog>
-</Dialog.Root>
+These changes compile in both versions but render differently, so neither `tsc` nor a passing build finds them. Four rules explain most of them, and the rest are listed by component.
+
+#### Parts need their root
+
+A v2 part reads its styles from its root. Outside it, the part throws a "missing its Provider" error when it renders. Most v1 parts did too, but some rendered alone, so v1 code can have them. Helper text next to a field is the common one:
+
+<BehaviorDiagram show="root" />
+
+```tsx diff
+;-(
+  <Field label="Email">
+    - <Input />-{' '}
+  </Field>
+) -
+  <FieldHelperText>We never share it.</FieldHelperText> +
+  (
+    <Field label="Email" helperText="We never share it.">
+      + <Input />+{' '}
+    </Field>
+  )
 ```
 
-If `<Dialog>` is the outer wrapper, it throws:
-`Component "DialogBackdrop" (slot: "backdrop") cannot access createSlotRecipeContext("dialog") because it's missing its Provider.`
-`size` moves from `<Dialog>` to `<Dialog.Root>`. When the two are in
-different components, as in a modal that renders `<Dialog size="lg">` inside
-a root its caller provides, the codemod flags the `size`: move it to the
-`Dialog.Root`, or pass it to the component that renders the root.
+These rendered alone in v1:
 
-A `size` on v1 `DialogProvider` (or `DialogRoot`, `DialogParts.Root`) did
-nothing, and `Dialog.Root`'s now applies: the codemod drops it, so the dialog
-keeps v1's size (`md`, or the content's).
+| Root         | Parts                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `Admonition` | `Heading`, `Description`, `Content`, `Indicator`                                                           |
+| `Field`      | `HelperText`, `ErrorText`, `Input`, `InputRoot`, `Textarea`, `StartIndicator`, `StatusIndicatorWithIcon`   |
+| `FileUpload` | `Heading`, `Description`, `Icon`                                                                           |
+| `Popover`    | `Header`, `Body`, `Footer`                                                                                 |
+| `Table`      | Every part                                                                                                 |
+| Others       | `CircularProgress.InfoGroup`, `Combobox.StartIcon`, `Menu.TriggerItem`, `ProgressBar.Bar`, `Slider.Thumbs` |
 
-A direct `Dialog.Backdrop` or `Dialog.Positioner` child patches the dialog's
-own backdrop or positioner, and a positioner's children are dropped. v1
-rendered it as a second one inside the content. Keep the part self-closing,
-for its props, and move its children into `<Dialog>`.
-
-`Dialog.CloseIconTrigger` shows its children instead of the close icon. v1
-`DialogCloseIconTrigger` always showed the icon and ignored them.
-
-### DatePicker input
-
-v1 `DatePickerInput` rendered the control, the calendar trigger and the input.
-In v2 that's `DatePicker.InputGroup`. `DatePicker.Input` is only the raw
-input.
-
-```tsx
-// v1
-<DatePicker>
-  <DatePickerLabel>Start date</DatePickerLabel>
-  <DatePickerInput />
-  <DatePickerCalendar />
-</DatePicker>
-
-// v2
-<DatePicker>
-  <DatePicker.Label>Start date</DatePicker.Label>
-  <DatePicker.InputGroup />
-  <DatePicker.Calendar />
-</DatePicker>
-```
-
-In `2.0.0`, a `DatePicker.Input` outside `DatePicker.Control` is absolutely
-positioned over its nearest positioned ancestor, often the whole page. The
-page goes blank, with no error. Later releases only position the input inside
-a control.
-
-### Table
-
-In v1, `Table` wasn't a component and `Table.Root` rendered the whole table.
-In v2, `<Table>` renders the whole table and `Table.Root` is only the wrapping
-`div`.
-
-```tsx
-// v1
-<Table.Root caption="Users" sticky>
-  <Thead>…</Thead>
-  <Tbody>…</Tbody>
-</Table.Root>
-
-// v2
-<Table caption="Users" sticky>
-  <Table.Header>…</Table.Header>
-  <Table.Body>…</Table.Body>
-</Table>
-```
-
-Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
-`div`, which causes hydration errors. `caption` is now optional.
-
-`Table.Trigger` renders `type="button"`, so it no longer submits a form it
-sits in. v1 rendered a `<button>` with no type, which submits. Set
-`type="submit"` if you relied on that.
-
-### Tabs
-
-- `Tabs.Tab` and `Tabs.Panel` are gone. They're `undefined` at runtime, so
-  rendering them throws `Element type is invalid`. Use `Tabs.Trigger` and
-  `Tabs.Content`.
-- `Tabs.List` from the v1 `Tabs` object added the active indicator. v2
-  `Tabs.List` doesn't: use `Tabs.ListGroup`, or add `<Tabs.Indicator />`
-  yourself. Flat `TabsList` and `TabsParts.List` were already the bare list.
-- `Tabs.ListGroup` reads a direct `Tabs.Indicator` child as props for its own
-  indicator. v1 `Tabs.List` rendered that child and its own indicator.
-
-### Menu
-
-- `Menu.Trigger` doesn't set `asChild`. v1 `MenuTrigger` did, so
-  `<MenuTrigger><Button /></MenuTrigger>` now nests a button inside a button.
-  Write `<Menu.Trigger asChild>`.
-- `Menu.Content` has no positioner, so the menu isn't placed next to its
-  trigger. Use `Menu.ContentGroup`, which renders the positioner and the
-  content like v1 `MenuContent`.
-- `Menu.ContentGroup` reads a direct `Menu.Positioner` child as props for its
-  own positioner and drops that child's children. v1 `MenuContent` rendered
-  it as a second positioner inside the content. Move the props onto an empty
-  `<Menu.Positioner />` and the children into `Menu.ContentGroup`.
-- `Menu.Indicator` has recipe styles: `inline-flex`, centered, and it doesn't
-  shrink. v1 `MenuIndicator` was unstyled, a block `div`.
-
-### Clipboard
-
-- `Clipboard.Trigger` from the v1 `Clipboard` object was the trigger with a
-  "Copy" tooltip. It's now the raw trigger. Use `Clipboard.TriggerWithTooltip`.
-- `Clipboard.Indicator` from the v1 object showed the copy and check icons. It
-  now renders nothing by default. Use `Clipboard.CopyIndicator`. Its children
-  replace the copy icon; v1 ignored them.
-- `Clipboard.CopyText` shows its children instead of "Copy". v1 ignored
-  them.
-- Flat `ClipboardTrigger` and `ClipboardIndicator` were already the raw parts.
-
-### Field
-
-- `Field.StatusIndicator` is now a plain `span` with no icon. Use
-  `Field.StatusIndicatorWithIcon` for v1's invalid icon and `fallback`.
-- `Field.StatusIndicatorWithIcon` differs from v1 `FieldStatusIndicator` in
-  three ways. Its children replace the invalid icon; v1 ignored them. Your
-  `aria-hidden` wins over its `aria-hidden="true"`; v1 always set `true`. It
-  must render inside a `Field`; v1 also rendered outside one.
-- `Field.ErrorText` renders an empty element while the field is invalid and
-  it has no children. v1 rendered nothing when its children were empty
-  (`undefined`, `''`). Render it only when there's a message:
-  `{error && <Field.ErrorText>{error}</Field.ErrorText>}`.
-- `Field.Label` no longer appends "(required)" and no longer accepts
-  `hideLabel`. Use the `srOnly` style prop to hide it. The `<Field label>`
-  abstraction still adds "(required)".
-- `Field.RequiredIndicator` renders Ark's default `*` instead of
-  "(required)". Pass children to change it.
-- `Field.StartIndicator` always renders a `span`. v1 rendered nothing without
-  children.
-- A `size` on v1 `Field` (or `FieldRoot`) did nothing, since it styles only
-  the input, and `Field`'s now sizes every input in it: the codemod drops it.
-  An `Input` with its own `size` keeps it.
-- `<Field>` reads a direct `Field.Label`, `Field.RequiredIndicator`,
-  `Field.HelperText` or `Field.ErrorText` child as that part. v1 rendered it
-  in place. In v2 it moves into the label or the helper row, a second label
-  (or one next to the `label` prop) is dropped, and the helper text hides
-  while the field is invalid. One label, first, renders as before.
-
-### Pagination
-
-- `Pagination.PrevTrigger` and `Pagination.NextTrigger` are the unstyled Ark
-  triggers. v1's top-level `PrevTrigger` and `NextTrigger` are now
-  `Pagination.PrevTriggerWithIcon` and `Pagination.NextTriggerWithIcon`.
-- `Pagination.ItemList` and `Pagination.CompactList` read the pagination state
-  from context. Remove the spread state props, and render them inside
-  `Pagination.Root` or `Pagination.RootProvider`.
-- `<Pagination>` reads a direct `Pagination.PrevTrigger`, `NextTrigger`,
-  `Item` or `Ellipsis` child as props for its own part. v1 rendered it before
-  the list as an extra element. An `Item` or `Ellipsis` child patches every
-  item or ellipsis, without its `value`, `type` or `index`.
-
-### Tooltip
-
-- `<Tooltip>` puts the children of a direct `Tooltip.Trigger` child in its
-  own trigger, with `asChild`. v1 made the child itself the trigger, a
-  `<button>`. Now text children render no trigger, and an icon becomes the
-  trigger without a button or keyboard focus. Wrap them in an element:
-
-  ```tsx
-  // v1
-  <Tooltip content="Tip">
-    <TooltipTrigger>Hover me</TooltipTrigger>
-  </Tooltip>
-
-  // v2
-  <Tooltip content="Tip">
-    <Tooltip.Trigger asChild>
-      <button>Hover me</button>
-    </Tooltip.Trigger>
-  </Tooltip>
-  ```
-
-  A trigger child that sets `asChild`, around an element, renders as before.
-
-- `positioning` is merged into the default `{ placement: 'top' }`. v1 used
-  your object instead of the default, so a `positioning` without `placement`
-  opened at Ark's `bottom`. Add `placement: 'bottom'` to keep it there. Check
-  wrappers that pass `positioning` through a spread (`<Tooltip {...props}>`)
-  too.
-
-### Accordion
-
-The `Accordion` `size` sets the chevron size: 24px at `lg` (the default) and
-16px at `sm`. v1 `AccordionItemGroup` drew it at 24px at every size, so a
-`size="sm"` accordion now has a smaller chevron. To keep 24px at `sm`, set
-`h` and `w` on an `Accordion.ItemIndicator` child. It patches the default
-indicator, which is the icon itself:
-
-```tsx
-<Accordion size="sm">
-  <Accordion.ItemGroup value="one" heading="Heading">
-    <Accordion.ItemIndicator h="6" w="6" />
-    Content
-  </Accordion.ItemGroup>
-</Accordion>
-```
-
-### RadioGroup
-
-`RadioGroup.Root` defaults `orientation` to `horizontal`, which matches its
-layout. v1 left Ark's `vertical`, so a horizontal group had
-`data-orientation="vertical"` and `aria-orientation="vertical"`. Update CSS
-and tests that select on it.
-
-A `size` on v1 `RadioGroupRoot` did nothing, since it styles only the radio
-controls and labels, and `RadioGroup.Root`'s now sizes every radio: the
-codemod drops it. A `Radio` with its own `size` keeps it.
-
-### Tag
-
-A closable `Tag` (with `onClick`) has its own style, from the closable Tag
-design: it is `2rem` tall with a `1px` border, and its close button is a ghost
-`IconButton` that fits inside the border (`action`, or `danger` on a `danger` tag). While `pending`, it shows a skeleton bar in place of the label and no close button; `2.0.0` kept a disabled close button. It sets
-`data-palette` only when you pass a `palette`. v1 always set it,
-`secondaryAction` by default.
-
-Closable tags take `secondaryAction` (the default), `page` or `danger`, each
-`filled` or `outlined`:
-
-- `page` is new: a neutral closable tag. v1 rendered a closable
-  `palette="page"` as `secondaryAction`, so the codemod rewrites it to
-  `palette="secondaryAction"` in v1 code, and flags it
-  (`tag-closable-palette`) when it can't tell.
-- No `Tag` takes `action`, as in v1. `<Tag palette="action">` is a type error
-  with or without `onClick` (it compiled in `2.0.0`, as an unstyled filled tag
-  or an `action` closable tag): use `secondaryAction`.
-- A filled `danger` closable tag is light (`danger.surface.100`) with
-  `danger.text.100`, which passes contrast in every theme. `2.0.0`'s didn't.
-
-### Carousel
-
-v1 `Carousel.Root` was the abstraction that accepted `showIndicators`. v2
-`Carousel.Root` is the bare root and ignores it. Use
-`<Carousel.El showIndicators>`. Check wrappers that pass their props through
-with a spread (`<Carousel.Root {...props}>`): if a caller sets
-`showIndicators`, the wrapper needs `Carousel.El`. v1 `CarouselRoot` and
-`CarouselParts.Root` were already the bare root.
-
-### Button
-
-v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
-`<button>`, so `pending` no longer disables it or shows the spinner. Use
-`<Button>`.
-
-### Slider
-
-- `Slider.Thumbs` reads the thumbs from context and no longer takes `value`,
-  `direction` or `usage`. Set `usage` on the root.
-- `Slider.Marks` no longer takes `direction`. Set variants on the root.
-- `<Slider>` reads a direct `Slider.Control`, `Track`, `Range`, `Thumb`,
-  `Thumbs`, `Marks`, `MarkerGroup`, `Marker`, `MarkerIndicator`,
-  `DraggingIndicator` or `HiddenInput` child as that part, inside the control.
-  v1 rendered its children in the row above the control. `Slider.Label` and
-  `Slider.ValueText` still render in that row.
-
-### The `secondaryAction` palette
-
-`Button`, `IconButton` and `Tabs` with `palette="secondaryAction"`, and
-closable `Tag`s, whose default palette it is, now render the
-`secondaryAction` colors. v1 and `2.0.0` never generated that palette: the
-theme's `colorPalette` setting didn't match its tokens, so its CSS variables
-were never defined and these components rendered without its colors. Expect
-them to change when you upgrade, and check them in your theme.
-
-### Variant props on parts
-
-In v1, each part read its own variant props, so `<DialogContent size="sm">`
-or `<CheckboxControl size="sm">` worked. In v2, only the root reads variants
-(`size`, `palette`, `usage`) and shares them with its parts by context.
-
-On a part, `size` is now Panda's `size` style prop, which sets **width and
-height**. `<Dialog.Content size="sm">` compiles and gives the dialog a tiny
-box. Move variants to the root:
-
-```tsx
-// v1
-<DialogContent size="sm" />
-<CheckboxControl size="sm" />
-<FieldsetLegend usage="fieldGroup" />
-
-// v2
-<Dialog.Root size="sm">…</Dialog.Root>
-<Checkbox.Root size="sm">…</Checkbox.Root>
-<Fieldset.Root usage="fieldGroup">…</Fieldset.Root>
-```
-
-The same applies to Collapsible `effect`, which moves from
-`Collapsible.Content` to `Collapsible.Root`. An `effect` on v1
-`CollapsibleRoot` did nothing, and `Collapsible.Root`'s now applies: the
-codemod drops it, as it drops a `palette` on v1 `RatingRoot` (it styles only
-the stars) and any variant on a v1 `*RootProvider`, which ran no recipe.
-
-v1 could style two parts of one component differently, such as an `lg`
-`SelectContent` in a `SelectRoot` at the default `md`. v2 has one value for
-the whole component, so the codemod moves a part's variant only when every
-part it styles had the same one, and flags the rest. The same applies to
-the Table `decoration`
-and `size`, which go on `<Table>`. On a v1 Table part, such as
-`<Table.Body decoration="zebra">`, they did nothing: both style only the
-table's root. Moved to `<Table>`, they apply.
-
-### Parts need their root
+<Details id="every-part-that-needs-its-root" title="Every part that needs its root">
 
 v2 parts read their styles from their root. Outside it, they throw a "missing
 its Provider" error when they render. `tsc` and your build can't find that.
@@ -994,7 +895,21 @@ neither does the root of another component.
 The [codemod](/docs/get-started/codemod#parts-outside-their-root) finds these,
 following each part through the components that render it.
 
-### Children are part overrides
+</Details>
+
+#### Children are part overrides
+
+An abstraction such as `<Popover>` now reads its direct children. If one is a part, it changes that part instead of rendering as content. See [part overrides](/docs/components/composition#part-overrides). For example, v1 rendered this trigger inside the popover. In v2, it's the button that opens the popover:
+
+```tsx
+<Popover>
+  <Popover.Trigger>Open</Popover.Trigger>
+</Popover>
+```
+
+<BehaviorDiagram show="override" />
+
+<Details id="every-component-this-changes" title="Every component this changes">
 
 Abstractions now read their direct children. A direct part child (for example
 `<Accordion.ItemIndicator>` inside `Accordion.ItemGroup`) patches that part
@@ -1043,7 +958,96 @@ The same JSX can render differently. Check these direct children:
 
 The codemod flags each of these with a `*-part-child` or `*-children` rule.
 
-## 7. Prop and variant changes
+</Details>
+
+#### Variant props on parts
+
+Only the root reads `size`, `palette` and `usage`, and it shares them with its parts. On a part, `size` is now Panda's style prop, which sets width and height. It compiles and gives you a tiny box. The codemod moves these or leaves a TODO for Dialog, Collapsible, Field, Fieldset, PinInput, RadioGroup, Rating, Select, Accordion and Table. Search for the others yourself, such as Checkbox.
+
+<BehaviorDiagram show="size" />
+
+```tsx diff
+;-(<CheckboxControl size="sm" />) + <Checkbox.Root size="sm">…</Checkbox.Root>
+```
+
+<Details id="every-variant-that-moved" title="Every variant that moved">
+
+In v1, each part read its own variant props, so `<DialogContent size="sm">`
+or `<CheckboxControl size="sm">` worked. In v2, only the root reads variants
+(`size`, `palette`, `usage`) and shares them with its parts by context.
+
+On a part, `size` is now Panda's `size` style prop, which sets **width and
+height**. `<Dialog.Content size="sm">` compiles and gives the dialog a tiny
+box. Move variants to the root:
+
+```tsx
+// v1
+<DialogContent size="sm" />
+<CheckboxControl size="sm" />
+<FieldsetLegend usage="fieldGroup" />
+
+// v2
+<Dialog.Root size="sm">…</Dialog.Root>
+<Checkbox.Root size="sm">…</Checkbox.Root>
+<Fieldset.Root usage="fieldGroup">…</Fieldset.Root>
+```
+
+The same applies to Collapsible `effect`, which moves from
+`Collapsible.Content` to `Collapsible.Root`. An `effect` on v1
+`CollapsibleRoot` did nothing, and `Collapsible.Root`'s now applies: the
+codemod drops it, as it drops a `palette` on v1 `RatingRoot` (it styles only
+the stars) and any variant on a v1 `*RootProvider`, which ran no recipe.
+
+v1 could style two parts of one component differently, such as an `lg`
+`SelectContent` in a `SelectRoot` at the default `md`. v2 has one value for
+the whole component, so the codemod moves a part's variant only when every
+part it styles had the same one, and flags the rest. The same applies to
+the Table `decoration`
+and `size`, which go on `<Table>`. On a v1 Table part, such as
+`<Table.Body decoration="zebra">`, they did nothing: both style only the
+table's root. Moved to `<Table>`, they apply.
+
+</Details>
+
+#### The secondaryAction palette
+
+v1 never generated this palette, so components that used it rendered without its colors. In v2 they have them. Check each `Button`, `IconButton`, `Tabs` and closable `Tag` that uses `secondaryAction`.
+
+<Details id="where-secondaryaction-shows-up" title="Where secondaryAction shows up">
+
+`Button`, `IconButton` and `Tabs` with `palette="secondaryAction"`, and
+closable `Tag`s, whose default palette it is, now render the
+`secondaryAction` colors. v1 and `2.0.0` never generated that palette: the
+theme's `colorPalette` setting didn't match its tokens, so its CSS variables
+were never defined and these components rendered without its colors. Expect
+them to change when you upgrade, and check them in your theme.
+
+</Details>
+
+<StepDone step={6}>
+
+**Done when:** Every page that uses a listed component has been opened and looks right.
+
+</StepDone>
+
+### 7. Prop and variant changes
+
+Ten components changed a prop or a variant. `tsc` finds most of these.
+
+| Component                | Change                                                         |
+| ------------------------ | -------------------------------------------------------------- |
+| `Accordion.ItemGroup`    | `value` is required. `size` moved to `<Accordion>`.            |
+| `Admonition`             | `icon` is deprecated. Pass an `<Admonition.Indicator>` child.  |
+| `Button`, `SplitButton`  | `shape="default"` is now `shape="squared"`.                    |
+| `CircularProgress`       | `bgStyle` is removed. Use `usage="filled"` or `"transparent"`. |
+| `DatePicker.ViewControl` | Renders `data-part="view-control"`, not `control`.             |
+| `FileStatus`             | The progress bar's `id` is now `progress:<id>`.                |
+| `fileStatus` recipe      | The `status` variant is removed. The root sets `data-status`.  |
+| `Rating`                 | With a `name`, it posts its value with the form.               |
+| `Select`                 | `Option` uses Ark's `item` type.                               |
+| `Tag`                    | Closable tags take three palettes and have no `shape`.         |
+
+<Details id="each-change-in-full" title="Each change in full">
 
 | Component                | Change                                                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1058,30 +1062,1063 @@ The codemod flags each of these with a `*-part-child` or `*-children` rule.
 | `Select`                 | `Option` uses Ark's `item` type. Its label comes from `children` or `collection.stringifyItem(item)`.                                                                                                                                                                                                                        |
 | `DatePicker.ViewControl` | Renders `data-part="view-control"`. v1 rendered `data-part="control"` by mistake.                                                                                                                                                                                                                                            |
 
+</Details>
+
+<StepDone step={7}>
+
+**Done when:** `tsc` passes and `git grep "TODO(cerberus-v2)"` finds nothing.
+
+</StepDone>
+
+### 8. Build your app and open it
+
+A bundler can fail on code that `tsc` accepts, and a passing build doesn't mean every page renders. Run your build, then open the pages you use most in light and dark.
+
+<StepDone step={8}>
+
+**Done when:** The build passes, the console is clean, and your main pages look right in both modes.
+
+</StepDone>
+
+## Changes by component
+
+Every renamed part, changed prop and changed behavior, by component. The codemod makes these changes for you. It adds a TODO only where it can't tell what v1 code should become. Names that only follow the pattern in [step 5](#5-component-namespaces) aren't repeated here.
+
+<ComponentFinder>
+
+<ComponentChange id="accordion" name="Accordion" summary="`size` moved to the root, and it now sizes the chevron too.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                          | v2                 |
+| --------------------------- | ------------------ |
+| `<AccordionItemGroup size>` | `<Accordion size>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- An item group with no `value`. v2 throws without one. The finish step suggests one from the heading.
+- Item groups in one accordion that set different sizes.
+
+<By who="you">Check these yourself</By>
+
+- At `size="sm"` the chevron is 16px. v1 drew it at 24px at every size. The finish step keeps 24px where it can see the group. By hand, add `<Accordion.ItemIndicator h="6" w="6" />` inside the group.
+
+<Details title="Full notes and examples">
+
+The `Accordion` `size` sets the chevron size: 24px at `lg` (the default) and
+16px at `sm`. v1 `AccordionItemGroup` drew it at 24px at every size, so a
+`size="sm"` accordion now has a smaller chevron. To keep 24px at `sm`, set
+`h` and `w` on an `Accordion.ItemIndicator` child. It patches the default
+indicator, which is the icon itself:
+
+```tsx
+<Accordion size="sm">
+  <Accordion.ItemGroup value="one" heading="Heading">
+    <Accordion.ItemIndicator h="6" w="6" />
+    Content
+  </Accordion.ItemGroup>
+</Accordion>
+```
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="admonition" name="Admonition" summary="The icon is now a part, and a heading child moves above the description.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                | v2                       |
+| ----------------- | ------------------------ |
+| `icon={<Info />}` | `<Admonition.Indicator>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- An `icon` that can be `false`, `0` or an empty string, such as `icon={show && <Info />}`.
+- A `Heading`, `Indicator`, `Content` or `Description` child, which v1 rendered inside the description.
+
+</ComponentChange>
+
+<ComponentChange id="avatar" name="Avatar" summary="`useAvatarContext` is removed, and part children change the built-in parts.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Its parts: `AvatarImage` becomes `Avatar.Image`. An avatar with a fallback and then an image needs nothing else.
+
+<By who="both">It adds a TODO only for</By>
+
+- `useAvatarContext`, which v2 removed. Use `useAvatar()` with `Avatar.RootProvider`.
+- An `Avatar.Image` or `Avatar.Fallback` child that v2 renders another way, such as an image with no fallback. v1 rendered only the children.
+
+</ComponentChange>
+
+<ComponentChange id="button" name="Button" summary="`Button.Root` is only the bare button now.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                          | v2                            |
+| --------------------------- | ----------------------------- |
+| `shape="default"`           | `shape="squared"`             |
+| `ButtonParts.Root`          | `Button`                      |
+| `ButtonIcon`, `ButtonGroup` | `Button.Icon`, `Button.Group` |
+
+<By who="you">Check these yourself</By>
+
+- `Button.Root` doesn't disable itself or show the spinner while `pending`. Use `<Button>`.
+- `palette="secondaryAction"` now has its colors.
+- `Button.Group` keeps `shape="default"`. It wasn't renamed.
+
+<Details title="Full notes and examples">
+
+v1 `ButtonParts.Root` was the full `Button`. v2 `Button.Root` is the bare
+`<button>`, so `pending` no longer disables it or shows the spinner. Use
+`<Button>`.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="carousel" name="Carousel" summary="The component that shows indicators is now `Carousel.El`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                               | v2                             |
+| -------------------------------- | ------------------------------ |
+| `<Carousel.Root showIndicators>` | `<Carousel.El showIndicators>` |
+
+<Details title="Full notes and examples">
+
+v1 `Carousel.Root` was the abstraction that accepted `showIndicators`. v2
+`Carousel.Root` is the bare root and ignores it. Use
+`<Carousel.El showIndicators>`. Check wrappers that pass their props through
+with a spread (`<Carousel.Root {...props}>`): if a caller sets
+`showIndicators`, the wrapper needs `Carousel.El`. v1 `CarouselRoot` and
+`CarouselParts.Root` were already the bare root.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="checkbox" name="Checkbox" summary="`size` and other variants moved from the parts to the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Its parts: `CheckboxRoot` becomes `Checkbox.Root`.
+
+<By who="you">Check these yourself</By>
+
+- The codemod doesn't move or mark a `size` on `Checkbox.Control` or `Checkbox.Label`. Move it to the root:
+
+```tsx diff
+- <Checkbox.Root>
+-   <Checkbox.Control size="sm" />
++ <Checkbox.Root size="sm">
++   <Checkbox.Control />
+```
+
+</ComponentChange>
+
+<ComponentChange id="circularprogress" name="CircularProgress" summary="Children now render. v1 ignored them.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Drops the children, so it looks the same.
+
+<By who="both">It adds a TODO only for</By>
+
+- `bgStyle`, which v2 removed. The finish step renames it to `usage`.
+- Children next to a spread, which it can't safely drop.
+
+</ComponentChange>
+
+<ComponentChange id="clipboard" name="Clipboard" summary="`Trigger` and `Indicator` are the raw parts now.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                    | v2                             |
+| --------------------- | ------------------------------ |
+| `Clipboard.Trigger`   | `Clipboard.TriggerWithTooltip` |
+| `Clipboard.Indicator` | `Clipboard.CopyIndicator`      |
+
+<By who="both">It adds a TODO only for</By>
+
+- Children of `Clipboard.CopyText` or `Clipboard.Indicator`. v1 ignored them, and v2 shows them. The finish step suggests dropping them.
+
+<By who="you">Check these yourself</By>
+
+- The flat `ClipboardTrigger` and `ClipboardIndicator` were already the raw parts, so they stay that way.
+
+<Details title="Full notes and examples">
+
+- `Clipboard.Trigger` from the v1 `Clipboard` object was the trigger with a
+  "Copy" tooltip. It's now the raw trigger. Use `Clipboard.TriggerWithTooltip`.
+- `Clipboard.Indicator` from the v1 object showed the copy and check icons. It
+  now renders nothing by default. Use `Clipboard.CopyIndicator`. Its children
+  replace the copy icon; v1 ignored them.
+- `Clipboard.CopyText` shows its children instead of "Copy". v1 ignored
+  them.
+- Flat `ClipboardTrigger` and `ClipboardIndicator` were already the raw parts.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="collapsible" name="Collapsible" summary="`effect` moved from the content to the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                             | v2                          |
+| ------------------------------ | --------------------------- |
+| `<Collapsible.Content effect>` | `<Collapsible.Root effect>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- An `effect` whose root is in another component. Move it to that root.
+
+</ComponentChange>
+
+<ComponentChange id="combobox" name="Combobox" summary="A part passed as a child now changes that part, outside the dropdown.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                       | v2                            |
+| ------------------------ | ----------------------------- |
+| `ComboItemText`          | `Combobox.ItemText`           |
+| `ComboItemWithIndicator` | `Combobox.ItemWithIndicator`  |
+| `ComboItemGroup`         | `Combobox.ItemGroupWithLabel` |
+
+<By who="both">It adds a TODO only for</By>
+
+- A label, control, trigger, input, positioner or content child, which v1 rendered in the dropdown.
+- A second label in an item group, or a second indicator in an item. v2 keeps one.
+
+</ComponentChange>
+
+<ComponentChange id="datepicker" name="DatePicker" summary="The complete input is now `DatePicker.InputGroup`.">
+
+<a id="datepicker-input"></a>
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                  | v2                           |
+| ------------------- | ---------------------------- |
+| `DatePickerInput`   | `DatePicker.InputGroup`      |
+| `DatePickerInputEl` | `DatePicker.Input`           |
+| `RangePickerInput`  | `DatePicker.RangeInputGroup` |
+
+```tsx diff
+<DatePicker>
+  - <DatePickerLabel>Start date</DatePickerLabel>- <DatePickerInput />-{' '}
+  <DatePickerCalendar />+ <DatePicker.Label>Start date</DatePicker.Label>+{' '}
+  <DatePicker.InputGroup />+ <DatePicker.Calendar />
+</DatePicker>
+```
+
+<By who="you">Check these yourself</By>
+
+- `DatePicker.Input` is only the raw input, with no calendar button. In `2.0.0`, one outside `DatePicker.Control` can cover the whole page. That is fixed in 2.1.
+
+<Details title="Full notes and examples">
+
+v1 `DatePickerInput` rendered the control, the calendar trigger and the input.
+In v2 that's `DatePicker.InputGroup`. `DatePicker.Input` is only the raw
+input.
+
+```tsx
+// v1
+<DatePicker>
+  <DatePickerLabel>Start date</DatePickerLabel>
+  <DatePickerInput />
+  <DatePickerCalendar />
+</DatePicker>
+
+// v2
+<DatePicker>
+  <DatePicker.Label>Start date</DatePicker.Label>
+  <DatePicker.InputGroup />
+  <DatePicker.Calendar />
+</DatePicker>
+```
+
+In `2.0.0`, a `DatePicker.Input` outside `DatePicker.Control` is absolutely
+positioned over its nearest positioned ancestor, often the whole page. The
+page goes blank, with no error. Later releases only position the input inside
+a control.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="dialog" name="Dialog" summary="`<Dialog>` is now only the content. `Dialog.Root` is the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1               | v2                   |
+| ---------------- | -------------------- |
+| `DialogProvider` | `Dialog.Root`        |
+| `DialogHeading`  | `Dialog.Title`       |
+| `<Dialog size>`  | `<Dialog.Root size>` |
+
+```tsx diff
+- <DialogProvider>
+-   <DialogTrigger asChild>…</DialogTrigger>
+-   <Dialog size="sm">
+-     <DialogHeading>Title</DialogHeading>
++ <Dialog.Root size="sm">
++   <Dialog.Trigger asChild>…</Dialog.Trigger>
++   <Dialog>
++     <Dialog.Title>Title</Dialog.Title>
+```
+
+- Drops `lazyLoad` and the children of the close icon. v1 ignored both.
+
+<By who="both">It adds a TODO only for</By>
+
+- A `size` whose root is in another component. Move it to that root.
+- A `Dialog.Backdrop` or `Dialog.Positioner` child. It now changes the built-in one, and a positioner loses its children.
+- Children of `Dialog.CloseIconTrigger` next to a spread. v2 shows them instead of the close icon.
+
+<Details title="Full notes and examples">
+
+`<Dialog>` is only the content: Portal, Backdrop, Positioner and Content. The
+root is `Dialog.Root`, which replaces `DialogProvider`.
+
+```tsx
+// v1
+<DialogProvider>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <Dialog size="sm">
+    <DialogHeading>Title</DialogHeading>
+  </Dialog>
+</DialogProvider>
+
+// v2
+<Dialog.Root size="sm">
+  <Dialog.Trigger asChild>
+    <Button>Open</Button>
+  </Dialog.Trigger>
+  <Dialog>
+    <Dialog.Title>Title</Dialog.Title>
+  </Dialog>
+</Dialog.Root>
+```
+
+If `<Dialog>` is the outer wrapper, it throws:
+`Component "DialogBackdrop" (slot: "backdrop") cannot access createSlotRecipeContext("dialog") because it's missing its Provider.`
+`size` moves from `<Dialog>` to `<Dialog.Root>`. When the two are in
+different components, as in a modal that renders `<Dialog size="lg">` inside
+a root its caller provides, the codemod flags the `size`: move it to the
+`Dialog.Root`, or pass it to the component that renders the root.
+
+A `size` on v1 `DialogProvider` (or `DialogRoot`, `DialogParts.Root`) did
+nothing, and `Dialog.Root`'s now applies: the codemod drops it, so the dialog
+keeps v1's size (`md`, or the content's).
+
+A direct `Dialog.Backdrop` or `Dialog.Positioner` child patches the dialog's
+own backdrop or positioner, and a positioner's children are dropped. v1
+rendered it as a second one inside the content. Keep the part self-closing,
+for its props, and move its children into `<Dialog>`.
+
+`Dialog.CloseIconTrigger` shows its children instead of the close icon. v1
+`DialogCloseIconTrigger` always showed the icon and ignored them.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="field" name="Field" summary="A label or helper text inside it now becomes that part of the field.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                       | v2                              |
+| ------------------------ | ------------------------------- |
+| `FieldStatusIndicator`   | `Field.StatusIndicatorWithIcon` |
+| `<FieldLabel hideLabel>` | `<Field.Label srOnly>`          |
+
+<By who="both">It adds a TODO only for</By>
+
+- A `Label`, `RequiredIndicator`, `HelperText` or `ErrorText` child that v2 moves.
+- A `hideLabel` that isn't a plain value.
+
+<By who="you">Check these yourself</By>
+
+- `Field.RequiredIndicator` shows `*` instead of "(required)". The finish step keeps v1's text where it can. `<Field label>` still adds "(required)".
+- `Field.ErrorText` renders an empty element while the field is invalid. The finish step handles a plain variable. Otherwise, render it only when there's a message.
+- `Field.StatusIndicator` is a plain `span` with no icon.
+
+<Details title="Full notes and examples">
+
+- `Field.StatusIndicator` is now a plain `span` with no icon. Use
+  `Field.StatusIndicatorWithIcon` for v1's invalid icon and `fallback`.
+- `Field.StatusIndicatorWithIcon` differs from v1 `FieldStatusIndicator` in
+  three ways. Its children replace the invalid icon; v1 ignored them. Your
+  `aria-hidden` wins over its `aria-hidden="true"`; v1 always set `true`. It
+  must render inside a `Field`; v1 also rendered outside one.
+- `Field.ErrorText` renders an empty element while the field is invalid and
+  it has no children. v1 rendered nothing when its children were empty
+  (`undefined`, `''`). Render it only when there's a message:
+  `{error && <Field.ErrorText>{error}</Field.ErrorText>}`.
+- `Field.Label` no longer appends "(required)" and no longer accepts
+  `hideLabel`. Use the `srOnly` style prop to hide it. The `<Field label>`
+  abstraction still adds "(required)".
+- `Field.RequiredIndicator` renders Ark's default `*` instead of
+  "(required)". Pass children to change it.
+- `Field.StartIndicator` always renders a `span`. v1 rendered nothing without
+  children.
+- A `size` on v1 `Field` (or `FieldRoot`) did nothing, since it styles only
+  the input, and `Field`'s now sizes every input in it: the codemod drops it.
+  An `Input` with its own `size` keeps it.
+- `<Field>` reads a direct `Field.Label`, `Field.RequiredIndicator`,
+  `Field.HelperText` or `Field.ErrorText` child as that part. v1 rendered it
+  in place. In v2 it moves into the label or the helper row, a second label
+  (or one next to the `label` prop) is dropped, and the helper text hides
+  while the field is invalid. One label, first, renders as before.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="fieldset" name="Fieldset" summary="`usage` moved from the legend and helper text to the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                       | v2                      |
+| ------------------------ | ----------------------- |
+| `<FieldsetLegend usage>` | `<Fieldset.Root usage>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- A `usage` whose root is in another component. Move it to that root.
+
+</ComponentChange>
+
+<ComponentChange id="filestatus" name="FileStatus" summary="The progress bar has its own `id`, and the recipe lost its `status` variant.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- `<FileStatus>` itself needs no changes.
+
+<By who="both">It adds a TODO only for</By>
+
+- The `status` variant, if you call the `fileStatus` recipe yourself. The root sets `data-status` instead.
+
+<By who="you">Check these yourself</By>
+
+- The progress bar's `id` is now `progress:<id>`. Only the root keeps `id`, so update tests and labels that point at it.
+
+</ComponentChange>
+
+<ComponentChange id="fileupload" name="FileUpload" summary="`FileUploader` now always shows its children.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Drops children that v1 didn't show.
+
+<By who="both">It adds a TODO only for</By>
+
+- `FileUploadContent`, which v2 removed. Use a `div` with `className={fileUploader().label}`.
+- Children next to a `showPreview` it can't read. v2 renders them after the file list.
+- A part child with `showPreview={false}`, which v2 moves.
+
+</ComponentChange>
+
+<ComponentChange id="iconbutton" name="IconButton" summary="The `secondaryAction` palette now has its colors.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Nothing: your code stays the same.
+
+<By who="you">Check these yourself</By>
+
+- `palette="secondaryAction"` was drawn without its colors in v1. The last screen lists these when the palette is written in the JSX.
+
+</ComponentChange>
+
+<ComponentChange id="marquee" name="Marquee" summary="An `Edge` child now sets that edge's props instead of rendering.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Its parts: `MarqueeItem` becomes `Marquee.Item`.
+
+<By who="both">It adds a TODO only for</By>
+
+- An `Edge`, `Viewport` or `Content` child. `Marquee.Edge` renders nothing unless `edges` turns that edge on.
+
+</ComponentChange>
+
+<ComponentChange id="menu" name="Menu" summary="`MenuContent` is now `Menu.ContentGroup`, not `Menu.Content`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1               | v2                            |
+| ---------------- | ----------------------------- |
+| `MenuTrigger`    | `Menu.Trigger` with `asChild` |
+| `MenuTriggerEl`  | `Menu.Trigger`                |
+| `MenuContent`    | `Menu.ContentGroup`           |
+| `MenuContentEl`  | `Menu.Content`                |
+| `MenuGroupLabel` | `Menu.ItemGroupLabel`         |
+
+```tsx diff
+;-(
+  <MenuTrigger>
+    <Button>Options</Button>
+  </MenuTrigger>
+) -
+  <MenuContent>…</MenuContent> +
+  (
+    <Menu.Trigger asChild>
+      <Button>Options</Button>
+    </Menu.Trigger>
+  ) +
+  <Menu.ContentGroup>…</Menu.ContentGroup>
+```
+
+<By who="both">It adds a TODO only for</By>
+
+- `MenuTrigger` used as a value, where `asChild` can't be added.
+- A `Menu.Positioner` child, which loses its children.
+
+<By who="you">Check these yourself</By>
+
+- `Menu.Content` has no positioner, so on its own it won't sit next to its trigger.
+- `Menu.Indicator` is `inline-flex` and centered. v1's had no styles. The last screen lists these.
+
+<Details title="Full notes and examples">
+
+- `Menu.Trigger` doesn't set `asChild`. v1 `MenuTrigger` did, so
+  `<MenuTrigger><Button /></MenuTrigger>` now nests a button inside a button.
+  Write `<Menu.Trigger asChild>`.
+- `Menu.Content` has no positioner, so the menu isn't placed next to its
+  trigger. Use `Menu.ContentGroup`, which renders the positioner and the
+  content like v1 `MenuContent`.
+- `Menu.ContentGroup` reads a direct `Menu.Positioner` child as props for its
+  own positioner and drops that child's children. v1 `MenuContent` rendered
+  it as a second positioner inside the content. Move the props onto an empty
+  `<Menu.Positioner />` and the children into `Menu.ContentGroup`.
+- `Menu.Indicator` has recipe styles: `inline-flex`, centered, and it doesn't
+  shrink. v1 `MenuIndicator` was unstyled, a block `div`.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="notification" name="Notification" summary="`NotificationHeading` is now `Notification.Title`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                    | v2                   |
+| --------------------- | -------------------- |
+| `NotificationHeading` | `Notification.Title` |
+
+<By who="you">Check these yourself</By>
+
+- `NotificationProvider` and the other v1 names still work, but they're deprecated. The codemod leaves the ones it doesn't rename. Replace the provider with `Toaster` from `@ark-ui/react/toast` when you can.
+
+</ComponentChange>
+
+<ComponentChange id="numberinput" name="NumberInput" summary="Children now render. v1 ignored them.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Nothing in `<NumberInput>` itself.
+
+<By who="you">Check these yourself</By>
+
+- Remove any children: v1 never showed them. The codemod doesn't mark these.
+
+</ComponentChange>
+
+<ComponentChange id="pagination" name="Pagination" summary="The lists now read their state from context, not props.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                           | v2                                                                 |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `PrevTrigger`, `NextTrigger` | `Pagination.PrevTriggerWithIcon`, `Pagination.NextTriggerWithIcon` |
+| `ItemList`                   | `Pagination.ItemList`                                              |
+| `CompactText`                | `Pagination.CompactList`                                           |
+
+- Drops the spread context from the lists: `<ItemList {...page} />` becomes `<Pagination.ItemList />`.
+
+<By who="both">It adds a TODO only for</By>
+
+- A list with props other than the spread context.
+- A trigger, `Item` or `Ellipsis` child, which now changes the built-in ones.
+
+<By who="you">Check these yourself</By>
+
+- `Pagination.PrevTrigger` and `NextTrigger` are unstyled.
+
+<Details title="Full notes and examples">
+
+- `Pagination.PrevTrigger` and `Pagination.NextTrigger` are the unstyled Ark
+  triggers. v1's top-level `PrevTrigger` and `NextTrigger` are now
+  `Pagination.PrevTriggerWithIcon` and `Pagination.NextTriggerWithIcon`.
+- `Pagination.ItemList` and `Pagination.CompactList` read the pagination state
+  from context. Remove the spread state props, and render them inside
+  `Pagination.Root` or `Pagination.RootProvider`.
+- `<Pagination>` reads a direct `Pagination.PrevTrigger`, `NextTrigger`,
+  `Item` or `Ellipsis` child as props for its own part. v1 rendered it before
+  the list as an extra element. An `Item` or `Ellipsis` child patches every
+  item or ellipsis, without its `value`, `type` or `index`.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="pininput" name="PinInput" summary="Children now render, and `size` is set on the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Moves `size` to `PinInput.Root`, when every part has the same one.
+
+<By who="both">It adds a TODO only for</By>
+
+- Parts with different sizes, or a `size` on only some of them. v2 gives every part one size.
+
+<By who="you">Check these yourself</By>
+
+- Remove any children: v1 never showed them. The codemod doesn't mark these.
+
+</ComponentChange>
+
+<ComponentChange id="popover" name="Popover" summary="A `Trigger` or `Content` child now becomes that part.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Its parts: `PopoverTrigger` becomes `Popover.Trigger`. A `<Popover trigger={…}>` needs no changes.
+
+<By who="both">It adds a TODO only for</By>
+
+- A `Trigger`, `Positioner`, `Content`, `Arrow` or `ArrowTip` child. The trigger leaves the content, and a positioner loses its children.
+
+</ComponentChange>
+
+<ComponentChange id="progressbar" name="ProgressBar" summary="Children now render. v1 ignored them.">
+
+<By who="codemod">The codemod rewrites</By>
+
+- Drops the children, so it looks the same.
+
+<By who="both">It adds a TODO only for</By>
+
+- Children next to a spread, which it can't safely drop. v2 renders them after the bar.
+
+</ComponentChange>
+
+<ComponentChange id="radiogroup" name="RadioGroup" summary="The default orientation is now `horizontal`. It was `vertical`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                                  | v2                |
+| ----------------------------------- | ----------------- |
+| `RadioGroupItem`, `RadioParts.Item` | `RadioGroup.Item` |
+
+<By who="you">Check these yourself</By>
+
+- `data-orientation` and `aria-orientation` are `horizontal`. v1 said `vertical`, so update CSS and tests that select on them.
+
+<Details title="Full notes and examples">
+
+`RadioGroup.Root` defaults `orientation` to `horizontal`, which matches its
+layout. v1 left Ark's `vertical`, so a horizontal group had
+`data-orientation="vertical"` and `aria-orientation="vertical"`. Update CSS
+and tests that select on it.
+
+A `size` on v1 `RadioGroupRoot` did nothing, since it styles only the radio
+controls and labels, and `RadioGroup.Root`'s now sizes every radio: the
+codemod drops it. A `Radio` with its own `size` keeps it.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="rating" name="Rating" summary="With a `name`, it now posts its value with the form.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                        | v2                    |
+| ------------------------- | --------------------- |
+| `RatingGroupRootProvider` | `Rating.RootProvider` |
+
+<By who="you">Check these yourself</By>
+
+- With a `name`, it renders a hidden input. v1 didn't.
+
+</ComponentChange>
+
+<ComponentChange id="select" name="Select" summary="A part passed as a child now changes that part, outside the dropdown.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                      | v2                   |
+| ----------------------- | -------------------- |
+| `<Select.Content size>` | `<Select.Root size>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- Parts with different sizes, or a `size` on only some of them. v2 gives every part one size.
+- A `Label`, `Control`, `Trigger`, `Positioner` or `Content` child, which v1 rendered in the dropdown.
+- Children of `Option` it can't safely drop. v1 showed the item's label instead.
+- An `OptionGroupLabel` that isn't the one first child of `OptionGroup`.
+
+</ComponentChange>
+
+<ComponentChange id="slider" name="Slider" summary="Thumbs and marks now read their values from the root.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                                | v2                    |
+| --------------------------------- | --------------------- |
+| `SliderProvider`                  | `Slider.RootProvider` |
+| `<Slider.Thumbs value direction>` | `<Slider.Thumbs>`     |
+
+<By who="both">It adds a TODO only for</By>
+
+- `usage` on `Slider.Thumbs`. Set it on the root.
+- A part child other than the label or value text.
+
+<Details title="Full notes and examples">
+
+- `Slider.Thumbs` reads the thumbs from context and no longer takes `value`,
+  `direction` or `usage`. Set `usage` on the root.
+- `Slider.Marks` no longer takes `direction`. Set variants on the root.
+- `<Slider>` reads a direct `Slider.Control`, `Track`, `Range`, `Thumb`,
+  `Thumbs`, `Marks`, `MarkerGroup`, `Marker`, `MarkerIndicator`,
+  `DraggingIndicator` or `HiddenInput` child as that part, inside the control.
+  v1 rendered its children in the row above the control. `Slider.Label` and
+  `Slider.ValueText` still render in that row.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="splitbutton" name="SplitButton" summary="The default shape is now called `squared`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                | v2                |
+| ----------------- | ----------------- |
+| `shape="default"` | `shape="squared"` |
+
+</ComponentChange>
+
+<ComponentChange id="table" name="Table" summary="`<Table>` is now the whole table. `Table.Root` is only its wrapper.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                        | v2                                           |
+| ------------------------- | -------------------------------------------- |
+| `<Table.Root caption>`    | `<Table caption>`                            |
+| `Thead`, `Tbody`, `Tfoot` | `Table.Header`, `Table.Body`, `Table.Footer` |
+| `Tr`, `Th`, `Td`          | `Table.Row`, `Table.HeaderCol`, `Table.Cell` |
+| `Caption`, `TableEl`      | `Table.Caption`, `Table.Table`               |
+
+```tsx diff
+;-(
+  <Table.Root caption="Users">
+    - <Thead>…</Thead>- <Tbody>…</Tbody>-{' '}
+  </Table.Root>
+) +
+  (
+    <Table caption="Users">
+      + <Table.Header>…</Table.Header>+ <Table.Body>…</Table.Body>+{' '}
+    </Table>
+  )
+```
+
+- Moves `decoration` and `size` from the parts to `<Table>`.
+
+<By who="both">It adds a TODO only for</By>
+
+- `Table.Root` used as a value, or with a caption or table child.
+
+<By who="you">Check these yourself</By>
+
+- `Table.Trigger` is `type="button"`, so it no longer submits a form. The finish step adds `type="submit"` when the form is in the same file. Otherwise, add it yourself.
+
+<Details title="Full notes and examples">
+
+In v1, `Table` wasn't a component and `Table.Root` rendered the whole table.
+In v2, `<Table>` renders the whole table and `Table.Root` is only the wrapping
+`div`.
+
+```tsx
+// v1
+<Table.Root caption="Users" sticky>
+  <Thead>…</Thead>
+  <Tbody>…</Tbody>
+</Table.Root>
+
+// v2
+<Table caption="Users" sticky>
+  <Table.Header>…</Table.Header>
+  <Table.Body>…</Table.Body>
+</Table>
+```
+
+Leaving `Table.Root` in place puts `<thead>` and `<tbody>` straight inside a
+`div`, which causes hydration errors. `caption` is now optional.
+
+`Table.Trigger` renders `type="button"`, so it no longer submits a form it
+sits in. v1 rendered a `<button>` with no type, which submits. Set
+`type="submit"` if you relied on that.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="tabs" name="Tabs" summary="The list with the active indicator is now `Tabs.ListGroup`.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1           | v2               |
+| ------------ | ---------------- |
+| `Tabs.Tab`   | `Tabs.Trigger`   |
+| `Tabs.Panel` | `Tabs.Content`   |
+| `Tabs.List`  | `Tabs.ListGroup` |
+
+<By who="both">It adds a TODO only for</By>
+
+- Your own `TabsIndicator` inside a v1 `Tabs.List`, which drew a second one after it. Keep one.
+
+<By who="you">Check these yourself</By>
+
+- The flat `TabsList` had no indicator, so it becomes the bare `Tabs.List`.
+
+<Details title="Full notes and examples">
+
+- `Tabs.Tab` and `Tabs.Panel` are gone. They're `undefined` at runtime, so
+  rendering them throws `Element type is invalid`. Use `Tabs.Trigger` and
+  `Tabs.Content`.
+- `Tabs.List` from the v1 `Tabs` object added the active indicator. v2
+  `Tabs.List` doesn't: use `Tabs.ListGroup`, or add `<Tabs.Indicator />`
+  yourself. Flat `TabsList` and `TabsParts.List` were already the bare list.
+- `Tabs.ListGroup` reads a direct `Tabs.Indicator` child as props for its own
+  indicator. v1 `Tabs.List` rendered that child and its own indicator.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="tag" name="Tag" summary="Closable tags now have their own style and three palettes.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1                             | v2                                             |
+| ------------------------------ | ---------------------------------------------- |
+| `<Tag onClick palette="page">` | `palette="secondaryAction"`, to keep v1's look |
+
+<By who="both">It adds a TODO only for</By>
+
+- A closable tag with a palette other than `secondaryAction`, `page` or `danger`, or with one it can't read. You choose the new color.
+- A palette that's a variable or an expression. Write one `<Tag>` for each palette, in a conditional: `late ? <Tag palette="danger" onClick={onRemove} /> : <Tag onClick={onRemove} />`. A conditional inside `palette` gets the TODO again on the next run.
+- A closable tag with a `shape`. The finish step drops it, because v2 has one shape.
+- A gradient tag with `usage="filled"`. v2 fills it without the prop, so you choose to keep the fill or outline it.
+
+<By who="you">Check these yourself</By>
+
+- Closable tags are 2rem tall with a 1px border. The last screen lists them.
+
+<Details title="Full notes and examples">
+
+A closable `Tag` (with `onClick`) has its own style, from the closable Tag
+design: it is `2rem` tall with a `1px` border, and its close button is a ghost
+`IconButton` that fits inside the border (`action`, or `danger` on a `danger` tag). While `pending`, it shows a skeleton bar in place of the label and no close button; `2.0.0` kept a disabled close button. It sets
+`data-palette` only when you pass a `palette`. v1 always set it,
+`secondaryAction` by default.
+
+Closable tags take `secondaryAction` (the default), `page` or `danger`, each
+`filled` or `outlined`:
+
+- `page` is new: a neutral closable tag. v1 rendered a closable
+  `palette="page"` as `secondaryAction`, so the codemod rewrites it to
+  `palette="secondaryAction"` in v1 code, and flags it
+  (`tag-closable-palette`) when it can't tell.
+- No `Tag` takes `action`, as in v1. `<Tag palette="action">` is a type error
+  with or without `onClick` (it compiled in `2.0.0`, as an unstyled filled tag
+  or an `action` closable tag): use `secondaryAction`.
+- A filled `danger` closable tag is light (`danger.surface.100`) with
+  `danger.text.100`, which passes contrast in every theme. `2.0.0`'s didn't.
+
+</Details>
+
+</ComponentChange>
+
+<ComponentChange id="text" name="Text" summary="Deprecated. Use the `cerberus` elements.">
+
+<By who="codemod">The codemod rewrites</By>
+
+| v1               | v2              |
+| ---------------- | --------------- |
+| `<Text as="h1">` | `<cerberus.h1>` |
+
+<By who="both">It adds a TODO only for</By>
+
+- An `as` that is a variable, such as `as={tag}`.
+
+</ComponentChange>
+
+<ComponentChange id="tooltip" name="Tooltip" summary="The trigger now needs an element inside it.">
+
+<By who="codemod">The codemod rewrites</By>
+
+```tsx diff
+<Tooltip content="Tip">
+  - <TooltipTrigger>Hover me</TooltipTrigger>+{' '}
+  <Tooltip.Trigger asChild>
+    + <button>Hover me</button>+{' '}
+  </Tooltip.Trigger>
+</Tooltip>
+```
+
+- Adds `placement: 'bottom'` to a `positioning` object that has none. v1 opened there, and v2 defaults to `top`.
+
+<By who="both">It adds a TODO only for</By>
+
+- A trigger with a spread, where it can't add the button.
+- A `positioning` variable. The finish step adds v1's placement as its default.
+
+<Details title="Full notes and examples">
+
+- `<Tooltip>` puts the children of a direct `Tooltip.Trigger` child in its
+  own trigger, with `asChild`. v1 made the child itself the trigger, a
+  `<button>`. Now text children render no trigger, and an icon becomes the
+  trigger without a button or keyboard focus. Wrap them in an element:
+
+  ```tsx
+  // v1
+  <Tooltip content="Tip">
+    <TooltipTrigger>Hover me</TooltipTrigger>
+  </Tooltip>
+
+  // v2
+  <Tooltip content="Tip">
+    <Tooltip.Trigger asChild>
+      <button>Hover me</button>
+    </Tooltip.Trigger>
+  </Tooltip>
+  ```
+
+  A trigger child that sets `asChild`, around an element, renders as before.
+
+- `positioning` is merged into the default `{ placement: 'top' }`. v1 used
+  your object instead of the default, so a `positioning` without `placement`
+  opened at Ark's `bottom`. Add `placement: 'bottom'` to keep it there. Check
+  wrappers that pass `positioning` through a spread (`<Tooltip {...props}>`)
+  too.
+
+</Details>
+
+</ComponentChange>
+
+</ComponentFinder>
+
+## Fix an error
+
+If something breaks during the migration, look for the message or the symptom here.
+
+<ErrorList>
+
+<ErrorFix title="`Can't resolve 'styled-system/jsx'`">
+
+Your bundler doesn't apply the `tsconfig.json` path inside `node_modules`. Add a bundler alias. See [step 3](#3-update-path-aliases).
+
+</ErrorFix>
+
+<ErrorFix title="`Export styled doesn't exist in target module`">
+
+Old `.mjs` files are still in `styled-system`. Run `panda codegen --clean`. See [step 2](#2-update-your-panda-config).
+
+</ErrorFix>
+
+<ErrorFix title="`…because it's missing its Provider`">
+
+A part renders outside its root, or `<Dialog>` is the outer wrapper. Wrap the part in its root. See [parts need their root](#parts-need-their-root).
+
+</ErrorFix>
+
+<ErrorFix title="`Element type is invalid`">
+
+The part no longer exists, such as `Tabs.Tab`. Find its new name in [changes by component](#changes-by-component).
+
+</ErrorFix>
+
+<ErrorFix title="`Attempted to call CerberusPrimitive() from the server`">
+
+You're on `2.0.0` and import Cerberus in a Server Component. Fixed in 2.1, so upgrade. On `2.0.0`, import it only from `'use client'` modules.
+
+</ErrorFix>
+
+<ErrorFix title="The page stays light">
+
+Your code still sets `data-color-mode`. Set the class instead. See [step 4](#4-theme-and-styling-changes).
+
+</ErrorFix>
+
+<ErrorFix title="The page is blank, with no error">
+
+In `2.0.0`, a bare `DatePicker.Input` covers it. Fixed in 2.1. `DatePicker.InputGroup` is still the one you want: it has the calendar button.
+
+</ErrorFix>
+
+<ErrorFix title="A dialog or control is tiny">
+
+`size` is on a part, where it sets width and height. Move it to the root. See [variant props on parts](#variant-props-on-parts).
+
+</ErrorFix>
+
+<ErrorFix title="A menu opens in the wrong place">
+
+`Menu.Content` has no positioner. Use `Menu.ContentGroup`.
+
+</ErrorFix>
+
+<ErrorFix title="A tooltip has no trigger">
+
+`Tooltip.Trigger` has text and no element inside it. Add `asChild` and wrap the text in a `<button>`.
+
+</ErrorFix>
+
+</ErrorList>
+
 ## Known issues
+
+These affect `2.0.0`. Version 2.1 fixes five of the six, so upgrade if you can.
+
+| Issue                                                                      | What to do                                                               |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Importing Cerberus from a Server Component throws                          | **Fixed in 2.1.** On `2.0.0`, import it only from `'use client'` modules |
+| `dist` uses the development JSX runtime, which can break production builds | **Fixed in 2.1.** `2.0.0` has no workaround                              |
+| `useTheme().updateMode` doesn't update the page                            | **Fixed in 2.1.** On `2.0.0`, set the class on `<html>` yourself         |
+| Style props on `cerberus.<element>` generate no CSS                        | **Fixed in 2.1.** On `2.0.0`, use `styled` from `styled-system/jsx`      |
+| A bare `DatePicker.Input` covers the page                                  | **Fixed in 2.1.** On `2.0.0`, use `DatePicker.InputGroup`                |
+| `createCerberusConfig` drops `staticCss` from Promise presets              | **Not fixed yet.** Await the preset before you pass it                   |
+
+<Details id="each-issue-in-full" title="Each issue in full">
 
 These affect `2.0.0`:
 
 - **Importing Cerberus from a Server Component throws**
   ([#2835](https://github.com/omnifed/cerberus/issues/2835)):
-  `Attempted to call CerberusPrimitive() from the server…`. Later releases
-  fix it. On `2.0.0`, import Cerberus only from `'use client'` modules.
+  `Attempted to call CerberusPrimitive() from the server…`. Fixed in 2.1. On `2.0.0`, import Cerberus only from `'use client'` modules.
 - **`dist` uses the development JSX runtime**
   ([#2835](https://github.com/omnifed/cerberus/issues/2835)). It imports
-  `react/jsx-dev-runtime`, which can break production builds. Later releases
-  use `react/jsx-runtime`.
+  `react/jsx-dev-runtime`, which can break production builds. Fixed in 2.1, which uses `react/jsx-runtime`.
 - **`createCerberusConfig` drops `staticCss` from Promise presets**
-  ([#2836](https://github.com/omnifed/cerberus/issues/2836)). Await a preset
-  before you pass it to `presets`. Synchronous presets work, because Panda
+  ([#2962](https://github.com/omnifed/cerberus/issues/2962)). Not fixed in 2.1: its `staticCss.css` is still left out. Await a preset before you pass it to `presets`. Synchronous presets work, because Panda
   merges their themes itself.
 - **`useTheme().updateMode` doesn't update the page.** In `2.0.0` it stores the
-  mode but doesn't add the `light`, `dark` or `system` class to `<html>`. Later
-  releases do. On `2.0.0`, set the class on `document.documentElement`
+  mode but doesn't add the `light`, `dark` or `system` class to `<html>`. Fixed in 2.1. On `2.0.0`, set the class on `document.documentElement`
   yourself.
 - **Style props on `cerberus.<element>` generate no CSS.** Panda only read
   style props from its own `styled` factory, so `<cerberus.h2 textStyle="…">`
-  rendered a class with no CSS behind it. Later releases fix it: `createCerberusConfig`
+  rendered a class with no CSS behind it. Fixed in 2.1: `createCerberusConfig`
   adds a plugin that reads `cerberus` as `styled`. On `2.0.0`, use `styled`
   from `styled-system/jsx` for elements that need style props.
-- **A bare `DatePicker.Input` covers the page.** See
+- **A bare `DatePicker.Input` covers the page.** Fixed in 2.1. See
   [DatePicker input](#datepicker-input).
+
+</Details>

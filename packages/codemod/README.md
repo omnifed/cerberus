@@ -14,12 +14,13 @@ and marks the parts that need a person with a `TODO(cerberus-v2)` comment.
 
 ## Run it
 
-From a clean git tree, preview first, then run it for real:
+From your app's root, on a clean git tree:
 
 ```sh
-npx @cerberus-design/codemod@2 v2 ./src --dry-run
-npx @cerberus-design/codemod@2 v2 ./src
+npx @cerberus-design/codemod@2 v2
 ```
+
+It finds your Panda config and source files by itself.
 
 It needs Node 22 or newer. Run `npx @cerberus-design/codemod@2 --help` for
 every option.
@@ -96,7 +97,7 @@ that agent's folder (`--agents` picks them).
 Run it without prompts and read the JSON report, not the terminal:
 
 ```sh
-npx @cerberus-design/codemod@2 v2 ./src --plain --yes --report cerberus-v2-report.json
+npx @cerberus-design/codemod@2 v2 --plain --yes --report cerberus-v2-report.json
 ```
 
 - `status` is `clean`, `flags` (TODOs need a person) or `errors`.

@@ -1,0 +1,570 @@
+[
+  {
+    "id": "avatar-context-removed",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "`useAvatarContext`, which v2 removed",
+    "message": "useAvatarContext was removed. Use useAvatar() with Avatar.RootProvider.",
+    "section": "5-component-namespaces"
+  },
+  {
+    "id": "file-upload-content-removed",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "`FileUploadContent`, `FileUploadParts.Content` and its props type",
+    "message": "FileUploadContent was removed. Use a div with className={fileUploader().label}.",
+    "section": "5-component-namespaces"
+  },
+  {
+    "id": "pagination-trigger-props-removed",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "The Pagination `TriggerProps` type, now one type per trigger",
+    "message": "TriggerProps is now PaginationPrevTriggerWithIconProps or PaginationNextTriggerWithIconProps.",
+    "section": "types"
+  },
+  {
+    "id": "parts-value-type-removed",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "The `TablePartsValue` and `TabsPartsValue` types",
+    "message": "TablePartsValue was removed with TableParts. Use typeof Table.",
+    "section": "types"
+  },
+  {
+    "id": "factory-type-removed",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "The v1 factory types (`CerberusPrimitiveProps`, `CerberusProps`…)",
+    "message": "CerberusProps: The factory types are no longer exported. Use the cerberus() factory and infer props with ComponentProps.",
+    "section": "types"
+  },
+  {
+    "id": "namespace-clash",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 name that moves into a v2 namespace whose name (and alias) the file already uses",
+    "message": "NumberInputRoot is NumberInput.Root in v2, but NumberInput and CerberusNumberInput are already names in this file. Rename one and update the import.",
+    "section": "5-component-namespaces"
+  },
+  {
+    "id": "rename-clash",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 name whose v2 name the file already uses",
+    "message": "DialogHeadingProps is DialogTitleProps in v2, but DialogTitleProps is already a name in this file. Rename one and update the import.",
+    "section": "5-component-namespaces"
+  },
+  {
+    "id": "menu-trigger-value",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "`MenuTrigger` used as a value, where `asChild` can't be added for it",
+    "message": "MenuTrigger was <Menu.Trigger asChild> in v1 and is gone in v2. This use isn't a JSX element, so asChild can't be added: render <Menu.Trigger asChild {...props} /> here instead.",
+    "section": "menu"
+  },
+  {
+    "id": "menu-content-positioner",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `MenuPositioner` placed directly inside `MenuContent`",
+    "message": "MenuContent is Menu.ContentGroup in v2, which renders its own Menu.Positioner and reads a direct Menu.Positioner child as props for it, dropping that child's children. Move the positioner props onto an empty <Menu.Positioner /> and its children into Menu.ContentGroup.",
+    "section": "menu"
+  },
+  {
+    "id": "dialog-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `DialogBackdrop` or `DialogPositioner` directly inside `Dialog`",
+    "message": "v1 Dialog rendered a direct DialogBackdrop or DialogPositioner child inside its content, next to its own. v2 Dialog reads it as props for its own backdrop or positioner, and drops a positioner's children. Move the children into Dialog and keep the part, self-closing, only for its props.",
+    "section": "dialog"
+  },
+  {
+    "id": "date-picker-calendar-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of `DatePickerCalendar`, which v1 ignored, next to a spread",
+    "message": "v1 DatePickerCalendar ignored its children. v2 DatePicker.Calendar renders them after the day, month and year views, and reads a DatePicker.Positioner child as props for its positioner, without that child's children. Remove them to keep the v1 calendar.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "pagination-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A Pagination trigger, `Item` or `Ellipsis` part directly inside `Pagination`",
+    "message": "v1 Pagination rendered a direct PaginationPrevTrigger, PaginationNextTrigger, PaginationItem or PaginationEllipsis child before its list, as an extra element. v2 Pagination reads it as props for its own part: an Item or Ellipsis child patches every item or ellipsis, and its value, type and index are dropped. Render the extra element outside Pagination, or keep the child only to style the built-in part.",
+    "section": "pagination"
+  },
+  {
+    "id": "avatar-part-child",
+    "transform": "v2/imports",
+    "agent": "check",
+    "summary": "An `AvatarFallback` or `AvatarImage` directly inside `Avatar`",
+    "message": "v1 Avatar rendered only its children, in their order. v2 Avatar reads a direct AvatarFallback or AvatarImage child as props for its own fallback or image, renders the other one from the fallback, src and alt props, and drops both when it has other children. Pass fallback, src and alt as props, or give it a fallback with children and then an image.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "admonition-part-child",
+    "transform": "v2/imports",
+    "agent": "ask",
+    "summary": "An Admonition part (`AdmonitionHeading`…) directly inside `Admonition`",
+    "message": "v1 Admonition rendered its children inside its description, so this part was nested there. v2 Admonition reads a direct AdmonitionIndicator, AdmonitionContent, AdmonitionHeading or AdmonitionDescription child as that part: a heading moves above the description, and a content or description child's children replace the text. Use the heading prop, or check the layout.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "popover-part-child",
+    "transform": "v2/imports",
+    "agent": "check",
+    "summary": "A Popover trigger, positioner, content or arrow directly inside `Popover`",
+    "message": "v1 Popover rendered its children inside its content, so this part was nested there. v2 Popover reads a direct PopoverTrigger, PopoverPositioner, PopoverContent, PopoverArrow or PopoverArrowTip child as that part: a trigger moves out of the content, an arrow child shows the arrow, and a positioner's children are dropped. Use the trigger prop, and keep the part only for its props.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "select-part-child",
+    "transform": "v2/imports",
+    "agent": "check",
+    "summary": "A Select part other than an option (`SelectLabel`…) directly inside `Select`",
+    "message": "v1 Select rendered its children inside its dropdown, so this part was there too. v2 Select reads a direct Label, Control, Trigger, ValueText, Indicator, ClearTrigger, Positioner, Content or HiddenSelect child as that part, out of the dropdown, and drops a positioner's children. Keep only the options as children, and the part only for its props.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "combobox-part-child",
+    "transform": "v2/imports",
+    "agent": "check",
+    "summary": "A Combobox part other than an item (`ComboboxLabel`…) directly inside `Combobox`",
+    "message": "v1 Combobox rendered its children inside its dropdown, so this part was there too. v2 Combobox reads a direct Label, Control, StartIcon, Input, ClearTrigger, Trigger, Positioner or Content child as that part, out of the dropdown, and drops a positioner's children. Keep only the items as children, use the label and startIcon props, and keep the part only for its props.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "combobox-item-group-label-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `ComboboxItemGroupLabel` directly inside `ComboItemGroup`",
+    "message": "v1 ComboItemGroup rendered its own label from the label prop, then this label. Combobox.ItemGroupWithLabel reads a direct ComboboxItemGroupLabel child as its label, so only one label renders. Keep one: the label prop, or the child.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "combobox-item-indicator-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `ComboboxItemIndicator` directly inside `ComboItemWithIndicator`",
+    "message": "v1 ComboItemWithIndicator rendered its own check indicator, then this one. Combobox.ItemWithIndicator reads a direct ComboboxItemIndicator child as its indicator, so only one renders, with this child's children instead of the check icon.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "select-option-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of a Select `Option` other than its `item.label`, which v1 ignored, that the codemod can't drop",
+    "message": "v1 Option ignored its children and showed the item's label. v2 Option shows its children instead of the label, and reads a SelectItemText or SelectItemIndicator child as that part. Remove them to keep the v1 label.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "option-group-label-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "An `OptionGroupLabel` that isn't the one first child of `OptionGroup`",
+    "message": "v1 OptionGroup rendered its children in their order. v2 OptionGroup is Select.ItemGroupWithLabel, which reads OptionGroupLabel children as its one label: it moves to the top, several merge into one, and an empty one isn't rendered. Keep one label with children, first, or use the label prop.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "slider-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A Slider part other than the label or value text directly inside `Slider`",
+    "message": "v1 Slider rendered its children in a row above the control. v2 Slider reads a direct Control, Track, Range, Thumb, Thumbs, Marks, MarkerGroup, Marker, MarkerIndicator, DraggingIndicator or HiddenInput child as that part, inside the control, and a Control or Track child's children replace the built-in track and thumbs. Move it out of Slider, or keep it only for its props.",
+    "section": "slider"
+  },
+  {
+    "id": "marquee-part-child",
+    "transform": "v2/imports",
+    "agent": "ask",
+    "summary": "A Marquee `Edge`, `Viewport` or `Content` directly inside `Marquee`",
+    "message": "v1 Marquee rendered its children inside its scrolling content. v2 Marquee reads a direct Edge, Viewport or Content child as that part: an Edge child only styles the edges the edges prop turns on, and renders nothing without it, and a Viewport child's children are dropped. Set edges, or move the child into a Marquee.Item.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "file-uploader-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A FileUpload part directly inside `FileUploader` with `showPreview={false}`",
+    "message": "With showPreview={false}, v1 FileUploader rendered its children after the dropzone, in their order. v2 FileUploader reads a direct Label, Dropzone, Icon, Heading, Description, ClearTrigger or HiddenInput child as that part: a label moves to the top, a clear trigger after the other children, and the others patch the built-in dropzone or input. Check the order and the dropzone.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "file-uploader-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of a `FileUploader` that may show the preview, which v1 dropped, that the codemod can't drop",
+    "message": "v1 FileUploader dropped its children unless showPreview was false. v2 FileUploader renders them after the file list, and reads part children as patches. Remove them to keep the v1 render, or set showPreview={false} if they replace the list.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "field-part-child",
+    "transform": "v2/imports",
+    "agent": "check",
+    "summary": "A `FieldLabel`, `FieldRequiredIndicator`, `FieldHelperText` or `FieldErrorText` directly inside `Field`",
+    "message": "v1 Field rendered its children in place, between its label and its helper text. v2 Field reads a direct FieldLabel, FieldRequiredIndicator, FieldHelperText or FieldErrorText child as that part: it moves into the label or the helper row, a second label (or one next to the label prop) is dropped, and the helper text hides while invalid. Use the label, helperText and errorText props, or put one label first.",
+    "section": "field"
+  },
+  {
+    "id": "tooltip-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `TooltipTrigger` (or other Tooltip part) directly inside `Tooltip`, where the codemod can't add the button",
+    "message": "v1 Tooltip made a direct TooltipTrigger child its trigger: one button with both sets of props. v2 Tooltip reads it as props for its own trigger and renders that child's children as the trigger, with asChild: text renders no trigger, and an icon becomes the trigger without a button. Put the content in an element (<Tooltip.Trigger asChild><button>…</button></Tooltip.Trigger>), or pass it to Tooltip directly.",
+    "section": "tooltip"
+  },
+  {
+    "id": "circular-progress-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of `CircularProgress`, which v1 ignored, that the codemod can't drop",
+    "message": "v1 CircularProgress ignored its children. v2 CircularProgress renders them after the label, and reads a Circle, CircleTrack, CircleRange, InfoGroup, ValueText or Label child as that part. Remove them to keep the v1 render, or use the label prop.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "progress-bar-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of `ProgressBar`, which v1 ignored, that the codemod can't drop",
+    "message": "v1 ProgressBar ignored its children. v2 ProgressBar renders them after the bar, and reads a ProgressBar.Bar child as props for its bar. Remove them to keep the v1 render.",
+    "section": "children-are-part-overrides"
+  },
+  {
+    "id": "dialog-close-icon-trigger-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of `DialogCloseIconTrigger`, which v1 ignored, next to a spread",
+    "message": "v1 DialogCloseIconTrigger always showed the close icon and ignored its children. v2 Dialog.CloseIconTrigger shows children instead of the icon, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon.",
+    "section": "dialog"
+  },
+  {
+    "id": "field-status-indicator-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "Children of `FieldStatusIndicator`, which v1 ignored, next to a spread",
+    "message": "v1 FieldStatusIndicator always showed the invalid icon (or its fallback) and ignored its children. v2 Field.StatusIndicatorWithIcon shows children instead of the icon while the field is invalid, and the spread here can pass some: remove these children, and pass none in the spread, to keep the icon.",
+    "section": "field"
+  },
+  {
+    "id": "field-label-hide-label",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "`FieldLabel` `hideLabel` that isn't a literal, or next to a spread or `srOnly`",
+    "message": "v1 FieldLabel hid itself with hideLabel. v2 Field.Label passes hideLabel to the DOM and stays visible: use the srOnly style prop, as a literal (Panda can't read a variable), or render both labels and pick one.",
+    "section": "field"
+  },
+  {
+    "id": "pagination-list-props",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "`ItemList` or `CompactText` with props or children v1 ignored, now passed to the DOM",
+    "message": "v1 ItemList rendered from the pagination state in its props and ignored any other prop or child. v2 reads the state from context, passes every other prop to its Group, so these reach the DOM and a custom page or pages is ignored, and reads a Pagination part child as props for its own part. Remove them, and render it inside Pagination.Root or Pagination.RootProvider.",
+    "section": "pagination"
+  },
+  {
+    "id": "v1-object-unknown",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A `Tabs`, `Table`, `Carousel` or `Clipboard` member that could be v1 or v2 code",
+    "message": "v1 Carousel.Root is Carousel.El in v2, where Carousel.Root is another component. Nothing in this file or package.json says whether it's v1 code: if it is, use Carousel.El.",
+    "section": "carousel"
+  },
+  {
+    "id": "tabs-list-indicator",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 `Tabs.List` with its own `Tabs.Indicator` child",
+    "message": "v1 Tabs.List rendered this indicator and its own after it. Tabs.ListGroup reads a direct Tabs.Indicator child as props for its own indicator: keep one, or use Tabs.List with this indicator alone.",
+    "section": "tabs"
+  },
+  {
+    "id": "table-root-part-child",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 `Table.Root` with a direct caption or table child",
+    "message": "v1 Table.Root rendered this child inside its table. <Table> reads a direct Table.Caption or Table.Table child as that part instead: move the caption to the caption prop, or use Table.Root with Table.Table inside.",
+    "section": "table"
+  },
+  {
+    "id": "table-root-value",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 `Table.Root` used as a value, not a JSX element",
+    "message": "v1 Table.Root was the whole table; v2 Table.Root is only the wrapping div. Use Table here, and check its children: a direct Table.Caption or Table.Table child replaces that part.",
+    "section": "table"
+  },
+  {
+    "id": "clipboard-indicator-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 `Clipboard.Indicator` with children, which v1 ignored",
+    "message": "v1 Clipboard.Indicator always showed its copy icon and ignored these children. Clipboard.CopyIndicator shows them instead of the icon: remove them to keep the icon.",
+    "section": "clipboard"
+  },
+  {
+    "id": "clipboard-copy-text-children",
+    "transform": "v2/imports",
+    "agent": "fix",
+    "summary": "A v1 `Clipboard.CopyText` with children, which v1 ignored",
+    "message": "v1 Clipboard.CopyText always showed \"Copy\" and ignored these children. v2 Clipboard.CopyText shows them instead: remove them to keep \"Copy\".",
+    "section": "clipboard"
+  },
+  {
+    "id": "preset-options",
+    "transform": "v2/config",
+    "agent": "fix",
+    "summary": "`createCerberusPreset` options, which v2 dropped",
+    "message": "createCerberusPreset options were dropped: v2 has no preset options. Set the fonts with the --font-body and --font-mono variables.",
+    "section": "fonts"
+  },
+  {
+    "id": "color-mode-selector",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "A CSS `[data-color-mode]` selector with no light, dark or system value",
+    "message": "[data-color-mode] targets data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
+    "section": "color-modes-use-class-names"
+  },
+  {
+    "id": "color-mode-html",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "`data-color-mode` in an HTML file",
+    "message": "data-color-mode is a class in v2: write class=\"light\", \"dark\" or \"system\".",
+    "section": "color-modes-use-class-names"
+  },
+  {
+    "id": "color-mode-class-name",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "A JSX `data-color-mode` the codemod can't add to `className`: a spread can set `className` too, the mode has no value, or no `styled-system/css` is found for `cx`",
+    "message": "data-color-mode is a class in v2, and a spread on this element can set className too. Add the mode (light, dark or system) to the className that renders.",
+    "section": "color-modes-use-class-names"
+  },
+  {
+    "id": "color-mode-dataset",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "`dataset.colorMode` (the `data-color-mode` attribute) set, read or deleted from JS",
+    "message": "dataset.colorMode is the data-color-mode attribute, which v2 doesn't read. Set the light, dark or system class instead (classList).",
+    "section": "color-modes-use-class-names"
+  },
+  {
+    "id": "color-mode-string",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "A string that names `data-color-mode` (tests, constants)",
+    "message": "This string names data-color-mode, which v2 doesn't set. Use the light, dark or system class.",
+    "section": "color-modes-use-class-names"
+  },
+  {
+    "id": "factory-unconfirmed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "`cerberus` from `styled-system`, with no Panda config the codemod can read",
+    "message": "cerberus from styled-system is styled in v2 once the Panda config sets jsxFactory: 'styled' (the default), but panda.config.ts doesn't set jsxFactory in a way the codemod can read. Check the config that generates styled-system/jsx: remove any jsxFactory: 'cerberus', then rename cerberus to styled.",
+    "section": "the-panda-factory-is-styled-cerberus-comes-from-react"
+  },
+  {
+    "id": "factory-config-kept",
+    "transform": "v2/styling",
+    "agent": "ask",
+    "summary": "`cerberus` from `styled-system`, whose Panda config sets another `jsxFactory`",
+    "message": "panda.config.ts sets jsxFactory: 'cerberus', so styled-system/jsx keeps exporting cerberus. v2 uses styled: remove jsxFactory from the config, then rename cerberus to styled.",
+    "section": "the-panda-factory-is-styled-cerberus-comes-from-react"
+  },
+  {
+    "id": "factory-clash",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "`cerberus` from `styled-system`, where the file already uses `styled`",
+    "message": "cerberus from styled-system is styled in v2, but styled is already a name in this file. Rename one and update the import.",
+    "section": "the-panda-factory-is-styled-cerberus-comes-from-react"
+  },
+  {
+    "id": "factory-reexport",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "`export *` from `styled-system/jsx`, whose factory is `styled` in v2",
+    "message": "This re-exports @/styled-system/jsx, whose factory is styled in v2: files that import cerberus or the HTMLCerberusProps types from this file need styled and HTMLStyledProps.",
+    "section": "the-panda-factory-is-styled-cerberus-comes-from-react"
+  },
+  {
+    "id": "panda-spec-file",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "An import of a Panda v1 spec file",
+    "message": "Panda v2 doesn't write styled-system/specs/recipes.json: panda codegen --spec writes styled-system/specs/design-system.json, in another shape. Read what you need from there.",
+    "section": "panda-spec-files"
+  },
+  {
+    "id": "mjs-path-unconfirmed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "A `styled-system` `.mjs` path, with no Panda config the codemod can read",
+    "message": "Panda v2 writes styled-system files as .js unless its config sets outExtension: 'mjs', but panda.config.ts doesn't set outExtension in a way the codemod can read. Point this path at the extension that config writes (./styled-system/css/index.js by default), and run panda codegen --clean before you start the app.",
+    "section": "regenerate-with---clean"
+  },
+  {
+    "id": "mjs-path-extension",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "A `styled-system` `.mjs` path, whose Panda config sets `outExtension`",
+    "message": "panda.config.ts sets outExtension: 'ts': point this path at the .ts file Panda v2 writes, and run panda codegen --clean before you start the app.",
+    "section": "regenerate-with---clean"
+  },
+  {
+    "id": "css-properties-type-removed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "The `CssProperties` type from `styled-system/types`",
+    "message": "Panda v2's styled-system/types has no CssProperties. For a CSS property's values, use PropertyValueMap['<property>']; for the values a style prop takes, tokens included, use SystemProperties['<prop>'] or SystemStyleObject. All come from styled-system/types.",
+    "section": "styled-system-type-changes"
+  },
+  {
+    "id": "csstype-import-removed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "An import of `styled-system/types/csstype` (`Property`…)",
+    "message": "Panda v2 doesn't write styled-system/types/csstype. For a CSS property's values, use PropertyValueMap['<property>'] from styled-system/types (Property.TextAlign → PropertyValueMap['textAlign']).",
+    "section": "styled-system-type-changes"
+  },
+  {
+    "id": "prop-type-import-removed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "An import of `styled-system/types/prop-type` (`UtilityValues`…)",
+    "message": "Panda v2 doesn't write styled-system/types/prop-type. For the values a style prop takes, tokens included, use SystemProperties['<prop>'] from styled-system/types (UtilityValues['color'] | CssProperties['color'] → SystemProperties['color']).",
+    "section": "styled-system-type-changes"
+  },
+  {
+    "id": "token-category-type-removed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "The `TokenCategory` type from `styled-system/tokens`",
+    "message": "Panda v2 has no TokenCategory type. Write the token categories you need as a union ('colors' | 'spacing' | …), or use keyof Tokens from styled-system/types.",
+    "section": "styled-system-type-changes"
+  },
+  {
+    "id": "styled-system-type-removed",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "Another `styled-system/types` export or file Panda v2 removed (`RecipeConfig`, `types/conditions`…), or a token type through a namespace import",
+    "message": "Panda v2's styled-system/tokens exports only token: import the RadiusToken type from styled-system/types.",
+    "section": "styled-system-type-changes"
+  },
+  {
+    "id": "variant-root-missing",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "A variant that moved to the root (`Dialog` `size`, `Select.Content` `size`…), with no root in the same JSX",
+    "message": "size moved from <Accordion.ItemGroup> to <Accordion> in v2: move it to the Accordion around this Accordion.ItemGroup.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "variant-root-conflict",
+    "transform": "v2/props",
+    "agent": "ask",
+    "summary": "A variant that moved to the root, where the root sets it too or the parts set different ones",
+    "message": "size moved from <Dialog> to <Dialog.Root> in v2, and the Dialog.Root already sets it: keep one.",
+    "section": "dialog"
+  },
+  {
+    "id": "admonition-icon",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "A deprecated `Admonition` `icon` the codemod can't move into an `Admonition.Indicator` child",
+    "message": "Admonition icon is deprecated in v2: pass an <Admonition.Indicator> child with the icon instead. v1 showed the palette avatar for a falsy icon, and v2 shows false, 0 or '' as an empty indicator, so render the child only when there's an icon.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "slider-thumbs-usage",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "`usage` on `Slider.Thumbs`, which only the root takes",
+    "message": "Slider.Thumbs takes no usage in v2: set usage on the Slider root.",
+    "section": "slider"
+  },
+  {
+    "id": "text-as-dynamic",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "`<Text as>` with a value that isn't an element name literal",
+    "message": "Text is deprecated and its as prop isn't a string literal: use cerberus.<element> (cerberus.h1, cerberus.p…).",
+    "section": "text-is-deprecated"
+  },
+  {
+    "id": "text-cerberus-clash",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "`<Text as>`, where the file already uses the name `cerberus`",
+    "message": "Text is deprecated: use cerberus.<element>, but cerberus is already a name in this file. Rename one and import cerberus from @cerberus-design/react.",
+    "section": "text-is-deprecated"
+  },
+  {
+    "id": "circular-progress-bg-style",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "The removed `CircularProgress` `bgStyle` prop",
+    "message": "bgStyle was removed from CircularProgress: use usage=\"filled\" or usage=\"transparent\".",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "accordion-item-group-value",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "`Accordion.ItemGroup` without the `value` v2 requires",
+    "message": "Accordion.ItemGroup requires a value in v2.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "tag-closable-shape",
+    "transform": "v2/props",
+    "agent": "check",
+    "summary": "`shape` on a closable `Tag`",
+    "message": "Closable tags (with onClick) have no shape in v2.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "tag-closable-palette",
+    "transform": "v2/props",
+    "agent": "ask",
+    "summary": "A closable `Tag` palette v2 doesn't have, or a `page` one v1 rendered as `secondaryAction`",
+    "message": "Closable tags take palette secondaryAction, page or danger in v2, not info.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "tag-palette-dynamic",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "A closable `Tag` palette that isn't a literal and could be one v2 lacks, or `page`",
+    "message": "Tag palette isn't a literal: closable tags (with onClick) take only secondaryAction, page or danger in v2, and v1 rendered page as secondaryAction.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "tag-gradient-usage",
+    "transform": "v2/props",
+    "agent": "ask",
+    "summary": "A gradient `Tag` with `usage=\"filled\"`: v2 fills it without the prop",
+    "message": "Gradient tags are filled unless they say usage=\"outlined\" in v2: drop usage=\"filled\" to keep the fill.",
+    "section": "7-prop-and-variant-changes"
+  },
+  {
+    "id": "tooltip-positioning-placement",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "A `Tooltip` `positioning` that isn't a literal object, and may lack the `placement` v1 left to Ark",
+    "message": "v1 Tooltip used positioning as given, so without a placement Ark's bottom applied. v2 Tooltip adds placement: 'top' unless positioning sets one, and this positioning isn't a literal object the codemod can check: set placement in it (bottom keeps the v1 position).",
+    "section": "tooltip"
+  },
+  {
+    "id": "file-status-variant",
+    "transform": "v2/props",
+    "agent": "fix",
+    "summary": "The `status` option of the `fileStatus` recipe",
+    "message": "The fileStatus recipe has no status variant in v2: the root sets data-status. Remove status and style [data-status=…] instead.",
+    "section": "7-prop-and-variant-changes"
+  }
+]

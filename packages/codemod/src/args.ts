@@ -83,7 +83,7 @@ export function usage(): string {
     '  -v, --version        Show the version',
     '',
     'Example:',
-    '  npx @cerberus-design/codemod@2 v2 ./src --dry-run',
+    '  npx @cerberus-design/codemod@2 v2 --dry-run',
   ].join('\n')
 }
 

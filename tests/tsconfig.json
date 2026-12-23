@@ -7,6 +7,13 @@
       "styled-system/*": ["./styled-system/*"]
     }
   },
+  "include": [
+    "./**/*",
+    "../docs/data/migration",
+    "../docs/lib/package-manager.ts",
+    "../docs/lib/shiki-diff.ts",
+    "../docs/utils/migration-markdown.ts"
+  ],
   "exclude": [
     "node_modules",
     "types",

@@ -1,0 +1,66 @@
+[
+  {
+    "file": "panda.config.ts",
+    "edits": {
+      "v2/config": 3
+    },
+    "before": "import { createCerberusConfig, createCerberusPreset } from '@cerberus/panda-preset'\n\nexport default createCerberusConfig({\n  presets: [createCerberusPreset()],\n  include: ['./node_modules/@cerberus/react/dist/panda.buildinfo.json', './src/**/*.{ts,tsx}'],\n  clean: true,\n})\n",
+    "after": "import { createCerberusConfig } from '@cerberus/panda-preset'\n\nexport default createCerberusConfig({\n  designSystem: '@cerberus-design/react',\n  include: ['./src/**/*.{ts,tsx}'],\n})\n"
+  },
+  {
+    "file": "src/app/layout.tsx",
+    "edits": {
+      "v2/styling": 2
+    }
+  },
+  {
+    "file": "src/app/page.tsx",
+    "edits": {
+      "v2/props": 2
+    }
+  },
+  {
+    "file": "src/booking-dialog.tsx",
+    "edits": {
+      "v2/imports": 6,
+      "v2/props": 2
+    },
+    "before": "import {\n  Button,\n  Dialog,\n  DialogCloseTrigger,\n  DialogDescription,\n  DialogHeading,\n  DialogProvider,\n  DialogTrigger,\n} from '@cerberus-design/react'\n\nexport function BookingDialog() {\n  return (\n    <DialogProvider lazyLoad>\n      <DialogTrigger asChild>\n        <Button>Review booking</Button>\n      </DialogTrigger>\n      <Dialog size=\"sm\">\n        <DialogHeading>Athens to Santorini</DialogHeading>\n        <DialogDescription>Four nights in Oia, two travelers.</DialogDescription>\n        <DialogCloseTrigger asChild>\n          <Button shape=\"default\">Confirm</Button>\n        </DialogCloseTrigger>\n      </Dialog>\n    </DialogProvider>\n  )\n}\n",
+    "after": "import { Button, Dialog } from '@cerberus-design/react'\n\nexport function BookingDialog() {\n  return (\n    <Dialog.Root size=\"sm\">\n      <Dialog.Trigger asChild>\n        <Button>Review booking</Button>\n      </Dialog.Trigger>\n      <Dialog>\n        <Dialog.Title>Athens to Santorini</Dialog.Title>\n        <Dialog.Description>Four nights in Oia, two travelers.</Dialog.Description>\n        <Dialog.CloseTrigger asChild>\n          <Button shape=\"squared\">Confirm</Button>\n        </Dialog.CloseTrigger>\n      </Dialog>\n    </Dialog.Root>\n  )\n}\n"
+  },
+  {
+    "file": "src/trip-filters.tsx",
+    "edits": {},
+    "before": "import { Tag } from '@cerberus-design/react'\n\nexport function TripFilters({ clear }) {\n  return (\n    <div>\n      <Tag gradient=\"charon-light\" usage=\"filled\">\n        Best price\n      </Tag>\n      <Tag palette=\"info\" onClick={clear}>\n        Ferry\n      </Tag>\n      <Tag shape=\"square\" onClick={clear}>\n        Sea view\n      </Tag>\n    </div>\n  )\n}\n",
+    "after": "import { Tag } from '@cerberus-design/react'\n\nexport function TripFilters({ clear }) {\n  return (\n    <div>\n      {/* TODO(cerberus-v2): Gradient tags are filled unless they say usage=\"outlined\" in v2: drop usage=\"filled\" to keep the fill. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-gradient-usage] */}\n      <Tag gradient=\"charon-light\" usage=\"filled\">\n        Best price\n      </Tag>\n      {/* TODO(cerberus-v2): Closable tags take palette secondaryAction, page or danger in v2, not info. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-palette] */}\n      <Tag palette=\"info\" onClick={clear}>\n        Ferry\n      </Tag>\n      {/* TODO(cerberus-v2): Closable tags (with onClick) have no shape in v2. https://cerberus.digitalu.design/docs/get-started/migrating-to-v2#7-prop-and-variant-changes [tag-closable-shape] */}\n      <Tag shape=\"square\" onClick={clear}>\n        Sea view\n      </Tag>\n    </div>\n  )\n}\n"
+  },
+  {
+    "file": "src/trip-badges.tsx",
+    "edits": {}
+  },
+  {
+    "file": "src/trip-table.tsx",
+    "edits": {
+      "v2/imports": 6,
+      "v2/props": 1
+    }
+  },
+  {
+    "file": "src/guest-form.tsx",
+    "edits": {
+      "v2/imports": 3
+    }
+  },
+  {
+    "file": "src/trip-menu.tsx",
+    "edits": {
+      "v2/imports": 3
+    }
+  },
+  {
+    "file": "src/theme.css",
+    "edits": {
+      "v2/styling": 2
+    }
+  }
+]
