@@ -63,6 +63,18 @@ describe('has a root: silent', () => {
       },
     ],
     [
+      'through an alias to a file with a $ in its name',
+      {
+        'tsconfig.json':
+          '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+        'src/$&hint.tsx': hint,
+        'app/page.tsx': page(
+          '<Field><Hint /></Field>',
+          "import { Hint } from '@/$&hint'\n",
+        ),
+      },
+    ],
+    [
       'in a wrapper that spreads its props, and one with a slot',
       {
         'src/box.tsx': `${PART}export const Box = (props) => <Field {...props} />\nexport const Slot = ({ hint }) => <Field>{hint}</Field>\n`,

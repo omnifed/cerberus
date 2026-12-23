@@ -308,7 +308,7 @@ class RootSearch {
           specifier.length - (after?.length ?? 0),
         )
         for (const target of targets) {
-          file ??= find(path.resolve(this.base, target.replace('*', star)))
+          file ??= find(path.resolve(this.base, target.split('*').join(star)))
         }
         if (file) break
       }
