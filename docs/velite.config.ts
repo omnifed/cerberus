@@ -10,6 +10,7 @@ import rehypePrettyCode from 'rehype-pretty-code'
 import rehypeSlug from 'rehype-slug'
 import { defineConfig, s } from 'velite'
 import { cerbyTheme } from './lib/shiki'
+import { transformerDiffLines } from './lib/shiki-diff'
 import { getFeatureLifecycle } from './lib/versions'
 
 export default defineConfig({
@@ -92,6 +93,7 @@ export default defineConfig({
         {
           theme: cerbyTheme,
           transformers: [
+            transformerDiffLines(),
             transformerNotationDiff(),
             transformerNotationWordHighlight(),
             transformerMetaHighlight(),

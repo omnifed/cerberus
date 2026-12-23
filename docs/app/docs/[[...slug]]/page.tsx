@@ -1,6 +1,7 @@
 import { ApiLinks } from '@/components/api-links'
 import { CopyPageMenu } from '@/components/copy-page-menu'
 import { MDXContent } from '@/components/mdx-content'
+import { RevealTarget } from '@/components/migration/reveal-target.client'
 import { LifecycleTag } from '@/components/ui/lifecycle-tag'
 import { getDocPost, getDocSlugs } from '@/lib/docs-content'
 import { getRoutePath } from '@/lib/route-path'
@@ -125,6 +126,7 @@ export default async function DocsPage(props: PropsWithChildren<Props>) {
         data-pagefind-filter={`section:docs`}
       >
         <MDXContent code={doc.code} />
+        <RevealTarget />
       </article>
     </>
   )

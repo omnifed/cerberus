@@ -17,15 +17,8 @@ import {
   usage,
 } from '@cerberus-design/codemod'
 import { describe, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
-const DOCS = path.resolve(import.meta.dir, '../../../docs/content/docs')
-const PAGE = readFileSync(path.join(DOCS, 'get-started/codemod.mdx'), 'utf8')
-const GUIDE = readFileSync(
-  path.join(DOCS, 'get-started/migrating-to-v2.mdx'),
-  'utf8',
-)
+import rules from '../../../docs/data/migration/rules.json'
+import { CODEMOD_PAGE as PAGE, GUIDE, ids } from './pages'
 
 /** The fenced block whose info string contains `marker`. */
 function block(marker: string): string {
@@ -35,12 +28,6 @@ function block(marker: string): string {
   if (!match) throw new Error(`No code block for ${marker}`)
   return match[1]
 }
-
-const slug = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N} _-]/gu, '')
-    .replaceAll(' ', '-')
 
 describe('codemod docs page', () => {
   test('quotes --help exactly', () => {
@@ -77,20 +64,14 @@ describe('codemod docs page', () => {
   })
 
   test('lists every rule id, as RULES has it', () => {
-    // Cells, since the formatter pads the columns
-    const rows = PAGE.split('\n')
-      .filter((line) => /^\| `[a-z][a-z0-9-]*` +\| `v2\//.test(line))
-      .map((line) =>
-        line
-          .slice(1, -1)
-          .split(/(?<!\\)\|/)
-          .map((cell) => cell.trim()),
-      )
-    expect(rows).toEqual(
+    expect(PAGE).toContain('\n<TodoReference />\n')
+    expect(
+      rules.map(({ id, transform, summary }) => [id, transform, summary]),
+    ).toEqual(
       Object.entries(RULES).map(([id, rule]) => [
-        `\`${id}\``,
-        `\`${rule.transform}\``,
-        rule.summary.replaceAll('|', '\\|'),
+        id,
+        rule.transform,
+        rule.summary,
       ]),
     )
   })
@@ -109,28 +90,16 @@ describe('codemod docs page', () => {
     expect(AGENT_DOCS).toStartWith(
       'https://cerberus.digitalu.design/docs/get-started/codemod#',
     )
-    const ids = [...PAGE.matchAll(/^#{2,6} (.+)$/gm)].map(([, t]) => slug(t))
-    expect(ids).toContain(anchor)
+    expect(ids(PAGE)).toContain(anchor)
   })
 
   test('lists every skipped folder', () => {
     for (const dir of SKIPPED_DIRECTORIES) expect(PAGE).toContain(`\`${dir}\``)
   })
 
-  test('links only to guide headings that exist', () => {
-    const ids = new Set(
-      [...GUIDE.matchAll(/^#{2,6} (.+)$/gm)].map(([, title]) => slug(title)),
-    )
-    const anchors = [
-      ...PAGE.matchAll(/\/docs\/get-started\/migrating-to-v2#([\w-]+)/g),
-    ].map(([, anchor]) => anchor)
-    expect(anchors.length).toBeGreaterThan(0)
-    expect(anchors.filter((anchor) => !ids.has(anchor))).toEqual([])
-  })
-
-  test('the guide checklist starts with the codemod', () => {
-    expect(GUIDE).toMatch(
-      /^0\. \[Run the codemod\]\(\/docs\/get-started\/codemod\)/m,
-    )
+  test('the guide starts with the codemod', () => {
+    const codemod = GUIDE.indexOf('](/docs/get-started/codemod)')
+    expect(codemod).toBeGreaterThan(0)
+    expect(codemod).toBeLessThan(GUIDE.indexOf('\n### 1. '))
   })
 })

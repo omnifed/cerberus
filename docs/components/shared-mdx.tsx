@@ -14,6 +14,8 @@ import { mdxTable } from './mdx-table'
 import { mdxText } from './mdx-text'
 import { FeatureAdmonition } from './ui/feature-admonition'
 import { FeatureBadge } from './ui/feature-badge'
+import { Kbd } from './ui/kbd'
+import { migrationComponents } from './migration'
 
 export const sharedComponents = {
   BashTabs,
@@ -24,6 +26,8 @@ export const sharedComponents = {
   CodeSnippet,
   FeatureBadge,
   FeatureAdmonition,
+  Kbd,
+  ...migrationComponents,
 
   ...lazyMdxComponents,
 

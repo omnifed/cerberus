@@ -3,42 +3,10 @@
 import { Box, HStack } from '@/styled-system/jsx'
 import { Terminal } from '@carbon/icons-react'
 import { cerberus, Show, Tabs } from '@cerberus-design/react'
+import { commandFor, PACKAGE_MANAGERS } from '@/lib/package-manager'
 import { css } from 'styled-system/css'
 import { CollapsibleCode } from './example/collapsible-code'
 import { CopyButton } from './example/copy-button.client'
-
-function formatJSRCmd(cmd: string): string {
-  const isJSR = cmd.includes('jsr')
-  const isDeno = cmd.includes('deno')
-
-  if (isJSR) {
-    const [pp, _, jsr, add, pkg] = cmd.split(' ')
-    return `${pp} ${add} ${jsr}:${pkg}`
-  }
-
-  if (isDeno) {
-    const [dno, add, pkg] = cmd.split(' ')
-    return `${dno} ${add} npm:${pkg}`
-  }
-
-  return cmd
-}
-
-function formatDenoCmd(cmd: string): string {
-  const isJSR = cmd.includes('jsr')
-
-  if (isJSR) {
-    const [dno, _, jsr, add, pkg] = cmd.split(' ')
-    return `${dno} ${add} ${jsr}:${pkg}`
-  }
-
-  const [dno, add, pkg] = cmd.split(' ')
-  let finalPkg = pkg
-  if (pkg.includes('/react')) {
-    finalPkg = `@cerberus-design/react`
-  }
-  return `${dno} ${add} npm:${finalPkg}`
-}
 
 interface BashTabsProps {
   code: string
@@ -59,40 +27,11 @@ export function BashTabs(props: BashTabsProps) {
       </Tabs.ListGroup>
 
       <cerberus.div mb="8" mt="md">
-        <Tabs.Content value="npm">
-          <Code language="sh">{props.code}</Code>
-        </Tabs.Content>
-
-        <Tabs.Content value="pnpm">
-          <Code language="sh">
-            {formatJSRCmd(
-              props.code
-                .replace('npm', 'pnpm')
-                .replace('install', 'add')
-                .replace('npx', 'pnpm dlx'),
-            )}
-          </Code>
-        </Tabs.Content>
-
-        <Tabs.Content value="deno">
-          <Code language="sh">
-            {formatDenoCmd(
-              props.code
-                .replace('npm', 'deno')
-                .replace('install', 'add')
-                .replace('npx', 'deno dlx'),
-            )}
-          </Code>
-        </Tabs.Content>
-
-        <Tabs.Content value="bun">
-          <Code language="sh">
-            {props.code
-              .replace('npm', 'bun')
-              .replace('install', 'add')
-              .replace('npx', 'bunx')}
-          </Code>
-        </Tabs.Content>
+        {PACKAGE_MANAGERS.map((manager) => (
+          <Tabs.Content key={manager} value={manager}>
+            <Code language="sh">{commandFor(props.code, manager)}</Code>
+          </Tabs.Content>
+        ))}
       </cerberus.div>
     </Tabs.Root>
   )
@@ -145,6 +84,7 @@ export function CodeBlock(props: CodeBlockProps) {
         p="md"
         rounded="sm"
         textStyle="mono-xs"
+        whiteSpace="pre-wrap"
       >
         <CollapsibleCode htmlCode={props.content} />
       </Box>

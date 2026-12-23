@@ -1,6 +1,6 @@
 /**
- * Every guide link the codemod writes points at a heading that exists in the
- * migration guide, so a renamed heading fails here and not in someone's TODO.
+ * Every guide link the codemod writes points at a section of the migration
+ * guide, so a renamed one fails here and not in someone's TODO.
  */
 import {
   GUIDE_SUBSECTIONS,
@@ -14,40 +14,9 @@ import {
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { GUIDE, ids as sectionIds, sections as pageSections } from './pages'
 
-const GUIDE = path.resolve(
-  import.meta.dir,
-  '../../../docs/content/docs/get-started/migrating-to-v2.mdx',
-)
 const CODEMOD = path.resolve(import.meta.dir, '..')
-
-/** The heading ids the docs site generates (GitHub-style slugs). */
-function headingIds(mdx: string) {
-  return new Set(
-    [...mdx.matchAll(/^#{2,6} (.+)$/gm)].map(([, title]) =>
-      title
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N} _-]/gu, '')
-        .replaceAll(' ', '-'),
-    ),
-  )
-}
-
-/** Each heading id, with the number of the `## N.` section it sits in. */
-function sectionOf(mdx: string) {
-  const sections = new Map<string, number | undefined>()
-  let current: number | undefined
-  for (const [, hashes, title] of mdx.matchAll(/^(#{2,6}) (.+)$/gm)) {
-    if (hashes === '##')
-      current = Number(/^(\d+)\./.exec(title)?.[1]) || undefined
-    const id = title
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N} _-]/gu, '')
-      .replaceAll(' ', '-')
-    sections.set(id, current)
-  }
-  return sections
-}
 
 function fixtureUrls() {
   const urls = new Set<string>()
@@ -63,20 +32,20 @@ function fixtureUrls() {
 }
 
 describe('guide links', () => {
-  const ids = headingIds(readFileSync(GUIDE, 'utf8'))
+  const ids = sectionIds(GUIDE)
 
-  test('reads the headings', () => {
+  test('reads the sections', () => {
     expect(ids.has('5-component-namespaces')).toBe(true)
     expect(ids.has('text-is-deprecated')).toBe(true)
   })
 
-  test('every transform section is a heading', () => {
+  test('every transform section is on the page', () => {
     const sections = [...TRANSFORMS.values()].flatMap((t) => t.sections ?? [])
     expect(sections.length).toBeGreaterThan(0)
     expect(sections.filter((id) => !ids.has(id))).toEqual([])
   })
 
-  test('every next step and fixture TODO links to a heading', () => {
+  test('every next step and fixture TODO links to a section', () => {
     // The agent step links to the codemod page (codemod-page.test.ts)
     const urls = [
       ...nextSteps({ dryRun: true }),
@@ -102,9 +71,12 @@ describe('guide links', () => {
   })
 
   test('every link has a short label that names its section', () => {
-    const sections = sectionOf(readFileSync(GUIDE, 'utf8'))
+    // A component's own section isn't in a step: its label is the step that
+    // explains the change
+    const steps = new Map(pageSections(GUIDE).map(({ id, step }) => [id, step]))
     for (const [anchor, number] of Object.entries(GUIDE_SUBSECTIONS)) {
-      expect([anchor, sections.get(anchor)]).toEqual([anchor, number])
+      expect(steps.has(anchor)).toBe(true)
+      expect([anchor, steps.get(anchor) ?? number]).toEqual([anchor, number])
     }
     const urls = [
       ...[...TRANSFORMS.values()].flatMap((t) => (t.sections ?? []).map(guide)),
@@ -113,7 +85,7 @@ describe('guide links', () => {
     ]
     for (const url of urls) {
       const anchor = url.split('#')[1]
-      const number = sections.get(anchor)
+      const number = steps.get(anchor) ?? GUIDE_SUBSECTIONS[anchor]
       expect([anchor, guideSection(url)]).toEqual([
         anchor,
         number ? `§${number}` : anchor,

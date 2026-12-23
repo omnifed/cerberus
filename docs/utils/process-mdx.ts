@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { migrationMarkdown } from './migration-markdown'
 
 /**
  * Transforms raw MDX content for use in LLM routes.
@@ -7,7 +8,7 @@ import { resolve } from 'node:path'
  * @returns
  */
 export async function processMdx(rawMdx: string): Promise<string> {
-  let processedMdx = rawMdx
+  let processedMdx = migrationMarkdown(rawMdx)
 
   // 1. Process <BashTabs code="..." />
   // Converts it to a standard markdown bash block

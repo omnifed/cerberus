@@ -78,6 +78,10 @@ export default createCerberusConfig({
           from: { opacity: '0', transform: 'translateY(-6px) scale(0.6)' },
           to: { opacity: '1', transform: 'none' },
         },
+        // A row on the codemod tour's stage.
+        tourArrive: {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+        },
         // Work in progress in the hero's product window.
         stageSpin: {
           to: { transform: 'rotate(1turn)' },
