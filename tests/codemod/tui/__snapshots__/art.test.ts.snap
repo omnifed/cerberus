@@ -1,6 +1,6 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`splashFrame frames stay the same as the approved design 1`] = `"6c3e781ceb1578ae47acbcadb35d773d17cfc7ed0906c278348a62821add06a9"`;
+exports[`splashFrame frames stay the same as the approved design 1`] = `"372006d3bf41b0d6971c9f9291ca95f8caeecbf7ae2a1d6da4718de2ea0e64bd"`;
 
 exports[`splashFrame frames stay the same as the approved design 2`] = `
 "                                                                                          

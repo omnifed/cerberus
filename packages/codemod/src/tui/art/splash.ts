@@ -3,12 +3,14 @@
  *   back   ash and embers drifting up (full width)
  *   mid    the faceted logo (reveal, eye glow, snarl)
  *   front  the wordmark rising out of a glowing threshold, letter by letter
+ * with light behind the dots where the threshold and the eyes burn.
  *
  * Everything is a pure function of time: `splashFrame({ width, ms })`.
  */
 import { mix } from '../color'
 import type { Line } from '../line'
 import { clamp, easeInOut, easeOut, easeOutBack, gauss, rng } from '../math'
+import { Canvas } from './canvas'
 import { DOT, renderLogo, type ArtCell } from './dots'
 import { buildFacets } from './rig'
 import { PALETTE_DIGITS, WORDMARK } from './wordmark'
@@ -25,77 +27,6 @@ const C = {
   e20: '#fbeddb',
   hot: '#fffaf2',
   eyeIdle: '#f4ca93',
-}
-
-// --- Dot canvas ------------------------------------------------------------
-
-class Canvas {
-  readonly bits: Uint8Array
-  readonly color: Array<string | null>
-  /** The brightest dot in a cell picks its color */
-  readonly lum: Float32Array
-
-  constructor(
-    readonly cols: number,
-    readonly rows: number,
-  ) {
-    this.bits = new Uint8Array(cols * rows)
-    this.color = new Array<string | null>(cols * rows).fill(null)
-    this.lum = new Float32Array(cols * rows)
-  }
-
-  plot(dotX: number, dotY: number, color: string, lum = 0.5) {
-    const x = Math.round(dotX)
-    const y = Math.round(dotY)
-    if (x < 0 || y < 0 || x >= this.cols * 2 || y >= this.rows * 4) return
-    const i = (y >> 2) * this.cols + (x >> 1)
-    this.bits[i] |= DOT[y & 3][x & 1]
-    if (lum >= this.lum[i]) {
-      this.lum[i] = lum
-      this.color[i] = color
-    }
-  }
-
-  /** Overlay whole cells: art layers fully cover what is behind them */
-  stamp(cells: ArtCell[][], col0: number, row0: number) {
-    cells.forEach((line, r) =>
-      line.forEach(([char, color], c) => {
-        if (!color) return
-        const cc = col0 + c
-        const rr = row0 + r
-        if (cc < 0 || rr < 0 || cc >= this.cols || rr >= this.rows) return
-        const i = rr * this.cols + cc
-        this.bits[i] = (char.codePointAt(0) as number) - 0x2800
-        this.color[i] = color
-        this.lum[i] = 9
-      }),
-    )
-  }
-
-  cells(): ArtCell[][] {
-    return Array.from({ length: this.rows }, (_, r) =>
-      Array.from({ length: this.cols }, (_, c): ArtCell => {
-        const i = r * this.cols + c
-        return this.bits[i]
-          ? [String.fromCharCode(0x2800 + this.bits[i]), this.color[i]]
-          : [' ', null]
-      }),
-    )
-  }
-
-  /** Rows of segments, one per run of a color */
-  lines(): Line[] {
-    return this.cells().map((cells) => {
-      const line: Line = []
-      for (const [char, color] of cells) {
-        const fg = color ?? undefined
-        const last = line[line.length - 1]
-        if (last && last.fg === fg) last.text += char
-        else line.push({ text: char, fg })
-      }
-      return line
-    })
-  }
 }
 
 // --- Logo, cached by pose ----------------------------------------------------
@@ -218,6 +149,28 @@ interface WordmarkBox {
   yBase: number
 }
 
+/** Dots in a spark's tail. */
+const TRAIL = 5
+
+/**
+ * A spark's tail: where it was a few moments ago, cooling. `at` gives its
+ * place at an age, so the tail is as much a function of time as the spark.
+ */
+function trail(
+  cv: Canvas,
+  at: (age: number) => readonly [x: number, y: number],
+  age: number,
+  step: number,
+  heat: number,
+  color: string,
+) {
+  for (let k = 1; k <= TRAIL; k++) {
+    const was = age - k * step
+    const left = heat * (1 - k / (TRAIL + 1))
+    if (was < 0 || left < 0.15) return
+    cv.plot(...at(was), mix(C.ash0, color, left), left * 0.3)
+  }
+}
 function particles(cv: Canvas, ms: number, seed: number, box: WordmarkBox) {
   const DW = cv.cols * 2
   const DH = cv.rows * 4
@@ -237,23 +190,21 @@ function particles(cv: Canvas, ms: number, seed: number, box: WordmarkBox) {
     const f = 0.6 + r() * 1.4
     const ph = r() * 6.28
     const drift = (r() - 0.5) * 10
-    const x = x0 + amp * Math.sin(ph + age * f * 6.28) + drift * age
-    const y = y0 - rise * age
+    const at = (a: number) =>
+      [
+        x0 + amp * Math.sin(ph + a * f * 6.28) + drift * a,
+        y0 - rise * a,
+      ] as const
     const env = clamp(age / 0.12) * (1 - clamp((age - 0.55) / 0.45)) * intro
     if (env <= 0.02) continue
     if (ember) {
       const flick = 0.75 + 0.25 * Math.sin(ms / 70 + i * 3.1)
       const b = env * flick
-      cv.plot(x, y, mix(C.e80, b > 0.7 ? C.e20 : C.e60, b), 0.4 + b * 0.5)
-      // Hot embers carry a short fading trail below them
-      if (b > 0.4)
-        cv.plot(x - amp * 0.1, y + 1, mix(C.e90, C.e70, b * 0.8), 0.3)
-      if (b > 0.7)
-        cv.plot(x - amp * 0.2, y + 2, mix(C.ash0, C.e80, b * 0.7), 0.2)
+      cv.plot(...at(age), mix(C.e80, b > 0.7 ? C.e20 : C.e60, b), 0.4 + b * 0.5)
+      trail(cv, at, age, 55 / life, b, C.e70)
     } else {
       cv.plot(
-        x,
-        y,
+        ...at(age),
         mix(C.ash0, r() < 0.5 ? C.ash2 : C.e80, 0.35 + env * 0.65),
         env * 0.3,
       )
@@ -269,12 +220,26 @@ function particles(cv: Canvas, ms: number, seed: number, box: WordmarkBox) {
     const bxv = (br() - 0.5) * 8
     const rise = 14 + br() * 22
     if (age < 0 || age >= 1) continue
-    const x = bx0 + bxv * age + Math.sin(age * 9 + i) * 1.5
-    const y = box.yBase * 4 - rise * easeOut(age)
+    const at = (a: number) =>
+      [
+        bx0 + bxv * a + Math.sin(a * 9 + i) * 1.5,
+        box.yBase * 4 - rise * easeOut(a),
+      ] as const
     const b = 1 - age
-    cv.plot(x, y, mix(C.e80, C.hot, b), 0.5 + b)
+    cv.plot(...at(age), mix(C.e80, C.hot, b), 0.5 + b)
+    trail(cv, at, age, 28 / life, b, C.e60)
   }
 }
+
+// --- Light -----------------------------------------------------------------------
+
+/** The center head's eyes, in dots from the logo's top left. */
+const EYES = [
+  [57, 37],
+  [71, 37],
+] as const
+/** The threshold's light, one per this many columns. */
+const FLARE = 6
 
 // --- Frame -----------------------------------------------------------------------
 
@@ -304,7 +269,10 @@ export function splashFrame({
   still = false,
   logo = true,
 }: SplashOptions): Line[] {
-  const cv = new Canvas(width, logo ? SPLASH_ROWS : COMPACT_ROWS)
+  const cv = new Canvas(width, logo ? SPLASH_ROWS : COMPACT_ROWS, {
+    color: C.e60,
+    page: C.bg,
+  })
   const logoTop = 1
   const logoRows = logo ? logoCells(0, 0, 1).length : 0
   const wm = wordmarkDots()
@@ -330,7 +298,18 @@ export function splashFrame({
         color && (kind === 'eye' ? eye : color),
       ]),
     )
-    cv.stamp(cells, Math.floor((width - LOGO_COLS) / 2), logoTop)
+    const logoLeft = Math.floor((width - LOGO_COLS) / 2)
+    cv.stamp(cells, logoLeft, logoTop)
+    // The center head's eyes light its face while it snarls
+    for (const [x, y] of EYES) {
+      cv.shine({
+        x: logoLeft * 2 + x,
+        y: logoTop * 4 + y,
+        rx: 13,
+        up: 13,
+        strength: snarl * 0.24,
+      })
+    }
   }
 
   // The wordmark rises out of the threshold: dots shift up, clipped at the
@@ -369,6 +348,28 @@ export function splashFrame({
     if (lineFade > 0 && appear > 0) {
       const r = wmTop + wm.rows
       const pad = 6
+      // Light spills up from where letters break through, over a low haze
+      const lit = appear * lineFade
+      cv.shine({
+        x: (wmLeft + wm.cols / 2) * 2,
+        y: r * 4 + 2,
+        rx: wm.cols * 1.35,
+        up: 38,
+        down: 7,
+        strength: 0.16 * lit,
+        fall: 2,
+      })
+      for (let c = 0; c < wm.cols; c += FLARE) {
+        cv.shine({
+          x: (wmLeft + c) * 2 + FLARE,
+          y: r * 4 + 2,
+          rx: 30,
+          up: 36,
+          down: 7,
+          strength: 0.12 * lit * (heatAt[c] ?? 0),
+          fall: 2,
+        })
+      }
       for (let c = -pad; c < wm.cols + pad; c++) {
         if (wmLeft + c < 0 || wmLeft + c >= width || r >= cv.rows) continue
         const edge = Math.min(1, Math.min(c + pad, wm.cols + pad - 1 - c) / pad)

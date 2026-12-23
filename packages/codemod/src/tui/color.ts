@@ -18,14 +18,75 @@ export const hexToRgb = (hex: string): Rgb => [
 export const rgbToHex = (rgb: Rgb): string =>
   `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
 
-/** `a` blended toward `b` by `k` (clamped to 0–1). */
-export function mix(a: string, b: string, k: number): string {
-  const from = hexToRgb(a)
-  const to = hexToRgb(b)
-  const t = clamp(k)
-  const at = (i: number) => from[i] + (to[i] - from[i]) * t
-  return rgbToHex([at(0), at(1), at(2)])
+// --- Blending --------------------------------------------------------------
+
+type Lab = readonly [number, number, number]
+
+const toLinear = (v: number) => {
+  const c = v / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
+const fromLinear = (v: number) =>
+  255 * clamp(v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
+
+function toOklab(hex: string): Lab {
+  const [r, g, b] = hexToRgb(hex).map(toLinear)
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]
+}
+
+function fromOklab([L, A, B]: Lab): string {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+  return rgbToHex([
+    fromLinear(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    fromLinear(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    fromLinear(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ])
+}
+
+/** Frames blend the same few colors thousands of times. */
+const LABS = new Map<string, Lab>()
+const CACHE_MAX = 4096
+function oklab(hex: string): Lab {
+  let lab = LABS.get(hex)
+  if (!lab) {
+    lab = toOklab(hex)
+    if (LABS.size >= CACHE_MAX) LABS.clear()
+    LABS.set(hex, lab)
+  }
+  return lab
+}
+
+const between = (from: Rgb | Lab, to: Rgb | Lab, k: number): Rgb => [
+  from[0] + (to[0] - from[0]) * k,
+  from[1] + (to[1] - from[1]) * k,
+  from[2] + (to[2] - from[2]) * k,
+]
+
+/**
+ * `a` blended toward `b` by `k` (clamped to 0–1), in OKLab: equal steps look
+ * equal, so a ramp from amber to near-black keeps its color on the way down.
+ */
+export function mix(a: string, b: string, k: number): string {
+  if (k <= 0 || a === b) return a
+  if (k >= 1) return b
+  return fromOklab(between(oklab(a), oklab(b), k))
+}
+
+/**
+ * The same in sRGB, as a browser draws a CSS gradient. Only for drawings of
+ * real styles, which have to match what the app shows.
+ */
+export const mixSrgb = (a: string, b: string, k: number): string =>
+  rgbToHex(between(hexToRgb(a), hexToRgb(b), clamp(k)))
 
 /** `TERM` values of terminals that show 24-bit color. */
 const TRUECOLOR_TERMS =
@@ -74,33 +135,38 @@ export function detectColorDepth(
 // --- 256 colors ------------------------------------------------------------
 
 const CUBE = [0, 95, 135, 175, 215, 255]
-const distance = (a: Rgb, b: Rgb) => {
-  // Weighted for how the eye sees it (a cheap "redmean" approximation)
-  const r = (a[0] + b[0]) / 2
-  const dr = a[0] - b[0]
-  const dg = a[1] - b[1]
-  const db = a[2] - b[2]
-  return (2 + r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - r) / 256) * db * db
-}
-const nearestCube = (v: number) => {
-  let best = 0
-  for (let i = 1; i < CUBE.length; i++) {
-    if (Math.abs(CUBE[i] - v) < Math.abs(CUBE[best] - v)) best = i
-  }
-  return best
-}
 
-/** The nearest xterm 256 color: the 6×6×6 cube or the 24-step gray ramp. */
+/** The colors every 256-color terminal agrees on, 16 to 255, in OKLab. */
+const XTERM: Lab[] = Array.from({ length: 240 }, (_, i) => {
+  const gray = 8 + (i - 216) * 10
+  return oklab(
+    rgbToHex(
+      i < 216
+        ? [CUBE[Math.floor(i / 36)], CUBE[Math.floor(i / 6) % 6], CUBE[i % 6]]
+        : [gray, gray, gray],
+    ),
+  )
+})
+/** A wrong hue shows more than a wrong lightness, on a palette this coarse. */
+const HUE = 1.5
+const NEAREST = new Map<string, number>()
+
+/**
+ * The xterm 256 color that looks nearest: the 6×6×6 cube or the 24-step gray
+ * ramp. Compared in OKLab, so a dark amber stays amber and doesn't turn pink.
+ */
 export function toAnsi256(hex: string): number {
-  const rgb = hexToRgb(hex)
-  const [r, g, b] = rgb.map(nearestCube)
-  const cube: Rgb = [CUBE[r], CUBE[g], CUBE[b]]
-  const average = (rgb[0] + rgb[1] + rgb[2]) / 3
-  const step = clamp(Math.round((average - 8) / 10), 0, 23)
-  const gray: Rgb = [8 + step * 10, 8 + step * 10, 8 + step * 10]
-  return distance(rgb, gray) < distance(rgb, cube)
-    ? 232 + step
-    : 16 + 36 * r + 6 * g + b
+  let code = NEAREST.get(hex)
+  if (code === undefined) {
+    const lab = oklab(hex)
+    const far = XTERM.map((x) =>
+      Math.hypot(x[0] - lab[0], HUE * (x[1] - lab[1]), HUE * (x[2] - lab[2])),
+    )
+    code = 16 + far.indexOf(Math.min(...far))
+    if (NEAREST.size >= CACHE_MAX) NEAREST.clear()
+    NEAREST.set(hex, code)
+  }
+  return code
 }
 
 // --- 16 colors -------------------------------------------------------------
