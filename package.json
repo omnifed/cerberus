@@ -36,9 +36,9 @@
     "@types/bun": "catalog:types",
     "@types/mdx": "^2.0.14",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "oxfmt": "catalog:oxc",
-    "oxlint": "^1.98.0"
+    "oxlint": "^1.99.0"
   },
   "lint-staged": {
     "**/*": "oxfmt --write --no-error-on-unmatched-pattern",
