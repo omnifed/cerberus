@@ -63,7 +63,7 @@
   },
   "dependencies": {
     "diff": "^9.0.0",
-    "ignore": "^7.0.17",
+    "ignore": "^7.0.18",
     "ink": "^8.0.0",
     "jscodeshift": "^17.3.0",
     "react": "catalog:jsx",
