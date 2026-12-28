@@ -1048,7 +1048,7 @@ The codemod renames `d` when its value is a display keyword, in style props and 
 
 #### Conditional spreads
 
-Panda v2 generates CSS for only one of the values when an object spreads the same property more than once behind `&&`. There's no warning: the class is on the element, but its CSS doesn't exist. The codemod doesn't change these.
+Panda v2 generates CSS for only one of the values when an object spreads the same property more than once behind `&&`. There's no warning: the class is on the element, but its CSS doesn't exist. The codemod doesn't change these. It's a [bug in Panda](https://github.com/chakra-ui/panda/issues/4202).
 
 ```tsx title="Missing CSS in v2"
 // No CSS for green
