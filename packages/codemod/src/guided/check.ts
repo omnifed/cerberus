@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { guideSection } from '../guide'
 import { readProject } from '../packages'
-import { MDX_LOOKS, type Session } from './session'
+import { MDX_LOOKS, countOpen, type Session } from './session'
+import type { Choice } from './choices'
 import { oneLineDiff, sourceDiff } from './snippet'
 import { typeHint, typeSummary, type TypeError } from './typecheck'
 
@@ -27,19 +28,32 @@ const lineAt = (cwd: string, file: string, line: number) => {
   }
 }
 
-/** The report, and whether anything is left for the agent. */
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+
+const choiceLine = ({ title, sites }: Choice) =>
+  `- ${title} (${count(sites.length, 'place')})`
+
+/**
+ * The report, whether anything is left for the agent, and how many things are
+ * open in all: the number on the last screen of `finish`.
+ */
 export async function check(
   session: Session,
   options: { types?: TypeError[] | null } = {},
-): Promise<{ text: string; left: number }> {
+): Promise<{ text: string; left: number; open: number }> {
   const { cwd } = session
   const out: string[] = []
-  const sites = session.sites()
+  // A skipped TODO is still in the code, so it's still open
+  const skipped = session.skippedSites()
+  const sites = [...session.sites(), ...skipped]
+  const todos = session.allSites().length
   if (sites.length) {
-    out.push(`TODOs (${sites.length}): fix the code, then delete the comment`)
+    out.push(
+      `TODOs (${sites.length}${skipped.length ? `, ${skipped.length} skipped in finish` : ''}): fix the code, then delete the comment`,
+    )
     for (const site of sites) {
       out.push(
-        `- ${site.file}:${site.line} [${site.rule ?? 'no rule'}${site.url ? `, guide ${guideSection(site.url)}` : ''}]`,
+        `- ${site.file}:${site.line} [${site.rule ?? 'no rule'}${site.url ? `, guide ${guideSection(site.url)}` : ''}${skipped.includes(site) ? ', skipped' : ''}]`,
         `  ${site.message}`,
       )
       const fix = session.suggestion(site)
@@ -50,7 +64,13 @@ export async function check(
         )
       } else out.push(`    ${lineAt(cwd, site.file, site.line)}`)
     }
-  } else out.push('TODOs: none left')
+  } else {
+    out.push(
+      todos
+        ? `TODOs: none left but the ${todos} of the choices below`
+        : 'TODOs: none left',
+    )
+  }
 
   let errors = options.types
   let why = ''
@@ -136,10 +156,15 @@ export async function check(
     out.push(
       '',
       `Choices the codemod asks the person after you (${choices.length}): leave their TODOs`,
-      ...choices.map(
-        (choice) =>
-          `- ${choice.title} (${choice.sites.length} ${choice.sites.length === 1 ? 'place' : 'places'})`,
-      ),
+      ...choices.map(choiceLine),
+    )
+  }
+  const skippedChoices = session.skippedChoices()
+  if (skippedChoices.length) {
+    out.push(
+      '',
+      `Choices the person skipped (${skippedChoices.length}): still open, leave their TODOs`,
+      ...skippedChoices.map(choiceLine),
     )
   }
   const left = sites.length + (errors?.length ?? 0) + crashes.length
@@ -147,5 +172,19 @@ export async function check(
     const build = readProject(cwd)?.build
     out.push('', `Not checked: your app's build${build ? ` (${build})` : ''}`)
   }
-  return { text: out.join('\n'), left }
+  const open = countOpen({
+    todos,
+    open: session.openSkipped(),
+    types: errors,
+    crashes,
+  })
+  if (open) {
+    const parts = [
+      ...(todos ? [count(todos, 'TODO')] : []),
+      ...(errors?.length ? [count(errors.length, 'type error')] : []),
+      ...(crashes.length ? [`${crashes.length} will crash`] : []),
+    ]
+    out.push('', `Open in all: ${open} (${parts.join(', ')})`)
+  }
+  return { text: out.join('\n'), left, open }
 }

@@ -227,6 +227,7 @@ export async function prepare(
     update('fixes', 'running', `${done} so far`),
   )
   const left = session.sites().length
+  const skipped = session.openSkipped().length
   const choices = session.openChoices().length
   update(
     'fixes',
@@ -235,6 +236,7 @@ export async function prepare(
       `${applied} fixed`,
       ...(left ? [`${left} left`] : []),
       ...(choices ? [count(choices, 'choice')] : []),
+      ...(skipped ? [`${skipped} skipped`] : []),
     ].join('  ·  '),
   )
   options.say?.(`Fixed ${count(applied, 'TODO')} with one right answer`)

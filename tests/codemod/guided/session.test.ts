@@ -3,6 +3,7 @@ import {
   STATE_FILE,
   Session,
   check,
+  countOpen,
   main,
   newErrors,
   parseTsc,
@@ -102,7 +103,10 @@ describe('choices', () => {
     expect(app.read('src/tags.tsx')).toContain('usage="outlined"')
     expect(app.read('src/tags.tsx')).not.toContain('TODO')
     expect(session.openChoices()).toEqual([])
-    expect(session.undo()).toEqual({ undone: outlined.label })
+    expect(session.undo()).toEqual({
+      undone: outlined.label,
+      stage: 'choose',
+    })
     expect(app.read('src/tags.tsx')).toBe(before)
     expect(session.openChoices()).toHaveLength(1)
     expect(session.undo()).toBeNull()
@@ -274,6 +278,68 @@ describe('check, the text an agent starts from', () => {
     expect(text).toContain('Hint: TagProps is a union of three tags')
     expect(text).toContain('Filled gradient tags (1 place)')
     expect(left).toBe(3)
+  })
+
+  test('lists what was skipped as open, and counts what the last screen does', async () => {
+    const session = new Session(app.dir)
+    await session.applyCertain()
+    session.skip(session.sites()[0])
+    // Lines above it since: it's listed where it is now
+    app.write('src/upload.tsx', `\n\n${app.read('src/upload.tsx')}`)
+    const skipped = await check(new Session(app.dir), { types: [] })
+    expect(skipped.text).toContain('TODOs (1, 1 skipped in finish)')
+    expect(skipped.text).toContain(
+      'src/upload.tsx:4 [file-upload-content-removed, guide §5, skipped]',
+    )
+    expect(skipped.text).not.toContain('none left')
+    expect(skipped.text).not.toContain('Not checked')
+    expect(skipped.left).toBe(1)
+
+    session.skipChoice(session.openChoices()[0])
+    const both = await check(new Session(app.dir), { types: [] })
+    expect(both.text).toContain('Choices the person skipped (1)')
+    expect(both.text).toContain('Open in all: 2 (2 TODOs)')
+    const result = await new Session(app.dir).verify()
+    expect(both.open).toBe(countOpen(result))
+    expect(result.open.map(({ file, line }) => `${file}:${line}`)).toEqual([
+      'src/upload.tsx:4',
+      'src/tags.tsx:5',
+    ])
+  })
+
+  test('a choice an agent added and the person skipped is open too', async () => {
+    app.write('new.json', JSON.stringify(CUSTOM))
+    await cli('choices', 'add', 'new.json')
+    await cli('choices', 'answer', 'upload-look', 'skip')
+    const { text } = await check(new Session(app.dir), { types: [] })
+    expect(text).toContain(
+      'Choices the person skipped (1): still open, leave their TODOs\n- The upload box (1 place)',
+    )
+    const result = await new Session(app.dir).verify()
+    expect(result.open.map((item) => item.text)).toEqual(['The upload box'])
+    const again = new Session(app.dir)
+    again.unskip()
+    expect(again.openChoices().map((choice) => choice.id)).toContain(
+      'upload-look',
+    )
+  })
+
+  test('says none are left only when no TODO is in the code', async () => {
+    const session = new Session(app.dir)
+    await session.applyCertain()
+    session.resolve(session.sites()[0])
+    const choice = await check(session, { types: [] })
+    expect(choice.text).toContain(
+      'TODOs: none left but the 1 of the choices below',
+    )
+    expect(choice.left).toBe(0)
+    expect(choice.open).toBe(1)
+    const [tags] = session.openChoices()
+    session.answer(tags, tags.options[0])
+    const done = await check(session, { types: [] })
+    expect(done.text).toStartWith('TODOs: none left\n')
+    expect(done.text).not.toContain('Open in all')
+    expect(done.open).toBe(0)
   })
 })
 

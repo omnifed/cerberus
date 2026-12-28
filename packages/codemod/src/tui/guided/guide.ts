@@ -13,6 +13,7 @@ import { previewPage } from '../../guided/preview-page'
 import {
   ruleTitle,
   type Session,
+  type StepStage,
   type VerifyResult,
 } from '../../guided/session'
 import type { RootSpot } from '../../guided/roots'
@@ -116,8 +117,16 @@ const STAGE_OF: Record<View, Stage> = {
   done: 'verify',
 }
 
-const typeKey = (error: TypeError) =>
-  `${error.file}|${error.code}|${error.message}`
+const TYPES_TASK: Task = {
+  id: 'types',
+  title: 'Type-check against v2',
+  status: 'waiting',
+}
+const CRASHES_TASK: Task = {
+  id: 'crashes',
+  title: 'Follow each part up to its root',
+  status: 'waiting',
+}
 
 export class Guide {
   private close?: (exit: GuideExit) => void
@@ -139,10 +148,10 @@ export class Guide {
   // The cards of the stage: what's left, and where in it
   private sites: Site[] = []
   private errors: TypeError[] = []
-  private skippedTypes = new Set<string>()
+  /** The last type check, skipped errors included: undo brings one back. */
+  private checked: TypeError[] = []
   /** Parts with no root around them: they throw when they render. */
   private crashes: RootSpot[] = []
-  private skippedCrashes = new Set<string>()
   private choices: Choice[] = []
   private cursor = 0
   private settled = 0
@@ -153,6 +162,8 @@ export class Guide {
   private watched?: { file: string; mtime: number; checked: number }
   private edited = false
   private checking = false
+  /** Something changed during a check: it runs once more. */
+  private again?: () => void
   private card?: { key: string; model: Omit<CardModel, 'at' | 'checking'> }
   private result?: VerifyResult
   /** The list of a clean end, instead of the scene. */
@@ -267,6 +278,7 @@ export class Guide {
 
   private upgrade(): void {
     this.session.state.path = this.path
+    this.checked = []
     this.enter('upgrade')
     this.retry = () => this.upgrade()
     this.work(async () => {
@@ -343,48 +355,50 @@ export class Guide {
     } else this.toTypes()
   }
 
+  /**
+   * From here to the end, a stage starts with work that takes a while. The
+   * waiting screen is up before it: the cards' list can be empty by now, and
+   * their keys have nothing to act on.
+   */
   private toTypes(): void {
     this.enter('checking')
     this.work(async () => {
-      const { onTask } = this.startTasks([
-        { id: 'types', title: 'Type-check against v2', status: 'waiting' },
-      ])
-      onTask({ ...this.tasks.tasks[0], status: 'running' })
+      const { onTask } = this.startTasks([TYPES_TASK, CRASHES_TASK])
+      onTask({ ...TYPES_TASK, status: 'running' })
       const result = await this.session.typeErrors()
       this.stop?.signal.throwIfAborted()
-      this.errors =
-        'errors' in result ? result.errors.filter(this.typeIsOpen) : []
-      if (this.errors.length) this.enter('types')
-      else await this.toCrashes()
+      this.checked = 'errors' in result ? result.errors : []
+      this.errors = this.checked.filter(this.session.typeIsOpen)
+      if (this.errors.length) return this.enter('types')
+      onTask({ ...TYPES_TASK, status: 'done' })
+      await this.searchCrashes(onTask)
     })
   }
 
-  private typeIsOpen = (error: TypeError) =>
-    !this.skippedTypes.has(typeKey(error))
-
-  private crashKey(spot: RootSpot): string {
-    let line = ''
-    try {
-      line = readFileSync(
-        path.resolve(this.session.cwd, spot.file),
-        'utf8',
-      ).split('\n')[spot.line - 1]
-    } catch {
-      // Deleted since
-    }
-    return `${spot.file}|${spot.part}|${line.trim()}`
+  private toCrashes(): void {
+    this.enter('checking')
+    this.work(async () => {
+      const { onTask } = this.startTasks([CRASHES_TASK])
+      await this.searchCrashes(onTask)
+    })
   }
 
-  private async findCrashes(): Promise<void> {
-    this.crashes = (await this.session.findRoots()).filter(
-      (spot) => !this.skippedCrashes.has(this.crashKey(spot)),
-    )
-  }
-
-  private async toCrashes(): Promise<void> {
-    await this.findCrashes()
+  private async searchCrashes(onTask: (task: Task) => void): Promise<void> {
+    onTask({ ...CRASHES_TASK, status: 'running' })
+    // A small app takes no time: stay long enough to read what this is
+    const [crashes] = await Promise.all([
+      this.findCrashes(),
+      this.options.timing.sleep(HOLD_MS),
+    ])
+    this.crashes = crashes
+    this.stop?.signal.throwIfAborted()
     if (this.crashes.length) this.enter('crashes')
     else this.toBehavior()
+  }
+
+  private async findCrashes(): Promise<RootSpot[]> {
+    await this.session.findRoots()
+    return this.session.openCrashes()
   }
 
   private toBehavior(): void {
@@ -411,25 +425,39 @@ export class Guide {
       )
       return
     }
-    const settled = Math.max(0, this.settled - 1)
+    const text = `Undone: ${undone.undone}`
     const was = this.view
-    if (was === 'crashes') {
+    const settled = Math.max(0, this.settled - 1)
+    if (was === 'crashes' && undone.stage === was) {
       this.settled = settled
-      this.recheckCrashes(`Undone: ${undone.undone}`)
+      // Its own write isn't an edit to check
+      this.watched = undefined
+      this.recheckCrashes(text)
       return
     }
-    this.sites = this.session.sites()
-    this.choices = this.session.openChoices()
-    // Back to where the undone step was made
-    const view =
-      this.path === 'hand' && this.sites.length
-        ? 'fix'
-        : this.choices.length
-          ? 'choose'
-          : 'behavior'
-    this.enter(view)
-    if (view === was) this.settled = settled
-    this.say(`Undone: ${undone.undone}`, 'done')
+    // Back to where the step was made. Each of these goes on to the next
+    // stage when there's nothing to show, so no screen opens empty
+    this.toStage(undone.stage)
+    if (this.view === was) this.settled = settled
+    this.say(text, 'done')
+  }
+
+  private toStage(stage: StepStage): void {
+    switch (stage) {
+      case 'fix':
+        // An agent has the TODOs on its path
+        return this.path === 'hand' ? this.toFix() : this.toChoose()
+      case 'choose':
+        return this.toChoose()
+      case 'types':
+        this.errors = this.checked.filter(this.session.typeIsOpen)
+        // Without a check since the agent had the app, check again
+        return this.errors.length ? this.enter('types') : this.toTypes()
+      case 'crashes':
+        return this.toCrashes()
+      case 'behavior':
+        return this.toBehavior()
+    }
   }
 
   private lookGroups(): LookGroup[] {
@@ -485,7 +513,12 @@ export class Guide {
     }
     const before = this.watched
     this.watched = { file, mtime, checked: now }
-    if (!before || before.file !== file || before.mtime === mtime) return
+    const changed =
+      before?.file === file
+        ? before.mtime !== mtime
+        : // Deleted before its card was up. A type error stays listed there
+          !mtime && this.view !== 'types'
+    if (!changed) return
     if (this.view === 'types') this.recheck()
     else if (this.view === 'crashes') this.recheckCrashes()
     else this.saved()
@@ -507,17 +540,49 @@ export class Guide {
     this.say('Saved. Enter marks it done and deletes the TODO.')
   }
 
-  private recheck(): void {
-    if (this.checking) return
+  /**
+   * Reads the cards' list again while they stay on screen. A change during it
+   * waits, and then only the newer answer counts.
+   */
+  private reread<T>(
+    view: 'types' | 'crashes',
+    read: () => Promise<T>,
+    show: (answer: T) => void,
+  ): void {
+    if (this.checking) {
+      this.again = () => this.reread(view, read, show)
+      return
+    }
     this.checking = true
-    this.session
-      .typeErrors()
-      .then((result) => {
-        if (this.view !== 'types') return
+    read()
+      .then((answer) => {
+        if (this.view === view && !this.again) show(answer)
+      })
+      .catch((error: Error) => this.exit({ kind: 'error', error }))
+      .finally(() => {
+        const { again } = this
+        this.checking = false
+        this.again = undefined
+        if (this.view === view) again?.()
+      })
+  }
+
+  private recheck(): void {
+    this.reread(
+      'types',
+      () => this.session.typeErrors(),
+      (result) => {
+        if ('unavailable' in result) {
+          this.say(
+            `Types couldn’t be checked: ${result.unavailable}`.slice(0, 200),
+            'warn',
+          )
+          return
+        }
         const before = this.errors.length
-        const file = this.errors[this.cursor]?.file
-        this.errors =
-          'errors' in result ? result.errors.filter(this.typeIsOpen) : []
+        const file = this.errors[this.cursor].file
+        this.checked = result.errors
+        this.errors = this.checked.filter(this.session.typeIsOpen)
         const fixed = before - this.errors.length
         this.settled += Math.max(0, fixed)
         const same = this.errors.findIndex((error) => error.file === file)
@@ -534,38 +599,28 @@ export class Guide {
               : 'Still there',
           fixed > 0 ? 'done' : 'warn',
         )
-        if (!this.errors.length) return this.toCrashes()
-      })
-      .catch((error: Error) => this.exit({ kind: 'error', error }))
-      .finally(() => {
-        this.checking = false
-      })
+        if (!this.errors.length) this.toCrashes()
+      },
+    )
   }
 
   /** Search again: after a wrap, an undo or a save. */
   private recheckCrashes(done?: string): void {
-    if (this.checking) return
-    this.checking = true
-    const before = this.crashes.length
-    this.findCrashes()
-      .then(() => {
-        if (this.view !== 'crashes') return
-        const fixed = before - this.crashes.length
+    this.reread(
+      'crashes',
+      () => this.findCrashes(),
+      (crashes) => {
+        const fixed = this.crashes.length - crashes.length
+        this.crashes = crashes
         this.settled += Math.max(0, fixed)
-        this.cursor = Math.min(
-          this.cursor,
-          Math.max(0, this.crashes.length - 1),
-        )
+        this.cursor = Math.min(this.cursor, Math.max(0, crashes.length - 1))
         this.newCard()
         if (done) this.say(done, 'done')
         else if (fixed > 0) this.say(`${plural(fixed, 'part')} fixed`, 'done')
         else this.say('Still outside its root', 'warn')
-        if (!this.crashes.length) this.toBehavior()
-      })
-      .catch((error: Error) => this.exit({ kind: 'error', error }))
-      .finally(() => {
-        this.checking = false
-      })
+        if (!crashes.length) this.toBehavior()
+      },
+    )
   }
 
   /** Opens the browser page with every open choice. */
@@ -703,14 +758,14 @@ export class Guide {
     if (key.return || char === 'e') this.edit(error.file, error.line)
     else if (char === 'c') this.recheck()
     else if (char === 's') {
-      this.skippedTypes.add(typeKey(error))
+      this.session.skipType(error)
       const before = this.errors.length
-      this.errors = this.errors.filter(this.typeIsOpen)
+      this.errors = this.errors.filter(this.session.typeIsOpen)
       this.settled += before - this.errors.length
       this.cursor = Math.min(this.cursor, Math.max(0, this.errors.length - 1))
       this.newCard()
       this.say('Skipped: it stays on the last screen')
-      if (!this.errors.length) this.work(() => this.toCrashes())
+      if (!this.errors.length) this.toCrashes()
     } else if (char === 'g') this.guide(guideUrl('5-component-namespaces'))
   }
 
@@ -720,13 +775,15 @@ export class Guide {
     const spot = this.crashes[this.cursor]
     const place = `${path.basename(spot.file)}:${spot.line}`
     if (key.return && this.session.applyRootFix(spot)) {
+      this.watched = undefined
       this.recheckCrashes(`Wrapped ${place}`)
     } else if (key.return || char === 'e') this.edit(spot.file, spot.line)
     else if (char === 'c') this.recheckCrashes()
     else if (char === 's') {
-      this.skippedCrashes.add(this.crashKey(spot))
-      this.crashes = this.crashes.filter((other) => other !== spot)
-      this.settled++
+      this.session.skipCrash(spot)
+      const before = this.crashes.length
+      this.crashes = this.session.openCrashes()
+      this.settled += before - this.crashes.length
       this.cursor = Math.min(this.cursor, Math.max(0, this.crashes.length - 1))
       this.newCard()
       this.say('Skipped: it will crash until it has a root')
@@ -814,8 +871,6 @@ export class Guide {
       if (result.clean) return this.exit({ kind: 'done', result })
       this.path = 'hand'
       this.session.state.path = 'hand'
-      this.skippedTypes.clear()
-      this.skippedCrashes.clear()
       this.session.unskip()
       this.toFix()
     }

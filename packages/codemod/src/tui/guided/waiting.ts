@@ -1,8 +1,8 @@
 /**
  * The codemod is working and there is nothing to do: the opening's hero comes
  * back over one large progress section, so it's clear what blocks the next
- * step. A ferry rides the bar where there are rows to spare. The final checks
- * and the type-check between stages use it.
+ * step. A ferry rides the bar where there are rows to spare. The final checks,
+ * the type-check and the search for crashes between stages use it.
  */
 import type { Task } from '../../guided/tasks'
 import { ferryRows } from '../art/ferry'
@@ -27,6 +27,7 @@ const PARTS: Record<string, [label: string, share: number]> = {
   codegen: ['Codegen', 1.5],
   verify: ['Types and codemod', 8],
   types: ['Types', 8],
+  crashes: ['Crashes', 3],
 }
 
 const ended = (task: Task) => !['waiting', 'running'].includes(task.status)
@@ -100,7 +101,11 @@ export function waitingFrame(
     : [
         seg(`${spinner(ms)}  `, t.a40),
         seg(
-          final ? 'Checking the whole migration' : 'Type-checking against v2',
+          final
+            ? 'Checking the whole migration'
+            : now?.id === 'crashes'
+              ? 'Looking for parts that will crash'
+              : 'Type-checking against v2',
           mix(t.a40, t.a10, breath),
           { bold: true },
         ),

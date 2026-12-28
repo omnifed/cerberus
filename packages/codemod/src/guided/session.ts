@@ -69,6 +69,9 @@ export interface State {
   settled: number
   looks: Look[]
   skipped: Skipped[]
+  /** Type errors (`typeKey`) and parts that will crash (`crashKey`) skipped. */
+  skippedTypes: string[]
+  skippedCrashes: string[]
   /** Whether §6 has been searched. */
   searched: boolean
   /** A person checked the parts whose root the codemod can't see. */
@@ -87,6 +90,8 @@ const emptyState = (): State => ({
   settled: 0,
   looks: [],
   skipped: [],
+  skippedTypes: [],
+  skippedCrashes: [],
   searched: false,
   touched: [],
 })
@@ -95,9 +100,17 @@ const emptyState = (): State => ({
 export const siteKey = (site: Site): string =>
   `${site.file}|${site.rule ?? ''}|${site.message}`
 
+/** Names a type error across edits: its line can move. */
+export const typeKey = (error: TypeError): string =>
+  `${error.file}|${error.code}|${error.message}`
+
+/** The stage of `finish` by hand where a step was made. */
+export type StepStage = 'fix' | 'choose' | 'types' | 'crashes' | 'behavior'
+
 interface UndoStep {
   /** What it undid, to say so: `Outlined gradient`. */
   what: string
+  stage: StepStage
   files: Array<{ file: string; before: string; after: string }>
   state: State
   choices: Choice[]
@@ -119,6 +132,19 @@ export interface VerifyResult {
   /** Nothing left that the codemod knows of. */
   clean: boolean
 }
+
+/**
+ * How many things are open: what stands between this and clean. The last
+ * screen of `finish` and `check` both count with it.
+ */
+export const countOpen = ({
+  todos,
+  open,
+  types,
+  crashes,
+}: Pick<VerifyResult, 'todos' | 'open' | 'types' | 'crashes'>): number =>
+  // A skipped spot is a TODO too, except a choice an agent added without one
+  Math.max(todos, open.length) + (types?.length ?? 0) + crashes.length
 
 export class Session {
   readonly cwd: string
@@ -172,6 +198,15 @@ export class Session {
   private read = (file: string) =>
     readFileSync(path.resolve(this.cwd, file), 'utf8')
 
+  /** The file's source, or null once it's deleted. */
+  private readable(file: string): string | null {
+    try {
+      return this.read(file)
+    } catch {
+      return null
+    }
+  }
+
   save(): void {
     writeFileSync(
       path.join(this.cwd, STATE_FILE),
@@ -180,9 +215,15 @@ export class Session {
   }
 
   /** Write files as one step that `undo` takes back. */
-  private commit(what: string, files: Map<string, string>, change: () => void) {
+  private commit(
+    stage: StepStage,
+    what: string,
+    files: Map<string, string>,
+    change: () => void,
+  ) {
     const step: UndoStep = {
       what,
+      stage,
       files: [...files].map(([file, after]) => ({
         file,
         before: this.read(file),
@@ -216,14 +257,14 @@ export class Session {
   }
 
   /**
-   * Take the last step back. Returns what it was, or says which file stopped
-   * it: one edited since then keeps the edit.
+   * Take the last step back. Returns what it was and where it was made, or
+   * says which file stopped it: one edited since then keeps the edit.
    */
-  undo(): { undone: string } | { blocked: string } | null {
+  undo(): { undone: string; stage: StepStage } | { blocked: string } | null {
     const step = this.history.at(-1)
     if (!step) return null
     const edited = step.files.find(
-      ({ file, after }) => this.read(file) !== after,
+      ({ file, after }) => this.readable(file) !== after,
     )
     if (edited) return { blocked: edited.file }
     this.history.pop()
@@ -236,7 +277,7 @@ export class Session {
     }
     this.choiceList = step.choices
     this.save()
-    return { undone: step.what }
+    return { undone: step.what, stage: step.stage }
   }
 
   // --- What the codemod does by itself ------------------------------------
@@ -398,13 +439,15 @@ export class Session {
 
   /** The file with the part wrapped in its root, when that settles it. */
   rootFix(spot: RootSpot): string | null {
-    return wrapInRoot(this.read(spot.file), spot)
+    const source = this.readable(spot.file)
+    return source === null ? null : wrapInRoot(source, spot)
   }
 
   applyRootFix(spot: RootSpot): boolean {
     const source = this.rootFix(spot)
     if (source === null) return false
     this.commit(
+      'crashes',
       `Wrapped <${spot.part}> in its root`,
       new Map([[spot.file, source]]),
       () => {
@@ -412,6 +455,25 @@ export class Session {
       },
     )
     return true
+  }
+
+  /** Names a part across edits: its line can move, its code stays. */
+  private crashKey(spot: RootSpot): string {
+    const line = this.readable(spot.file)?.split('\n')[spot.line - 1] ?? ''
+    return `${spot.file}|${spot.part}|${line.trim()}`
+  }
+
+  /** The parts that will throw, without the skipped ones. */
+  openCrashes(): RootSpot[] {
+    return this.crashes().filter(
+      (spot) => !this.state.skippedCrashes.includes(this.crashKey(spot)),
+    )
+  }
+
+  skipCrash(spot: RootSpot): void {
+    this.commit('crashes', 'Skipped', new Map(), () => {
+      this.state.skippedCrashes.push(this.crashKey(spot))
+    })
   }
 
   // --- Spots a person or an agent settles ---------------------------------
@@ -432,6 +494,26 @@ export class Session {
     )
   }
 
+  /** The spots of `sites` that were skipped: their TODOs are in the code. */
+  skippedSites(): Site[] {
+    return this.allSites().filter(
+      (site) => !this.choiceTakes(site) && this.isSkipped(site),
+    )
+  }
+
+  /** Every skipped spot and choice that is still open, where it is now. */
+  openSkipped(): Skipped[] {
+    return [
+      ...this.skippedSites().map((site) => ({
+        key: siteKey(site),
+        file: site.file,
+        line: site.line,
+        text: ruleTitle(site),
+      })),
+      ...this.skippedChoices().map(skippedChoice),
+    ]
+  }
+
   private choiceTakes(site: Site): boolean {
     const choice = site.rule ? RULE_CHOICES[site.rule] : undefined
     return Boolean(
@@ -449,7 +531,8 @@ export class Session {
 
   /** The suggestion for a spot, or null. */
   suggestion(site: Site): Fix | null {
-    return fixFor(this.read(site.file), site.file, site)
+    const source = this.readable(site.file)
+    return source === null ? null : fixFor(source, site.file, site)
   }
 
   /** The spot as it is on disk now, or null once its TODO is gone. */
@@ -470,7 +553,7 @@ export class Session {
     const now = this.current(site)
     const fix = now && this.suggestion(now)
     if (!fix) return false
-    this.commit(fix.what, new Map([[site.file, fix.source]]), () => {
+    this.commit('fix', fix.what, new Map([[site.file, fix.source]]), () => {
       this.state.settled++
     })
     return true
@@ -481,14 +564,14 @@ export class Session {
     const now = this.current(site)
     if (!now) return false
     const source = withoutTodo(this.read(site.file), now)
-    this.commit('Marked done', new Map([[site.file, source]]), () => {
+    this.commit('fix', 'Marked done', new Map([[site.file, source]]), () => {
       this.state.settled++
     })
     return true
   }
 
   skip(site: Site): void {
-    this.commit('Skipped', new Map(), () => {
+    this.commit('fix', 'Skipped', new Map(), () => {
       this.state.skipped.push({
         key: siteKey(site),
         file: site.file,
@@ -541,6 +624,10 @@ export class Session {
     return this.choices().filter((choice) => choice.status === 'open')
   }
 
+  skippedChoices(): Choice[] {
+    return this.choices().filter((choice) => choice.status === 'skipped')
+  }
+
   /** Read the choices file again: an agent may have added some. */
   reload(): void {
     this.choiceList = readChoices(this.cwd)
@@ -588,7 +675,7 @@ export class Session {
         places++
       }
     } else left = choice.sites.length
-    this.commit(option.label, files, () => {
+    this.commit('choose', option.label, files, () => {
       this.state.settled += places
       if (own) return
       this.choiceList = this.choiceList.map((c) =>
@@ -606,17 +693,8 @@ export class Session {
   }
 
   skipChoice(choice: Choice): void {
-    this.commit('Skipped', new Map(), () => {
-      const [site] = choice.sites
-      this.state.skipped.push({
-        key: choice.id,
-        file: site.file,
-        line: site.line,
-        text:
-          choice.sites.length > 1
-            ? `${choice.title} (${choice.sites.length} places)`
-            : choice.title,
-      })
+    this.commit('choose', 'Skipped', new Map(), () => {
+      this.state.skipped.push(skippedChoice(choice))
       this.choiceList = this.choiceList.map((c) =>
         c.id === choice.id ? { ...c, status: 'skipped' } : c,
       )
@@ -624,9 +702,11 @@ export class Session {
     })
   }
 
-  /** Take skipped spots and choices up again. */
+  /** Take everything skipped up again. */
   unskip(): void {
     this.state.skipped = []
+    this.state.skippedTypes = []
+    this.state.skippedCrashes = []
     this.choiceList = this.choiceList.map((choice) =>
       choice.status === 'skipped' ? { ...choice, status: 'open' } : choice,
     )
@@ -636,7 +716,7 @@ export class Session {
 
   /** A person looked at these spots: they come off the list. */
   looksRight(title: string): void {
-    this.commit(title, new Map(), () => {
+    this.commit('behavior', title, new Map(), () => {
       this.state.looks = this.state.looks.filter((l) => l.title !== title)
       if (title === ROOT_LOOKS.title) this.state.rootsChecked = true
     })
@@ -689,6 +769,15 @@ export class Session {
       : result
   }
 
+  typeIsOpen = (error: TypeError): boolean =>
+    !this.state.skippedTypes.includes(typeKey(error))
+
+  skipType(error: TypeError): void {
+    this.commit('types', 'Skipped', new Map(), () => {
+      this.state.skippedTypes.push(typeKey(error))
+    })
+  }
+
   /** What a second run of the codemod would do. Tells how far it is, 0 to 1. */
   async rerun(
     onProgress?: (part: number) => void,
@@ -710,16 +799,7 @@ export class Session {
     const types = await this.typeErrors()
     onRerun?.(0)
     const { edits, todos } = await this.rerun(onRerun)
-    const skippedChoice = (key: string) =>
-      this.choiceList.some((c) => c.id === key && c.status === 'skipped')
-    // A spot fixed after it was skipped isn't open any more
-    const open = this.state.skipped.filter(
-      (skipped) =>
-        skippedChoice(skipped.key) ||
-        this.allSites().some(
-          (site) => siteKey(site) === skipped.key || site.rule === skipped.key,
-        ),
-    )
+    const open = this.openSkipped()
     const errors = 'errors' in types ? types.errors : null
     const crashes = await this.findRoots()
     return {
@@ -755,6 +835,13 @@ export function ruleTitle(site: Pick<Site, 'rule' | 'message'>): string {
     ? plainText(RULES[rule].summary)
     : site.message
 }
+
+const skippedChoice = ({ id, title, sites }: Choice): Skipped => ({
+  key: id,
+  file: sites[0].file,
+  line: sites[0].line,
+  text: sites.length > 1 ? `${title} (${sites.length} places)` : title,
+})
 
 const openSitesIn = (source: string, file: string): Site[] =>
   findTodos(source).map((todo) => ({ ...todo, file }))
