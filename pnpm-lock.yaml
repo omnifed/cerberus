@@ -852,8 +852,8 @@ importers:
         specifier: catalog:types
         version: 1.5.0
       '@zag-js/docs':
-        specifier: 1.49.5
-        version: 1.49.5
+        specifier: 1.49.2
+        version: 1.49.2
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -3072,8 +3072,8 @@ packages:
   '@zag-js/dismissable@1.49.2':
     resolution: {integrity: sha512-z5AC/1xpX30TCPr/MCwLtyi3z+kumaEsCGzvtkiPAXn1iPBLgglojHlnVHWdymgYNCdRR7hMk8PkaTahJgYV5w==}
 
-  '@zag-js/docs@1.49.5':
-    resolution: {integrity: sha512-T5NNX1uVQutyEZMmafdhPj06swmGvloOlogCht69hYKb90uun1sZEG1WtsYzuLmd+XKcu9VBy6BKrQaNsvrgEQ==}
+  '@zag-js/docs@1.49.2':
+    resolution: {integrity: sha512-TvjeKkohcsG5gtLZIjTuaZ1DBrXo2qD4q/iUYz6U8Yn1dkvtz7JRwDr86JqzAw0T1aYcHVizQURBzsY75dlpAA==}
 
   '@zag-js/dom-query@1.49.2':
     resolution: {integrity: sha512-zk/xpYcEPaHlN8egJPthBOakG9/AUuIWjIxK83Z7tmeahav1OT3mqlNtRSR/cUm6Qax4S71rumftg+cTKEQ3vA==}
@@ -7630,7 +7630,7 @@ snapshots:
       '@zag-js/interact-outside': 1.49.2
       '@zag-js/utils': 1.49.2
 
-  '@zag-js/docs@1.49.5': {}
+  '@zag-js/docs@1.49.2': {}
 
   '@zag-js/dom-query@1.49.2':
     dependencies:
