@@ -34,11 +34,15 @@ function matches(name: string, data: unknown) {
 /** The first TODO each rule writes in the fixtures. */
 function messages() {
   const found = new Map<string, { message: string; section: string }>()
-  for (const dir of readdirSync(CODEMOD, { withFileTypes: true })) {
-    if (!dir.isDirectory()) continue
-    for (const file of readdirSync(path.join(CODEMOD, dir.name)).sort()) {
+  // Sorted, because the order readdir returns differs between machines
+  const dirs = readdirSync(CODEMOD, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+  for (const dir of dirs) {
+    for (const file of readdirSync(path.join(CODEMOD, dir)).sort()) {
       if (!/\.output\.\w+$/.test(file)) continue
-      const source = readFileSync(path.join(CODEMOD, dir.name, file), 'utf8')
+      const source = readFileSync(path.join(CODEMOD, dir, file), 'utf8')
       for (const { rule, message, url } of findTodos(source)) {
         if (rule && !found.has(rule))
           found.set(rule, { message, section: url.split('#')[1] })
