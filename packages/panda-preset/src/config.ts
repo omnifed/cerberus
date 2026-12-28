@@ -14,6 +14,12 @@ const baseConfig: Config = defineConfig({
   preflight: true,
   prefix: 'cerberus',
 
+  // Cerberus is the base theme, so its tokens are on the root. A `<Theme>` needs
+  // them again to use Cerberus inside another theme. Without a mode class, the
+  // section keeps the colors around it: these rules would follow the OS.
+  cssVarRoot:
+    ':where(:root, :host, [data-panda-theme=cerberus]:is(.light, .dark, .system))',
+
   jsxFramework: 'react',
   jsxFactory: 'styled',
 

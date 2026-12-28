@@ -180,6 +180,18 @@ user's color scheme preference:
 <Box bg={{ base: 'white', _osDark: 'black' }}>Hello</Box>
 ```
 
+These follow the operating system. To follow the color mode of the page or of a
+[`Theme`](/docs/components/theme), use `_light`, `_dark` and `_system`. They match
+the nearest `light`, `dark` or `system` class, on the element itself or around it.
+A state such as `_hover` wins over them, so nest it to change it too:
+`_dark={{ _hover: { … } }}`.
+
+```tsx
+<Theme mode="dark">
+  <Box _dark={{ outline: '1px solid' }}>Outlined on a light page too</Box>
+</Theme>
+```
+
 ### Color Contrast
 
 The `prefers-contrast` media feature is used to detect if the user has requested
@@ -330,9 +342,9 @@ Cerberus extends the [built-in conditions](https://panda-css.com/docs/concepts/c
 | ------------------- | --------------------------------------------------------------------- |
 | `_themeCerberus`    | `&:where([data-panda-theme=cerberus], [data-panda-theme=cerberus] *)` |
 | `_themeAcheron`     | `&:where([data-panda-theme=acheron], [data-panda-theme=acheron] *)`   |
-| `_light`            | `.light &`                                                            |
-| `_dark`             | `.dark &`                                                             |
-| `_system`           | `.system &`                                                           |
+| `_light`            | `@scope (.light) to (.dark, .system)`                                 |
+| `_dark`             | `@scope (.dark) to (.light, .system)`                                 |
+| `_system`           | `@scope (.system) to (.light, .dark)`                                 |
 | `_osDark`           | `@media (prefers-color-scheme: dark)`                                 |
 | `_open`             | `'&:is([open], [data-open], [data-state=open])'`                      |
 | `_closed`           | `'&:is([closed], [data-closed], [data-state=closed])'`                |
