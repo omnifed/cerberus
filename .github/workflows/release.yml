@@ -93,6 +93,11 @@ jobs:
   # Runs when Version PR is merged OR triggered manually
   # Due to no changeset from versioning existing we have to publish
   # manually via workflow dispatch to keep pnpm context
+  #
+  # A publish step may fail although the version is out: a known JSR
+  # provenance (Base64url) error comes after the upload, and a rerun finds its
+  # version already there. So the step after it asks the registry, and fails
+  # the job if the version is missing. To recover, rerun only the failed jobs.
   # ====================================================================
   npm-publish-react:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -109,8 +114,16 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - run: pnpm install
-      - run: pnpm build && pnpm publish --tag latest --access public --no-git-checks
+      - run: pnpm build
         working-directory: ./packages/react
+      - run: pnpm publish --tag latest --access public --no-git-checks
+        id: publish
+        working-directory: ./packages/react
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs npm react
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   npm-publish-signals:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -127,8 +140,16 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - run: pnpm install
-      - run: pnpm build && pnpm publish --tag latest --access public --no-git-checks
+      - run: pnpm build
         working-directory: ./packages/signals
+      - run: pnpm publish --tag latest --access public --no-git-checks
+        id: publish
+        working-directory: ./packages/signals
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs npm signals
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   npm-publish-data-grid:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -146,8 +167,16 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - run: pnpm install
-      - run: pnpm build && pnpm publish --tag latest --access public --no-git-checks
+      - run: pnpm build
         working-directory: ./packages/data-grid
+      - run: pnpm publish --tag latest --access public --no-git-checks
+        id: publish
+        working-directory: ./packages/data-grid
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs npm data-grid
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   npm-publish-codemod:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -168,7 +197,13 @@ jobs:
       # pnpm, not npm: npm ignores publishConfig.bin/main/exports and would
       # ship src/*.ts
       - run: pnpm publish --tag latest --access public --no-git-checks
+        id: publish
         working-directory: ./packages/codemod
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs npm codemod
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-figma:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -190,8 +225,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/figma
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr figma
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-tokens:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -214,8 +254,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/tokens
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr tokens
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-preset-acheron:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -238,8 +283,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/preset-acheron-theme
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr preset-acheron-theme
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-preset-oceanus:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -262,8 +312,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/preset-oceanus-theme
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr preset-oceanus-theme
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-preset-cerberus:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -286,8 +341,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/preset-cerberus-theme
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr preset-cerberus-theme
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-preset-elysium:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -310,8 +370,13 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/preset-elysium-theme
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr preset-elysium-theme
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   jsr-publish-preset:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
@@ -334,17 +399,29 @@ jobs:
       - run: deno install
 
       - run: deno publish --allow-dirty
+        id: publish
         working-directory: ./packages/panda-preset
-        continue-on-error: true # Bypasses the known Base64url provenance decoding bug
+        continue-on-error: true # The next step decides
+      - name: Check that the version is published
+        run: bun ./scripts/src/verify-published/index.mjs jsr panda-preset
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
 
   create-release-tag:
     if: "contains(github.event.head_commit.message, 'chore(release): version packages') || github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-latest
     name: Create GitHub Release Tag
+    # Every publish job, so that a new one isn't missed (release.test.ts checks)
     needs:
+      - npm-publish-react
+      - npm-publish-signals
       - npm-publish-data-grid
       - npm-publish-codemod
+      - jsr-publish-figma
+      - jsr-publish-tokens
       - jsr-publish-preset-acheron
+      - jsr-publish-preset-oceanus
+      - jsr-publish-preset-cerberus
       - jsr-publish-preset-elysium
       - jsr-publish-preset
     steps:

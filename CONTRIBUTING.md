@@ -405,6 +405,8 @@ Every time a feature merges into `main`, the Changeset bot aggregates the change
 
 This automated PR maintains the calculated version bumps and finalized changelogs. When the core team determines it is time for a stable release (usually every 2-3 weeks), we merge this PR. Merging the "Version Packages" PR automatically creates the GitHub Release tag and publishes the stable packages to both NPM and JSR.
 
+Each publish job then checks that its version is on the registry, and the release tag waits for all of them. If a job fails, its error names the package and the version. Rerun only the failed jobs ("Re-run failed jobs" in the run): a version that is already published passes.
+
 ### Review Process
 
 1. Create a "Draft PR" and keep it a draft until all checks pass and the changeset is added.
