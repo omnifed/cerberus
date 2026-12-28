@@ -23,6 +23,8 @@ Commit your work, then run this in your app's folder:
 npx @cerberus-design/codemod@2 v2
 ```
 
+<NoteAdmonition description="The codemod is a visual, full-screen app, so give it a large terminal window. From about 100 columns by 60 rows, you see all of it. It works in smaller windows too, with less of the artwork." />
+
 It rewrites your code, upgrades the packages, and shows you what's left. This is a whole run:
 
 <CodemodTour />
@@ -103,6 +105,7 @@ In 2.0, a dark section on a light page could render light, and a section in one 
 [`Steps`](/docs/components/steps) guides people through a task that has an order. Try it:
 
 <Example path="components/steps" demo="basic" />
+<br />
 
 Add `linear` so people can't jump ahead, or `orientation="vertical"` for longer descriptions. In a narrow space, a horizontal list shows only the current step's title.
 
@@ -111,6 +114,7 @@ Add `linear` so people can't jump ahead, or `orientation="vertical"` for longer 
 [`ScrollArea`](/docs/components/scroll-area) has scrollbars that sit over the content, so showing them never moves your layout. They fade in when you hover or scroll.
 
 <Example path="components/scroll-area" demo="horizontal" />
+<br />
 
 The Data Grid uses it now, so wide grids get a horizontal scrollbar you can see.
 

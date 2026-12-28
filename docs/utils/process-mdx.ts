@@ -8,7 +8,8 @@ import { migrationMarkdown } from './migration-markdown'
  * @returns
  */
 export async function processMdx(rawMdx: string): Promise<string> {
-  let processedMdx = migrationMarkdown(rawMdx)
+  // A `<br />` on its own line only adds space on the page. In code they're indented.
+  let processedMdx = migrationMarkdown(rawMdx).replace(/^<br ?\/?>\n/gm, '')
 
   // 1. Process <BashTabs code="..." />
   // Converts it to a standard markdown bash block
