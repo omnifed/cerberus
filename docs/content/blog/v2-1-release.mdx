@@ -1,0 +1,166 @@
+---
+slug: cerberus-v2-1-release
+date: 2026-12-29
+author: caseyBaggz
+title: Cerberus 2.1
+description: Move from v1 with one command, use Cerberus in Server Components, and nest any theme
+category: release
+version: '2.1'
+timeToRead: 5
+tag: Release
+---
+
+Cerberus 2.1 has a codemod that moves your v1 app to v2. It also works in React Server Components, lets you nest any theme in any other, and adds two components: `Steps` and `ScrollArea`.
+
+- **On v1?** [Run the codemod](#move-from-v1-with-one-command).
+- **On 2.0?** [Upgrade](#upgrade-from-20), and check the four things that can look different.
+
+## Move from v1 with one command
+
+Commit your work, then run this in your app's folder:
+
+```sh
+npx @cerberus-design/codemod@2 v2
+```
+
+<NoteAdmonition description="The codemod is a visual, full-screen app, so give it a large terminal window. From about 100 columns by 60 rows, you see all of it. It works in smaller windows too, with less of the artwork." />
+
+It rewrites your code, upgrades the packages, and shows you what's left. This is a whole run:
+
+<CodemodTour />
+
+Two kinds of work are left after the rewrite: small fixes, and choices about how something should look. Claude Code can do the fixes, or you can go through them one card at a time. The choices are always yours.
+
+<WaysToFinish />
+
+We ran it on all 525 examples from the 1.9.0 docs. The result type-checks against v2, apart from the code it marks with a TODO and a few stricter types, which the guide lists.
+
+- [How the codemod works](/docs/get-started/codemod)
+- [Migration guide](/docs/get-started/migrating-to-v2)
+
+## Use Cerberus in Server Components
+
+In 2.0, importing Cerberus from a Server Component threw an error, so each page needed a client wrapper. In 2.1 a Server Component can import it directly.
+
+<BehaviorDiagram show="server" />
+
+Fetch and render in the same file:
+
+```tsx title="app/teams/page.tsx"
+import { Button, cerberus, Dialog, Tag } from '@cerberus-design/react'
+import { getTeams } from './data'
+
+export default async function TeamsPage() {
+  const teams = await getTeams()
+
+  return (
+    <cerberus.main p="xl">
+      <cerberus.h1 textStyle="heading-lg">Teams</cerberus.h1>
+
+      {teams.map((team) => (
+        <Tag key={team.id}>{team.name}</Tag>
+      ))}
+
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button>Invite</Button>
+        </Dialog.Trigger>
+        <Dialog>
+          <Dialog.Title>Invite someone</Dialog.Title>
+        </Dialog>
+      </Dialog.Root>
+    </cerberus.main>
+  )
+}
+```
+
+One limit: [part overrides](/docs/components/composition#part-overrides) don't work from a Server Component. `<Popover><Popover.Trigger>` puts the trigger inside the popover there. Put `'use client'` on the file that uses them, or write out the parts from `Popover.Root`.
+
+You also need `'use client'` for state and event handlers, as in any React app. [`CerberusProvider`](/docs/get-started/installation#step-7---add-the-cerberus-provider) goes in a client component too.
+
+## Nest any theme
+
+In 2.0, a dark section on a light page could render light, and a section in one theme could mix in the page's colors. Now the nearest `Theme` always wins, however deep you nest it.
+
+<BehaviorDiagram show="nested" />
+
+```tsx
+<Theme theme="acheron" mode="light">
+  A light page
+  <Theme theme="acheron" mode="dark">
+    A dark section
+    <Theme theme="cerberus" mode="light">
+      A light card in another theme
+    </Theme>
+  </Theme>
+</Theme>
+```
+
+`_dark`, `_light` and `_system` styles follow the nearest mode too. This uses CSS `@scope`, which needs Chrome or Edge 118, Safari 17.4 or Firefox 146. [What older browsers do](/docs/get-started/installation#browser-support).
+
+## Two new components
+
+### Steps
+
+[`Steps`](/docs/components/steps) guides people through a task that has an order. Try it:
+
+<Example path="components/steps" demo="basic" />
+<br />
+
+Add `linear` so people can't jump ahead, or `orientation="vertical"` for longer descriptions. In a narrow space, a horizontal list shows only the current step's title.
+
+### ScrollArea
+
+[`ScrollArea`](/docs/components/scroll-area) has scrollbars that sit over the content, so showing them never moves your layout. They fade in when you hover or scroll.
+
+<Example path="components/scroll-area" demo="horizontal" />
+<br />
+
+The Data Grid uses it now, so wide grids get a horizontal scrollbar you can see.
+
+## Also new
+
+- **[Notification](/docs/components/notifications):** its parts are in one object, such as `Notification.Title`, like every other v2 component. The v1 names still work, but are deprecated.
+- **`unstyled` on a whole component:** `<PinInput unstyled />` removes the Cerberus styles from every part. Before, it removed them only from the root.
+- **[Carousel.Context](/docs/components/carousel):** read the current page and call `play()`, `pause()` or `scrollToIndex()` from your own controls.
+
+## Fixed
+
+- **Missing styles:** style props on `cerberus` elements, such as `<cerberus.h2 textStyle="heading-md">`, now always get their CSS. So does a `colorPalette` you only know at runtime.
+- **New apps:** `panda codegen` works with only `@pandacss/dev` installed.
+- **Data Grid:** it follows changes to `columns` and to your pagination callbacks after the first render, and keeps your `pageSize` when you set `customRange`.
+- **SplitButton:** its menu is no longer hidden behind content that comes after it.
+- **useTheme:** it sets the color mode on the page for you.
+
+Every change is in the [React](https://github.com/omnifed/cerberus/blob/main/packages/react/CHANGELOG.md) and [Data Grid](https://github.com/omnifed/cerberus/blob/main/packages/data-grid/CHANGELOG.md) changelogs.
+
+## Upgrade from 2.0
+
+Update the Cerberus packages you use, then regenerate your styles:
+
+```sh
+npm install @cerberus-design/react@^2.1.0
+npx panda codegen --clean
+```
+
+Then check these:
+
+| What changed                    | What to do                                                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `<Tag palette="action">`        | It's a type error now, because it never had styles. Use `secondaryAction`.                                  |
+| A closable `Tag`                | It has a new design, with text that passes WCAG AA in every theme.                                          |
+| `secondaryAction`               | `Button`, `IconButton`, `Tabs` and `Tag` now show its colors. In 2.0 they were missing.                     |
+| `_dark`, `_light` and `_system` | They now also apply on the element that sets the mode. In `globalCss`, a class selector now wins over them. |
+
+## Working with an agent?
+
+Every page on this site has a Markdown version with the same facts, code and steps. Give your agent the one it needs:
+
+| Task                      | Page                                                                  |
+| ------------------------- | --------------------------------------------------------------------- |
+| Migrate from v1           | https://cerberus.digitalu.design/llms/get-started/migrating-to-v2.txt |
+| Run or finish the codemod | https://cerberus.digitalu.design/llms/get-started/codemod.txt         |
+| Read about this release   | https://cerberus.digitalu.design/llms/blog/cerberus-v2-1-release.txt  |
+| Find any other page       | https://cerberus.digitalu.design/llms.txt                             |
+
+Coming from v1? You don't have to write a prompt. The codemod adds a [migration skill](/docs/get-started/codemod) to your repo and starts Claude Code with it, or gives you the prompt for another agent.

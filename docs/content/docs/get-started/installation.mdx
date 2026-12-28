@@ -39,6 +39,17 @@ The Panda preset is published to JSR. The React library is published to npm.
 
 <BashTabs code="npm install @cerberus-design/react" />
 
+pnpm 11 and newer end these installs with `ERR_PNPM_IGNORED_BUILDS` until you
+choose which packages can run build scripts. Allow `@parcel/watcher`, which
+Panda depends on. The two `@carbon` scripts only send usage data to IBM, so you
+can block them:
+
+```sh
+pnpm approve-builds @parcel/watcher '!@carbon/icon-helpers' '!@carbon/icons-react'
+```
+
+pnpm saves your choice in `pnpm-workspace.yaml`.
+
 ### Step 3 - Configure Panda
 
 Use `createCerberusConfig` and point `designSystem` at Cerberus React:
@@ -232,7 +243,9 @@ export function Save() {
 <NoteAdmonition
   description={
     <>
-      Import Cerberus React from client components for now. See the{' '}
+      In 2.1 and newer, you can import Cerberus in Server Components too, but
+      part overrides (such as a Popover.Trigger inside Popover) only work in
+      client components. In 2.0, import it only from client components: see the{' '}
       <a href="/docs/get-started/migrating-to-v2#known-issues">known issues</a>.
     </>
   }

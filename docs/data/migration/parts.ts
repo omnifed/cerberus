@@ -66,4 +66,25 @@ export const DIAGRAMS = {
       caption: 'size="sm" sets the width and height of the box.',
     },
   },
+  server: {
+    before: {
+      label: '2.0',
+      caption:
+        'Importing Cerberus in a Server Component threw, so each page needed a client wrapper.',
+    },
+    after: {
+      label: '2.1',
+      caption: 'The page imports Cerberus itself. No wrapper.',
+    },
+  },
+  nested: {
+    before: {
+      label: '2.0',
+      caption: 'A dark section on a light page could render light.',
+    },
+    after: {
+      label: '2.1',
+      caption: 'The nearest Theme wins, so the section is dark.',
+    },
+  },
 }

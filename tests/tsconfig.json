@@ -13,7 +13,8 @@
     "../docs/lib/heading-ids.ts",
     "../docs/lib/package-manager.ts",
     "../docs/lib/shiki-diff.ts",
-    "../docs/utils/migration-markdown.ts"
+    "../docs/utils/migration-markdown.ts",
+    "../docs/utils/process-mdx.ts"
   ],
   "exclude": [
     "node_modules",
