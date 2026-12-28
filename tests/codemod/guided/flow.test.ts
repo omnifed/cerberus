@@ -2,13 +2,11 @@
  * Both ways to finish, end to end in a fake terminal: `finish` on an app the
  * codemod has run on. Installs, editors and the agent are fakes; edits are real.
  */
-import { main } from '@cerberus-design/codemod'
-import type { System } from '@cerberus-design/codemod/tui'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { FakeTiming, KEYS, fakeTerminal, until } from '../utils/terminal'
-import { migrated, type App } from './utils'
+import { KEYS, until } from '../utils/terminal'
+import { migrated, startIn, type App, type StartOptions } from './utils'
 
 let app: App
 beforeEach(async () => {
@@ -16,75 +14,8 @@ beforeEach(async () => {
 })
 afterEach(() => app.remove())
 
-function start(
-  argv: string[],
-  options: {
-    agent?: string | null
-    cols?: number
-    rows?: number
-    env?: Record<string, string>
-    /** What the agent or a terminal editor does while it has the screen. */
-    launch?: (argv: string[]) => void
-    run?: (argv: string[]) => number
-  } = {},
-) {
-  const { stdout, stdin, terminal } = fakeTerminal(options.cols, options.rows)
-  const timing = new FakeTiming()
-  const log = {
-    out: [] as string[],
-    opened: [] as string[],
-    launched: [] as string[][],
-    ran: [] as string[][],
-  }
-  const system: System = {
-    copy: () => true,
-    open: (target) => log.opened.push(target),
-    launch: (command) => log.launched.push(command),
-  }
-  const exit = main(argv, {
-    cwd: app.dir,
-    env: { COLORTERM: 'truecolor', EDITOR: 'code', ...options.env },
-    isTTY: true,
-    stdout: (text) => log.out.push(text),
-    stderr: (text) => log.out.push(text),
-    terminal,
-    tui: { timing, system, debug: true, agent: options.agent ?? null },
-    finish: {
-      run: async (command) => {
-        log.ran.push(command)
-        return options.run?.(command) ?? 0
-      },
-      launch: async (command) => {
-        log.launched.push(command)
-        options.launch?.(command)
-        return 0
-      },
-    },
-  })
-  const screen = () => stdout.lastFrame()
-  const waitFor = (text: string | RegExp) =>
-    until(
-      () =>
-        typeof text === 'string'
-          ? screen().includes(text)
-          : text.test(screen()),
-      () => `${text}\n${screen()}\n${log.out.join('\n')}`,
-      20_000,
-      () => timing.advance(150),
-    )
-  const exited = async () => {
-    let code: number | undefined
-    void exit.then((c) => (code = c))
-    await until(
-      () => code !== undefined,
-      () => `exit\n${screen()}`,
-      20_000,
-      () => timing.advance(150),
-    )
-    return code
-  }
-  return { stdin, stdout, screen, waitFor, exited, log }
-}
+const start = (argv: string[], options?: StartOptions) =>
+  startIn(app, argv, options)
 
 describe('by hand', () => {
   test('upgrade, fix, undo, choose, check: no agent', async () => {

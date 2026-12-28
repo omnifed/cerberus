@@ -11,6 +11,7 @@ import {
 } from '../../guided/scenes'
 import { ROOT_LOOKS } from '../../guided/roots'
 import { SKETCH_COLORS } from '../../guided/preview-styles'
+import { countOpen } from '../../guided/session'
 import { mix } from '../color'
 import {
   fit,
@@ -649,16 +650,10 @@ export function behaviorFrame(
 
 // --- The end ----------------------------------------------------------------
 
-/** How many things are open: what stands between this and clean. */
-export const openCount = ({ result }: DoneModel): number =>
-  Math.max(result.todos, result.open.length) +
-  (result.types?.length ?? 0) +
-  result.crashes.length
-
 export function doneTitle(model: DoneModel, target: string): string {
   const { result } = model
   if (result.clean) return `Your app is on Cerberus ${target}`
-  const open = openCount(model)
+  const open = countOpen(result)
   if (open) return `On Cerberus ${target}, with ${open} open`
   return result.edits
     ? `On Cerberus ${target}, with v1 code left`

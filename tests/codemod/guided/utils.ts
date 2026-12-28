@@ -1,5 +1,6 @@
 /** A migrated v1 app in a temp folder, for the guided tests. */
 import { main } from '@cerberus-design/codemod'
+import type { System } from '@cerberus-design/codemod/tui'
 import {
   mkdirSync,
   mkdtempSync,
@@ -9,6 +10,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { FakeTiming, fakeTerminal, until } from '../utils/terminal'
 
 export interface App {
   dir: string
@@ -81,4 +83,77 @@ export async function migrated(): Promise<App> {
   )
   if (code !== 0) throw new Error(`the codemod exited ${code}`)
   return app
+}
+
+export interface StartOptions {
+  agent?: string | null
+  cols?: number
+  rows?: number
+  env?: Record<string, string>
+  /** What the agent or a terminal editor does while it has the screen. */
+  launch?: (argv: string[]) => void
+  run?: (argv: string[]) => number
+}
+
+/**
+ * Runs the CLI in the app with a fake terminal. Installs, editors and the agent
+ * are fakes; edits are real.
+ */
+export function startIn(app: App, argv: string[], options: StartOptions = {}) {
+  const { stdout, stdin, terminal } = fakeTerminal(options.cols, options.rows)
+  const timing = new FakeTiming()
+  const log = {
+    out: [] as string[],
+    opened: [] as string[],
+    launched: [] as string[][],
+    ran: [] as string[][],
+  }
+  const system: System = {
+    copy: () => true,
+    open: (target) => log.opened.push(target),
+    launch: (command) => log.launched.push(command),
+  }
+  const exit = main(argv, {
+    cwd: app.dir,
+    env: { COLORTERM: 'truecolor', EDITOR: 'code', ...options.env },
+    isTTY: true,
+    stdout: (text) => log.out.push(text),
+    stderr: (text) => log.out.push(text),
+    terminal,
+    tui: { timing, system, debug: true, agent: options.agent ?? null },
+    finish: {
+      run: async (command) => {
+        log.ran.push(command)
+        return options.run?.(command) ?? 0
+      },
+      launch: async (command) => {
+        log.launched.push(command)
+        options.launch?.(command)
+        return 0
+      },
+    },
+  })
+  const screen = () => stdout.lastFrame()
+  const waitFor = (text: string | RegExp) =>
+    until(
+      () =>
+        typeof text === 'string'
+          ? screen().includes(text)
+          : text.test(screen()),
+      () => `${text}\n${screen()}\n${log.out.join('\n')}`,
+      20_000,
+      () => timing.advance(150),
+    )
+  const exited = async () => {
+    let code: number | undefined
+    void exit.then((c) => (code = c))
+    await until(
+      () => code !== undefined,
+      () => `exit\n${screen()}`,
+      20_000,
+      () => timing.advance(150),
+    )
+    return code
+  }
+  return { stdin, stdout, screen, waitFor, exited, log }
 }

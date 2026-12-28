@@ -27,6 +27,7 @@ export {
 export {
   STATE_FILE,
   Session,
+  countOpen,
   ruleTitle,
   type State,
   type VerifyResult,

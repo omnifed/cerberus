@@ -525,8 +525,10 @@ Finish the Cerberus v2 migration
   v1's look can't be kept, the agent doesn't decide and doesn't ask in the
   chat. It adds a choice to the codemod's list, with
   `cerberus-codemod choices add`.
-- It starts from `cerberus-codemod check`: the TODOs with suggestions, and the
-  type errors v1 didn't have. You can run that yourself too.
+- It starts from `cerberus-codemod check`: the TODOs with suggestions, the
+  type errors v1 didn't have and the parts that will crash. What you skipped is
+  still in that list. You can run it yourself too, and it counts the same open
+  items as the last screen of `finish`.
 - It never commits, and it never weakens a registry or build setting to get
   an install through: it stops and asks.
 
@@ -566,8 +568,9 @@ Skip a card with <Kbd>S</Kbd>, undo with <Kbd>U</Kbd> and stop with <Kbd>Q</Kbd>
   `l` lists what to look at by eye.
 
 `s` skips a card, and `u` takes back the last step. Stop with `q` whenever you
-like: `finish` picks up where you left off. If you skip something, the last
-screen says what's still open. It never calls that clean.
+like: `finish` picks up where you left off, and doesn't ask again about what
+you skipped. The last screen and `check` still count it as open, and never call
+that clean. Press `enter` on the last screen to go through it again.
 
 </Details>
 
@@ -781,13 +784,13 @@ fields can appear in version `1`.
 
 ## Commands and options
 
-| Command   | What it does                                       |
-| --------- | -------------------------------------------------- |
-| `v2`      | Runs the whole migration                           |
-| `finish`  | Goes back to a migration you stopped               |
-| `check`   | Lists the TODOs that are left, and new type errors |
-| `choices` | Opens the choices about how things look            |
-| `skill`   | Adds the agent skill                               |
+| Command   | What it does                                    |
+| --------- | ----------------------------------------------- |
+| `v2`      | Runs the whole migration                        |
+| `finish`  | Goes back to a migration you stopped            |
+| `check`   | Lists what's still open, skipped items included |
+| `choices` | Opens the choices about how things look         |
+| `skill`   | Adds the agent skill                            |
 
 To run it on part of your app, pass paths after the command: `v2 app components`. Include your Panda config when you do.
 
