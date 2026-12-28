@@ -12,29 +12,30 @@ npx jsr add @cerberus/panda-preset
 
 ```typescript
 // panda.config.ts
-import { defineConfig } from '@pandacss/dev'
-import { cerberusPreset, cerberusConfig } from '@cerberus/panda-preset'
+import { createCerberusConfig } from '@cerberus/panda-preset'
 
-export default defineConfig({
-  ...cerberusConfig,
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
 
   include: ['./src/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
-
-  presets: [cerberusPreset()],
 })
 ```
+
+`designSystem` brings the theme, recipes and tokens from `@cerberus-design/react`.
+Use `'@cerberus-design/data-grid'` instead if you have the Data Grid. Your own
+`staticCss.css` and theme presets are added to it.
 
 ## Features
 
 - [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/conditions.ts)
-- [Utilities](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/utilities.ts)
+- [Utilities](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/utilities/index.ts)
 - [Patterns](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/patterns.ts)
 - [Global CSS](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/globalCss.ts)
 - [Key-frames](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/theme/keyframes.ts)
 - [Text Styles](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/theme/textStyles.ts)
 - [Tokens](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/theme/tokens.ts)
-- [Semantic Tokens](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/theme/semantic-tokens/index.ts)
+- [Semantic Tokens](https://github.com/omnifed/cerberus/tree/main/packages/preset-cerberus-theme/src/theme)
 - [Recipes](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/recipes/index.ts)
 
 ## NextJS Font Features

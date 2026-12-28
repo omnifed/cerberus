@@ -29,6 +29,33 @@ parts of it.
 
 <Example path="components/theme" demo="nested" />
 
+#### Cerberus inside another theme
+
+You can nest any theme preset inside Cerberus without extra setup. To nest
+Cerberus inside another theme, add it to `staticCss.themes`. Otherwise the nested
+section keeps the outer theme's colors.
+
+```ts title="panda.config.ts"
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetAcheronTheme } from '@cerberus/preset-acheron-theme'
+
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  presets: [presetAcheronTheme],
+  staticCss: {
+    themes: ['cerberus'],
+  },
+})
+```
+
+```tsx
+<Theme theme="acheron">
+  <Theme theme="cerberus">Uses the Cerberus colors</Theme>
+</Theme>
+```
+
+It's opt-in because it adds about 77 KB of CSS (4 KB gzipped).
+
 ### Portalled
 
 Use the `asChild` prop to force the appearance of portalled elements like the

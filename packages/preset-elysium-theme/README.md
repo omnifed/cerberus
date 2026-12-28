@@ -13,24 +13,24 @@ npx jsr add @cerberus/preset-elysium-theme
 
 ```typescript
 // panda.config.ts
-import { defineConfig } from '@pandacss/dev'
-import { cerberusPreset, cerberusConfig } from '@cerberus/panda-preset'
-import { elysiumTheme } from '@cerberus/preset-elysium-theme'
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetElysiumTheme } from '@cerberus/preset-elysium-theme'
 
-export default defineConfig({
-  ...cerberusConfig,
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  presets: [presetElysiumTheme],
 
   include: ['./src/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
-
-  presets: [cerberusPreset(), elysiumTheme],
 })
 ```
 
+Then switch to the theme with `data-panda-theme="elysium"` on any element.
+
 ## Features
 
-- [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/preset-elysium-theme/src/conditions.ts)
-- [Semantic Tokens](https://github.com/omnifed/cerberus/blob/main/packages/preset-elysium-theme/src/theme/semantic-tokens/index.ts)
+- [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/conditions.ts)
+- [Semantic Tokens](https://github.com/omnifed/cerberus/tree/main/packages/preset-elysium-theme/src/theme)
 
 ---
 

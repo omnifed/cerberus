@@ -13,24 +13,24 @@ npx jsr add @cerberus/preset-acheron-theme
 
 ```typescript
 // panda.config.ts
-import { defineConfig } from '@pandacss/dev'
-import { cerberusPreset, cerberusConfig } from '@cerberus/panda-preset'
-import { acheronTheme } from '@cerberus/preset-acheron-theme'
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetAcheronTheme } from '@cerberus/preset-acheron-theme'
 
-export default defineConfig({
-  ...cerberusConfig,
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  presets: [presetAcheronTheme],
 
   include: ['./src/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
-
-  presets: [cerberusPreset(), acheronTheme],
 })
 ```
+
+Then switch to the theme with `data-panda-theme="acheron"` on any element.
 
 ## Features
 
 - [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/conditions.ts)
-- [Semantic Tokens](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/theme/semantic-tokens/index.ts)
+- [Semantic Tokens](https://github.com/omnifed/cerberus/tree/main/packages/preset-acheron-theme/src/theme)
 
 ---
 
