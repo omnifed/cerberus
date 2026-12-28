@@ -44,9 +44,9 @@ exports[`Acheron Theme pageTokens should match the established baseline 1`] = `
         "description": "",
         "value": {
           "_dark": "{colors.neutral.60}",
-          "_light": "{colors.acheron.brand.20}",
+          "_light": "{colors.brand.20}",
           "_osDark": "{colors.neutral.60}",
-          "_osLight": "{colors.acheron.brand.20}",
+          "_osLight": "{colors.brand.20}",
           "base": "{colors.neutral.60}",
         },
       },

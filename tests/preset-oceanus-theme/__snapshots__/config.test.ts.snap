@@ -456,9 +456,9 @@ exports[`Oceanus Theme secondaryActionTokens should match the established baseli
         "description": "",
         "value": {
           "_dark": "{colors.neutral.70}",
-          "_light": "{colors.oceanus.neutral.40}",
+          "_light": "{colors.neutral.40}",
           "_osDark": "{colors.neutral.70}",
-          "_osLight": "{colors.oceanus.neutral.40}",
+          "_osLight": "{colors.neutral.40}",
           "base": "{colors.neutral.70}",
         },
       },

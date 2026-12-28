@@ -19,8 +19,8 @@ export function createSemanticToken(
     throw new Error(`Token not found for path ${path}`)
   }
 
-  const darkToken = _formatTokenValue(token.valuesByMode[darkMode])
-  const lighToken = _formatTokenValue(token.valuesByMode[lightMode])
+  const darkToken = _formatTokenValue(token.valuesByMode[darkMode], theme)
+  const lighToken = _formatTokenValue(token.valuesByMode[lightMode], theme)
 
   // v3 Note: Remove this check & kill deprecated tokens
   const newGroups = ['bg', 'fg', 'dc']
@@ -41,16 +41,25 @@ export function createSemanticToken(
 }
 
 /**
- * Formats a token value as a PandaCSS registered color primitive or an RGB value.
- * All Cerberus themes register color primitives using the naming convention of `[theme].[figmaValue]`
+ * Formats a token value as a reference to a PandaCSS color primitive or an RGB
+ * value.
+ *
+ * Each theme registers its primitives without its own name, as `brand.20`. A
+ * Figma variable that points at the shared `colors` collection has the name in
+ * front, as `acheron.brand.20`, so it's removed here (#2976).
  *
  * @param value - The token value to format.
- * @param theme - The theme to use for formatting (default: 'cerberus').
+ * @param theme - The theme that the token belongs to.
  * @returns The formatted token value as a string.
  */
-function _formatTokenValue(value: string | VariableColor): string {
+function _formatTokenValue(
+  value: string | VariableColor,
+  theme: string,
+): string {
   if (typeof value === 'string') {
-    return `{colors.${value}}`
+    const prefix = `${theme}.`
+    const path = value.startsWith(prefix) ? value.slice(prefix.length) : value
+    return `{colors.${path}}`
   } else if (typeof value === 'object') {
     return rgbaToString(value)
   }
