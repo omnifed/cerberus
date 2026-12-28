@@ -13,24 +13,24 @@ npx jsr add @cerberus/preset-oceanus-theme
 
 ```typescript
 // panda.config.ts
-import { defineConfig } from '@pandacss/dev'
-import { cerberusPreset, cerberusConfig } from '@cerberus/panda-preset'
-import { oceanusTheme } from '@cerberus/preset-oceanus-theme'
+import { createCerberusConfig } from '@cerberus/panda-preset'
+import { presetOceanusTheme } from '@cerberus/preset-oceanus-theme'
 
-export default defineConfig({
-  ...cerberusConfig,
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  presets: [presetOceanusTheme],
 
   include: ['./src/**/*.{ts,tsx,js,jsx}'],
   exclude: [],
-
-  presets: [cerberusPreset(), oceanusTheme],
 })
 ```
 
+Then switch to the theme with `data-panda-theme="oceanus"` on any element.
+
 ## Features
 
-- [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/preset-oceanus-theme/src/conditions.ts)
-- [Semantic Tokens](https://github.com/omnifed/cerberus/blob/main/packages/preset-oceanus-theme/src/theme/semantic-tokens/index.ts)
+- [Conditions](https://github.com/omnifed/cerberus/blob/main/packages/panda-preset/src/conditions.ts)
+- [Semantic Tokens](https://github.com/omnifed/cerberus/tree/main/packages/preset-oceanus-theme/src/theme)
 
 ---
 

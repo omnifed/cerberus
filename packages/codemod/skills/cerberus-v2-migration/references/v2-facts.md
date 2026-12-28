@@ -17,6 +17,13 @@ A gradient tag is filled with its gradient. `usage="outlined"` makes the gradien
 `TagProps` is their union, so `TagProps['shape']` fails: use `FilledTagProps['shape']`. A wrapper that spreads its props
 on a gradient tag takes `GradientTagProps`, not `TagProps`. A filled tag never needs `onClick`.
 
+## Runtime palettes
+
+`colorPalette={palette}` with a value only known at runtime works for every Cerberus palette from 2.1. On 2.0.0 with
+`designSystem` it has no CSS: upgrade, or add `staticCss: { css: [{ properties: { colorPalette: ['*'] } }] }`. The app's
+own palette also needs `theme.extend.colorPalette.include: ['<name>.*']`. Don't rewrite a runtime palette as a map of
+class names or a `cva`.
+
 ## Types
 
 - A component's variant props are responsive, so they can't be a `key` or a child. The plain values are in the recipe's

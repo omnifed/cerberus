@@ -24,8 +24,8 @@ project. The `colorPalette` property is how you create virtual color.
 ```
 
 <br />
-This will translate to the `action.bg.initial` background color and `action.bg.hover`
-background color on hover.
+This will translate to the `action.bg.initial` background color and
+`action.bg.hover` background color on hover.
 
 ## Usage
 
@@ -43,10 +43,10 @@ This makes it easier for you to create and use virtual colors based on theming. 
     color: 'colorPalette.text.initial',
     _hover: {
       borderColor: 'colorPalette.border.100',
-    }
+    },
     _focus: {
       borderColor: 'colorPalette.border.focus',
-    }
+    },
   }}
 >
   Click me
@@ -82,9 +82,83 @@ const buttonRecipe = defineRecipe({
 })
 ```
 
+### Runtime values <FeatureBadge since="2.1.0" />
+
+`colorPalette` can be a variable, such as a prop or a value from your API. Every
+Cerberus palette is generated up front, so the class always has CSS.
+
+```tsx
+import type { PropsWithChildren } from 'react'
+import { Box } from 'styled-system/jsx'
+
+const palettes = {
+  failed: 'danger',
+  passed: 'success',
+  running: 'info',
+} as const
+
+interface StatusProps {
+  status: keyof typeof palettes
+}
+
+export function Status(props: PropsWithChildren<StatusProps>) {
+  return (
+    <Box
+      bgColor="colorPalette.surface.initial"
+      color="colorPalette.text.initial"
+      colorPalette={palettes[props.status]}
+    >
+      {props.children}
+    </Box>
+  )
+}
+```
+
+Only the palette can be a variable. Write the other values, such as
+`colorPalette.text.initial`, as plain strings so Panda can find them.
+
+On `2.0.0`, an app that uses `designSystem` gets no CSS for a runtime palette.
+Generate the palettes yourself until you upgrade:
+
+```ts title="panda.config.ts"
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  staticCss: {
+    css: [{ properties: { colorPalette: ['*'] } }],
+  },
+})
+```
+
+### Custom palettes
+
+To use your own colors as a palette, define them as semantic tokens and add the
+palette to `theme.colorPalette.include`. Without `include`, `colorPalette` can't
+find your colors.
+
+```ts title="panda.config.ts"
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  theme: {
+    extend: {
+      colorPalette: { include: ['forest.*'] },
+      semanticTokens: {
+        colors: {
+          forest: {
+            bg: { initial: { value: '#14532d' } },
+            text: { initial: { value: '#f0fdf4' } },
+          },
+        },
+      },
+    },
+  },
+})
+```
+
+Cerberus's own palettes stay available, and yours works as a runtime value too.
+
 ### Components
 
-Most built-in components in Cerberus support virtual colors via the `palette` prop. To override the `palette` with a custom palette in your theme, use the `css` prop to define the virtual color.
+Most built-in components in Cerberus support virtual colors via the `palette` prop. To override the `palette` with a [custom palette](#custom-palettes) in your theme, use the `css` prop to define the virtual color.
 
 <WarningAdmonition description="For virtual colors to work with Cerberus components, ensure your custom palette matches the naming convention used in the original palette you want to mirror." />
 

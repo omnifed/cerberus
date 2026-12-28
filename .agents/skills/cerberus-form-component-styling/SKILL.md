@@ -103,6 +103,19 @@ export default createCerberusConfig({
 })
 ```
 
+### Runtime color palettes
+
+`colorPalette` can be a variable, because every Cerberus palette is generated up
+front. The values that read it must be plain strings, so Panda can find them:
+
+```tsx
+<Box colorPalette={props.palette} color="colorPalette.text.initial" />
+```
+
+An app's own palette also needs `theme.extend.colorPalette.include: ['<name>.*']`
+in `panda.config.ts`. On `2.0.0`, an app with `designSystem` must also add
+`staticCss: { css: [{ properties: { colorPalette: ['*'] } }] }`.
+
 ### Custom Form Component with Field primitives
 
 ```tsx

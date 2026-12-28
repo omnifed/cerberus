@@ -145,6 +145,11 @@ token (`actions/create-github-app-token` with `CERBERUS_BOT_APP_ID`, see
 - **A new recipe is missing from `styled-system`** (e.g. `has no exported
   member`): run `pnpm codegen:panda`. The `tests` workspace builds its styles
   from the packaged design system, so it needs the whole chain.
+- **`staticCss` or `themes` from a preset go missing**: Panda merges the config
+  from `createCerberusConfig` last, so its values replace a preset's. Runtime
+  `colorPalette` values depend on the design system's `staticCss.css`. Check
+  changes to `config.ts` with `tests/panda-preset/config-resolution.test.ts`,
+  which reads the generated CSS.
 - **Large API pages can hang a browser** in docs dev. Check them with `curl`
   against the server-rendered HTML instead.
 - **Demos that pass primitives as children** to an abstraction need

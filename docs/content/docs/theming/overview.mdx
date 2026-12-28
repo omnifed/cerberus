@@ -191,6 +191,27 @@ Sample usage:
 </Box>
 ```
 
+### staticCss
+
+Panda only generates CSS for the styles it finds in your code. Use the
+`staticCss` config property to generate more, such as a style whose value is
+only known at runtime.
+
+```ts
+export default createCerberusConfig({
+  designSystem: '@cerberus-design/react',
+  staticCss: {
+    css: [{ properties: { opacity: ['0.4', '0.6'] } }],
+  },
+})
+```
+
+Your `css` rules are added to the ones from your design system and presets. You
+don't need a rule for [`colorPalette`](/docs/styling/virtual-color#runtime-values)
+or for theme presets: Cerberus includes them. On `2.0.0`, your config replaces the
+rules from the design system. See
+[known issues](/docs/get-started/migrating-to-v2#known-issues).
+
 ### strictTokens
 
 Use the `strictTokens` config property to enforce the usage of only design
