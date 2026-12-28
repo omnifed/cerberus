@@ -38,7 +38,7 @@ We ran it on all 525 examples from the 1.9.0 docs. The result type-checks agains
 
 ## Use Cerberus in Server Components
 
-In 2.0, importing Cerberus from a Server Component threw an error, so each page needed a client wrapper. In 2.1 you can import it anywhere.
+In 2.0, importing Cerberus from a Server Component threw an error, so each page needed a client wrapper. In 2.1 a Server Component can import it directly.
 
 <BehaviorDiagram show="server" />
 
@@ -72,7 +72,9 @@ export default async function TeamsPage() {
 }
 ```
 
-You still need `'use client'` for state and event handlers, as in any React app. [`CerberusProvider`](/docs/get-started/installation#step-7---add-the-cerberus-provider) goes in a client component too.
+One limit: [part overrides](/docs/components/composition#part-overrides) don't work from a Server Component. `<Popover><Popover.Trigger>` puts the trigger inside the popover there. Put `'use client'` on the file that uses them, or write out the parts from `Popover.Root`.
+
+You also need `'use client'` for state and event handlers, as in any React app. [`CerberusProvider`](/docs/get-started/installation#step-7---add-the-cerberus-provider) goes in a client component too.
 
 ## Nest any theme
 
@@ -142,7 +144,7 @@ Then check these:
 | What changed                    | What to do                                                                                                  |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `<Tag palette="action">`        | It's a type error now, because it never had styles. Use `secondaryAction`.                                  |
-| Closable `Tag`s                 | They have a new design, with text that passes WCAG AA in every theme.                                       |
+| A closable `Tag`                | It has a new design, with text that passes WCAG AA in every theme.                                          |
 | `secondaryAction`               | `Button`, `IconButton`, `Tabs` and `Tag` now show its colors. In 2.0 they were missing.                     |
 | `_dark`, `_light` and `_system` | They now also apply on the element that sets the mode. In `globalCss`, a class selector now wins over them. |
 

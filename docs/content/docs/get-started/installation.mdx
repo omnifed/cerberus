@@ -232,8 +232,9 @@ export function Save() {
 <NoteAdmonition
   description={
     <>
-      In 2.1 and newer, you can import Cerberus in Server Components too. In
-      2.0, import it only from client components: see the{' '}
+      In 2.1 and newer, you can import Cerberus in Server Components too, but
+      part overrides (such as a Popover.Trigger inside Popover) only work in
+      client components. In 2.0, import it only from client components: see the{' '}
       <a href="/docs/get-started/migrating-to-v2#known-issues">known issues</a>.
     </>
   }
