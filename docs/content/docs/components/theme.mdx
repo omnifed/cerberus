@@ -29,11 +29,31 @@ parts of it.
 
 <Example path="components/theme" demo="nested" />
 
+The nearest `Theme` always wins, whatever the theme and mode of the page or of
+the sections around it. `_dark`, `_light` and `_system` styles follow it too, on
+the section and inside it, however deep you nest.
+
+Color modes use CSS
+[`@scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope) from 2.1. See
+[browser support](/docs/get-started/installation#browser-support).
+
 #### Cerberus inside another theme
 
-You can nest any theme preset inside Cerberus without extra setup. To nest
-Cerberus inside another theme, add it to `staticCss.themes`. Otherwise the nested
-section keeps the outer theme's colors.
+You can nest any theme inside any other without extra setup, Cerberus included:
+
+```tsx
+<Theme theme="acheron">
+  <Theme theme="cerberus">Uses the Cerberus colors</Theme>
+</Theme>
+```
+
+Before 2.1, a nested section could keep the mode or the theme around it, and
+Cerberus had to be in `staticCss.themes`. You can remove it from there if you
+nest Cerberus only with `Theme`.
+
+You still need it if you set `data-panda-theme="cerberus"` by hand, without a
+`light`, `dark` or `system` class on the same element. Otherwise the section
+keeps the outer theme's colors. It adds about 77 KB of CSS (4 KB gzipped).
 
 ```ts title="panda.config.ts"
 import { createCerberusConfig } from '@cerberus/panda-preset'
@@ -48,13 +68,8 @@ export default createCerberusConfig({
 })
 ```
 
-```tsx
-<Theme theme="acheron">
-  <Theme theme="cerberus">Uses the Cerberus colors</Theme>
-</Theme>
-```
-
-It's opt-in because it adds about 77 KB of CSS (4 KB gzipped).
+A nested Cerberus section sets every Cerberus token again. If you override a
+token's CSS variable on `:root`, override it on the section too.
 
 ### Portalled
 
@@ -83,5 +98,5 @@ export default (Page = ({ children }) => {
 | Prop          | Type      | Required | Default     | Description                                                                                         |
 | ------------- | --------- | -------- | ----------- | --------------------------------------------------------------------------------------------------- |
 | **`asChild`** | `boolean` | false    | `undefined` | Use the provided child element as the default rendered element, combining their props and behavior. |
-| **`mode`**    | `Modes`   | false    | `undefined` | The mode to use for the scoped block.                                                               |
-| **`theme`**   | `Themes`  | false    | `undefined` | The theme to use for the scoped block.                                                              |
+| **`mode`**    | `Modes`   | false    | `light`     | The mode to use for the scoped block.                                                               |
+| **`theme`**   | `Themes`  | false    | `cerberus`  | The theme to use for the scoped block.                                                              |

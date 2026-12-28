@@ -44,6 +44,9 @@ src/
   explicit type (no slow types), e.g. `export const tag: RecipeConfig<RecipeVariantRecord> = defineRecipe(...)`.
 - **Styles**: semantic tokens only (`page.text.initial`, `danger.border.initial`).
   No raw colors or pixel values.
+- **Color modes**: `_dark`, `_light` and `_system` come from `nearestMode` in
+  `conditions.ts`. Panda builds every theme's token rules from them too, so run
+  `tests/panda-preset/nested-themes.test.tsx` after you change one.
 
 See [create-preset-recipe](./create-preset-recipe.md) for recipes.
 

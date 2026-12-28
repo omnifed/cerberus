@@ -230,3 +230,18 @@ Then switch themes with `data-panda-theme="acheron"`, or with the
 [Theme](/docs/components/theme) component.
 
 <NoteAdmonition description="With pnpm, use catalogs to keep the Cerberus and Panda CSS versions in step." />
+
+## Browser support <FeatureBadge since="2.1.0" />
+
+Color modes use CSS
+[`@scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope), which needs
+these versions or newer:
+
+| Browser         | Version |
+| --------------- | ------- |
+| Chrome and Edge | 118     |
+| Safari          | 17.4    |
+| Firefox         | 146     |
+
+In an older browser the `light` and `dark` classes do nothing, and the page
+follows the operating system.

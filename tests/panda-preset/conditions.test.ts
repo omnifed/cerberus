@@ -2,12 +2,19 @@ import { describe, test, expect } from 'bun:test'
 import { conditions } from '@cerberus/panda-preset'
 
 describe('conditions', () => {
-  test('should have a system selector', () => {
-    expect(conditions?.system).toEqual('.system &')
+  // nested-themes.test.tsx tests which mode wins
+  test.each([
+    ['light', '@scope (.light) to (.dark, .system)'],
+    ['dark', '@scope (.dark) to (.light, .system)'],
+    ['system', '@scope (.system) to (.light, .dark)'],
+  ])('should scope %s to the next mode', (mode, scope) => {
+    expect(Object.keys(conditions?.[mode] ?? {})).toEqual([scope])
   })
 
   test('should have a pinned', () => {
-    expect(conditions?.pinned).toEqual('&:is([data-pinned], [data-state=pinned])')
+    expect(conditions?.pinned).toEqual(
+      '&:is([data-pinned], [data-state=pinned])',
+    )
   })
 
   test('should have a leftPinned', () => {
@@ -23,11 +30,15 @@ describe('conditions', () => {
   })
 
   test('should have a screenReaderOnly', () => {
-    expect(conditions?.screenReaderOnly).toEqual('&:is([data-screen-reader-only=true])')
+    expect(conditions?.screenReaderOnly).toEqual(
+      '&:is([data-screen-reader-only=true])',
+    )
   })
 
   test('should have an isOver', () => {
-    expect(conditions?.isOver).toEqual('&:is([data-over=true], [data-dragging])')
+    expect(conditions?.isOver).toEqual(
+      '&:is([data-over=true], [data-dragging])',
+    )
   })
 
   test('should have an isDropped', () => {
@@ -53,7 +64,9 @@ describe('conditions', () => {
   })
 
   test('should have an open', () => {
-    expect(conditions?.open).toEqual('&:is([open], [data-open], [data-state=open])')
+    expect(conditions?.open).toEqual(
+      '&:is([open], [data-open], [data-state=open])',
+    )
   })
 
   test('should have a closed', () => {
@@ -79,7 +92,9 @@ describe('conditions', () => {
   })
 
   test('should have an indeterminate', () => {
-    expect(conditions?.indeterminate).toEqual('&:is([data-state=indeterminate])')
+    expect(conditions?.indeterminate).toEqual(
+      '&:is([data-state=indeterminate])',
+    )
   })
 
   test('should have a highEmphasis', () => {
@@ -111,11 +126,15 @@ describe('conditions', () => {
   })
 
   test('should have a startIndicator', () => {
-    expect(conditions?.startIndicator).toEqual('&:is([data-indicator-position=start])')
+    expect(conditions?.startIndicator).toEqual(
+      '&:is([data-indicator-position=start])',
+    )
   })
 
   test('should have an endIndicator', () => {
-    expect(conditions?.endIndicator).toEqual('&:is([data-indicator-position=end])')
+    expect(conditions?.endIndicator).toEqual(
+      '&:is([data-indicator-position=end])',
+    )
   })
 
   test('should have an xsSize', () => {
@@ -201,7 +220,9 @@ describe('conditions', () => {
   })
 
   test('should have a page', () => {
-    expect(conditions?.page).toEqual('&:is([data-type=page], [data-type=loading])')
+    expect(conditions?.page).toEqual(
+      '&:is([data-type=page], [data-type=loading])',
+    )
   })
 
   test('should have a action', () => {
@@ -209,7 +230,9 @@ describe('conditions', () => {
   })
 
   test('should have a secondaryAction', () => {
-    expect(conditions?.secondaryAction).toEqual('&:is([data-type=secondaryAction])')
+    expect(conditions?.secondaryAction).toEqual(
+      '&:is([data-type=secondaryAction])',
+    )
   })
 
   test('should have a info', () => {
@@ -225,7 +248,9 @@ describe('conditions', () => {
   })
 
   test('should have a danger', () => {
-    expect(conditions?.danger).toEqual('&:is([data-type=danger], [data-type=error])')
+    expect(conditions?.danger).toEqual(
+      '&:is([data-type=danger], [data-type=error])',
+    )
   })
 
   test('should have a isComplete', () => {
@@ -235,11 +260,15 @@ describe('conditions', () => {
   })
 
   test('should have a today', () => {
-    expect(conditions?.today).toEqual('&:is([data-today=true], [data-date=today])')
+    expect(conditions?.today).toEqual(
+      '&:is([data-today=true], [data-date=today])',
+    )
   })
 
   test('should have a pastDay', () => {
-    expect(conditions?.pastDay).toEqual('&:is([data-past-day=true], [data-date=past])')
+    expect(conditions?.pastDay).toEqual(
+      '&:is([data-past-day=true], [data-date=past])',
+    )
   })
 
   test('should have an inRange', () => {
@@ -255,7 +284,9 @@ describe('conditions', () => {
   })
 
   test('should have a horizontal orientation', () => {
-    expect(conditions?.horizontal).toEqual('&:is([data-orientation=horizontal])')
+    expect(conditions?.horizontal).toEqual(
+      '&:is([data-orientation=horizontal])',
+    )
   })
 
   test('should have a vertical orientation', () => {
@@ -299,7 +330,9 @@ describe('conditions', () => {
   })
 
   test('should have a reverse state', () => {
-    expect(conditions?.reverse).toEqual('&:is([data-reverse], [data-reverse=true])')
+    expect(conditions?.reverse).toEqual(
+      '&:is([data-reverse], [data-reverse=true])',
+    )
   })
 
   test('should have a sideBottom', () => {

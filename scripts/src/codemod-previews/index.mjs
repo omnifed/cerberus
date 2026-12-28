@@ -121,7 +121,18 @@ function prune(css) {
   root.walkRules((rule) => {
     if (rule.parent.type === 'atrule' && rule.parent.name === 'media') return
     const selectors = rule.selectors
-    if (selectors.some((s) => /^:where\(:root, ?:host\)$|^:root$/.test(s))) {
+    // v2 scopes a color mode: `@scope (.dark) to (…) { [theme]:where(:scope) }`
+    const scope =
+      rule.parent.type === 'atrule' && rule.parent.name === 'scope'
+        ? /^\(\.(light|dark)\)/.exec(rule.parent.params)?.[1]
+        : undefined
+    if (scope) {
+      if (selectors.includes('[data-panda-theme=cerberus]:where(:scope)')) {
+        set(tokens[scope], rule)
+      }
+    } else if (
+      selectors.some((s) => /^:where\(:root, ?:host\)$|^:root$/.test(s))
+    ) {
       set(tokens.base, rule)
     } else if (selectors.includes('[data-panda-theme=cerberus]')) {
       set(tokens.base, rule)

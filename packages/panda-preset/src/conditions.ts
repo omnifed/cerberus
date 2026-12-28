@@ -1,7 +1,43 @@
 import { Config, defineConditions } from '@pandacss/dev/define'
 
+type Mode = 'light' | 'dark' | 'system'
+
+const MODES: Mode[] = ['light', 'dark', 'system']
+const THEME = '[data-panda-theme]'
+
+/**
+ * A color mode condition that matches where the mode is the nearest one: from
+ * the element with its class, down to the next element with another mode.
+ *
+ * Panda also builds the token rules of every theme from it.
+ *
+ * `:where()` keeps `:scope` out of the specificity. A scoped rule wins a tie
+ * with an unscoped one, whatever their order, so as `:scope` it would make
+ * `_dark` beat `_hover` and every other state.
+ */
+function nearestMode(mode: Mode): Record<string, Record<string, '@slot'>> {
+  const others = MODES.filter((name) => name !== mode).map((name) => `.${name}`)
+  const root = ':where(:scope)'
+
+  return {
+    [`@scope (.${mode}) to (${others.join(', ')})`]: {
+      [[
+        // Inside the mode
+        `${root} &`,
+        // On the element that sets the mode, such as a `<Theme>`
+        `&${root}`,
+        // A theme's tokens on a mode class without a theme of its own, unless
+        // another theme is nearer
+        `&:where(${THEME}) ${root}:not(:where(${THEME}, :is(& ${THEME}:not(&)) *))`,
+      ].join(', ')]: '@slot',
+    },
+  }
+}
+
 export const conditions: Config['conditions'] = defineConditions({
-  system: '.system &',
+  light: nearestMode('light'),
+  dark: nearestMode('dark'),
+  system: nearestMode('system'),
 
   // visual states
   open: '&:is([open], [data-open], [data-state=open])',
@@ -26,7 +62,8 @@ export const conditions: Config['conditions'] = defineConditions({
   screenReaderOnly: '&:is([data-screen-reader-only=true])',
 
   // input states
-  checked: '&:is(:checked, [data-checked], [aria-checked=true], [data-state=checked])',
+  checked:
+    '&:is(:checked, [data-checked], [aria-checked=true], [data-state=checked])',
   indeterminate: '&:is([data-state=indeterminate])',
   dataReadOnly: '&:is([data-readonly])',
   userInvalid: '&:is(:user-invalid, [aria-invalid], [data-invalid])',

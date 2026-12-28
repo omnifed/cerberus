@@ -51,6 +51,7 @@ Each preset registers its own theme in `staticCss.themes`, so you don't need
 to list it. Switch to the theme with `data-panda-theme="acheron"` on any
 element.
 
-The exception is Cerberus itself: to use it inside another theme, add
-`staticCss: { themes: ['cerberus'] }`. See
+To use a theme for part of a page, wrap that part in
+[`Theme`](/docs/components/theme#nested). The one case that needs setup is the
+bare `data-panda-theme="cerberus"` attribute inside another theme. See
 [Cerberus inside another theme](/docs/components/theme#cerberus-inside-another-theme).

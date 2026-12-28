@@ -488,8 +488,8 @@ css({ _cerberusTheme: { bgColor: 'page.surface.initial' } })
 css({ _themeCerberus: { bgColor: 'page.surface.initial' } })
 ```
 
-The color mode conditions use Panda's names. They match the mode class on an
-ancestor:
+The color mode conditions use Panda's names. They match the nearest mode class.
+From 2.1, that includes one on the element itself:
 
 | v1            | v2        |
 | ------------- | --------- |
@@ -2097,6 +2097,7 @@ These affect `2.0.0`. Version 2.1 fixes all of them. Until you're on it, use the
 | A bare `DatePicker.Input` covers the page                                  | **Fixed in 2.1.** On `2.0.0`, use `DatePicker.InputGroup`                |
 | A runtime `colorPalette` has no CSS with `designSystem`                    | **Fixed in 2.1.** On `2.0.0`, add `colorPalette` to `staticCss`          |
 | `createCerberusConfig` drops `staticCss` from Promise presets              | **Fixed in 2.1.** On `2.0.0`, await the preset before you pass it        |
+| A nested `<Theme>` can keep the page's mode or theme                       | **Fixed in 2.1.** `2.0.0` has no workaround                              |
 
 <Details id="each-issue-in-full" title="Each issue in full">
 
@@ -2122,6 +2123,11 @@ These affect `2.0.0`:
   another preset registers a theme. Presets passed by name, or nested in another
   preset, have the same problem. Fixed in 2.1. On `2.0.0`, import or await the
   preset, then pass it to `presets` directly.
+- **A nested `<Theme>` can keep the page's mode or theme**
+  ([#2973](https://github.com/omnifed/cerberus/issues/2973)). `<Theme mode="dark">`
+  could render light on a light page, and a section could mix its colors with the
+  page theme's. Fixed in 2.1, where `<Theme theme="cerberus">` also works inside
+  another theme without `staticCss.themes`.
 - **`useTheme().updateMode` doesn't update the page.** In `2.0.0` it stores the
   mode but doesn't add the `light`, `dark` or `system` class to `<html>`. Fixed in 2.1. On `2.0.0`, set the class on `document.documentElement`
   yourself.

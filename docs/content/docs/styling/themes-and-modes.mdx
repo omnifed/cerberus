@@ -54,6 +54,9 @@ You can also nest themes and color modes within your application using the [`The
 </html>
 ```
 
+The nearest `Theme` wins, whatever the page uses. Set both props if you want to
+keep the page's theme: `theme` defaults to `cerberus` and `mode` to `light`.
+
 ## Custom Themes and Color Modes
 
 You can create your own themes and modes by extending your `panda.config.ts` file. For more information, check out the [Multi-Theme Support](https://panda-css.com/docs/guides/multiple-themes) sections in the PandaCSS documentation.
