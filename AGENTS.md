@@ -71,8 +71,10 @@ Keep it current when you rename or remove a public API.
 | Codemod before/after previews   | `pnpm generate:previews` (after recipe or token changes) |
 
 Before you say work is done, run what CI runs: `pnpm lint:ox`, `pnpm lint`,
-`pnpm test` and `pnpm generate:check`. Formatting is automatic (Oxfmt runs in
-the pre-commit hook), so don't hand-format.
+`pnpm test` and `pnpm generate:check`. If you changed anything under `docs/`, also
+run `pnpm --filter docs build`: `pnpm lint` doesn't type-check the docs site, so
+demo type errors otherwise only show up in the Vercel build. Formatting is
+automatic (Oxfmt runs in the pre-commit hook), so don't hand-format.
 
 ## Workflows
 

@@ -4,14 +4,14 @@
 
 ## Learned rules
 
-- When starting work on GitHub issues, assign the user to each issue so other contributors know it is taken.
+- When you start work on a GitHub issue, assign the user to it (`gh issue edit <number> --add-assignee @me`) so other contributors know it is taken.
 
-- Whenever the API generator is run, also run the code-gen docs generation and push the result.
+- Whenever you run `pnpm generate:api`, also run `pnpm generate:docs` and push its output with the same change.
 
 - Use @cerberus-design/react as the npm package name in docs and code; the @cerberus npm scope is taken, while the JSR scope is cerberus.
 
 - In docs, promote Cerberus APIs (Table API, cerberus factory) over raw Panda APIs wherever possible, including in demos.
 
-- Keep PandaCSS, Ark UI, and React on their latest versions in the workspace to ensure compatibility.
+- Keep Panda CSS, Ark UI, Zag, and React on their latest releases, and keep the Panda, Ark UI, and Zag package versions matching each other, so they stay compatible.
 
 <!-- end claude-reflect -->
