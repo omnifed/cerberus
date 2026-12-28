@@ -365,7 +365,7 @@ const nextConfig: NextConfig = {
 }
 ```
 
-If you have v1 aliases for single paths, such as `styled-system/jsx`, replace them all with this one. The codemod only changes their `.mjs` to `.js`, and v2 imports paths they don't cover.
+If you have v1 aliases for single paths, such as `styled-system/jsx`, replace them all with this one. v2 also imports `styled-system/jsx/factory`, which most v1 configs leave out. In `resolveAlias`, the codemod replaces a set that leaves something out, and changes `.mjs` to `.js` in a complete one. With `outExtension: 'mjs'`, keep one alias for each path: Turbopack doesn't find an `index.mjs` through `styled-system/*`.
 
 <Details id="aliases-in-detail" title="Aliases in detail">
 
@@ -827,7 +827,7 @@ nothing. The codemod drops the ones marked †.
 
 ### 6. Changed behavior
 
-These changes compile in both versions but render differently, so neither `tsc` nor a passing build finds them. Four rules explain most of them, and the rest are listed by component.
+These changes compile in both versions but render differently, so neither `tsc` nor a passing build finds them. A few rules explain most of them, and the rest are listed by component.
 
 #### Parts need their root
 
@@ -1032,6 +1032,71 @@ them to change when you upgrade, and check them in your theme.
 
 </Details>
 
+#### The d style prop
+
+`d` is not short for `display`. In Panda it's the SVG path property. In v1, `d="flex"` could still work, because it got the same class name as `display="flex"` and picked up its CSS if any other file used that. v2's class names don't collide, so `d` never sets the display.
+
+```tsx title="v1"
+<Box d="flex" />
+```
+
+```tsx title="v2"
+<Box display="flex" />
+```
+
+The codemod renames `d` when its value is a display keyword, in style props and in `css()`, `cva()` and patterns. It leaves a `path` alone, and adds a TODO where it can't tell. If the element was never `flex` in v1, it is now, so look at the ones it renames.
+
+#### Conditional spreads
+
+Panda v2 generates CSS for only one of the values when an object spreads the same property more than once behind `&&`. There's no warning: the class is on the element, but its CSS doesn't exist. The codemod doesn't change these. It's a [bug in Panda](https://github.com/chakra-ui/panda/issues/4202).
+
+```tsx title="Missing CSS in v2"
+// No CSS for green
+css({
+  ...(isDone && { stroke: 'green' }),
+  ...(!isDone && { stroke: 'gray' }),
+})
+
+// No CSS for red
+css({ fill: 'red', ...(isDone && { fill: 'blue' }) })
+```
+
+Pass each object as its own argument, or put the condition in the value:
+
+```tsx title="Works in v2"
+css(isDone && { stroke: 'green' }, !isDone && { stroke: 'gray' })
+
+css({ fill: isDone ? 'blue' : 'red' })
+```
+
+Style props have the same problem: write `<Box fill={isDone ? 'blue' : 'red'} />`, not a spread after `fill`. A ternary in the spread, `...(isDone ? a : b)`, works. To find these, run `git grep -nE "\.\.\.\(.* && \{"`.
+
+#### The cssgen:done hook
+
+In v1, a `cssgen:done` hook could return new CSS, and Panda wrote that. Panda v2 still calls the hook, but ignores what it returns. The codemod adds a TODO to a hook that returns CSS. One that only reads it, such as a size check, works as before.
+
+Move the change to a PostCSS plugin that runs after Panda. Next.js needs the absolute path here:
+
+```js title="postcss.config.cjs"
+const path = require('node:path')
+
+module.exports = {
+  plugins: {
+    '@pandacss/dev/postcss': {},
+    [path.join(process.cwd(), 'postcss-app-url.cjs')]: {},
+  },
+}
+```
+
+If you write the CSS with `panda cssgen`, change the file in a script that runs after it. Hooks also moved in v2: a `hooks` key in the config is an error, so put them in `plugins: [{ name: 'local', hooks: { … } }]`.
+
+#### Accordion headings and prose width
+
+These look different on purpose:
+
+- **Accordion:** at the default size, headings are 20px semibold. v1 drew them at 16px regular. The padding is tighter, the content lines up with the heading, and the last item has no line under it.
+- **`prose`:** `maxW="prose"` is `60ch`. It was `65ch` in v1. The value comes from Panda's own preset. For the old width, write `maxW="65ch"`.
+
 <StepDone step={6}>
 
 **Done when:** Every page that uses a listed component has been opened and looks right.
@@ -1111,6 +1176,7 @@ Every renamed part, changed prop and changed behavior, by component. The codemod
 
 <By who="you">Check these yourself</By>
 
+- At the default size, headings are 20px semibold instead of 16px regular, the padding is tighter, and the last item has no line under it. This is the v2 design.
 - At `size="sm"` the chevron is 16px. v1 drew it at 24px at every size. The finish step keeps 24px where it can see the group. By hand, add `<Accordion.ItemIndicator h="6" w="6" />` inside the group.
 
 <Details title="Full notes and examples">

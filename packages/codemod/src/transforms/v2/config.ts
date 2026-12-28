@@ -6,6 +6,8 @@
  * - the `panda.buildinfo.json` entry leaves `include`
  * - `jsxFactory: 'cerberus'` is removed (`createCerberusConfig` sets `styled`)
  * - `clean` is removed: Panda v2 dropped it for `panda codegen --clean`
+ * - a `cssgen:done` hook that returns CSS is flagged, in the config or in a
+ *   plugin's own file: Panda v2 calls it but ignores what it returns
  *
  * `designSystem` is the name the app installs the package under, read from
  * the nearest `package.json` through its catalog and `node_modules`: the
@@ -20,6 +22,7 @@ import {
   type Dependency,
 } from '../../packages'
 import { findReferences, jsTransform, lineOf, removeStatement } from '../js'
+import { cssgenHooks, CSSGEN_SECTION } from './cssgen-hook'
 
 const PRESET_SOURCES = new Set([
   '@cerberus/panda-preset',
@@ -50,12 +53,13 @@ export const config = jsTransform(
     name: 'v2/config',
     title: 'Panda config',
     summary: 'createCerberusPreset() → designSystem',
-    sections: ['fonts'],
+    sections: ['fonts', CSSGEN_SECTION],
     description:
       "presets: [createCerberusPreset()] → designSystem, drops the buildinfo include, jsxFactory: 'cerberus' and clean",
   },
   ({ j, root, context }) => {
     let changed = false
+    cssgenHooks({ j, root, context })
 
     // The local names the file imports the preset helpers under
     const locals = new Map<string, string>()

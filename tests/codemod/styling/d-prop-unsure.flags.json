@@ -1,0 +1,8 @@
+[
+  "7 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. If this ends up as a style prop or in css(), rename d to display.",
+  "10 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. If this value is a display, rename d to display.",
+  "12 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. If this ends up as a style prop or in css(), rename d to display.",
+  "14 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. This already sets display too: remove d, or keep the value you want.",
+  "16 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. If this value is a display, rename d to display.",
+  "18 d-style-prop: d is the SVG path property in Panda, not display, so v2 applies no display here. This already sets display too: remove d, or keep the value you want."
+]

@@ -1,0 +1,4 @@
+[
+  "6 styled-system-alias: Cerberus v2 files also import styled-system/jsx, styled-system/jsx/factory, styled-system/patterns, styled-system/recipes, which these aliases don't cover. Use one alias for the whole folder: 'styled-system' and its absolute path.",
+  "12 styled-system-alias: Cerberus v2 files also import styled-system/jsx/factory, styled-system/patterns, styled-system/recipes, which these aliases don't cover. Use one alias for the whole folder: 'styled-system/*': './styled-system/*', with the path of your folder."
+]

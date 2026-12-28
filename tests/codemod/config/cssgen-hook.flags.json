@@ -1,0 +1,9 @@
+[
+  "16 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "25 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "27 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "29 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "31 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "33 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+  "35 cssgen-done-return: Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file."
+]

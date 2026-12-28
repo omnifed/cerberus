@@ -1,10 +1,13 @@
 import {
   CONDITION_RENAMES,
   FONT_VARIABLES,
+  STYLED_SYSTEM_FOLDERS,
   styledName,
   styling,
 } from '@cerberus-design/codemod'
 import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describeFixtures } from '../utils/fixtures'
 import { applyTransform } from '../utils/run-transform'
 
@@ -65,4 +68,26 @@ describe('v2/styling', () => {
       "const a = 'it\\'s var(--font-body)'\nconst b = `\\u0041 var(--font-mono)`\n",
     )
   })
+})
+
+test('the alias rule knows every styled-system folder v2 imports', () => {
+  const packages = path.resolve(import.meta.dir, '../../../packages')
+  const imported = new Set<string>()
+  for (const name of ['react', 'data-grid', 'signals']) {
+    const src = path.join(packages, name, 'src')
+    for (const file of readdirSync(src, {
+      recursive: true,
+      encoding: 'utf8',
+    })) {
+      if (!/\.tsx?$/.test(file)) continue
+      const source = readFileSync(path.join(src, file), 'utf8')
+      // Types leave no import in dist
+      for (const [, folder] of source.matchAll(
+        /^(?!import type|export type).*from 'styled-system\/([\w/-]+)'/gm,
+      )) {
+        if (folder !== 'types') imported.add(folder)
+      }
+    }
+  }
+  expect([...imported].sort()).toEqual([...STYLED_SYSTEM_FOLDERS].sort())
 })
