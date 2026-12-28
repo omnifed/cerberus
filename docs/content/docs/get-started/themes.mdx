@@ -50,3 +50,7 @@ export default createCerberusConfig({
 Each preset registers its own theme in `staticCss.themes`, so you don't need
 to list it. Switch to the theme with `data-panda-theme="acheron"` on any
 element.
+
+The exception is Cerberus itself: to use it inside another theme, add
+`staticCss: { themes: ['cerberus'] }`. See
+[Cerberus inside another theme](/docs/components/theme#cerberus-inside-another-theme).
