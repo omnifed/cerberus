@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
+import { uncoveredFolders } from '../transforms/v2/bundler-alias'
 import type { Look } from './behavior'
 
 const KEY = 'styled-system/*'
@@ -93,6 +94,43 @@ export function styledSystemFolder(cwd: string): string {
   return (outdir || 'styled-system').replace(/^\.\//, '').replace(/\/$/, '')
 }
 
+const BUNDLER_LOOK = 'The bundler’s styled-system alias'
+
+/**
+ * An alias in a bundler config that can't build Cerberus v2: Turbopack's
+ * without its `/*`, or aliases for single folders that leave some out.
+ */
+function brokenAlias(
+  source: string,
+  next: boolean,
+): { line: number; why: string } | null {
+  const at = (index: number, why: string) => ({
+    line: source.slice(0, index).split('\n').length,
+    why: `${why}, so your build can’t resolve it from a Cerberus file.`,
+  })
+  if (/(['"`])styled-system\/\*\1\s*:/.test(source)) return null
+  const turbopack = next && /(['"`])styled-system\1\s*:\s*['"`]/.exec(source)
+  if (turbopack) {
+    return at(
+      turbopack.index,
+      'Turbopack reads this styled-system alias as one file',
+    )
+  }
+  // webpack and Vite: 'styled-system': path.resolve(…) covers every folder
+  if (/(['"`])styled-system\$?\1/.test(source)) return null
+  const single = [
+    ...source.matchAll(
+      /(['"`])(styled-system\/[^'"`*\n]+)\1\s*\]?\s*(?:[:,]|=(?!=))/g,
+    ),
+  ]
+  const missing = uncoveredFolders(single.map((match) => match[2]))
+  if (!single.length || !missing.length) return null
+  return at(
+    single[0].index,
+    `These aliases leave out ${missing.map((f) => `styled-system/${f}`).join(', ')}`,
+  )
+}
+
 /** What to look at when the alias, or a bundler's copy of it, isn't there. */
 export function aliasLooks(cwd: string, unsure?: string): Look[] {
   const looks: Look[] = []
@@ -105,16 +143,24 @@ export function aliasLooks(cwd: string, unsure?: string): Look[] {
     })
   }
   const [bundler] = configs(cwd, /^(?:next|vite)\.config\.[cm]?[jt]s$/)
-  if (
-    bundler &&
-    !readFileSync(path.join(cwd, bundler), 'utf8').includes('styled-system')
-  ) {
-    looks.push({
-      file: bundler,
-      line: 1,
-      title: 'The bundler’s styled-system alias',
-      text: 'If your build can’t resolve styled-system from a Cerberus file, add an alias here too. The migration guide’s §3 has the code.',
-    })
+  if (bundler) {
+    const source = readFileSync(path.join(cwd, bundler), 'utf8')
+    const broken = brokenAlias(source, bundler.startsWith('next'))
+    if (broken) {
+      looks.push({
+        file: bundler,
+        line: broken.line,
+        title: BUNDLER_LOOK,
+        text: `${broken.why} The migration guide’s §3 has the alias that works.`,
+      })
+    } else if (!source.includes('styled-system')) {
+      looks.push({
+        file: bundler,
+        line: 1,
+        title: BUNDLER_LOOK,
+        text: 'If your build can’t resolve styled-system from a Cerberus file, add an alias here too. The migration guide’s §3 has the code.',
+      })
+    }
   }
   return looks
 }

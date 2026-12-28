@@ -48,6 +48,26 @@ CODEMOD_RECORD=1 pnpm --filter tests exec bun test codemod/behavior
 +   designSystem: '@cerberus-design/react',
 ```
 
+### Panda plugins
+
+**cssgen:done returns CSS**: TODO `cssgen-done-return`
+
+```ts
+export const plugin = {
+  name: 'app-url',
+  hooks: { 'cssgen:done': ({ content }) => content.replace('/a', '/b') },
+}
+```
+
+**cssgen:done only reads it**: unchanged
+
+```ts
+export const plugin = {
+  name: 'size',
+  hooks: { 'cssgen:done': ({ content }) => console.log(content.length) },
+}
+```
+
 ### Color modes and themes
 
 **conditions**: rewritten
@@ -119,6 +139,27 @@ export const setMode = (mode: string) => {
 ```diff
 - import { css } from '../styled-system/css/index.mjs'
 + import { css } from '../styled-system/css/index.js'
+```
+
+**Turbopack aliases that leave out a folder**: rewritten
+
+```diff
+-       'styled-system/css': './styled-system/css/index.mjs',
+-       'styled-system/jsx': './styled-system/jsx/index.mjs',
++       'styled-system/*': './styled-system/*',
+```
+
+**d as display**: rewritten
+
+```diff
+- <Box d="flex"><p className={css({ d: { base: 'none', md: 'block' } })}>Hi</p></Box>
++ <Box display="flex"><p className={css({ display: { base: 'none', md: 'block' } })}>Hi</p></Box>
+```
+
+**d on a path, and on an unknown component**: TODO `d-style-prop`
+
+```tsx
+<Card d="flex"><styled.path d="none" /></Card>
 ```
 
 **a removed type**: TODO `css-properties-type-removed`
@@ -962,6 +1003,7 @@ Rules the samples above don't show:
 - `panda-spec-file`: An import of a Panda v1 spec file
 - `mjs-path-unconfirmed`: A `styled-system` `.mjs` path, with no Panda config the codemod can read
 - `mjs-path-extension`: A `styled-system` `.mjs` path, whose Panda config sets `outExtension`
+- `styled-system-alias`: Bundler aliases for single `styled-system` folders, without all the ones Cerberus v2 imports
 - `csstype-import-removed`: An import of `styled-system/types/csstype` (`Property`…)
 - `prop-type-import-removed`: An import of `styled-system/types/prop-type` (`UtilityValues`…)
 - `token-category-type-removed`: The `TokenCategory` type from `styled-system/tokens`

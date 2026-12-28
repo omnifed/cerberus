@@ -648,6 +648,24 @@ export default createCerberusConfig({
 })`,
     },
   ],
+  'Panda plugins': [
+    {
+      when: 'cssgen:done returns CSS',
+      file: 'plugins.ts',
+      code: `export const plugin = {
+  name: 'app-url',
+  hooks: { 'cssgen:done': ({ content }) => content.replace('/a', '/b') },
+}`,
+    },
+    {
+      when: 'cssgen:done only reads it',
+      file: 'plugins.ts',
+      code: `export const plugin = {
+  name: 'size',
+  hooks: { 'cssgen:done': ({ content }) => console.log(content.length) },
+}`,
+    },
+  ],
   'Color modes and themes': [
     {
       when: 'conditions',
@@ -696,6 +714,21 @@ export default createCerberusConfig({
       when: '.mjs paths',
       file: 'src/css.ts',
       code: "import { css } from '../styled-system/css/index.mjs'\nexport const box = css({ p: 'md' })",
+    },
+    {
+      when: 'Turbopack aliases that leave out a folder',
+      file: 'next.config.ts',
+      code: "export default {\n  turbopack: {\n    resolveAlias: {\n      'styled-system/css': './styled-system/css/index.mjs',\n      'styled-system/jsx': './styled-system/jsx/index.mjs',\n    },\n  },\n}",
+    },
+    {
+      when: 'd as display',
+      also: "import { css } from 'styled-system/css'\nimport { Box } from 'styled-system/jsx'",
+      code: "<Box d=\"flex\"><p className={css({ d: { base: 'none', md: 'block' } })}>Hi</p></Box>",
+    },
+    {
+      when: 'd on a path, and on an unknown component',
+      also: "import { styled } from 'styled-system/jsx'\nimport { Card } from './card'",
+      code: '<Card d="flex"><styled.path d="none" /></Card>',
     },
     {
       when: 'a removed type',

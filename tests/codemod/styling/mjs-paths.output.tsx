@@ -7,7 +7,7 @@ const recipes = require('styled-system/recipes/index.js')
 
 export const turbopack = {
   resolveAlias: {
-    'styled-system/jsx': './styled-system/jsx/index.js',
+    'styled-system/*': './styled-system/*',
   },
 }
 
