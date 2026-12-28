@@ -7,7 +7,8 @@ export const version = currentVersion
 // (tests/scripts/release.test.ts checks both).
 export const npmPackages = ['react', 'signals', 'data-grid', 'codemod']
 
-// Order matters
+// Order matters. Each has its own jsr-publish-* job in release.yml, which the
+// same test checks.
 export const jsrPackages = [
   'figma',
   'tokens',

@@ -1,18 +1,22 @@
 /**
- * The npm packages the release pipeline publishes: `npmPackages` (canary,
- * `publish-canary.mjs`) and the hand-written `npm-publish-<name>` jobs in
- * `release.yml` (stable) must list the same packages, and every
- * `@cerberus-design/*` workspace must be in both.
+ * The packages the release pipeline publishes: `npmPackages` and `jsrPackages`
+ * (canary, `publish-canary.mjs`) and the hand-written publish jobs in
+ * `release.yml` (stable) must list the same packages, and every public
+ * workspace must be in both.
  */
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { npmPackages } from 'scripts/src/versions.mjs'
+import { jsrPackages, npmPackages } from 'scripts/src/versions.mjs'
 
 const ROOT = path.resolve(import.meta.dir, '../..')
 
 interface Step {
+  id?: string
+  if?: string
   run?: string
+  env?: Record<string, string>
+  'continue-on-error'?: boolean
   'working-directory'?: string
 }
 interface Job {
@@ -28,8 +32,8 @@ const workflow = Bun.YAML.parse(
 const STABLE =
   "contains(github.event.head_commit.message, 'chore(release): version packages')"
 
-/** The `@cerberus-design/*` workspaces, by folder name. */
-function npmWorkspaces(): string[] {
+/** The public workspaces of an npm or JSR scope, by folder name. */
+function workspaces(scope: string): string[] {
   return readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
     .filter((dir) => dir.isDirectory())
     .flatMap((dir) => {
@@ -40,7 +44,7 @@ function npmWorkspaces(): string[] {
             'utf8',
           ),
         )
-        return pkg.name.startsWith('@cerberus-design/') && !pkg.private
+        return pkg.name.startsWith(`${scope}/`) && !pkg.private
           ? [dir.name]
           : []
       } catch {
@@ -56,7 +60,9 @@ const publishJobs = () =>
 
 describe('npm release', () => {
   test('every @cerberus-design package is published as a canary', () => {
-    expect([...npmPackages].sort()).toEqual(npmWorkspaces().sort())
+    expect([...npmPackages].sort()).toEqual(
+      workspaces('@cerberus-design').sort(),
+    )
   })
 
   test('every canary package has a stable publish job', () => {
@@ -80,20 +86,89 @@ describe('npm release', () => {
     },
   )
 
-  test('the release tag waits for every npm publish', () => {
-    const needs = workflow.jobs['create-release-tag'].needs as string[]
-    const npm = publishJobs().map((name) => `npm-publish-${name}`)
-    // A job another listed job needs is covered by it
-    const covered = new Set(
-      needs.flatMap((job) => [job, ...[workflow.jobs[job].needs ?? []].flat()]),
-    )
-    expect(npm.filter((job) => !covered.has(job))).toEqual([])
-  })
-
   test('the codemod is built from the root before pnpm publish', () => {
     const runs = workflow.jobs['npm-publish-codemod'].steps.map(
       (step) => step.run,
     )
     expect(runs).toContain('pnpm --filter @cerberus-design/codemod build')
+  })
+})
+
+/** Each stable publish job, with the registry and the folder it publishes. */
+const stableJobs = Object.entries(workflow.jobs)
+  .filter(([name]) => /^(npm|jsr)-publish-/.test(name))
+  .map(([name, job]) => {
+    const index = job.steps.findIndex((step) =>
+      /\b(pnpm|deno) publish\b/.test(step.run ?? ''),
+    )
+    return {
+      name,
+      job,
+      registry: name.slice(0, 3),
+      publish: job.steps[index],
+      next: job.steps[index + 1],
+      folder: job.steps[index]['working-directory']?.replace('./packages/', ''),
+    }
+  })
+
+describe('stable release', () => {
+  test('every JSR package is published, as a canary and as stable', () => {
+    const stable = stableJobs
+      .filter(({ registry }) => registry === 'jsr')
+      .map(({ folder }) => folder)
+    expect([...jsrPackages].sort()).toEqual(workspaces('@cerberus').sort())
+    expect(stable.sort()).toEqual([...jsrPackages].sort())
+  })
+
+  test.each(stableJobs.map((job) => [job.name, job] as const))(
+    '%s passes only when the version is on its registry',
+    (_, { folder, job, next, publish, registry }) => {
+      expect(job.if).toContain(STABLE)
+      expect(publish.id).toBe('publish')
+      expect(publish['continue-on-error']).toBe(true)
+      expect(next.run).toBe(
+        `bun ./scripts/src/verify-published/index.mjs ${registry} ${folder}`,
+      )
+      expect(next.env?.PUBLISH_OUTCOME).toBe('${{ steps.publish.outcome }}')
+      // Nothing else may hide a failure
+      expect(next.if).toBeUndefined()
+      expect(job.steps.filter((step) => step['continue-on-error'])).toEqual([
+        publish,
+      ])
+    },
+  )
+
+  test('the release tag waits for every publish job', () => {
+    const { if: condition, needs } = workflow.jobs['create-release-tag']
+    expect([needs ?? []].flat().sort()).toEqual(
+      stableJobs.map(({ name }) => name).sort(),
+    )
+    // These would let it run after a failed job
+    expect(condition).not.toMatch(/always\(|failure\(|cancelled\(/)
+  })
+
+  test('a package is published after the workspaces its source imports', () => {
+    const ancestors = (name: string): string[] =>
+      [workflow.jobs[name].needs ?? []]
+        .flat()
+        .flatMap((need) => [need, ...ancestors(need)])
+    for (const { folder, name, registry } of stableJobs) {
+      if (registry !== 'jsr') continue
+      const { devDependencies } = JSON.parse(
+        readFileSync(
+          path.join(ROOT, `packages/${folder}/package.json`),
+          'utf8',
+        ),
+      ) as { devDependencies?: Record<string, string> }
+      const imported = Object.entries(devDependencies ?? {})
+        .filter(([, range]) => range.startsWith('workspace:'))
+        .map(([dependency]) => dependency.replace('@cerberus/', ''))
+      const published = ancestors(name).map(
+        (need) => stableJobs.find((job) => job.name === need)?.folder,
+      )
+      for (const dependency of imported) {
+        expect(published).toContain(dependency)
+      }
+    }
   })
 })
