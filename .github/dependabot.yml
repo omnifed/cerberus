@@ -22,6 +22,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # Must match the Zag version Ark UI pins, or `pnpm generate:check` fails.
+      # Update it by hand with Ark UI: the failing check names the version.
+      - dependency-name: '@zag-js/docs'
     groups:
       security:
         applies-to: security-updates
