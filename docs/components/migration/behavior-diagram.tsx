@@ -1,6 +1,7 @@
 import { DIAGRAMS } from '@/data/migration/parts'
 import { css } from '@/styled-system/css'
 import { Grid } from '@/styled-system/jsx'
+import { Theme, type ColorModes } from '@cerberus-design/react'
 import { Fragment, type ReactNode } from 'react'
 
 const side = css({
@@ -105,6 +106,40 @@ const checkbox = css({
   },
 })
 
+const themed = css({
+  bgColor: 'page.surface.initial',
+  border: '1.5px solid',
+  borderColor: 'page.border.200',
+  color: 'page.text.initial',
+  display: 'grid',
+  fontFamily: 'mono',
+  fontSize: '0.8125rem',
+  gap: 'sm',
+  minW: '13rem',
+  p: '0.875rem',
+  rounded: 'xl',
+  '&[data-broken]': {
+    border: '1.5px dashed',
+    borderColor: 'danger.text.100',
+  },
+})
+
+/** A light page with a `mode="dark"` section, which renders as `section`. */
+const nestedThemes = (section: ColorModes, broken: boolean) => (
+  <Theme className={themed} key={section} mode="light" theme="acheron">
+    mode="light"
+    <Theme
+      className={themed}
+      data-broken={broken || undefined}
+      mode={section}
+      theme="acheron"
+    >
+      mode="dark"
+      <span className={line} />
+    </Theme>
+  </Theme>
+)
+
 const DRAWINGS: Record<keyof typeof DIAGRAMS, [ReactNode, ReactNode]> = {
   root: [
     <div className={box} key="before">
@@ -142,6 +177,20 @@ const DRAWINGS: Record<keyof typeof DIAGRAMS, [ReactNode, ReactNode]> = {
       <span className={line} />
     </div>,
   ],
+  server: [
+    <div className={box} key="before">
+      page.tsx
+      <div className={box} data-broken>
+        'use client' wrapper
+        <span className={button}>Invite</span>
+      </div>
+    </div>,
+    <div className={box} key="after">
+      page.tsx
+      <span className={button}>Invite</span>
+    </div>,
+  ],
+  nested: [nestedThemes('light', true), nestedThemes('dark', false)],
 }
 
 /** A small before and after. The captions say what the drawings show. */
