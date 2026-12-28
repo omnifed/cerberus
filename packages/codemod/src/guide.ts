@@ -33,6 +33,8 @@ export const GUIDE_SUBSECTIONS: Readonly<Record<string, number>> = {
   'variant-props-on-parts': 6,
   'children-are-part-overrides': 6,
   'parts-need-their-root': 6,
+  'the-d-style-prop': 6,
+  'the-cssgendone-hook': 6,
 }
 
 /** A short label for a guide link: `§5`, or the anchor (`checklist`). */

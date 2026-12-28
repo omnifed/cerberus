@@ -1,6 +1,7 @@
 /** The `styled-system/*` alias in tsconfig.json, added without losing anything. */
 import {
   addAlias,
+  STYLED_SYSTEM_FOLDERS,
   aliasLooks,
   styledSystemFolder,
 } from '@cerberus-design/codemod'
@@ -89,6 +90,59 @@ describe('the app around it', () => {
     ])
     app.write('next.config.ts', "export default { a: 'styled-system' }\n")
     expect(aliasLooks(app.dir)).toEqual([])
+  })
+
+  const look = (file: string, source: string) => {
+    app.write(file, source)
+    return aliasLooks(app.dir).map(({ line, text }) => ({ line, text }))
+  }
+  const COMPLETE = STYLED_SYSTEM_FOLDERS.map(
+    (f) => `'styled-system/${f}': './styled-system/${f}/index.js',`,
+  )
+
+  test.each([
+    `turbopack: { resolveAlias: { 'styled-system/*': './styled-system/*' } }`,
+    `turbopack: { resolveAlias: { ${COMPLETE.join(' ')} } }`,
+    `webpack(c) { c.resolve.alias['styled-system'] = path.resolve('styled-system'); return c }`,
+    `webpack: { alias: { 'styled-system': path.resolve('styled-system') } }`,
+  ])('says nothing about an alias that works: %s', (config) => {
+    expect(look('next.config.ts', `export default { ${config} }\n`)).toEqual([])
+  })
+
+  test('points at a Turbopack alias without its /*', () => {
+    const [found, ...rest] = look(
+      'next.config.ts',
+      "export default {\n  turbopack: {\n    resolveAlias: { 'styled-system': './styled-system' },\n  },\n}\n",
+    )
+    expect(rest).toEqual([])
+    expect(found.line).toBe(3)
+    expect(found.text).toContain('reads this styled-system alias as one file')
+  })
+
+  test('names the folders that single aliases leave out', () => {
+    const [found] = look(
+      'next.config.mjs',
+      `export default {\n  ${COMPLETE.filter((l) => !l.includes('factory')).join('\n  ')}\n}\n`,
+    )
+    expect(found.line).toBe(2)
+    expect(found.text).toStartWith(
+      'These aliases leave out styled-system/jsx/factory, so',
+    )
+  })
+
+  test('reads Vite’s list form and webpack assignments', () => {
+    const [vite] = look(
+      'vite.config.ts',
+      "export default { resolve: { alias: [{ find: 'styled-system/jsx', replacement: jsx }] } }\n",
+    )
+    expect(vite.text).toContain('leave out styled-system/css,')
+    app.remove()
+    app = tempApp()
+    const [webpack] = look(
+      'next.config.ts',
+      "config.resolve.alias['styled-system/css'] = css\n",
+    )
+    expect(webpack.text).toContain('leave out styled-system/jsx,')
   })
 })
 

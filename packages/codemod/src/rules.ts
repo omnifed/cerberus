@@ -267,6 +267,12 @@ export const RULES = {
   },
 
   // v2/styling
+  'cssgen-done-return': {
+    transform: 'v2/config',
+    agent: 'fix',
+    summary:
+      'A `cssgen:done` hook that returns CSS, which Panda v2 calls and then ignores',
+  },
   'color-mode-selector': {
     transform: 'v2/styling',
     agent: 'fix',
@@ -335,6 +341,18 @@ export const RULES = {
     agent: 'fix',
     summary:
       'A `styled-system` `.mjs` path, whose Panda config sets `outExtension`',
+  },
+  'styled-system-alias': {
+    transform: 'v2/styling',
+    agent: 'fix',
+    summary:
+      'Bundler aliases for single `styled-system` folders, without all the ones Cerberus v2 imports',
+  },
+  'd-style-prop': {
+    transform: 'v2/styling',
+    agent: 'check',
+    summary:
+      "`d` that may be meant as `display`: next to a `display`, with a value the codemod can't read, or on a component it doesn't know",
   },
   'css-properties-type-removed': {
     transform: 'v2/styling',

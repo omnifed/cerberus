@@ -27,12 +27,12 @@ every option.
 
 ## What it does
 
-| Transform    | Rewrites                                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `v2/imports` | Flat parts and `*Parts` objects → `Component.Part`, renamed exports and prop types, moved deep imports                                |
-| `v2/config`  | `presets: [createCerberusPreset()]` → `designSystem: '@cerberus-design/react'`                                                        |
-| `v2/styling` | Theme and color mode conditions, `data-color-mode` → `className`, `cerberus` → `styled`, font variables, `styled-system` `.mjs` paths |
-| `v2/props`   | Button `shape`, Tabs, `DialogProvider`, `<Text as>` → `<cerberus.h1>`, variants that moved to the root, `Carousel.El`                 |
+| Transform    | Rewrites                                                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v2/imports` | Flat parts and `*Parts` objects → `Component.Part`, renamed exports and prop types, moved deep imports                                                                        |
+| `v2/config`  | `presets: [createCerberusPreset()]` → `designSystem: '@cerberus-design/react'`                                                                                                |
+| `v2/styling` | Theme and color mode conditions, `data-color-mode` → `className`, `cerberus` → `styled`, font variables, `styled-system` `.mjs` paths and incomplete aliases, `d` → `display` |
+| `v2/props`   | Button `shape`, Tabs, `DialogProvider`, `<Text as>` → `<cerberus.h1>`, variants that moved to the root, `Carousel.El`                                                         |
 
 `v2` runs all four in order. Pick some with `--transforms imports,styling`,
 or run one alone by name (`v2/styling`).

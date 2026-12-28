@@ -15,6 +15,23 @@ Run `panda codegen --spec`, and add `--spec` to the app's own codegen script. Re
 
 `mjs-path-unconfirmed`, `mjs-path-extension`: use the extension in the Panda config's `outExtension`, else `.js`.
 
+### `styled-system-alias`: Fix
+
+Cerberus v2 imports `styled-system/css`, `jsx`, `jsx/factory`, `patterns` and `recipes`. Turbopack `resolveAlias`:
+`'styled-system/*': './styled-system/*'`, with the `/*` on both sides. With `outExtension: 'mjs'`, one alias for each path
+instead. webpack and Vite: `'styled-system'` and the folder's absolute path. Run the build: `tsc` doesn't read these.
+
+### `d-style-prop`: Fix + check
+
+`d` is the SVG path property. If the value is a display, rename it to `display`. Follow an object to where it's used first.
+On a component that draws a `path`, leave it and remove the TODO. The element may not have had that display in v1.
+
+### `cssgen-done-return`: Fix
+
+Panda v2 ignores the CSS the hook returns. Move the same change to a PostCSS plugin after `@pandacss/dev/postcss`, or to a
+script after `panda cssgen`, whichever makes the app's CSS. Give Next.js an absolute path to a local plugin:
+`[path.join(process.cwd(), 'postcss-app-url.cjs')]: {}`. Remove the hook, and check the built CSS for the change.
+
 ### Types Panda moved: Fix
 
 `css-properties-type-removed`, `csstype-import-removed`, `prop-type-import-removed`, `token-category-type-removed`,

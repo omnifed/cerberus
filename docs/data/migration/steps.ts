@@ -72,6 +72,7 @@ export const MIGRATION_STEPS: MigrationStep[] = [
     codemod: [
       'Adds the path to `tsconfig.json`.',
       'Asks you to add it when the file extends another config.',
+      'Replaces Turbopack aliases that leave out a folder v2 imports.',
     ],
     you: ['Add the bundler alias. Next.js and Vite need one.'],
     code: {

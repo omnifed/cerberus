@@ -165,6 +165,10 @@ export {
   rewriteCerberusImports,
   type ImportRewrite,
 } from './transforms/cerberus-imports'
+export {
+  STYLED_SYSTEM_FOLDERS,
+  uncoveredFolders,
+} from './transforms/v2/bundler-alias'
 export { config, designSystemFor } from './transforms/v2/config'
 export { imports } from './transforms/v2/imports'
 export { V1_OBJECTS } from './transforms/v2/v1-objects'

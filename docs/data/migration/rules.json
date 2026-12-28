@@ -320,6 +320,14 @@
     "section": "fonts"
   },
   {
+    "id": "cssgen-done-return",
+    "transform": "v2/config",
+    "agent": "fix",
+    "summary": "A `cssgen:done` hook that returns CSS, which Panda v2 calls and then ignores",
+    "message": "Panda v2 calls cssgen:done but ignores what it returns, so this CSS change is lost without an error. Make it in a PostCSS plugin that runs after Panda, or in a build step on the CSS file.",
+    "section": "the-cssgendone-hook"
+  },
+  {
     "id": "color-mode-selector",
     "transform": "v2/styling",
     "agent": "fix",
@@ -414,6 +422,22 @@
     "summary": "A `styled-system` `.mjs` path, whose Panda config sets `outExtension`",
     "message": "panda.config.ts sets outExtension: 'ts': point this path at the .ts file Panda v2 writes, and run panda codegen --clean before you start the app.",
     "section": "regenerate-with---clean"
+  },
+  {
+    "id": "styled-system-alias",
+    "transform": "v2/styling",
+    "agent": "fix",
+    "summary": "Bundler aliases for single `styled-system` folders, without all the ones Cerberus v2 imports",
+    "message": "Cerberus v2 files also import styled-system/jsx/factory, which these aliases don't cover. Add one for each, as for the others: Turbopack finds no index.mjs through a styled-system/* alias.",
+    "section": "3-update-path-aliases"
+  },
+  {
+    "id": "d-style-prop",
+    "transform": "v2/styling",
+    "agent": "check",
+    "summary": "`d` that may be meant as `display`: next to a `display`, with a value the codemod can't read, or on a component it doesn't know",
+    "message": "d is the SVG path property in Panda, not display, so v2 applies no display here. If this ends up as a style prop or in css(), rename d to display.",
+    "section": "the-d-style-prop"
   },
   {
     "id": "css-properties-type-removed",

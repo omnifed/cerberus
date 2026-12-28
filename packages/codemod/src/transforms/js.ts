@@ -164,6 +164,43 @@ export function lineOf(node: { loc?: { start: { line: number } } | null }) {
   return node.loc?.start.line ?? 0
 }
 
+/** A string literal, from either parser. */
+export const isString = (node: any) =>
+  node?.type === 'StringLiteral' ||
+  (node?.type === 'Literal' && typeof node.value === 'string')
+
+/** An expression without the TS and parenthesis wrappers around it. */
+export const unwrap = (node: any): any =>
+  node &&
+  (node.type === 'TSAsExpression' ||
+    node.type === 'TSSatisfiesExpression' ||
+    node.type === 'TSNonNullExpression' ||
+    node.type === 'TSTypeAssertion' ||
+    node.type === 'ParenthesizedExpression')
+    ? unwrap(node.expression)
+    : node
+
+/** The text of a string, or of a template with no expressions. */
+export const staticText = (node: any): string | undefined =>
+  isString(node)
+    ? node.value
+    : node?.type === 'TemplateLiteral' && node.expressions.length === 0
+      ? node.quasis[0].value.cooked
+      : undefined
+
+export const isMember = (node: any) =>
+  node?.type === 'MemberExpression' || node?.type === 'OptionalMemberExpression'
+
+/** The name a member expression reads: `a.b`, `a['b']`, `a?.b`. */
+export const memberName = (node: any): string | undefined =>
+  node.computed ? staticText(node.property) : node.property.name
+
+/** The key of an object property or pattern property, when it's static. */
+export const propertyKey = (property: any): string | undefined =>
+  property.computed
+    ? staticText(property.key)
+    : (property.key?.name ?? staticText(property.key))
+
 export interface JsTransformApi {
   j: JSCodeshift
   root: Collection

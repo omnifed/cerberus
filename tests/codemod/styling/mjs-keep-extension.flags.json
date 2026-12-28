@@ -1,0 +1,3 @@
+[
+  "7 styled-system-alias: Cerberus v2 files also import styled-system/css, styled-system/jsx/factory, styled-system/patterns, styled-system/recipes, which these aliases don't cover. Add one for each, as for the others: Turbopack finds no index.mjs through a styled-system/* alias."
+]

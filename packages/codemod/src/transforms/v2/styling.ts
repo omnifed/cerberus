@@ -18,8 +18,13 @@
  * - a path to a v1 `styled-system/**.mjs` file → `.js` (Panda v2 writes
  *   `.js`, and `codegen --clean` removes the `.mjs` files), in imports,
  *   exports, `require()` and any other string such as a bundler alias
+ * - Turbopack aliases for single `styled-system` folders → one
+ *   `styled-system/*` alias, when they leave out one that Cerberus v2 imports
+ *   (`bundler-alias.ts`)
+ * - the `d` style prop → `display`, when its value is a display keyword
+ *   (`display-shorthand.ts`)
  *
- * The last two depend on the Panda config that generates that
+ * The factory and the paths depend on the Panda config that generates that
  * `styled-system` (`context.panda`), as this run leaves it: the factory is
  * renamed only when it will be `styled`, and a path only when Panda will
  * write `.js`. A config that keeps `outExtension: 'mjs'` keeps its paths; one
@@ -51,13 +56,21 @@ import type { Transform, TransformContext } from '../../types'
 import {
   findReferences,
   inClosingTag,
+  isMember,
+  isString,
   jsTransform,
   lineOf,
+  memberName,
   moduleBindings,
+  propertyKey,
   quotedString,
   removeStatement,
   resolvesToModule,
+  staticText,
+  unwrap,
 } from '../js'
+import { bundlerAliases } from './bundler-alias'
+import { displayShorthand, D_PROP_SECTION } from './display-shorthand'
 
 export const CONDITION_RENAMES: Record<string, string> = {
   _cerberusTheme: '_themeCerberus',
@@ -269,42 +282,6 @@ function unconfirmed(
   }
   return null
 }
-
-const isString = (node: any) =>
-  node?.type === 'StringLiteral' ||
-  (node?.type === 'Literal' && typeof node.value === 'string')
-
-/** An expression without the TS and parenthesis wrappers around it. */
-const unwrap = (node: any): any =>
-  node &&
-  (node.type === 'TSAsExpression' ||
-    node.type === 'TSSatisfiesExpression' ||
-    node.type === 'TSNonNullExpression' ||
-    node.type === 'TSTypeAssertion' ||
-    node.type === 'ParenthesizedExpression')
-    ? unwrap(node.expression)
-    : node
-
-/** The text of a string, or of a template with no expressions. */
-const staticText = (node: any): string | undefined =>
-  isString(node)
-    ? node.value
-    : node?.type === 'TemplateLiteral' && node.expressions.length === 0
-      ? node.quasis[0].value.cooked
-      : undefined
-
-const isMember = (node: any) =>
-  node?.type === 'MemberExpression' || node?.type === 'OptionalMemberExpression'
-
-/** The name a member expression reads: `a.b`, `a['b']`, `a?.b`. */
-const memberName = (node: any): string | undefined =>
-  node.computed ? staticText(node.property) : node.property.name
-
-/** The key of an object property or pattern property, when it's static. */
-const propertyKey = (property: any): string | undefined =>
-  property.computed
-    ? staticText(property.key)
-    : (property.key?.name ?? staticText(property.key))
 
 /** A JSX attribute value, with `{'dark'}` read as `"dark"`. */
 const unquoted = (value: any) =>
@@ -762,6 +739,8 @@ const scripts = jsTransform(
         )
       })
 
+    if (displayShorthand({ j, root, context })) changed = true
+    if (bundlerAliases({ j, root, context })) changed = true
     if (styledSystemTypes()) changed = true
     if (gradientTagVariant()) changed = true
 
@@ -1186,9 +1165,11 @@ export const styling: Transform = {
     'panda-spec-files',
     'regenerate-with---clean',
     'styled-system-type-changes',
+    '3-update-path-aliases',
+    D_PROP_SECTION,
   ],
   description:
-    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, token types → styled-system/types',
+    'Theme and color mode conditions, data-color-mode → className, cerberus → styled, font variables (JS, CSS, SCSS), styled-system .mjs paths → .js, incomplete Turbopack aliases → styled-system/*, d → display, token types → styled-system/types',
   accepts: (file) => scripts.accepts(file) || /\.(?:css|scss|html)$/.test(file),
   apply(source, context) {
     if (/\.(?:css|scss)$/.test(context.file)) return stylesheet(source, context)
