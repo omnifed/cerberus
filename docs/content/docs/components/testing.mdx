@@ -29,18 +29,32 @@ Before writing tests, ensure your project has the necessary dependencies:
 
 Create the `vite.config.ts` file to configure Vitest.
 
-```ts
+```ts title="vite.config.ts"
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   // ...
+  resolve: {
+    alias: {
+      'styled-system': fileURLToPath(
+        new URL('./styled-system', import.meta.url),
+      ),
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: './setup-test.ts',
+    server: { deps: { inline: ['@cerberus-design/react'] } },
   },
 })
 ```
+
+Cerberus imports `styled-system/*` from inside `node_modules`. The alias points it
+at your generated folder, and `server.deps.inline` makes the alias apply to
+Cerberus. For Jest, see
+[Point your test runner at styled-system](/docs/get-started/migrating-to-v2#point-your-test-runner-at-styled-system).
 
 Setting `globals: true` will automatically import the Vitest globals and removes
 the need to import `expect`, `test`, `describe`, etc.
@@ -54,12 +68,9 @@ Here's a common example for Cerberus projects:
 
 ```ts title="setup-test.ts"
 import '@testing-library/jest-dom/vitest'
-import { JSDOM } from 'jsdom'
 import ResizeObserver from 'resize-observer-polyfill'
 import { vi } from 'vitest'
 import 'vitest-axe/extend-expect'
-
-const { window } = new JSDOM()
 
 // ResizeObserver mock
 vi.stubGlobal('ResizeObserver', ResizeObserver)
@@ -79,24 +90,18 @@ window['IntersectionObserver'] = IntersectionObserverMock
 window.Element.prototype.scrollTo = () => {}
 window.Element.prototype.scrollIntoView = () => {}
 
-// requestAnimationFrame mock
-window.requestAnimationFrame = (cb) => setTimeout(cb, 1000 / 60)
+// Toasts call this, and jsdom doesn't have it
+document.elementFromPoint = () => null
 
 // URL object mock
 window.URL.createObjectURL = () => 'https://i.pravatar.cc/300'
 window.URL.revokeObjectURL = () => {}
 
-// navigator mock
-Object.defineProperty(window, 'navigator', {
-  value: {
-    clipboard: {
-      writeText: vi.fn(),
-    },
-  },
+// Clipboard mock
+Object.defineProperty(window.navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText: vi.fn() },
 })
-
-// Override globalThis
-Object.assign(global, { window, document: window.document })
 ```
 
 ## Custom Render

@@ -37,8 +37,8 @@ with other changes. What it means for your app:
 - Cerberus React is a Panda design system. Set `designSystem` in your config
   (step 4 below) and remove the `panda.buildinfo.json` entry from `include`.
 - Cerberus React imports `styled-system/*` from its own files. Map it to your
-  generated folder with `tsconfig.json` `paths`, and with a bundler alias if
-  your bundler doesn't apply `paths` inside `node_modules`.
+  generated folder with `tsconfig.json` `paths`, and with a bundler alias,
+  because Next.js and Vite don't apply `paths` inside `node_modules`.
 
 See [Panda config](/docs/get-started/migrating-to-v2#2-update-your-panda-config)
 and [path aliases](/docs/get-started/migrating-to-v2#3-update-path-aliases) in

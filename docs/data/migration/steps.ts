@@ -67,15 +67,13 @@ export const MIGRATION_STEPS: MigrationStep[] = [
   {
     id: '3-update-path-aliases',
     title: 'Update path aliases',
-    who: 'codemod',
+    who: 'both',
     lede: 'Cerberus imports `styled-system/*`, so your app has to know where that is.',
     codemod: [
       'Adds the path to `tsconfig.json`.',
       'Asks you to add it when the file extends another config.',
     ],
-    you: [
-      "Add a bundler alias if you see `Can't resolve 'styled-system/jsx'`.",
-    ],
+    you: ['Add the bundler alias. Next.js and Vite need one.'],
     code: {
       source: '"paths": {\n  "styled-system/*": ["./styled-system/*"]\n}',
       lang: 'json',

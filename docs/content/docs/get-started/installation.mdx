@@ -84,8 +84,8 @@ your generated folder with `paths` in `tsconfig.json`:
 }
 ```
 
-If your bundler doesn't apply `tsconfig` paths inside `node_modules`, add an
-alias as well. For Next.js with Turbopack:
+Next.js and Vite don't apply `tsconfig` paths inside `node_modules`, so they need
+an alias as well. For Next.js with Turbopack:
 
 ```ts title="next.config.ts"
 import type { NextConfig } from 'next'
@@ -93,13 +93,52 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
-      'styled-system': './styled-system',
+      'styled-system/*': './styled-system/*',
     },
   },
 }
 
 export default nextConfig
 ```
+
+Keep the `/*` on both sides: Turbopack only matches the whole import without it.
+
+For Next.js with webpack (`next build --webpack`):
+
+```ts title="next.config.ts"
+import path from 'node:path'
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  webpack: (config) => {
+    config.resolve.alias['styled-system'] = path.resolve('styled-system')
+    return config
+  },
+}
+
+export default nextConfig
+```
+
+For Vite:
+
+```ts title="vite.config.ts"
+import { fileURLToPath } from 'node:url'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      'styled-system': fileURLToPath(
+        new URL('./styled-system', import.meta.url),
+      ),
+    },
+  },
+})
+```
+
+Your tests need the alias too. See [Testing](/docs/components/testing#configuration).
 
 <NoteAdmonition
   description={

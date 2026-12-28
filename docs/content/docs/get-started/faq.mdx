@@ -21,5 +21,5 @@ including the `designSystem` option in your Panda config.
 Cerberus React imports `styled-system/*` from inside its own files, so it uses
 the `styled-system` folder that Panda generates in your project. Map
 `styled-system/*` to that folder with `paths` in your `tsconfig.json`, and with
-a bundler alias if your bundler doesn't apply `tsconfig` paths inside
+a bundler alias, because Next.js and Vite don't apply `tsconfig` paths inside
 `node_modules`. See [path aliases](/docs/get-started/installation#step-4---set-up-path-aliases).
