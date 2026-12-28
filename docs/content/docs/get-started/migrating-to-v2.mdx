@@ -355,15 +355,17 @@ Cerberus imports `styled-system/*` from inside its own `dist` files, so your app
 }
 ```
 
-Some bundlers don't apply `tsconfig` paths to code inside `node_modules`. If yours can't resolve `styled-system/jsx` from a Cerberus file, add an alias there too. Point it at the folder, not at a v1 `*.mjs` file. With Next.js and Turbopack:
+Next.js and Vite don't apply `tsconfig` paths to code inside `node_modules`, so they need an alias too. With Next.js and Turbopack:
 
 ```ts title="next.config.ts"
 const nextConfig: NextConfig = {
   turbopack: {
-    resolveAlias: { 'styled-system': './styled-system' },
+    resolveAlias: { 'styled-system/*': './styled-system/*' },
   },
 }
 ```
+
+If you have v1 aliases for single paths, such as `styled-system/jsx`, replace them all with this one. The codemod only changes their `.mjs` to `.js`, and v2 imports paths they don't cover.
 
 <Details id="aliases-in-detail" title="Aliases in detail">
 
@@ -384,9 +386,10 @@ don't rely on it.
 }
 ```
 
-Some bundlers don't apply `tsconfig` paths to code inside `node_modules`. If
-you get `Module not found: Can't resolve 'styled-system/jsx'` from a Cerberus
-file, add a bundler alias too. With Next.js and Turbopack:
+Next.js and Vite don't apply `tsconfig` paths to code inside `node_modules`.
+Without a bundler alias, you get
+`Module not found: Can't resolve 'styled-system/jsx'` from a Cerberus file. With
+Next.js and Turbopack:
 
 ```ts title="next.config.ts"
 import type { NextConfig } from 'next'
@@ -394,8 +397,8 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
-      // Point at the folder, not at a v1 '*.mjs' file
-      'styled-system': './styled-system',
+      // Keep the /* on both sides, and don't point at a v1 '*.mjs' file
+      'styled-system/*': './styled-system/*',
     },
   },
 }
@@ -403,11 +406,16 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
+For webpack and Vite, see
+[path aliases](/docs/get-started/installation#step-4---set-up-path-aliases) on
+the install page. Tests need an alias too: see
+[Update your tests](#update-your-tests).
+
 </Details>
 
 <StepDone step={3}>
 
-**Done when:** Your dev server starts without `Can't resolve 'styled-system/jsx'`.
+**Done when:** Your dev server and your build run without `Can't resolve 'styled-system/jsx'`.
 
 </StepDone>
 
@@ -1079,6 +1087,8 @@ A bundler can fail on code that `tsc` accepts, and a passing build doesn't mean 
 **Done when:** The build passes, the console is clean, and your main pages look right in both modes.
 
 </StepDone>
+
+If your tests render or mock Cerberus, [update them](#update-your-tests) too.
 
 ## Changes by component
 
@@ -2016,6 +2026,122 @@ Closable tags take `secondaryAction` (the default), `page` or `danger`, each
 
 </ComponentFinder>
 
+## Update your tests
+
+The codemod updates the imports and JSX in test files. It doesn't change or flag what's inside `jest.mock()` and `vi.mock()`, or your test runner's config.
+
+Run `panda codegen` before the tests, in CI too, because they load the generated `styled-system`.
+
+### Point your test runner at styled-system
+
+Cerberus imports `styled-system/*` from inside `node_modules`, so your test runner has to resolve it, as your bundler does. If it can't, you get `Cannot find module 'styled-system/jsx'` in Jest, or `Cannot find package 'styled-system'` in Vitest.
+
+With Jest:
+
+```js title="jest.config.cjs"
+module.exports = {
+  // ...
+  testEnvironment: 'jsdom',
+  setupFiles: ['<rootDir>/jest.setup.js'],
+  moduleNameMapper: {
+    '^styled-system/(.*)$': '<rootDir>/styled-system/$1',
+  },
+  // Compile Cerberus too. The .pnpm part is for pnpm.
+  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm|@cerberus-design)/)'],
+}
+```
+
+`transformIgnorePatterns` fixes `Must use import to load ES Module`. With `next/jest`, leave it out and set `transpilePackages: ['@cerberus-design/react']` in `next.config.ts` instead.
+
+With Vitest:
+
+```ts title="vite.config.ts"
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      'styled-system': fileURLToPath(
+        new URL('./styled-system', import.meta.url),
+      ),
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './setup-test.ts',
+    // Load Cerberus through Vite, so that the alias applies to it
+    server: { deps: { inline: ['@cerberus-design/react'] } },
+  },
+})
+```
+
+### Mocks of Cerberus
+
+Your components now use `Dialog.Root`, so a mock of `DialogProvider` does nothing. What you see depends on the mock:
+
+| The mock                            | Jest                                                    | Vitest                                                               |
+| ----------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Replaces the whole package          | `Cannot read properties of undefined (reading 'Root')`  | `No "Dialog" export is defined on the "@cerberus-design/react" mock` |
+| Keeps the rest with `requireActual` | The real component renders, so your query finds nothing | The same                                                             |
+
+Try the test without the mock first: Cerberus renders in jsdom. If you still need it, mock the v2 name. A component and its parts are one object now:
+
+```tsx title="confirm.test.tsx"
+// v1
+jest.mock('@cerberus-design/react', () => ({
+  ...jest.requireActual('@cerberus-design/react'),
+  DialogProvider: ({ children }) => <div data-testid="dialog">{children}</div>,
+  CircularProgressRoot: () => <div data-testid="progress" />,
+}))
+
+// v2
+jest.mock('@cerberus-design/react', () => {
+  const Part = ({ children }) => <div>{children}</div>
+  return {
+    ...jest.requireActual('@cerberus-design/react'),
+    Dialog: Object.assign(Part, {
+      Root: ({ children }) => <div data-testid="dialog">{children}</div>,
+      Trigger: Part,
+      Title: Part,
+    }),
+    CircularProgress: () => <div data-testid="progress" />,
+  }
+})
+```
+
+- List every part your component uses. A real part throws without its real root.
+- If your component uses `CircularProgress.Root`, add `Root` the same way. [Component namespaces](#5-component-namespaces) has every new name.
+- In Vitest, use `vi.mock('@cerberus-design/react', async (importOriginal) => { … })`, with `...(await importOriginal())` in place of `requireActual`.
+
+### Mocks of styled-system
+
+Cerberus v2 builds its components from your `styled-system` when it loads. A handwritten mock without the v2 exports fails before any test runs:
+
+| Mock without                            | Jest                                             | Vitest                                                                   |
+| --------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
+| `styled` in `styled-system/jsx`         | `styled is not a function`                       | `No "styled" export is defined on the "styled-system/jsx" mock`          |
+| Every recipe in `styled-system/recipes` | `createSlotRecipeContext requires a slot recipe` | `No "buttonGroup" export is defined on the "styled-system/recipes" mock` |
+
+Delete the mock, along with any `moduleNameMapper` entry that points at one, and use the generated folder as shown above. To replace one export, keep the rest:
+
+```tsx
+jest.mock('styled-system/jsx', () => ({
+  ...jest.requireActual('styled-system/jsx'),
+  Box: ({ children }) => <div data-testid="box">{children}</div>,
+}))
+```
+
+### Toasts in jsdom
+
+jsdom has no `document.elementFromPoint`. Cerberus v2 calls it when a toast appears or closes while the pointer is over the toasts, such as after a test clicks a toast's close button. You get `doc.elementFromPoint is not a function`. Vitest can report it as an unhandled error although every test passes.
+
+Add it to your setup file, which is `setupFiles` in the config above:
+
+```ts title="jest.setup.js or setup-test.ts"
+document.elementFromPoint = () => null
+```
+
 ## Fix an error
 
 If something breaks during the migration, look for the message or the symptom here.
@@ -2024,7 +2150,43 @@ If something breaks during the migration, look for the message or the symptom he
 
 <ErrorFix title="`Can't resolve 'styled-system/jsx'`">
 
-Your bundler doesn't apply the `tsconfig.json` path inside `node_modules`. Add a bundler alias. See [step 3](#3-update-path-aliases).
+Your bundler doesn't apply the `tsconfig.json` path inside `node_modules`, or the alias is wrong. In Turbopack, it needs a `/*` on both sides. See [step 3](#3-update-path-aliases).
+
+</ErrorFix>
+
+<ErrorFix title="`Cannot find module 'styled-system/jsx'` or `Cannot find package 'styled-system'` in a test">
+
+Your test runner needs the alias too. See [Point your test runner at styled-system](#point-your-test-runner-at-styled-system).
+
+</ErrorFix>
+
+<ErrorFix title="`Must use import to load ES Module` in Jest">
+
+Jest has to compile Cerberus. Set `transformIgnorePatterns`, or `transpilePackages` with `next/jest`. See [Point your test runner at styled-system](#point-your-test-runner-at-styled-system).
+
+</ErrorFix>
+
+<ErrorFix title="`Cannot read properties of undefined (reading 'Root')` in a test">
+
+A test mocks Cerberus with v1 names. Mock the v2 name, or drop the mock. See [Mocks of Cerberus](#mocks-of-cerberus).
+
+</ErrorFix>
+
+<ErrorFix title='`No "Dialog" export is defined on the "@cerberus-design/react" mock`'>
+
+A test mocks Cerberus with v1 names. Mock the v2 name, or drop the mock. See [Mocks of Cerberus](#mocks-of-cerberus).
+
+</ErrorFix>
+
+<ErrorFix title='`styled is not a function`, `createSlotRecipeContext requires a slot recipe` or `No "styled" export is defined on the … mock`'>
+
+A test mocks `styled-system` without the v2 exports. Use the generated folder. See [Mocks of styled-system](#mocks-of-styled-system).
+
+</ErrorFix>
+
+<ErrorFix title="`doc.elementFromPoint is not a function`">
+
+jsdom doesn't have it, and toasts call it. Add a stub to your test setup. See [Toasts in jsdom](#toasts-in-jsdom).
 
 </ErrorFix>
 
