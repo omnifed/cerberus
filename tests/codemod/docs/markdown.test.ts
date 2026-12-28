@@ -25,10 +25,23 @@ describe('the pages as Markdown', () => {
   test('no widget is left as a tag', () => {
     // `NoteAdmonition` is the whole site's, and `processMdx` writes it out
     const tags =
-      /^<\/?(Details|Component|Migration|StepDone|Ways|Codemod|Todo|Behavior|Error|Warning|NoteCallout|By|Kbd|a )\w*/gm
+      /<FeatureBadge|^<\/?(Details|Component|Migration|StepDone|Ways|Codemod|Todo|Behavior|Error|Warning|NoteCallout|By|Kbd|a )\w*/gm
     expect(guide.match(tags)).toBeNull()
     // The rules quote other components, so look for the page's own
     expect(codemod.match(tags)).toBeNull()
+  })
+
+  test('says what needs a later release, under its heading', () => {
+    const needs = '_Needs Cerberus 2.1.0 or newer._'
+    for (const heading of [
+      '## Run the codemod',
+      '### Finish with an agent',
+      '#### The secondaryAction palette',
+      '### Notification',
+      '### Tag',
+    ])
+      expect(guide).toContain(`\n${heading}\n\n${needs}\n\n`)
+    expect(guide).toContain('\n### Text\n\nDeprecated.')
   })
 
   test('keeps what each step says', () => {

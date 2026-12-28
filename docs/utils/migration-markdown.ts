@@ -2,6 +2,7 @@ import rules from '../data/migration/rules.json'
 import { MIGRATION_STEPS, WHO } from '../data/migration/steps'
 import { TOUR_STEPS } from '../data/migration/tour'
 import { DECIDES, DIAGRAMS, WAYS_TO_FINISH } from '../data/migration/parts'
+import { replaceHeadingBadges } from '../lib/heading-ids'
 
 /**
  * Writes the widgets of the migration and codemod pages as plain Markdown, so
@@ -17,12 +18,15 @@ export function migrationMarkdown(mdx: string): string {
     .replace(/\n{3,}/g, '\n\n')
 }
 
+/** What a feature badge says, which holds before and after the release. */
+export const needs = (since: string) => `_Needs Cerberus ${since} or newer._`
+
 /** ` ```tsx diff ` is for the page's colors. Agents know ` ```diff `. */
 const codeBlock = (block: string) =>
   block.replace(/^([ \t]*```)\w+ diff\b/, '$1diff')
 
 function widgets(text: string): string {
-  return text
+  return replaceHeadingBadges(text, (since) => `\n\n${needs(since)}`)
     .replace(/^<MigrationSteps \/>$/gm, steps)
     .replace(/^<MigrationChecklist \/>$/gm, checklist)
     .replace(/^<WaysToFinish \/>$/gm, waysToFinish)
@@ -33,9 +37,12 @@ function widgets(text: string): string {
     )
     .replace(/^<StepDone step=\{(\d+)\}>$/gm, (_, n) => whoDoesStep(Number(n)))
     .replace(/^<Details (.+)>$/gm, (_, attrs) => `#### ${attr(attrs, 'title')}`)
-    .replace(
-      /^<ComponentChange (.+)>$/gm,
-      (_, attrs) => `### ${attr(attrs, 'name')}\n\n${attr(attrs, 'summary')}`,
+    .replace(/^<ComponentChange (.+)>$/gm, (_, attrs) =>
+      [
+        `### ${attr(attrs, 'name')}`,
+        ...(attrs.includes(' since=') ? [needs(attr(attrs, 'since'))] : []),
+        attr(attrs, 'summary'),
+      ].join('\n\n'),
     )
     .replace(/^<ErrorFix (.+)>$/gm, (_, a) => `**${attr(a, 'title')}**`)
     .replace(/^<By who="\w+">(.+)<\/By>$/gm, '$1:')

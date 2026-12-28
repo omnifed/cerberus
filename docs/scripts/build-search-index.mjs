@@ -18,7 +18,6 @@ import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as pagefind from 'pagefind'
-import rehypeSlug from 'rehype-slug'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
 import remarkMdx from 'remark-mdx'
@@ -26,6 +25,7 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 import { SKIP, visit } from 'unist-util-visit'
+import { rehypeHeadingIds } from '../lib/heading-ids.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOCS_DATA = path.join(ROOT, '.velite/docs.json')
@@ -55,7 +55,7 @@ const mdxParser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm)
 const toHtml = unified()
   .use(remarkRehype)
   // Same slugger the live pages use (velite.config.ts), so ids match.
-  .use(rehypeSlug)
+  .use(rehypeHeadingIds)
   .use(rehypeStringify)
 
 async function main() {
