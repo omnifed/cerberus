@@ -9,6 +9,9 @@
  * without it, or null when the code isn't a form it knows.
  */
 import type { FoundTodo } from '../todo'
+import { isCerberusSource } from '../transforms/cerberus-imports'
+import { meaningful } from '../transforms/v2/part-children'
+import { RENAME_TABLE } from '../transforms/v2/rename-table'
 import type { SceneId, SceneValues } from './scenes'
 import { withoutTodo } from './sites'
 import {
@@ -62,6 +65,7 @@ export interface SiteSource {
   source: Source
   line: number
   message: string
+  rule: string
 }
 
 type Fixer = (site: SiteSource) =>
@@ -75,14 +79,135 @@ const ATTRIBUTE = 'data-color-mode'
 /** One of the mode classes in a class list, and not Panda's `dark:bg_…`. */
 const MODE_CLASS = String.raw`/(^|\s)(light|dark|system)(\s|$)/`
 
-/** The JSX element whose opening tag starts on the line. */
-const elementAt = (site: SiteSource, name?: RegExp) =>
-  site.source.at(
-    site.line,
+/** What a rule flags: a component by its v2 name, and what it looks for on it. */
+interface Flagged {
+  name: string
+  when(element: any, message: string): boolean
+}
+
+const closable = (element: any, name: string) =>
+  has(element, 'onClick') && has(element, name)
+
+const has = (element: any, name: string) =>
+  Boolean(attributeOf(element.openingElement, name))
+
+const valueOf = (element: any, name: string) =>
+  literal(attributeOf(element.openingElement, name)?.value)
+
+const ignoresChildren = (name: string): Flagged => ({
+  name,
+  when: (element) =>
+    meaningful(element.children).length > 0 || has(element, 'children'),
+})
+
+/**
+ * What the transforms look for when they raise these rules (`v2/props.ts`,
+ * `v2/part-children.ts`, `v2/v1-objects.ts`, `v2/rename-table.ts`). A TODO
+ * names a line, so this finds its element among the others there.
+ */
+const FLAGGED: Record<string, Flagged> = {
+  'file-upload-content-removed': {
+    name: 'FileUpload.Content',
+    when: () => true,
+  },
+  'tag-closable-shape': {
+    name: 'Tag',
+    when: (element) => closable(element, 'shape'),
+  },
+  'tag-closable-palette': {
+    name: 'Tag',
+    when(element, message) {
+      if (!closable(element, 'palette')) return false
+      const palette = valueOf(element, 'palette')
+      // Both messages say which palette they're about
+      const [, info, page] =
+        / in v2, not (.+)\.$|rendered a closable (page) /.exec(message) ?? []
+      const named = info ?? page
+      return named
+        ? palette === named
+        : !['secondaryAction', 'danger', undefined].includes(palette)
+    },
+  },
+  'tag-gradient-usage': {
+    name: 'Tag',
+    when: (element) =>
+      has(element, 'gradient') && valueOf(element, 'usage') === 'filled',
+  },
+  'circular-progress-bg-style': {
+    name: 'CircularProgress',
+    when: (element) => has(element, 'bgStyle'),
+  },
+  'accordion-item-group-value': {
+    name: 'Accordion.ItemGroup',
+    when: (element) =>
+      !has(element, 'value') && !hasSpread(element.openingElement),
+  },
+  'tooltip-positioning-placement': {
+    name: 'Tooltip',
+    when(element) {
+      const positioning = attributeOf(element.openingElement, 'positioning')
+      const properties = positioning?.value?.expression?.properties ?? []
+      return (
+        positioning &&
+        !properties.some(
+          (p: any) =>
+            !p.computed && (p.key?.name ?? p.key?.value) === 'placement',
+        )
+      )
+    },
+  },
+  'circular-progress-children': ignoresChildren('CircularProgress'),
+  'progress-bar-children': ignoresChildren('ProgressBar'),
+  'clipboard-copy-text-children': ignoresChildren('Clipboard.CopyText'),
+  'clipboard-indicator-children': ignoresChildren('Clipboard.Indicator'),
+  'dialog-close-icon-trigger-children': ignoresChildren(
+    'Dialog.CloseIconTrigger',
+  ),
+  'field-status-indicator-children': ignoresChildren(
+    'Field.StatusIndicatorWithIcon',
+  ),
+}
+
+/**
+ * The v2 name of a JSX element (`Tag`, `Dialog.CloseIconTrigger`), whatever
+ * it's imported as, or null when it isn't Cerberus.
+ */
+function componentOf(source: Source, element: any): string | null {
+  // A template, because the name of `<svg:g>` isn't a string
+  let [first, ...rest] = `${nameOf(element.openingElement.name)}`.split('.')
+  const imported = source
+    .imports()
+    .filter((node) => isCerberusSource(node.source.value))
+    .flatMap((node) => node.specifiers)
+    .find((s: any) => s.local.name === first)
+  if (!imported) return null
+  if (imported.type === 'ImportNamespaceSpecifier') [first, ...rest] = rest
+  else first = imported.imported?.name
+  const target = RENAME_TABLE.get(first)
+  if (target?.kind === 'member') rest.unshift(target.member)
+  if (target?.kind === 'member' || target?.kind === 'parts') {
+    first = target.namespace
+  }
+  // v2 has no name for this one: v1's stays, with a TODO
+  if (first === 'FileUploadContent') return 'FileUpload.Content'
+  return [first, ...rest].join('.')
+}
+
+/**
+ * The element a TODO is about: the one on its line that the rule flags. When
+ * several are, they share the TODO, so there is none to pick.
+ */
+function elementAt({ source, line, message, rule }: SiteSource): any {
+  const { name, when } = FLAGGED[rule]
+  const found = source.nodes.filter(
     ({ node }) =>
       node.type === 'JSXElement' &&
-      (!name || name.test(nameOf(node.openingElement.name))),
-  )?.node
+      node.loc.start.line === line &&
+      componentOf(source, node) === name &&
+      when(node, message),
+  )
+  return found.length === 1 ? found[0].node : undefined
+}
 
 /** Whether an expression is always one of the color modes. */
 function alwaysAMode(node: any): boolean {
@@ -394,10 +519,7 @@ const pandaTypes: Fixer = (site) => {
 
 const fileUploadContent: Fixer = (site) => {
   const { source } = site
-  const element = elementAt(
-    site,
-    /^(?:\w+\.)?FileUpload(?:\.|Parts\.)?Content$/,
-  )
+  const element = elementAt(site)
   if (!element) return null
   const opening = element.openingElement
   if (hasSpread(opening)) return null
@@ -515,17 +637,14 @@ const fileStatusVariant: Fixer = (site) => {
 }
 
 /** A gradient tag with its leftover `usage="filled"` dropped or replaced. */
-function gradientUsage(
-  { source, line }: SiteSource,
-  outlined: boolean,
-): string | null {
-  const opening = elementAt({ source, line, message: '' })?.openingElement
+function gradientUsage(site: SiteSource, outlined: boolean): string | null {
+  const opening = elementAt(site)?.openingElement
   const usage = opening && attributeOf(opening, 'usage')
-  if (!usage || !attributeOf(opening, 'gradient')) return null
-  return splice(source.text, [
+  if (!usage) return null
+  return splice(site.source.text, [
     outlined
       ? { start: usage.start, end: usage.end, text: 'usage="outlined"' }
-      : dropAttribute(source, usage),
+      : dropAttribute(site.source, usage),
   ])
 }
 
@@ -807,6 +926,7 @@ function siteSource(
       source: new Source(bare, file),
       line: todo.line - 1,
       message: todo.message,
+      rule: todo.rule as string,
     }
   } catch {
     // The file doesn't parse as it is now (an edit in progress)
