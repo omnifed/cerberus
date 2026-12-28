@@ -1,4 +1,5 @@
 import { blog, docs } from '#site/content'
+import { needs } from '@/utils/migration-markdown'
 import { processMdx } from '@/utils/process-mdx'
 import { NextResponse } from 'next/server'
 
@@ -13,13 +14,16 @@ export async function GET() {
       const rawContent = (item as any).raw
       const processedContent = await processMdx(rawContent)
       const category =
-        (item as any).group === 'release' ? 'Blog' : (item as any).group || 'Blog'
+        (item as any).group === 'release'
+          ? 'Blog'
+          : (item as any).group || 'Blog'
 
       // Construct the metadata header for RAG context
       const metadataHeader = [
         `\n\n---\n# ${item.title}`,
         `Category: ${category}`,
         item.description ? `\n> ${item.description}\n` : '',
+        'since' in item && item.since ? `${needs(item.since)}\n` : '',
       ].join('\n')
 
       fullLlmContent += `${metadataHeader}\n${processedContent}\n`

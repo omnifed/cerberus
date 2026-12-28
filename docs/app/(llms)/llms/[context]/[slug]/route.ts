@@ -1,4 +1,5 @@
 import { blog, docs } from '#site/content'
+import { needs } from '@/utils/migration-markdown'
 import { processMdx } from '@/utils/process-mdx'
 import { NextResponse } from 'next/server'
 
@@ -24,7 +25,9 @@ export async function GET(
     })
 
     if (!document) {
-      return new NextResponse(`Documentation for ${slug} not found`, { status: 404 })
+      return new NextResponse(`Documentation for ${slug} not found`, {
+        status: 404,
+      })
     }
 
     const rawContent = document.raw
@@ -34,6 +37,7 @@ export async function GET(
       `# ${document.title}`,
       `Category: ${document.category || context}`,
       document.description ? `\n> ${document.description}\n` : '',
+      'since' in document && document.since ? `${needs(document.since)}\n` : '',
       `---\n\n`,
     ].join('\n')
 

@@ -110,5 +110,8 @@ last screen leads into finishing, so `finish` is only for coming back later.
   `CODEMOD_RECORD=1 pnpm --filter tests exec bun test codemod/docs/data`.
 - Never remove a section's id. Released codemods write links to them into
   people's code. `tests/codemod/docs/links.test.ts` fails when one breaks.
+- Docs don't wait for a release. Mark a section that needs an unreleased
+  version with `<FeatureBadge since="2.1.0" />` in its heading, or `since` on a
+  `<ComponentChange>`. Neither changes its id.
 - A new widget needs a Markdown version in `docs/utils/migration-markdown.ts`.
   An agent reads only that.

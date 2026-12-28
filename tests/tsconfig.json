@@ -10,6 +10,7 @@
   "include": [
     "./**/*",
     "../docs/data/migration",
+    "../docs/lib/heading-ids.ts",
     "../docs/lib/package-manager.ts",
     "../docs/lib/shiki-diff.ts",
     "../docs/utils/migration-markdown.ts"

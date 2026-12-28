@@ -1,6 +1,7 @@
 /** Reads the migration and codemod pages the way the docs site does. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { replaceHeadingBadges } from '../../../docs/lib/heading-ids'
 
 const PAGES = path.resolve(
   import.meta.dir,
@@ -34,7 +35,11 @@ export function sections(mdx: string): Section[] {
   const found: Section[] = []
   let step: number | undefined
   // Code blocks can hold comments and ids that aren't the page's
-  for (const line of mdx.replace(/^\s*```[\s\S]*?^\s*```$/gm, '').split('\n')) {
+  const text = replaceHeadingBadges(mdx).replace(
+    /^\s*```[\s\S]*?^\s*```$/gm,
+    '',
+  )
+  for (const line of text.split('\n')) {
     const [, hashes, title] = /^(#{2,6}) (.+)$/.exec(line) ?? []
     if (hashes === '##') step = undefined
     if (hashes === '###')

@@ -1,5 +1,6 @@
+import { FeatureBadge } from '@/components/ui/feature-badge'
 import { css } from '@/styled-system/css'
-import { Grid } from '@/styled-system/jsx'
+import { Grid, HStack } from '@/styled-system/jsx'
 import { cerberus } from '@cerberus-design/react'
 import type { PropsWithChildren } from 'react'
 import { FinderItem } from './finder.client'
@@ -58,6 +59,8 @@ interface ComponentChangeProps {
   id: string
   name: string
   summary: string
+  /** The release its changes need, when that's after 2.0.0. */
+  since?: string
 }
 
 /** One component's changes, in the finder. */
@@ -76,7 +79,10 @@ export function ComponentChange(
           gap={{ base: '2px', md: 'md' }}
           gridTemplateColumns={{ base: '1fr', md: '9.5rem minmax(0, 1fr)' }}
         >
-          <cerberus.h3 fontWeight="600">{props.name}</cerberus.h3>
+          <HStack flexWrap="wrap" gap="sm">
+            <cerberus.h3 fontWeight="600">{props.name}</cerberus.h3>
+            {props.since && <FeatureBadge since={props.since} />}
+          </HStack>
           <cerberus.span color="page.text.200" fontSize="sm" lineHeight="1.45">
             <Inline>{props.summary}</Inline>
           </cerberus.span>

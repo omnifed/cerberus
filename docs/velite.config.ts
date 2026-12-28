@@ -7,8 +7,8 @@ import {
   transformerNotationErrorLevel,
 } from '@shikijs/transformers'
 import rehypePrettyCode from 'rehype-pretty-code'
-import rehypeSlug from 'rehype-slug'
 import { defineConfig, s } from 'velite'
+import { rehypeHeadingIds, replaceHeadingBadges } from './lib/heading-ids'
 import { cerbyTheme } from './lib/shiki'
 import { transformerDiffLines } from './lib/shiki-diff'
 import { getFeatureLifecycle } from './lib/versions'
@@ -59,7 +59,10 @@ export default defineConfig({
           // Velite returns the relative path (e.g., 'docs/components/button')
           path: s.path(),
           // Velite automatically parses headings to generate a TOC array
-          toc: s.toc(),
+          toc: s
+            .raw()
+            .transform((mdx) => replaceHeadingBadges(mdx))
+            .pipe(s.toc()),
           group: s.string(),
           order: s.number().default(999),
           since: s.string().optional(),
@@ -87,7 +90,7 @@ export default defineConfig({
 
   mdx: {
     rehypePlugins: [
-      rehypeSlug,
+      rehypeHeadingIds,
       [
         rehypePrettyCode,
         {
