@@ -12,7 +12,7 @@
   "dependencies": {
     "@preact/signals-core": "^1.15.0",
     "@reactively/core": "^0.0.8",
-    "@tanstack/query-core": "^5.108.9",
+    "@tanstack/query-core": "^5.109.0",
     "alien-signals": "^3.2.1",
     "signia": "^0.1.5"
   },
